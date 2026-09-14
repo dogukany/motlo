@@ -22,7 +22,7 @@ enum MotloColor {
     static let line = Color(uiColor: .separator)
     static let lineStrong = Color(uiColor: .opaqueSeparator)
 
-    // Vurgu — tek marka rengi: sessiz, koyu gri bir "tint"
+    // Vurgu — plaka mavisi (TR bandındaki #0B3D91 ile aynı)
     static let accent = Color("MotloAccent")
     static let accentInk = Color("MotloAccentInk")
     static let accentSoft = Color("MotloAccentSoft")
