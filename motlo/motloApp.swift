@@ -11,9 +11,8 @@ import SwiftData
 @main
 struct motloApp: App {
     var sharedModelContainer: ModelContainer = {
-        let schema = Schema([
-            Item.self,
-        ])
+        // Şema v1 (Vehicle, ServiceRecord, …) ayrı bir Faz 0 adımında eklenecek.
+        let schema = Schema([])
         let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
 
         do {
@@ -25,7 +24,7 @@ struct motloApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            RootTabView()
         }
         .modelContainer(sharedModelContainer)
     }
