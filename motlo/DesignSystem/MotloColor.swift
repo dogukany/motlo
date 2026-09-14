@@ -2,24 +2,27 @@
 //  MotloColor.swift
 //  motlo
 //
-//  Renk paleti: "Çelik Mavisi" — Rozet'in grafit nötrleri + daha açık,
-//  canlı bir mavi vurgu. Faz 0 tasarım sistemi.
+//  Nötrler artık özel bir palet değil, SwiftUI/UIKit'in sistem renkleri —
+//  gri arka plan elle seçilince "yapay" duruyordu, sistem rengi her zaman
+//  doğru kontrastla açık/koyu modda çalışır. Tek marka rengi: koyu gri bir
+//  vurgu ("tint"), artı durum dili (ok/warn/crit). Faz 0 tasarım sistemi.
 //
 
 import SwiftUI
+import UIKit
 
 enum MotloColor {
-    // Nötrler
-    static let ink = Color("MotloInk")
-    static let ink2 = Color("MotloInk2")
-    static let ink3 = Color("MotloInk3")
-    static let paper = Color("MotloPaper")
-    static let surface = Color("MotloSurface")
-    static let sunken = Color("MotloSunken")
-    static let line = Color("MotloLine")
-    static let lineStrong = Color("MotloLineStrong")
+    // Nötrler — sistem renkleri, elle bakım gerektirmez
+    static let ink = Color.primary
+    static let ink2 = Color.secondary
+    static let ink3 = Color(uiColor: .tertiaryLabel)
+    static let paper = Color(uiColor: .systemGroupedBackground)
+    static let surface = Color(uiColor: .secondarySystemGroupedBackground)
+    static let sunken = Color(uiColor: .tertiarySystemGroupedBackground)
+    static let line = Color(uiColor: .separator)
+    static let lineStrong = Color(uiColor: .opaqueSeparator)
 
-    // Vurgu
+    // Vurgu — tek marka rengi: sessiz, koyu gri bir "tint"
     static let accent = Color("MotloAccent")
     static let accentInk = Color("MotloAccentInk")
     static let accentSoft = Color("MotloAccentSoft")
