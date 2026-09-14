@@ -18,6 +18,7 @@ struct PlateView: View {
     private var borderWidth: CGFloat { large ? 2 : 1.2 }
     private var bandFontSize: CGFloat { large ? 13 : 9 }
     private var noFontSize: CGFloat { large ? 22 : 13 }
+    private var verticalPadding: CGFloat { large ? 7 : 4.5 }
 
     var body: some View {
         HStack(spacing: 0) {
@@ -25,7 +26,7 @@ struct PlateView: View {
                 .font(.system(size: bandFontSize, weight: .semibold))
                 .foregroundStyle(.white)
                 .padding(.horizontal, large ? 6 : 4)
-                .padding(.vertical, large ? 5 : 3)
+                .frame(maxHeight: .infinity)
                 .background(band)
 
             Text(plate)
@@ -33,7 +34,7 @@ struct PlateView: View {
                 .tracking(0.5)
                 .foregroundStyle(ink)
                 .padding(.horizontal, large ? 10 : 7)
-                .padding(.vertical, large ? 5 : 3)
+                .padding(.vertical, verticalPadding)
         }
         .fixedSize()
         .background(Color.white)

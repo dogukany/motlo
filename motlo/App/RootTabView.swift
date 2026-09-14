@@ -2,7 +2,8 @@
 //  RootTabView.swift
 //  motlo
 //
-//  Gezinme iskeleti — §8: beş sekme + kalıcı hızlı ekleme çubuğu.
+//  Gezinme iskeleti — §8: beş sekme. Hızlı ekleme, her ekranın kendi
+//  toolbar'ındaki "+" menüsünden gelir (bkz. GarageView).
 //
 
 import SwiftUI
@@ -45,9 +46,6 @@ struct RootTabView: View {
             }
         }
         .tint(MotloColor.accent)
-        .tabViewBottomAccessory {
-            QuickAddBar()
-        }
     }
 }
 
