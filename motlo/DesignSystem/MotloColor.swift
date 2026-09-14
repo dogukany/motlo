@@ -2,7 +2,8 @@
 //  MotloColor.swift
 //  motlo
 //
-//  Renk paleti: "Rozet" — Faz 0 tasarım sistemi.
+//  Renk paleti: "Çelik Mavisi" — Rozet'in grafit nötrleri + daha açık,
+//  canlı bir mavi vurgu. Faz 0 tasarım sistemi.
 //
 
 import SwiftUI
