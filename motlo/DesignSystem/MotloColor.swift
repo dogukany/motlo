@@ -2,7 +2,7 @@
 //  MotloColor.swift
 //  motlo
 //
-//  Renk paleti: "Trafik Lacivert" — Faz 0 tasarım sistemi.
+//  Renk paleti: "Rozet" — Faz 0 tasarım sistemi.
 //
 
 import SwiftUI
