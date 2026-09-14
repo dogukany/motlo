@@ -12,6 +12,8 @@ struct VehicleStatusRow: Hashable {
     let detail: String
     let badgeText: String
     let status: MotloStatus
+    /// Aralığın ne kadarının tükendiği (0...1) — "Yaklaşanlar"da ilerleme çubuğu için.
+    let progress: Double
 }
 
 struct VehicleSummary: Identifiable, Hashable {
@@ -32,9 +34,9 @@ struct VehicleSummary: Identifiable, Hashable {
         odometerText: "48.250 km",
         name: "Fiat Egea Cross · 2022",
         rows: [
-            VehicleStatusRow(title: "Trafik sigortası", detail: "07.10.2026", badgeText: "23 gün", status: .warn),
-            VehicleStatusRow(title: "Yağ bakımı", detail: "tahmini 28 Ekim", badgeText: "~2.400 km", status: .warn),
-            VehicleStatusRow(title: "Muayene", detail: "Mayıs 2027", badgeText: "8 ay", status: .ok),
+            VehicleStatusRow(title: "Trafik sigortası", detail: "07.10.2026", badgeText: "23 gün", status: .warn, progress: 0.78),
+            VehicleStatusRow(title: "Yağ bakımı", detail: "tahmini 28 Ekim", badgeText: "~2.400 km", status: .warn, progress: 0.72),
+            VehicleStatusRow(title: "Muayene", detail: "Mayıs 2027", badgeText: "8 ay", status: .ok, progress: 0.25),
         ]
     )
 
@@ -44,8 +46,8 @@ struct VehicleSummary: Identifiable, Hashable {
         odometerText: "112.030 km",
         name: "Honda Civic · 2016",
         rows: [
-            VehicleStatusRow(title: "Muayene", detail: "hedef 11.09.2026", badgeText: "3 gün geçti", status: .crit),
-            VehicleStatusRow(title: "Kasko", detail: "12.03.2027", badgeText: "6 ay", status: .ok),
+            VehicleStatusRow(title: "Muayene", detail: "hedef 11.09.2026", badgeText: "3 gün geçti", status: .crit, progress: 1),
+            VehicleStatusRow(title: "Kasko", detail: "12.03.2027", badgeText: "6 ay", status: .ok, progress: 0.35),
         ]
     )
 }

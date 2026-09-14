@@ -10,10 +10,19 @@ import SwiftUI
 struct GarageView: View {
     private let vehicles: [VehicleSummary] = [.example, .example2]
 
-    /// Tüm araçlardaki durum satırlarının en acilden başlayarak ilk üçü.
-    private var highlights: [GarageHighlight] {
-        vehicles
-            .flatMap { vehicle in vehicle.rows.map { GarageHighlight(vehicle: vehicle, row: $0) } }
+    private var allHighlights: [GarageHighlight] {
+        vehicles.flatMap { vehicle in vehicle.rows.map { GarageHighlight(vehicle: vehicle, row: $0) } }
+    }
+
+    /// Gecikmiş/kritik olanlar — üstte tam genişlik banner olarak.
+    private var criticalHighlights: [GarageHighlight] {
+        allHighlights.filter { $0.row.status == .crit }
+    }
+
+    /// Kalanların en acilden başlayarak ilk üçü — ilerleme çubuklu liste.
+    private var upcomingHighlights: [GarageHighlight] {
+        allHighlights
+            .filter { $0.row.status != .crit }
             .sorted { $0.row.status.urgency < $1.row.status.urgency }
             .prefix(3)
             .map { $0 }
@@ -21,44 +30,48 @@ struct GarageView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 28) {
-                if let hero = highlights.first {
-                    NavigationLink(value: hero.vehicle) {
-                        GarageHeroCard(highlight: hero)
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(criticalHighlights) { highlight in
+                    NavigationLink(value: highlight.vehicle) {
+                        UrgentBanner(highlight: highlight)
                     }
                     .buttonStyle(.plain)
+                }
 
-                    let rest = Array(highlights.dropFirst())
-                    if !rest.isEmpty {
+                VStack(alignment: .leading, spacing: 28) {
+                    if !upcomingHighlights.isEmpty {
+                        VStack(alignment: .leading, spacing: 12) {
+                            SectionLabel("Yaklaşanlar")
+                            GroupedCard {
+                                ForEach(Array(upcomingHighlights.enumerated()), id: \.element.id) { index, highlight in
+                                    NavigationLink(value: highlight.vehicle) {
+                                        ProgressHighlightRow(highlight: highlight)
+                                    }
+                                    .buttonStyle(.plain)
+                                    if index < upcomingHighlights.count - 1 {
+                                        Divider().overlay(MotloColor.line).padding(.leading, 16)
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    VStack(alignment: .leading, spacing: 12) {
+                        SectionLabel("Araçlar")
                         GroupedCard {
-                            ForEach(Array(rest.enumerated()), id: \.element.id) { index, highlight in
-                                NavigationLink(value: highlight.vehicle) {
-                                    CompactHighlightRow(highlight: highlight)
+                            ForEach(vehicles) { vehicle in
+                                NavigationLink(value: vehicle) {
+                                    VehicleRow(vehicle: vehicle)
                                 }
                                 .buttonStyle(.plain)
-                                if index < rest.count - 1 {
-                                    Divider().overlay(MotloColor.line).padding(.leading, 16)
-                                }
+                                Divider().overlay(MotloColor.line).padding(.leading, 16)
                             }
+                            AddVehicleRow()
                         }
                     }
                 }
-
-                VStack(alignment: .leading, spacing: 12) {
-                    SectionLabel("Araçlar")
-                    GroupedCard {
-                        ForEach(vehicles) { vehicle in
-                            NavigationLink(value: vehicle) {
-                                VehicleRow(vehicle: vehicle)
-                            }
-                            .buttonStyle(.plain)
-                            Divider().overlay(MotloColor.line).padding(.leading, 16)
-                        }
-                        AddVehicleRow()
-                    }
-                }
+                .padding(16)
             }
-            .padding(16)
         }
         .background(MotloColor.paper)
         .navigationTitle("Garaj")
@@ -117,68 +130,59 @@ private struct GarageHighlight: Identifiable {
     let row: VehicleStatusRow
 }
 
-/// En acil durum için tek, büyük ve ifadeli bir odak noktası.
-private struct GarageHeroCard: View {
-    let highlight: GarageHighlight
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack {
-                Text(highlight.row.title)
-                    .font(.caption.weight(.bold))
-                    .tracking(0.3)
-                    .textCase(.uppercase)
-                    .foregroundStyle(highlight.row.status.tint)
-                Spacer()
-                Image(systemName: "chevron.right")
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(highlight.row.status.tint.opacity(0.6))
-            }
-
-            Text(highlight.row.badgeText)
-                .font(.system(size: 34, weight: .heavy, design: .rounded))
-                .foregroundStyle(highlight.row.status.tint)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-
-            HStack(spacing: 8) {
-                PlateView(plate: highlight.vehicle.plate)
-                Text(highlight.vehicle.name)
-                    .font(.footnote.weight(.medium))
-                    .foregroundStyle(MotloColor.ink2)
-                    .lineLimit(1)
-            }
-        }
-        .padding(20)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(highlight.row.status.softFill, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-    }
-}
-
-/// Hero'nun altında kalan ikincil öne çıkanlar — rozet yerine renkli metin, daha sakin.
-private struct CompactHighlightRow: View {
+/// Gecikmiş/kritik bir durum için tam genişlik, kenarlıksız uyarı şeridi —
+/// CARFAX ve Benim Aracım gibi rakiplerin de kullandığı, kartlaştırmayan yaklaşım.
+private struct UrgentBanner: View {
     let highlight: GarageHighlight
 
     var body: some View {
         HStack(spacing: 12) {
-            Circle()
-                .fill(highlight.row.status.tint)
-                .frame(width: 7, height: 7)
-            VStack(alignment: .leading, spacing: 2) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .font(.subheadline)
+            VStack(alignment: .leading, spacing: 1) {
                 Text(highlight.row.title)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(MotloColor.ink)
+                    .font(.subheadline.weight(.bold))
                 Text("\(highlight.vehicle.plate) · \(highlight.row.detail)")
                     .font(.caption)
-                    .foregroundStyle(MotloColor.ink3)
+                    .opacity(0.85)
             }
             Spacer()
             Text(highlight.row.badgeText)
-                .font(.system(.footnote, design: .rounded).weight(.semibold))
-                .foregroundStyle(highlight.row.status.tint)
+                .font(.footnote.weight(.heavy))
             Image(systemName: "chevron.right")
-                .font(.caption2.weight(.semibold))
-                .foregroundStyle(MotloColor.ink3)
+                .font(.caption2.weight(.bold))
+                .opacity(0.7)
+        }
+        .foregroundStyle(.white)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 13)
+        .frame(maxWidth: .infinity)
+        .background(MotloColor.crit)
+    }
+}
+
+/// "Yaklaşanlar" satırı — rozet yerine, ne kadarının tükendiğini gösteren ince bir ilerleme çubuğu.
+private struct ProgressHighlightRow: View {
+    let highlight: GarageHighlight
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(highlight.row.title)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(MotloColor.ink)
+                    Text("\(highlight.vehicle.plate) · \(highlight.row.detail)")
+                        .font(.caption)
+                        .foregroundStyle(MotloColor.ink3)
+                }
+                Spacer()
+                Text(highlight.row.badgeText)
+                    .font(.system(.footnote, design: .rounded).weight(.semibold))
+                    .foregroundStyle(highlight.row.status.tint)
+            }
+            ProgressView(value: highlight.row.progress)
+                .tint(highlight.row.status.tint)
         }
         .padding(.vertical, 12)
         .padding(.horizontal, 16)
