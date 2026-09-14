@@ -8,16 +8,26 @@
 import SwiftUI
 
 struct GarageView: View {
+    private let vehicles: [VehicleSummary] = [.example, .example2]
+
     var body: some View {
         ScrollView {
-            VStack(spacing: 12) {
-                VehicleCard.example
+            VStack(spacing: 10) {
+                ForEach(vehicles) { vehicle in
+                    NavigationLink(value: vehicle) {
+                        VehicleRow(vehicle: vehicle)
+                    }
+                    .buttonStyle(.plain)
+                }
                 AddVehicleCard()
             }
             .padding(16)
         }
         .background(MotloColor.paper)
         .navigationTitle("Garaj")
+        .navigationDestination(for: VehicleSummary.self) { vehicle in
+            VehicleDetailView(vehicle: vehicle)
+        }
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Menu {
@@ -36,27 +46,24 @@ struct GarageView: View {
 }
 
 struct VehicleCard: View {
-    let plate: String
-    let odometerText: String
-    let name: String
-    let rows: [(title: String, detail: String, badgeText: String, status: MotloStatus)]
+    let vehicle: VehicleSummary
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
-                PlateView(plate: plate)
+                PlateView(plate: vehicle.plate)
                 Spacer()
-                Text(odometerText)
+                Text(vehicle.odometerText)
                     .font(.system(.subheadline, design: .monospaced).weight(.semibold))
                     .foregroundStyle(MotloColor.ink)
             }
-            Text(name)
+            Text(vehicle.name)
                 .font(.subheadline)
                 .foregroundStyle(MotloColor.ink2)
 
             VStack(spacing: 0) {
                 Divider().overlay(MotloColor.line)
-                ForEach(rows, id: \.title) { row in
+                ForEach(vehicle.rows, id: \.title) { row in
                     HStack(alignment: .top) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(row.title)
@@ -82,17 +89,6 @@ struct VehicleCard: View {
                 .strokeBorder(MotloColor.line)
         )
     }
-
-    static let example = VehicleCard(
-        plate: "34 MTL 026",
-        odometerText: "48.250 km",
-        name: "Fiat Egea Cross · 2022",
-        rows: [
-            ("Trafik sigortası", "07.10.2026", "23 gün", .warn),
-            ("Yağ bakımı", "tahmini 28 Ekim", "~2.400 km", .warn),
-            ("Muayene", "Mayıs 2027", "8 ay", .ok),
-        ]
-    )
 }
 
 /// Boş alanı doldurmak yerine bir sonraki adımı gösteren "hayalet" kart.

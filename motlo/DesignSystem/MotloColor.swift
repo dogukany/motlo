@@ -34,7 +34,7 @@ enum MotloColor {
 }
 
 /// Bir hatırlatmanın aciliyeti. Renk tek başına anlam taşımaz, metinle birlikte kullanılır.
-enum MotloStatus {
+enum MotloStatus: Hashable {
     case ok
     case warn
     case crit
