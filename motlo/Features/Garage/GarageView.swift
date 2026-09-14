@@ -10,16 +10,42 @@ import SwiftUI
 struct GarageView: View {
     private let vehicles: [VehicleSummary] = [.example, .example2]
 
+    /// Tüm araçlardaki durum satırlarının en acilden başlayarak ilk üçü.
+    private var highlights: [GarageHighlight] {
+        vehicles
+            .flatMap { vehicle in vehicle.rows.map { GarageHighlight(vehicle: vehicle, row: $0) } }
+            .sorted { $0.row.status.urgency < $1.row.status.urgency }
+            .prefix(3)
+            .map { $0 }
+    }
+
     var body: some View {
         ScrollView {
-            VStack(spacing: 10) {
-                ForEach(vehicles) { vehicle in
-                    NavigationLink(value: vehicle) {
-                        VehicleRow(vehicle: vehicle)
+            VStack(alignment: .leading, spacing: 24) {
+                VStack(alignment: .leading, spacing: 10) {
+                    SectionLabel("Öne çıkanlar")
+                    VStack(spacing: 8) {
+                        ForEach(highlights) { highlight in
+                            NavigationLink(value: highlight.vehicle) {
+                                HighlightRow(highlight: highlight)
+                            }
+                            .buttonStyle(.plain)
+                        }
                     }
-                    .buttonStyle(.plain)
                 }
-                AddVehicleCard()
+
+                VStack(alignment: .leading, spacing: 10) {
+                    SectionLabel("Araçlar")
+                    VStack(spacing: 8) {
+                        ForEach(vehicles) { vehicle in
+                            NavigationLink(value: vehicle) {
+                                VehicleRow(vehicle: vehicle)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                        AddVehicleCard()
+                    }
+                }
             }
             .padding(16)
         }
@@ -42,6 +68,56 @@ struct GarageView: View {
                 }
             }
         }
+    }
+}
+
+private struct SectionLabel: View {
+    let text: String
+
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text)
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(MotloColor.ink3)
+            .textCase(.uppercase)
+            .tracking(0.4)
+            .padding(.horizontal, 2)
+    }
+}
+
+private struct GarageHighlight: Identifiable {
+    let id = UUID()
+    let vehicle: VehicleSummary
+    let row: VehicleStatusRow
+}
+
+private struct HighlightRow: View {
+    let highlight: GarageHighlight
+
+    var body: some View {
+        HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(highlight.row.title)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(MotloColor.ink)
+                Text("\(highlight.vehicle.plate) · \(highlight.row.detail)")
+                    .font(.caption)
+                    .foregroundStyle(MotloColor.ink3)
+            }
+            Spacer()
+            StatusBadge(text: highlight.row.badgeText, status: highlight.row.status)
+            Image(systemName: "chevron.right")
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(MotloColor.ink3)
+        }
+        .padding(12)
+        .background(MotloColor.surface)
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(MotloColor.line)
+        )
     }
 }
 

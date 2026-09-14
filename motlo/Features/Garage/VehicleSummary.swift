@@ -23,15 +23,7 @@ struct VehicleSummary: Identifiable, Hashable {
 
     /// Liste satırında tek rozet için en acil durum (kırmızı > amber > yeşil).
     var worstRow: VehicleStatusRow? {
-        rows.min { severity($0.status) < severity($1.status) }
-    }
-
-    private func severity(_ status: MotloStatus) -> Int {
-        switch status {
-        case .crit: 0
-        case .warn: 1
-        case .ok: 2
-        }
+        rows.min { $0.status.urgency < $1.status.urgency }
     }
 
     static let example = VehicleSummary(

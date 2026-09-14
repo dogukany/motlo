@@ -54,4 +54,13 @@ enum MotloStatus: Hashable {
         case .crit: MotloColor.critSoft
         }
     }
+
+    /// Aciliyet sırası — küçük değer daha acil. Listeleri "en acil önce" sıralamak için.
+    var urgency: Int {
+        switch self {
+        case .crit: 0
+        case .warn: 1
+        case .ok: 2
+        }
+    }
 }
