@@ -1,0 +1,62 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon?
+._*
+
+# Xcode — kullanıcıya özel durum
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
+*.moved-aside
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+timeline.xctimeline
+playground.xcworkspace
+
+# Xcode — derleme çıktıları
+build/
+DerivedData/
+*.xcresult
+
+# Swift Package Manager
+.build/
+.swiftpm/
+Packages/
+# Package.resolved uygulama için commit'lenir (bağımlılık sürümleri sabit kalsın)
+
+# CocoaPods / Carthage (kullanılırsa)
+Pods/
+Carthage/Build/
+Carthage/Checkouts/
+
+# fastlane
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/**/*.png
+fastlane/test_output
+
+# Gizli bilgiler & yerel yapılandırma
+*.xcconfig.local
+Secrets.xcconfig
+.env
+.env.*
+*.p12
+*.mobileprovision
+*.cer
+AuthKey_*.p8
+
+# StoreKit test / yerel oturum dosyaları
+*.storekit.local
+
+# Claude Code yerel ayarları
+.claude/settings.local.json
+
+# Editörler
+.vscode/
+.idea/
+*.swp
