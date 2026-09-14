@@ -21,29 +21,40 @@ struct GarageView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                VStack(alignment: .leading, spacing: 10) {
-                    SectionLabel("Öne çıkanlar")
-                    VStack(spacing: 8) {
-                        ForEach(highlights) { highlight in
-                            NavigationLink(value: highlight.vehicle) {
-                                HighlightRow(highlight: highlight)
+            VStack(alignment: .leading, spacing: 28) {
+                if let hero = highlights.first {
+                    NavigationLink(value: hero.vehicle) {
+                        GarageHeroCard(highlight: hero)
+                    }
+                    .buttonStyle(.plain)
+
+                    let rest = Array(highlights.dropFirst())
+                    if !rest.isEmpty {
+                        GroupedCard {
+                            ForEach(Array(rest.enumerated()), id: \.element.id) { index, highlight in
+                                NavigationLink(value: highlight.vehicle) {
+                                    CompactHighlightRow(highlight: highlight)
+                                }
+                                .buttonStyle(.plain)
+                                if index < rest.count - 1 {
+                                    Divider().overlay(MotloColor.line).padding(.leading, 16)
+                                }
                             }
-                            .buttonStyle(.plain)
                         }
                     }
                 }
 
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: 12) {
                     SectionLabel("Araçlar")
-                    VStack(spacing: 8) {
+                    GroupedCard {
                         ForEach(vehicles) { vehicle in
                             NavigationLink(value: vehicle) {
                                 VehicleRow(vehicle: vehicle)
                             }
                             .buttonStyle(.plain)
+                            Divider().overlay(MotloColor.line).padding(.leading, 16)
                         }
-                        AddVehicleCard()
+                        AddVehicleRow()
                     }
                 }
             }
@@ -86,17 +97,73 @@ private struct SectionLabel: View {
     }
 }
 
+/// Satırları düz, kenarlıksız bir yüzeyde toplayan taşıyıcı — 2012'nin kartlı,
+/// 2018'in her satırı ayrı kutu yapan görünümü yerine tek, sakin bir yüzey.
+private struct GroupedCard<Content: View>: View {
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        VStack(spacing: 0) {
+            content
+        }
+        .background(MotloColor.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .shadow(color: .black.opacity(0.05), radius: 12, y: 4)
+    }
+}
+
 private struct GarageHighlight: Identifiable {
     let id = UUID()
     let vehicle: VehicleSummary
     let row: VehicleStatusRow
 }
 
-private struct HighlightRow: View {
+/// En acil durum için tek, büyük ve ifadeli bir odak noktası.
+private struct GarageHeroCard: View {
     let highlight: GarageHighlight
 
     var body: some View {
-        HStack(spacing: 10) {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                Text(highlight.row.title)
+                    .font(.caption.weight(.bold))
+                    .tracking(0.3)
+                    .textCase(.uppercase)
+                    .foregroundStyle(highlight.row.status.tint)
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(highlight.row.status.tint.opacity(0.6))
+            }
+
+            Text(highlight.row.badgeText)
+                .font(.system(size: 34, weight: .heavy, design: .rounded))
+                .foregroundStyle(highlight.row.status.tint)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+
+            HStack(spacing: 8) {
+                PlateView(plate: highlight.vehicle.plate)
+                Text(highlight.vehicle.name)
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(MotloColor.ink2)
+                    .lineLimit(1)
+            }
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(highlight.row.status.softFill, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+    }
+}
+
+/// Hero'nun altında kalan ikincil öne çıkanlar — rozet yerine renkli metin, daha sakin.
+private struct CompactHighlightRow: View {
+    let highlight: GarageHighlight
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Circle()
+                .fill(highlight.row.status.tint)
+                .frame(width: 7, height: 7)
             VStack(alignment: .leading, spacing: 2) {
                 Text(highlight.row.title)
                     .font(.subheadline.weight(.semibold))
@@ -106,18 +173,15 @@ private struct HighlightRow: View {
                     .foregroundStyle(MotloColor.ink3)
             }
             Spacer()
-            StatusBadge(text: highlight.row.badgeText, status: highlight.row.status)
+            Text(highlight.row.badgeText)
+                .font(.system(.footnote, design: .rounded).weight(.semibold))
+                .foregroundStyle(highlight.row.status.tint)
             Image(systemName: "chevron.right")
                 .font(.caption2.weight(.semibold))
                 .foregroundStyle(MotloColor.ink3)
         }
-        .padding(12)
-        .background(MotloColor.surface)
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .strokeBorder(MotloColor.line)
-        )
+        .padding(.vertical, 12)
+        .padding(.horizontal, 16)
     }
 }
 
@@ -158,35 +222,27 @@ struct VehicleCard: View {
             }
         }
         .padding(16)
-        .background(MotloColor.surface)
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .strokeBorder(MotloColor.line)
-        )
+        .background(MotloColor.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .shadow(color: .black.opacity(0.05), radius: 12, y: 4)
     }
 }
 
-/// Boş alanı doldurmak yerine bir sonraki adımı gösteren "hayalet" kart.
-private struct AddVehicleCard: View {
+/// Listenin son satırı — ayrı bir kesikli kutu yerine aynı yüzeyde bir eylem satırı.
+private struct AddVehicleRow: View {
     var body: some View {
         Button {
             // Faz 1'de bağlanacak (GAR-01).
         } label: {
             HStack(spacing: 10) {
-                Image(systemName: "plus.circle")
+                Image(systemName: "plus.circle.fill")
                     .font(.title3)
                 Text("Araç ekle")
                     .font(.subheadline.weight(.semibold))
                 Spacer()
             }
-            .foregroundStyle(MotloColor.ink2)
-            .padding(16)
-            .frame(maxWidth: .infinity)
-            .background(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .strokeBorder(MotloColor.lineStrong, style: StrokeStyle(lineWidth: 1.3, dash: [5, 5]))
-            )
+            .foregroundStyle(MotloColor.accent)
+            .padding(.vertical, 14)
+            .padding(.horizontal, 16)
         }
         .buttonStyle(.plain)
     }

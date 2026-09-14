@@ -2,7 +2,8 @@
 //  VehicleRow.swift
 //  motlo
 //
-//  Garaj listesindeki kompakt araç satırı — en acil durum tek rozette.
+//  Garaj listesindeki kompakt araç satırı — en acil durum tek renkte.
+//  Kendi kenarlığı/gölgesi yok; ortak bir yüzeyin (GroupedCard) içine oturur.
 //
 
 import SwiftUI
@@ -16,7 +17,14 @@ struct VehicleRow: View {
                 PlateView(plate: vehicle.plate)
                 Spacer()
                 if let worst = vehicle.worstRow {
-                    StatusBadge(text: worst.badgeText, status: worst.status)
+                    HStack(spacing: 5) {
+                        Circle()
+                            .fill(worst.status.tint)
+                            .frame(width: 6, height: 6)
+                        Text(worst.badgeText)
+                            .font(.system(.footnote, design: .rounded).weight(.semibold))
+                            .foregroundStyle(worst.status.tint)
+                    }
                 }
                 Image(systemName: "chevron.right")
                     .font(.caption.weight(.semibold))
@@ -35,21 +43,18 @@ struct VehicleRow: View {
                     .foregroundStyle(MotloColor.ink3)
             }
         }
-        .padding(14)
-        .background(MotloColor.surface)
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(MotloColor.line)
-        )
+        .padding(.vertical, 14)
+        .padding(.horizontal, 16)
     }
 }
 
 #Preview {
-    VStack(spacing: 10) {
+    VStack(spacing: 0) {
         VehicleRow(vehicle: .example)
+        Divider().padding(.leading, 16)
         VehicleRow(vehicle: .example2)
     }
+    .background(MotloColor.surface)
     .padding(16)
     .background(MotloColor.paper)
 }
