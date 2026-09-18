@@ -15,9 +15,9 @@ import StoreKit
 @Observable
 final class PremiumStore {
     enum Plan: String, CaseIterable {
-        case yearly = "com.app.motlo.pro.yearly"
-        case monthly = "com.app.motlo.pro.monthly"
-        case lifetime = "com.app.motlo.pro.lifetime"
+        case yearly = "com.motlo.app.pro.yearly"
+        case monthly = "com.motlo.app.pro.monthly"
+        case lifetime = "com.motlo.app.pro.lifetime"
     }
 
     /// What the paywall and Settings say after an attempt.

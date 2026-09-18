@@ -16,8 +16,8 @@ MotloKit/         Yerel Swift paketi — iş kuralları ve veri, Mac'te test edi
 
 - **Global veri modeli, ülke başına kod yok.** Veritabanında "MTV", "Kasko" gibi yerel kavram yok: `RecordKind.tax`, `InsuranceCoverage.comprehensive`; yerel adlar katalogdaki Türkçe çeviriler. `Country(code:)` para birimini ve mesafe birimini bölgeden türetir; ülke takvimi ya da tahmini tarih yok, yükümlülük tarihlerini kullanıcı girer. Bakım aralıkları ülkeye değil kaleme bağlı (`MaintenanceItem.defaultInterval`), hangisi önce gelirse.
 - **Hatırlatmalar hesaplanır, saklanmaz.** `DueCalculator` kayıtlardan sıradaki yükümlülük ve bakımları üretir; ekranlar, widget'lar ve bildirimler aynı sonucu kullanır. Bildirim günleri `DueItem.reminders` (30, 7 ve 1 gün önce, sabah 9); saat Ayarlar'dan değişir. Uygulama aynı araç ve güne düşenleri tek bildirimde birleştirir, en yakın 64'ü planlar ve araç verisi değiştikçe `RootView`'dan yeniden planlar.
-- **App Group `group.com.app.motlo`.** Veritabanı (`MotloStore`) ve widget'ın okuduğu ayarlar (`UserDefaults.shared`, ör. `isPro`) orada. Widget'lar gece yarısından sonra ve uygulama arka plana geçince yenilenir; bağlantıları (`AppLink`: `motlo://pro`, `motlo://vehicle/<id>`) `RootView` karşılar.
-- **motlo Pro** (`PremiumStore`): `com.app.motlo.pro.yearly` (1 hafta deneme), `.monthly`, `.lifetime`; hangisi alınmışsa Pro. Ücretsiz planda 1 araç; Pro'da sınırsız araç, servis geçmişi PDF'i, büyük widget ve CSV. Hatırlatmalar, kayıtlar ve belgeler hiçbir zaman Pro'ya bağlanmaz. Debug build `-motloPro` argümanıyla açılırsa Pro açık olur; gerçek satın alma denemesi Xcode'da ⌘R ile (paylaşılan scheme `Config/motlo.storekit`'i kullanır).
+- **App Group `group.com.motlo.app`.** Veritabanı (`MotloStore`) ve widget'ın okuduğu ayarlar (`UserDefaults.shared`, ör. `isPro`) orada. Widget'lar gece yarısından sonra ve uygulama arka plana geçince yenilenir; bağlantıları (`AppLink`: `motlo://pro`, `motlo://vehicle/<id>`) `RootView` karşılar. `MotloStore` eski `group.com.app.motlo`'dan (bundle ID değişiminden önceki App Group) veriyi bir kereliğine taşır; entitlement'lardaki eski grup girdisi bu yüzden geçici olarak duruyor, herkes geçince kaldırılacak.
+- **motlo Pro** (`PremiumStore`): `com.motlo.app.pro.yearly` (1 hafta deneme), `.monthly`, `.lifetime`; hangisi alınmışsa Pro. Ücretsiz planda 1 araç; Pro'da sınırsız araç, servis geçmişi PDF'i, büyük widget ve CSV. Hatırlatmalar, kayıtlar ve belgeler hiçbir zaman Pro'ya bağlanmaz. Debug build `-motloPro` argümanıyla açılırsa Pro açık olur; gerçek satın alma denemesi Xcode'da ⌘R ile (paylaşılan scheme `Config/motlo.storekit`'i kullanır).
 - **Tutarlar** para biriminin en küçük biriminde `Int` + `currencyCode`.
 - **SwiftData modelleri CloudKit'e uygun:** her alanın varsayılanı var ya da opsiyonel; ilişkiler opsiyonel ve `inverse` tanımlı; `unique` kısıtı yok; enum'lar ham `String` olarak saklanır, tipli erişim extension'da. iCloud senkronizasyonu açılınca yalnızca `MotloStore`'daki `cloudKitDatabase` değişir.
 - **Şema `MotloSchemaV1` (`VersionedSchema`).** İlk App Store sürümüne kadar V1 serbestçe değişir, migration kodu yazılmaz. Yayından sonra V1 dondurulur; değişiklik `MotloSchemaV2` ve bir `SchemaMigrationPlan` aşamasıyla gelir.
@@ -49,7 +49,7 @@ Simülatör: günlük çalışma iPhone 18 Pro, iOS 27 (`1CF425A8-239C-4001-BF72
 ```bash
 xcodebuild -project motlo.xcodeproj -scheme motlo -destination 'id=1CF425A8-239C-4001-BF72-D69694FDA3FE' -derivedDataPath build/sim build
 xcrun simctl install 1CF425A8-239C-4001-BF72-D69694FDA3FE build/sim/Build/Products/Debug-iphonesimulator/motlo.app
-xcrun simctl launch 1CF425A8-239C-4001-BF72-D69694FDA3FE com.app.motlo -AppleLanguages "(tr)" -AppleLocale tr_TR
+xcrun simctl launch 1CF425A8-239C-4001-BF72-D69694FDA3FE com.motlo.app -AppleLanguages "(tr)" -AppleLocale tr_TR
 ```
 
 Cihaza kurma (geliştiricinin iPhone'u):
@@ -57,12 +57,12 @@ Cihaza kurma (geliştiricinin iPhone'u):
 ```bash
 xcodebuild -project motlo.xcodeproj -scheme motlo -configuration Debug -destination 'id=00008140-00046C100E39801C' -allowProvisioningUpdates build
 xcrun devicectl device install app --device 00008140-00046C100E39801C ~/Library/Developer/Xcode/DerivedData/motlo-*/Build/Products/Debug-iphoneos/motlo.app
-xcrun devicectl device process launch --terminate-existing --device 00008140-00046C100E39801C com.app.motlo
+xcrun devicectl device process launch --terminate-existing --device 00008140-00046C100E39801C com.motlo.app
 ```
 
 ## Yayın
 
-- Bundle ID `com.app.motlo`, widget `com.app.motlo.widget`, App Group `group.com.app.motlo`, takım `NKULW643BF`.
-- `MARKETING_VERSION` ve `CURRENT_PROJECT_VERSION` proje seviyesinde, uygulama ve widget aynısını kullanır. `CURRENT_PROJECT_VERSION` TestFlight'a her yüklemede artırılır (son yüklenen: 3).
+- Bundle ID `com.motlo.app`, widget `com.motlo.app.widget`, App Group `group.com.motlo.app`, takım `NKULW643BF`. Önceki kimlik `com.app.motlo`'ydu (TestFlight build 3'e kadar); proje yayında olmadığı için App Store Connect'te bu yeni kimlikle sıfırdan bir uygulama kaydı açılır, eski TestFlight geçmişi taşınmaz.
+- `MARKETING_VERSION` ve `CURRENT_PROJECT_VERSION` proje seviyesinde, uygulama ve widget aynısını kullanır. `CURRENT_PROJECT_VERSION` TestFlight'a her yüklemede artırılır (yeni bundle ID ile 1'den başlar).
 - Uygulama içi satın alma ürünleri App Store Connect'te yukarıdaki kimliklerle açılır: bir abonelik grubunda yıllık (1 haftalık ücretsiz deneme) ve aylık, ayrıca tek seferlik ömür boyu. `Config/motlo.storekit`'teki fiyatlar yalnızca yerel test için.
 - Web sitesi ayrı repoda: `~/Documents/motlo-web` (Vercel, motlo.app). Gizlilik, koşullar ve destek sayfaları orada; uygulamadaki veri pratiği değişirse `/privacy` da güncellenir.

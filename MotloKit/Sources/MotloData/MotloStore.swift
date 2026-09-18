@@ -12,12 +12,15 @@ import SwiftData
 
 public enum MotloStore {
     /// Shared by the app and its widget.
-    public static let appGroup = "group.com.app.motlo"
+    public static let appGroup = "group.com.motlo.app"
+    /// The bundle ID and App Group before the rename away from `com.app.motlo`. Only used
+    /// to recover a device's data once; the entitlement for it is temporary.
+    private static let legacyAppGroup = "group.com.app.motlo"
     private static let storeFilename = "default.store"
-    private static let migratedKey = "com.app.motlo.migratedAppGroupStore"
+    private static let migratedKey = "com.motlo.app.migratedAppGroupStore"
 
     public static func container(inMemory: Bool = false) throws -> ModelContainer {
-        if !inMemory { migrateFromAppSandboxIfNeeded() }
+        if !inMemory { migrateIfNeeded() }
         let schema = Schema(versionedSchema: MotloSchemaV1.self)
         let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: inMemory,
                                                groupContainer: inMemory ? .none : .identifier(appGroup),
@@ -25,20 +28,28 @@ public enum MotloStore {
         return try ModelContainer(for: schema, configurations: [configuration])
     }
 
-    /// Vehicles added before the store moved into the App Group (TestFlight build 3 and
-    /// earlier) live in the app's own container. Carried over once, so updating to this
-    /// build doesn't quietly start everyone with an empty garage.
-    private static func migrateFromAppSandboxIfNeeded() {
+    /// Vehicles added before this App Group existed live either in the previous
+    /// `group.com.app.motlo` (TestFlight build 3 and later, before the bundle ID rename) or,
+    /// before that, in the app's own sandbox container. Carried over once, so updating to
+    /// this build doesn't quietly start everyone with an empty garage.
+    private static func migrateIfNeeded() {
         let defaults = UserDefaults(suiteName: appGroup) ?? .standard
         guard !defaults.bool(forKey: migratedKey) else { return }
         defaults.set(true, forKey: migratedKey)
 
         guard let groupSupport = FileManager.default
             .containerURL(forSecurityApplicationGroupIdentifier: appGroup)?
-            .appendingPathComponent("Library/Application Support"),
-            let sandboxSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+            .appendingPathComponent("Library/Application Support")
         else { return }
-        copyStore(named: storeFilename, from: sandboxSupport, to: groupSupport, fileManager: .default)
+
+        let legacyGroupSupport = FileManager.default
+            .containerURL(forSecurityApplicationGroupIdentifier: legacyAppGroup)?
+            .appendingPathComponent("Library/Application Support")
+        let sandboxSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+        let source = [legacyGroupSupport, sandboxSupport].compactMap { $0 }
+            .first { FileManager.default.fileExists(atPath: $0.appendingPathComponent(storeFilename).path) }
+        guard let source else { return }
+        copyStore(named: storeFilename, from: source, to: groupSupport, fileManager: .default)
     }
 
     /// Copies a SwiftData store and its `-wal`/`-shm` sidecars from `source` to

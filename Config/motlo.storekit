@@ -18,7 +18,7 @@
           "locale": "tr"
         }
       ],
-      "productID": "com.app.motlo.pro.lifetime",
+      "productID": "com.motlo.app.pro.lifetime",
       "referenceName": "Pro Lifetime",
       "type": "NonConsumable"
     }
@@ -62,7 +62,7 @@
               "locale": "tr"
             }
           ],
-          "productID": "com.app.motlo.pro.yearly",
+          "productID": "com.motlo.app.pro.yearly",
           "recurringSubscriptionPeriod": "P1Y",
           "referenceName": "Pro Yearly",
           "subscriptionGroupID": "21000001",
@@ -89,7 +89,7 @@
               "locale": "tr"
             }
           ],
-          "productID": "com.app.motlo.pro.monthly",
+          "productID": "com.motlo.app.pro.monthly",
           "recurringSubscriptionPeriod": "P1M",
           "referenceName": "Pro Monthly",
           "subscriptionGroupID": "21000001",
