@@ -34,6 +34,8 @@ MotloKit/         Yerel Swift paketi — iş kuralları ve veri, Mac'te test edi
 cd MotloKit && swift test                      # iş kuralı ve veri testleri (Mac)
 swiftlint                                      # lint, repo kökünden
 xcodebuild -project motlo.xcodeproj -scheme motlo -destination 'generic/platform=iOS' build
+# String Catalog'ları koddan eşitler. Xcode'da build bunu kendisi yapar; komut satırı build'i yapmaz.
+xcodebuild -exportLocalizations -project motlo.xcodeproj -localizationPath build/l10n -exportLanguage tr
 ```
 
 Cihaza kurma (geliştiricinin iPhone'u):

@@ -36,10 +36,6 @@ public enum InsuranceCoverage: String, Codable, CaseIterable, Sendable {
     case other
 }
 
-public enum ProviderKind: String, Codable, CaseIterable, Sendable {
-    case authorized, independent, selfService, other
-}
-
 public enum ExpenseCategory: String, Codable, CaseIterable, Sendable {
     case fuel, charging, parking, tolls, fine, wash, tyres, accessories, other
 }

@@ -26,14 +26,13 @@ public final class Vehicle {
     public var distanceUnitRaw: String = DistanceUnit.kilometers.rawValue
     public var currencyCode: String = "TRY"
     public var createdAt: Date = Date.now
-    public var archivedAt: Date?
 
     @Relationship(deleteRule: .cascade, inverse: \VehicleRecord.vehicle)
     public var records: [VehicleRecord]? = []
     @Relationship(deleteRule: .cascade, inverse: \OdometerReading.vehicle)
     public var odometerReadings: [OdometerReading]? = []
-    @Relationship(deleteRule: .cascade, inverse: \Attachment.vehicle)
-    public var attachments: [Attachment]? = []
+    @Relationship(deleteRule: .cascade, inverse: \VehicleDocument.vehicle)
+    public var documents: [VehicleDocument]? = []
 
     public init(plate: String, make: String, countryCode: String) {
         let rules = Countries.rules(for: countryCode)
@@ -51,7 +50,6 @@ public final class VehicleRecord {
     public var kindRaw: String = RecordKind.other.rawValue
     public var coverageRaw: String?
     public var expenseCategoryRaw: String?
-    public var providerKindRaw: String?
     /// Bakım kalemleri (MaintenanceItem ham değerleri).
     public var itemsRaw: [String] = []
     public var title: String?
@@ -69,8 +67,9 @@ public final class VehicleRecord {
     public var createdAt: Date = Date.now
 
     public var vehicle: Vehicle?
-    @Relationship(deleteRule: .nullify, inverse: \Attachment.record)
-    public var attachments: [Attachment]? = []
+    /// Kayda eklenen fatura ve poliçeler kayıtla birlikte silinir.
+    @Relationship(deleteRule: .cascade, inverse: \VehicleDocument.record)
+    public var documents: [VehicleDocument]? = []
 
     public init(kind: RecordKind, date: Date = .now) {
         self.kindRaw = kind.rawValue
@@ -91,12 +90,12 @@ public final class OdometerReading {
     }
 }
 
+/// Belgeler sekmesi araçtan listeler; bir kayda eklenen dosyada `vehicle` de dolu olur.
 @Model
-public final class Attachment {
+public final class VehicleDocument {
     public var id: UUID = UUID()
     public var kindRaw: String = DocumentKind.other.rawValue
     public var fileName: String?
-    public var pageCount: Int = 1
     public var createdAt: Date = Date.now
     @Attribute(.externalStorage) public var data: Data?
 
@@ -130,8 +129,15 @@ extension Vehicle {
         DueCalculator(rules: rules, calendar: calendar).dueItems(
             vehicle: VehicleSnapshot(id: id, countryCode: countryCode, firstRegistration: firstRegistration, trackingStart: createdAt),
             records: (records ?? []).map(\.snapshot),
-            readings: (odometerReadings ?? []).map(\.snapshot),
+            readings: odometerHistory,
             now: now)
+    }
+
+    /// Km girişleri ve km'si yazılı kayıtlar. Servis kaydındaki km ayrıca girilmez,
+    /// tahmine kendiliğinden katılır.
+    var odometerHistory: [OdometerSnapshot] {
+        (odometerReadings ?? []).map(\.snapshot)
+            + (records ?? []).compactMap { record in record.mileage.map { OdometerSnapshot(date: record.date, value: $0) } }
     }
 }
 
@@ -151,11 +157,6 @@ extension VehicleRecord {
         set { expenseCategoryRaw = newValue?.rawValue }
     }
 
-    public var providerKind: ProviderKind? {
-        get { providerKindRaw.flatMap(ProviderKind.init) }
-        set { providerKindRaw = newValue?.rawValue }
-    }
-
     public var items: [MaintenanceItem] {
         get { itemsRaw.compactMap(MaintenanceItem.init) }
         set { itemsRaw = newValue.map(\.rawValue) }
@@ -171,7 +172,7 @@ extension OdometerReading {
     var snapshot: OdometerSnapshot { OdometerSnapshot(date: date, value: value) }
 }
 
-extension Attachment {
+extension VehicleDocument {
     public var kind: DocumentKind {
         get { DocumentKind(rawValue: kindRaw) ?? .other }
         set { kindRaw = newValue.rawValue }

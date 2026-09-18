@@ -1,50 +1,46 @@
 {
-  "sourceLanguage": "en",
-  "strings": {
-    "Documents": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Belgeler"
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Documents" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belgeler"
           }
         }
-      },
-      "extractionState": "extracted_with_value"
+      }
     },
-    "Expenses": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Masraflar"
+    "Expenses" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masraflar"
           }
         }
-      },
-      "extractionState": "extracted_with_value"
+      }
     },
-    "Garage": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Garaj"
+    "Garage" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garaj"
           }
         }
-      },
-      "extractionState": "extracted_with_value"
+      }
     },
-    "History": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Geçmiş"
+    "History" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geçmiş"
           }
         }
-      },
-      "extractionState": "extracted_with_value"
+      }
     }
   },
-  "version": "1.0"
+  "version" : "1.0"
 }

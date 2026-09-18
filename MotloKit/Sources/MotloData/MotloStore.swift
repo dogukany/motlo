@@ -10,7 +10,7 @@ import SwiftData
 
 public enum MotloStore {
     public static let models: [any PersistentModel.Type] = [
-        Vehicle.self, VehicleRecord.self, OdometerReading.self, Attachment.self,
+        Vehicle.self, VehicleRecord.self, OdometerReading.self, VehicleDocument.self,
     ]
 
     public static func container(inMemory: Bool = false) throws -> ModelContainer {
