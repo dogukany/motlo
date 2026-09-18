@@ -81,6 +81,35 @@ struct MotloStoreTests {
         #expect(oil.estimatedDistanceDate != nil)
     }
 
+    @Test func copyStoreCarriesOverTheStoreAndItsSidecars() throws {
+        let fileManager = FileManager.default
+        let root = fileManager.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? fileManager.removeItem(at: root) }
+        let source = root.appendingPathComponent("source")
+        let destination = root.appendingPathComponent("destination")
+        try fileManager.createDirectory(at: source, withIntermediateDirectories: true)
+        try Data("main".utf8).write(to: source.appendingPathComponent("default.store"))
+        try Data("wal".utf8).write(to: source.appendingPathComponent("default.store-wal"))
+
+        MotloStore.copyStore(named: "default.store", from: source, to: destination, fileManager: fileManager)
+
+        #expect(try Data(contentsOf: destination.appendingPathComponent("default.store")) == Data("main".utf8))
+        #expect(try Data(contentsOf: destination.appendingPathComponent("default.store-wal")) == Data("wal".utf8))
+        #expect(!fileManager.fileExists(atPath: destination.appendingPathComponent("default.store-shm").path))
+    }
+
+    @Test func copyStoreDoesNothingWithoutASource() throws {
+        let fileManager = FileManager.default
+        let root = fileManager.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? fileManager.removeItem(at: root) }
+        let destination = root.appendingPathComponent("destination")
+
+        MotloStore.copyStore(named: "default.store", from: root.appendingPathComponent("empty"),
+                             to: destination, fileManager: fileManager)
+
+        #expect(!fileManager.fileExists(atPath: destination.path))
+    }
+
     @Test func recordDocumentsBelongToTheVehicleAndGoWithTheRecord() throws {
         let container = try MotloStore.container(inMemory: true)
         let context = container.mainContext
