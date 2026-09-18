@@ -1,31 +1,32 @@
 //
-//  motloApp.swift
+//  MotloApp.swift
 //  motlo
 //
-//  Created by Doğukan Yıldız on 14.09.2026.
+//  Giriş noktası: veri deposunu kurar ve kök görünümü açar. İş kuralları ve
+//  modeller MotloKit paketinde.
 //
 
-import SwiftUI
+import MotloData
 import SwiftData
+import SwiftUI
 
 @main
-struct motloApp: App {
-    var sharedModelContainer: ModelContainer = {
-        // Şema v1 (Vehicle, ServiceRecord, …) ayrı bir Faz 0 adımında eklenecek.
-        let schema = Schema([])
-        let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
+struct MotloApp: App {
+    private let container: ModelContainer
 
+    init() {
         do {
-            return try ModelContainer(for: schema, configurations: [modelConfiguration])
+            container = try MotloStore.container()
         } catch {
-            fatalError("Could not create ModelContainer: \(error)")
+            // Depo açılamıyorsa uygulama anlamlı bir şey gösteremez.
+            fatalError("motlo: data store could not be opened: \(error)")
         }
-    }()
+    }
 
     var body: some Scene {
         WindowGroup {
-            RootTabView()
+            RootView()
         }
-        .modelContainer(sharedModelContainer)
+        .modelContainer(container)
     }
 }

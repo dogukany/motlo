@@ -1,0 +1,43 @@
+# motlo — SwiftLint. `swiftlint` komutuyla repo kökünden çalışır.
+included:
+  - motlo
+  - MotloKit/Sources
+  - MotloKit/Tests
+excluded:
+  - MotloKit/.build
+
+opt_in_rules:
+  - closure_spacing
+  - empty_count
+  - first_where
+  - modifier_order
+  - redundant_nil_coalescing
+  - sorted_first_last
+  - toggle_bool
+  - vertical_whitespace_closing_braces
+
+analyzer_rules:
+  - unused_import
+
+disabled_rules:
+  - todo                 # TODO'lar serbest; kalıcı olanlar issue'ya taşınır
+
+line_length:
+  warning: 140
+  error: 180
+  ignores_comments: true
+
+identifier_name:
+  excluded: [id, x, y, km, to, ok]
+
+trailing_comma:
+  mandatory_comma: true
+
+cyclomatic_complexity:
+  ignores_case_statements: true
+
+type_body_length:
+  warning: 300
+
+file_length:
+  warning: 500
