@@ -12,12 +12,6 @@ import QuickLook
 import SwiftData
 import SwiftUI
 
-/// How far the header has scrolled past the top, so the navigation bar can match it.
-private struct HeaderOffsetKey: PreferenceKey {
-    static var defaultValue: CGFloat = 0
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() }
-}
-
 struct GarageView: View {
     @Query(sort: \Vehicle.createdAt) private var vehicles: [Vehicle]
     @AppStorage("selectedVehicleID") private var selectedVehicleID = ""
@@ -31,16 +25,11 @@ struct GarageView: View {
                         .id(vehicle.id)
                         .transition(.opacity)
                 } else {
-                    EmptyGarage { sheet = .newVehicle }
+                    EmptyGarage(sheet: $sheet) { sheet = .newVehicle }
                         .transition(.opacity)
                 }
             }
             .animation(.default, value: selectedVehicleID)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Settings", systemImage: "gearshape") { sheet = .settings }
-                }
-            }
         }
         .sheet(item: $sheet) { sheet in
             switch sheet {
@@ -93,8 +82,6 @@ private struct VehicleDashboard: View {
     @State private var preview: URL?
     /// Fades the dashboard in once, instead of it snapping into place.
     @State private var appeared = false
-    /// The navigation bar stays clear over the header and only turns solid once it scrolls away.
-    @State private var scrolledPastHeader = false
 
     var body: some View {
         let items = vehicle.dueItems()
@@ -104,63 +91,58 @@ private struct VehicleDashboard: View {
         let unit = vehicle.distanceUnit
 
         ScrollView {
-            VStack(spacing: -32) {
+            VStack(alignment: .leading, spacing: 0) {
                 GarageHeader(vehicle: vehicle) {
                     sheet = .odometer(vehicle)
                 } showSpending: {
                     tab = .expenses
                 }
-                VStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 22) {
                     if let other = vehicleWithOverdue {
                         overdueElsewhere(other)
                     }
                     if let next {
-                        let document = vehicle.document(for: next)
-                        NextUpCard(item: next, unit: unit, documentTitle: document.map { String(localized: $0.kind.title) }) {
-                            sheet = .record(for: next, of: vehicle)
-                        } openDocument: {
-                            preview = document?.previewURL()
+                        VStack(alignment: .leading, spacing: 10) {
+                            sectionTitle("Next up")
+                            let document = vehicle.document(for: next)
+                            NextUpCard(item: next, unit: unit, documentTitle: document.map { String(localized: $0.kind.title) }) {
+                                sheet = .record(for: next, of: vehicle)
+                            } openDocument: {
+                                preview = document?.previewURL()
+                            }
                         }
                     }
                     if !overdue.isEmpty {
-                        rows(overdue, unit: unit)
-                            .background(Color.statusOverdue.opacity(0.1), in: .rect(cornerRadius: 22, style: .continuous))
+                        VStack(alignment: .leading, spacing: 10) {
+                            sectionTitle("Overdue", tint: .statusOverdue)
+                            rows(overdue, unit: unit)
+                        }
                     }
                     if !later.isEmpty {
-                        rows(later, unit: unit).card()
+                        VStack(alignment: .leading, spacing: 10) {
+                            sectionTitle("Other")
+                            rows(later, unit: unit)
+                        }
                     }
                     if items.isEmpty {
                         setUpReminders
                     }
                 }
-                .padding(16)
-                .frame(maxWidth: .infinity)
-                .background(Color(.systemGroupedBackground),
-                            in: UnevenRoundedRectangle(topLeadingRadius: 32, topTrailingRadius: 32, style: .continuous))
+                .padding(.horizontal, 20)
+                .padding(.top, 4)
+                .padding(.bottom, 16)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color(.systemBackground))
                 .animation(.snappy, value: next?.id)
                 .animation(.snappy, value: overdue.map(\.id))
                 .animation(.snappy, value: later.map(\.id))
             }
-            .background {
-                GeometryReader { proxy in
-                    Color.clear.preference(key: HeaderOffsetKey.self, value: proxy.frame(in: .named("garageScroll")).minY)
-                }
-            }
         }
-        .coordinateSpace(name: "garageScroll")
-        .onPreferenceChange(HeaderOffsetKey.self) { minY in
-            // The gradient stays flat brand blue for its first 30%; switching within
-            // that band means the bar turns solid before the color underneath changes.
-            let pastHeader = minY < -80
-            if pastHeader != scrolledPastHeader {
-                withAnimation(.easeInOut(duration: 0.2)) { scrolledPastHeader = pastHeader }
-            }
-        }
-        // Blue above the header when pulled down, grey below the content.
+        // Blue above the header when pulled down, plain below the content.
         .background {
             VStack(spacing: 0) {
-                Color.brand.frame(height: 320)
-                Color(.systemGroupedBackground)
+                Color.brand.frame(height: 210)
+                Color(.systemBackground)
             }
             .ignoresSafeArea()
         }
@@ -169,24 +151,35 @@ private struct VehicleDashboard: View {
         .onAppear {
             withAnimation(.easeOut(duration: 0.35)) { appeared = true }
         }
+        .overlay(alignment: .bottomTrailing) {
+            addMenu
+                .padding(.trailing, 20)
+                .padding(.bottom, 16)
+                .scaleEffect(appeared ? 1 : 0.6)
+                .opacity(appeared ? 1 : 0)
+        }
         .navigationTitle(vehicle.displayName)
         .navigationBarTitleDisplayMode(.inline)
-        // Transparent over the header's own blue; only turns into a solid bar once that scrolls away.
         .toolbarBackground(Color.brand, for: .navigationBar)
-        .toolbarBackground(scrolledPastHeader ? .visible : .hidden, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
         .toolbarColorScheme(.dark, for: .navigationBar)
         .toolbarTitleMenu { vehicleMenu }
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) { addMenu }
-        }
         .quickLookPreview($preview)
+    }
+
+    private func sectionTitle(_ key: LocalizedStringKey, tint: Color = .secondary) -> some View {
+        Text(key)
+            .font(.caption.weight(.bold))
+            .textCase(.uppercase)
+            .kerning(0.3)
+            .foregroundStyle(tint)
     }
 
     private func rows(_ items: [DueItem], unit: DistanceUnit) -> some View {
         VStack(spacing: 0) {
             ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
                 if index > 0 {
-                    Divider().padding(.leading, 66)
+                    Divider().padding(.leading, 35)
                 }
                 Button { sheet = .record(for: item, of: vehicle) } label: {
                     DueRow(item: item, unit: unit)
@@ -194,44 +187,44 @@ private struct VehicleDashboard: View {
                 .buttonStyle(.pressable)
             }
         }
+        .floatingCard()
     }
 
     private var setUpReminders: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Set up reminders")
-                .font(.headline)
-                .padding(.horizontal, 4)
+        VStack(alignment: .leading, spacing: 10) {
+            sectionTitle("Set up reminders")
             VStack(spacing: 0) {
                 ForEach([RecordKind.insurance, .inspection, .tax], id: \.self) { kind in
                     if kind != .insurance {
-                        Divider().padding(.leading, 66)
+                        Divider().padding(.leading, 48)
                     }
                     Button { sheet = .record(kind, vehicle) } label: {
                         HStack(spacing: 12) {
                             Image(systemName: kind.systemImage)
-                                .font(.body.weight(.semibold))
+                                .font(.body)
                                 .foregroundStyle(.tint)
-                                .frame(width: 40, height: 40)
-                                .background(Color.accentColor.opacity(0.13), in: .rect(cornerRadius: 12, style: .continuous))
+                                .frame(width: 20)
                             Text(kind.title).font(.body.weight(.semibold))
                             Spacer()
-                            Image(systemName: "plus.circle.fill").font(.title3).foregroundStyle(.tint)
+                            Image(systemName: "plus")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(.tertiary)
                         }
-                        .padding(.horizontal, 14)
+                        .padding(.horizontal, 16)
                         .padding(.vertical, 12)
                         .contentShape(.rect)
                     }
                     .buttonStyle(.pressable)
                 }
             }
-            .card()
+            .floatingCard()
             Text("motlo reminds you before each date.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
-                .padding(.horizontal, 4)
         }
     }
 
+    /// The floating button that adds a record, service or mileage reading.
     private var addMenu: some View {
         Menu {
             Section {
@@ -242,8 +235,14 @@ private struct VehicleDashboard: View {
             }
             Button("Mileage", systemImage: "gauge.with.dots.needle.33percent") { sheet = .odometer(vehicle) }
         } label: {
-            Label("Add", systemImage: "plus")
+            Image(systemName: "plus")
+                .font(.title2.weight(.semibold))
+                .foregroundStyle(.white)
+                .frame(width: 56, height: 56)
+                .background(Color.accentColor, in: .circle)
+                .shadow(color: .black.opacity(0.25), radius: 12, y: 6)
         }
+        .accessibilityLabel(Text("Add"))
     }
 
     private func addButton(_ kind: RecordKind) -> some View {
@@ -265,9 +264,9 @@ private struct VehicleDashboard: View {
     private func overdueElsewhere(_ other: (vehicle: Vehicle, item: DueItem)) -> some View {
         Button { selectedVehicleID = other.vehicle.id.uuidString } label: {
             HStack(spacing: 12) {
-                Image(systemName: "exclamationmark.circle.fill")
-                    .font(.title3)
-                    .foregroundStyle(.statusOverdue)
+                Circle()
+                    .fill(Color.statusOverdue)
+                    .frame(width: 7, height: 7)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(other.vehicle.displayName)
                         .font(.subheadline.weight(.semibold))
@@ -280,8 +279,9 @@ private struct VehicleDashboard: View {
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(.tertiary)
             }
-            .padding(14)
-            .card()
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .floatingCard()
         }
         .buttonStyle(.pressable)
     }
@@ -293,6 +293,8 @@ private struct VehicleDashboard: View {
         Button("Edit Vehicle", systemImage: "pencil") { sheet = .editVehicle(vehicle) }
         // The free plan has one vehicle.
         Button("Add Vehicle", systemImage: "plus") { sheet = premium.isPro ? .newVehicle : .paywall }
+        Divider()
+        Button("Settings", systemImage: "gearshape") { sheet = .settings }
     }
 }
 
@@ -313,6 +315,7 @@ private extension Vehicle {
 }
 
 private struct EmptyGarage: View {
+    @Binding var sheet: GarageSheet?
     let addVehicle: () -> Void
 
     var body: some View {
@@ -338,5 +341,10 @@ private struct EmptyGarage: View {
             .padding(.top, 28)
         }
         .padding(.horizontal, 32)
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                Button("Settings", systemImage: "gearshape") { sheet = .settings }
+            }
+        }
     }
 }

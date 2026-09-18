@@ -18,8 +18,8 @@ struct DueRow: View {
             Image(systemName: item.status == .overdue ? "exclamationmark" : item.subject.systemImage)
                 .font(.body.weight(.semibold))
                 .foregroundStyle(item.statusColor)
-                .frame(width: 40, height: 40)
-                .background(item.statusColor.opacity(0.13), in: .rect(cornerRadius: 12, style: .continuous))
+                .frame(width: 36, height: 36)
+                .background(item.statusColor.opacity(0.13), in: .rect(cornerRadius: 10, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.subject.title)
                     .font(.body.weight(.semibold))
@@ -34,6 +34,8 @@ struct DueRow: View {
                 .fontDesign(.rounded)
                 .monospacedDigit()
                 .foregroundStyle(item.status == .ok ? .secondary : item.statusColor)
+                .contentTransition(.numericText())
+                .animation(.snappy, value: item.value(in: unit))
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 12)

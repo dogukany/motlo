@@ -1431,6 +1431,16 @@
         }
       }
     },
+    "Overdue" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geciken"
+          }
+        }
+      }
+    },
     "Paid on" : {
       "localizations" : {
         "tr" : {
@@ -1821,6 +1831,16 @@
         }
       }
     },
+    "Tap to update" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Güncellemek için dokun"
+          }
+        }
+      }
+    },
     "Terms of Use" : {
       "localizations" : {
         "tr" : {
@@ -2002,6 +2022,7 @@
       }
     },
     "Updated %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "tr" : {
           "stringUnit" : {

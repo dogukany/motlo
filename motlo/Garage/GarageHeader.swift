@@ -2,8 +2,10 @@
 //  GarageHeader.swift
 //  motlo
 //
-//  The top of the Garage: the plate on the brand blue, and mileage and this
-//  year's spending read like an instrument cluster.
+//  The top of the Garage, on the brand gradient: the plate on the left,
+//  mileage and this year's spending stacked on the right. Falls back to a
+//  vertical layout at larger accessibility text sizes, where the two no
+//  longer fit side by side.
 //
 
 import MotloData
@@ -15,38 +17,47 @@ struct GarageHeader: View {
     let enterMileage: () -> Void
     let showSpending: () -> Void
 
+    private static let plateHeight: CGFloat = 42
+
     var body: some View {
-        VStack(spacing: 0) {
-            PlateView(text: vehicle.plate, bandCode: vehicle.country.plateBandCode, height: 50)
-                .padding(.top, 12)
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .top, spacing: 12) {
+                identity
+                Spacer(minLength: 12)
+                VStack(alignment: .trailing, spacing: 14) {
+                    mileage(alignment: .trailing)
+                    spending(alignment: .trailing)
+                }
+                .buttonStyle(.pressable)
+            }
+            VStack(alignment: .leading, spacing: 16) {
+                identity
+                HStack(spacing: 24) {
+                    mileage(alignment: .leading)
+                    spending(alignment: .leading)
+                }
+                .buttonStyle(.pressable)
+            }
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 8)
+        .padding(.bottom, 20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.brandGradient)
+    }
+
+    private var identity: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            PlateView(text: vehicle.plate, bandCode: vehicle.country.plateBandCode, height: Self.plateHeight)
             if !details.isEmpty {
                 Text(details)
                     .font(.subheadline)
                     .foregroundStyle(.white.opacity(0.85))
-                    .padding(.top, 12)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
             }
-            HStack(alignment: .top, spacing: 0) {
-                Button(action: enterMileage) { mileage }
-                Rectangle()
-                    .fill(.white.opacity(0.22))
-                    .frame(width: 1)
-                    .padding(.horizontal, 16)
-                Button(action: showSpending) { spending }
-            }
-            .buttonStyle(.pressable)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.top, 16)
-            .overlay(alignment: .top) {
-                Rectangle().fill(.white.opacity(0.22)).frame(height: 1)
-            }
-            .padding(.top, 24)
         }
-        .foregroundStyle(.white)
-        .padding(.horizontal, 24)
-        // Room for the sheet's rounded top, which overlaps the header.
-        .padding(.bottom, 60)
-        .frame(maxWidth: .infinity)
-        .background(.brandGradient)
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     /// Model, year and fuel; the model is left out when it is already the title.
@@ -61,70 +72,72 @@ struct GarageHeader: View {
             .joined(separator: " · ")
     }
 
-    private var mileage: some View {
+    private func mileage(alignment: HorizontalAlignment) -> some View {
         let unit = vehicle.distanceUnit
-        return Figure(title: "Mileage", systemImage: "gauge.with.dots.needle.33percent", accessory: "plus.circle.fill") {
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text(vehicle.lastOdometer.map { $0.value.formatted() } ?? "—")
-                    .font(.figures(31))
-                    .contentTransition(.numericText())
-                    .animation(.snappy, value: vehicle.lastOdometer?.value)
-                Text(unit.symbol)
-                    .font(.figures(17))
-                    .opacity(0.8)
-            }
-        } caption: {
-            if let perDay = vehicle.dailyDistance() {
-                Text("~\(unit.format(Int(perDay.rounded()))) a day")
-            } else if let odometer = vehicle.lastOdometer {
-                Text("Updated \(Text(odometer.date, format: .relative(presentation: .named)))")
-            } else {
-                Text("Tap to enter")
+        return Button(action: enterMileage) {
+            Stat(title: "Mileage", alignment: alignment) {
+                HStack(alignment: .firstTextBaseline, spacing: 3) {
+                    Text(vehicle.lastOdometer.map { $0.value.formatted() } ?? "—")
+                        .contentTransition(.numericText())
+                        .animation(.snappy, value: vehicle.lastOdometer?.value)
+                    Text(unit.symbol)
+                        .font(.footnote)
+                        .foregroundStyle(.white.opacity(0.8))
+                }
+            } caption: {
+                if let perDay = vehicle.dailyDistance() {
+                    Text("~\(unit.format(Int(perDay.rounded()))) a day")
+                } else if vehicle.lastOdometer != nil {
+                    Text("Tap to update")
+                } else {
+                    Text("Tap to enter")
+                }
             }
         }
     }
 
-    private var spending: some View {
+    private func spending(alignment: HorizontalAlignment) -> some View {
         let currency = vehicle.country.currencyCode
         let spent = vehicle.spending(since: Calendar.current.dateInterval(of: .year, for: .now)?.start ?? .now)
         let months = Calendar.current.component(.month, from: .now)
-        return Figure(title: "This year", systemImage: "creditcard", accessory: nil) {
-            Text(Money.format(minor: spent, currency: currency, wholeUnits: true))
-                .font(.figures(31))
-                .contentTransition(.numericText())
-                .animation(.snappy, value: spent)
-        } caption: {
-            Text("~\(Money.format(minor: spent / months, currency: currency, wholeUnits: true)) a month")
+        return Button(action: showSpending) {
+            Stat(title: "This year", alignment: alignment) {
+                Text(Money.format(minor: spent, currency: currency, wholeUnits: true))
+                    .contentTransition(.numericText())
+                    .animation(.snappy, value: spent)
+            } caption: {
+                Text("~\(Money.format(minor: spent / months, currency: currency, wholeUnits: true)) a month")
+            }
         }
     }
 }
 
-/// A labelled figure in the header.
-private struct Figure<Value: View, Caption: View>: View {
+/// A label, a bold figure and a small caption, in white on the gradient.
+private struct Stat<Value: View, Caption: View>: View {
     let title: LocalizedStringKey
-    let systemImage: String
-    let accessory: String?
+    var alignment: HorizontalAlignment = .trailing
     @ViewBuilder let value: Value
     @ViewBuilder let caption: Caption
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack {
-                Label(title, systemImage: systemImage)
-                Spacer(minLength: 0)
-                if let accessory { Image(systemName: accessory) }
-            }
-            .font(.footnote)
-            .opacity(0.85)
+        VStack(alignment: alignment, spacing: 2) {
+            Text(title)
+                .font(.caption2.weight(.bold))
+                .textCase(.uppercase)
+                .kerning(0.3)
+                .foregroundStyle(.white.opacity(0.8))
             value
+                .font(.title3.weight(.bold))
+                .fontDesign(.rounded)
+                .foregroundStyle(.white)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             caption
-                .font(.footnote)
-                .opacity(0.8)
+                .font(.caption2)
+                .foregroundStyle(.white.opacity(0.7))
                 .lineLimit(1)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(minHeight: 44, alignment: alignment == .trailing ? .trailing : .leading)
         .contentShape(.rect)
         .accessibilityElement(children: .combine)
     }

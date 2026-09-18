@@ -2,8 +2,8 @@
 //  NextUpCard.swift
 //  motlo
 //
-//  The next thing coming up: how far away it is, how much of its period has
-//  passed, and what to do about it.
+//  The next thing coming up: what it is, how far away it is, how much of its
+//  period has passed, and what to do about it.
 //
 
 import MotloDomain
@@ -19,30 +19,17 @@ struct NextUpCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Text("Next up")
-                    .textCase(.uppercase)
-                    .font(.caption.weight(.bold))
-                    .kerning(0.4)
-                    .foregroundStyle(item.statusColor)
-                Spacer()
-                if let date = item.effectiveDate {
-                    Text(date.dayAndMonth)
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
-            }
-            HStack(alignment: .lastTextBaseline) {
+            HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(item.subject.title)
-                        .font(.title3.weight(.semibold))
-                    Text(item.detail(in: unit))
+                        .font(.headline)
+                    Text(subtitle)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 8)
                 Text(item.value(in: unit))
-                    .font(.title.weight(.bold))
+                    .font(.title3.weight(.bold))
                     .fontDesign(.rounded)
                     .monospacedDigit()
                     .foregroundStyle(item.statusColor)
@@ -51,11 +38,10 @@ struct NextUpCard: View {
                     .contentTransition(.numericText())
                     .animation(.snappy, value: item.value(in: unit))
             }
-            .padding(.top, 6)
             if let elapsed = item.elapsed(now: .now) {
                 Capsule()
-                    .fill(Color(.tertiarySystemFill))
-                    .frame(height: 6)
+                    .fill(Color(.quaternarySystemFill))
+                    .frame(height: 3)
                     .overlay(alignment: .leading) {
                         GeometryReader { proxy in
                             Capsule().fill(item.statusColor).frame(width: proxy.size.width * elapsed)
@@ -74,7 +60,11 @@ struct NextUpCard: View {
             .padding(.top, 14)
         }
         .padding(16)
-        .card()
+        .floatingCard()
+    }
+
+    private var subtitle: String {
+        [item.detail(in: unit), item.effectiveDate?.dayAndMonth].compactMap { $0 }.joined(separator: " · ")
     }
 }
 

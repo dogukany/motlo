@@ -14,13 +14,14 @@ extension Color {
 }
 
 extension ShapeStyle where Self == LinearGradient {
-    /// Starts as the navigation bar's blue, so the two meet without a seam.
+    /// Starts as the navigation bar's blue, so the two meet without a seam, then deepens
+    /// into a richer navy.
     static var brandGradient: LinearGradient {
         LinearGradient(stops: [
             .init(color: .brand, location: 0),
-            .init(color: .brand, location: 0.3),
-            .init(color: Color(red: 0.04, green: 0.50, blue: 0.94), location: 0.7),
-            .init(color: Color(red: 0, green: 0.41, blue: 0.85), location: 1),
+            .init(color: .brand, location: 0.35),
+            .init(color: Color(red: 0.03, green: 0.42, blue: 0.92), location: 0.7),
+            .init(color: Color(red: 0.01, green: 0.22, blue: 0.62), location: 1),
         ], startPoint: .top, endPoint: .bottom)
     }
 }
@@ -46,9 +47,19 @@ extension View {
     func card() -> some View {
         background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 22, style: .continuous))
     }
+
+    /// A white card that lifts softly off a plain background with a hairline border and a shadow.
+    func floatingCard(cornerRadius: CGFloat = 16) -> some View {
+        background(Color(.systemBackground), in: .rect(cornerRadius: cornerRadius, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .strokeBorder(Color(.separator).opacity(0.25), lineWidth: 1)
+            }
+            .shadow(color: .black.opacity(0.06), radius: 8, y: 3)
+    }
 }
 
-/// A small capsule button: tinted for the main action, grey beside it.
+/// A small capsule button: filled for the main action, grey beside it.
 struct PillButton: View {
     let title: String
     let systemImage: String
@@ -60,9 +71,9 @@ struct PillButton: View {
             Label(title, systemImage: systemImage)
                 .font(.subheadline.weight(.semibold))
                 .padding(.horizontal, 14)
-                .padding(.vertical, 8)
-                .foregroundStyle(prominent ? Color.accentColor : .primary)
-                .background(prominent ? Color.accentColor.opacity(0.12) : Color(.tertiarySystemFill), in: .capsule)
+                .padding(.vertical, 9)
+                .foregroundStyle(prominent ? .white : .primary)
+                .background(prominent ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(Color(.tertiarySystemFill)), in: .capsule)
         }
         .buttonStyle(.pressable)
     }
