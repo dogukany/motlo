@@ -2,114 +2,136 @@
 //  Models.swift
 //  MotloData
 //
-//  SwiftData modelleri. CloudKit senkronizasyonu sonradan açılabilsin diye
-//  kurallara baştan uyuyor: her alanın varsayılanı var ya da opsiyonel,
-//  ilişkiler opsiyonel ve ters yönlü, benzersizlik kısıtı yok. Enum'lar ham
-//  string olarak saklanır; tipli erişim aşağıdaki extension'larda.
+//  Schema V1. It may change freely until the first App Store release; after
+//  that it is frozen and changes go into MotloSchemaV2 with a migration stage.
+//
+//  Written to CloudKit's rules so sync can be turned on later: every property
+//  has a default or is optional, relationships are optional with inverses, no
+//  unique constraints. Enums are stored as raw strings with typed accessors below.
 //
 
 import Foundation
 import MotloDomain
 import SwiftData
 
-@Model
-public final class Vehicle {
-    public var id: UUID = UUID()
-    public var plate: String = ""
-    public var nickname: String?
-    public var make: String = ""
-    public var model: String?
-    public var modelYear: Int?
-    public var fuelRaw: String?
-    public var firstRegistration: Date?
-    public var countryCode: String = "TR"
-    public var distanceUnitRaw: String = DistanceUnit.kilometers.rawValue
-    public var currencyCode: String = "TRY"
-    public var createdAt: Date = Date.now
+public typealias Vehicle = MotloSchemaV1.Vehicle
+public typealias VehicleRecord = MotloSchemaV1.VehicleRecord
+public typealias OdometerReading = MotloSchemaV1.OdometerReading
+public typealias VehicleDocument = MotloSchemaV1.VehicleDocument
 
-    @Relationship(deleteRule: .cascade, inverse: \VehicleRecord.vehicle)
-    public var records: [VehicleRecord]? = []
-    @Relationship(deleteRule: .cascade, inverse: \OdometerReading.vehicle)
-    public var odometerReadings: [OdometerReading]? = []
-    @Relationship(deleteRule: .cascade, inverse: \VehicleDocument.vehicle)
-    public var documents: [VehicleDocument]? = []
+public enum MotloSchemaV1: VersionedSchema {
+    public static let versionIdentifier = Schema.Version(1, 0, 0)
+    public static var models: [any PersistentModel.Type] {
+        [Vehicle.self, VehicleRecord.self, OdometerReading.self, VehicleDocument.self]
+    }
 
-    public init(plate: String, make: String, countryCode: String) {
-        let rules = Countries.rules(for: countryCode)
-        self.plate = plate
-        self.make = make
-        self.countryCode = rules.countryCode
-        self.distanceUnitRaw = rules.distanceUnit.rawValue
-        self.currencyCode = rules.currencyCode
+    @Model
+    public final class Vehicle {
+        /// Stable across devices; notifications and widgets refer to vehicles by it.
+        public var id: UUID = UUID()
+        public var plate: String = ""
+        public var nickname: String?
+        public var make: String = ""
+        public var model: String?
+        public var modelYear: Int?
+        public var fuelRaw: String?
+        public var firstRegistration: Date?
+        public var countryCode: String = "TR"
+        /// Fixed when the vehicle is added so stored mileages keep their meaning.
+        public var distanceUnitRaw: String = DistanceUnit.kilometers.rawValue
+        /// Obligation periods before this date count as settled.
+        public var trackingStart: Date = Date.now
+
+        @Relationship(deleteRule: .cascade, inverse: \VehicleRecord.vehicle)
+        public var records: [VehicleRecord]? = []
+        @Relationship(deleteRule: .cascade, inverse: \OdometerReading.vehicle)
+        public var odometerReadings: [OdometerReading]? = []
+        @Relationship(deleteRule: .cascade, inverse: \VehicleDocument.vehicle)
+        public var documents: [VehicleDocument]? = []
+
+        public init(plate: String, make: String, countryCode: String, trackingStart: Date = .now) {
+            let rules = CountryRules(countryCode: countryCode)
+            self.plate = plate
+            self.make = make
+            self.countryCode = rules.countryCode
+            self.distanceUnitRaw = rules.distanceUnit.rawValue
+            self.trackingStart = trackingStart
+        }
+    }
+
+    @Model
+    public final class VehicleRecord {
+        public var kindRaw: String = RecordKind.other.rawValue
+        public var coverageRaw: String?
+        public var expenseCategoryRaw: String?
+        public var maintenanceItemsRaw: [String] = []
+        /// The day of the service or payment, or the start of the policy.
+        public var date: Date = Date.now
+        /// When this is next due: policy expiry, inspection validity, next service, next tax installment.
+        public var nextDueDate: Date?
+        public var mileage: Int?
+        public var nextDueMileage: Int?
+        /// In the currency's minor unit (kuruş, cent).
+        public var amountMinor: Int?
+        public var currencyCode: String?
+        /// Garage, fuel station or insurer.
+        public var providerName: String?
+        public var notes: String?
+
+        public var vehicle: Vehicle?
+        @Relationship(deleteRule: .cascade, inverse: \VehicleDocument.record)
+        public var documents: [VehicleDocument]? = []
+
+        /// Records are created through the factories below, one per kind.
+        init(kind: RecordKind, date: Date, vehicle: Vehicle) {
+            self.kindRaw = kind.rawValue
+            self.date = date
+            self.currencyCode = vehicle.rules.currencyCode
+            self.vehicle = vehicle
+        }
+    }
+
+    @Model
+    public final class OdometerReading {
+        public var date: Date = Date.now
+        public var value: Int = 0
+        public var vehicle: Vehicle?
+
+        public init(value: Int, date: Date = .now) {
+            self.value = value
+            self.date = date
+        }
+    }
+
+    /// Always belongs to a vehicle; the initializers keep it that way.
+    @Model
+    public final class VehicleDocument {
+        public var kindRaw: String = DocumentKind.other.rawValue
+        public var createdAt: Date = Date.now
+        /// A PDF.
+        @Attribute(.externalStorage) public var data: Data?
+
+        public var vehicle: Vehicle?
+        public var record: VehicleRecord?
+
+        /// A document of the vehicle itself, such as its registration certificate.
+        public init(kind: DocumentKind, data: Data, vehicle: Vehicle) {
+            self.kindRaw = kind.rawValue
+            self.data = data
+            self.vehicle = vehicle
+        }
+
+        /// A document added to a record, such as an invoice. It also belongs to the record's vehicle.
+        public init(kind: DocumentKind, data: Data, record: VehicleRecord) {
+            self.kindRaw = kind.rawValue
+            self.data = data
+            self.record = record
+            self.vehicle = record.vehicle
+        }
     }
 }
 
-@Model
-public final class VehicleRecord {
-    public var id: UUID = UUID()
-    public var kindRaw: String = RecordKind.other.rawValue
-    public var coverageRaw: String?
-    public var expenseCategoryRaw: String?
-    /// Bakım kalemleri (MaintenanceItem ham değerleri).
-    public var itemsRaw: [String] = []
-    public var title: String?
-    /// İşlemin yapıldığı ya da poliçenin başladığı gün.
-    public var date: Date = Date.now
-    public var expiryDate: Date?
-    public var nextDueDate: Date?
-    public var mileage: Int?
-    public var nextDueMileage: Int?
-    /// Tutar, para biriminin en küçük biriminde (kuruş, cent).
-    public var amountMinor: Int?
-    public var currencyCode: String?
-    public var providerName: String?
-    public var notes: String?
-    public var createdAt: Date = Date.now
-
-    public var vehicle: Vehicle?
-    /// Kayda eklenen fatura ve poliçeler kayıtla birlikte silinir.
-    @Relationship(deleteRule: .cascade, inverse: \VehicleDocument.record)
-    public var documents: [VehicleDocument]? = []
-
-    public init(kind: RecordKind, date: Date = .now) {
-        self.kindRaw = kind.rawValue
-        self.date = date
-    }
-}
-
-@Model
-public final class OdometerReading {
-    public var id: UUID = UUID()
-    public var date: Date = Date.now
-    public var value: Int = 0
-    public var vehicle: Vehicle?
-
-    public init(value: Int, date: Date = .now) {
-        self.value = value
-        self.date = date
-    }
-}
-
-/// Belgeler sekmesi araçtan listeler; bir kayda eklenen dosyada `vehicle` de dolu olur.
-@Model
-public final class VehicleDocument {
-    public var id: UUID = UUID()
-    public var kindRaw: String = DocumentKind.other.rawValue
-    public var fileName: String?
-    public var createdAt: Date = Date.now
-    @Attribute(.externalStorage) public var data: Data?
-
-    public var vehicle: Vehicle?
-    public var record: VehicleRecord?
-
-    public init(kind: DocumentKind, data: Data?, fileName: String? = nil) {
-        self.kindRaw = kind.rawValue
-        self.data = data
-        self.fileName = fileName
-    }
-}
-
-// MARK: - Tipli erişim
+// MARK: - Typed access
 
 extension Vehicle {
     public var fuel: FuelType? {
@@ -118,23 +140,21 @@ extension Vehicle {
     }
 
     public var distanceUnit: DistanceUnit { DistanceUnit(rawValue: distanceUnitRaw) ?? .kilometers }
-    public var rules: any CountryRules { Countries.rules(for: countryCode) }
+    public var rules: CountryRules { CountryRules(countryCode: countryCode) }
 
-    /// Takma ad yoksa "Marka Model".
     public var displayName: String {
         nickname ?? [make, model].compactMap { $0 }.joined(separator: " ")
     }
 
     public func dueItems(now: Date = .now, calendar: Calendar = .current) -> [DueItem] {
         DueCalculator(rules: rules, calendar: calendar).dueItems(
-            vehicle: VehicleSnapshot(id: id, countryCode: countryCode, firstRegistration: firstRegistration, trackingStart: createdAt),
+            vehicle: VehicleSnapshot(id: id, firstRegistration: firstRegistration, trackingStart: trackingStart),
             records: (records ?? []).map(\.snapshot),
             readings: odometerHistory,
             now: now)
     }
 
-    /// Km girişleri ve km'si yazılı kayıtlar. Servis kaydındaki km ayrıca girilmez,
-    /// tahmine kendiliğinden katılır.
+    /// Odometer readings plus the mileage on records, so a service's mileage is never entered twice.
     var odometerHistory: [OdometerSnapshot] {
         (odometerReadings ?? []).map(\.snapshot)
             + (records ?? []).compactMap { record in record.mileage.map { OdometerSnapshot(date: record.date, value: $0) } }
@@ -157,14 +177,59 @@ extension VehicleRecord {
         set { expenseCategoryRaw = newValue?.rawValue }
     }
 
-    public var items: [MaintenanceItem] {
-        get { itemsRaw.compactMap(MaintenanceItem.init) }
-        set { itemsRaw = newValue.map(\.rawValue) }
+    public var maintenanceItems: [MaintenanceItem] {
+        get { maintenanceItemsRaw.compactMap(MaintenanceItem.init) }
+        set { maintenanceItemsRaw = newValue.map(\.rawValue) }
     }
 
     var snapshot: RecordSnapshot {
-        RecordSnapshot(kind: kind, coverage: coverage, date: date, expiryDate: expiryDate, nextDueDate: nextDueDate,
-                       mileage: mileage, nextDueMileage: nextDueMileage, items: items)
+        RecordSnapshot(kind: kind, coverage: coverage, date: date, nextDueDate: nextDueDate,
+                       mileage: mileage, nextDueMileage: nextDueMileage, maintenanceItems: maintenanceItems)
+    }
+}
+
+// MARK: - Creating records
+
+/// Each kind asks for what it needs, so a record is never missing its vehicle, its
+/// currency or its kind's essentials. Shared details (mileage, amount, provider,
+/// notes) are set afterwards.
+extension VehicleRecord {
+    public static func inspection(on date: Date, validUntil: Date, vehicle: Vehicle) -> VehicleRecord {
+        let record = VehicleRecord(kind: .inspection, date: date, vehicle: vehicle)
+        record.nextDueDate = validUntil
+        return record
+    }
+
+    public static func insurance(_ coverage: InsuranceCoverage, from start: Date, until end: Date, vehicle: Vehicle) -> VehicleRecord {
+        let record = VehicleRecord(kind: .insurance, date: start, vehicle: vehicle)
+        record.coverage = coverage
+        record.nextDueDate = end
+        return record
+    }
+
+    /// `nextDueDate` is the next installment, proposed by the form from the country's tax calendar.
+    public static func tax(paidOn date: Date, nextDueDate: Date?, vehicle: Vehicle) -> VehicleRecord {
+        let record = VehicleRecord(kind: .tax, date: date, vehicle: vehicle)
+        record.nextDueDate = nextDueDate
+        return record
+    }
+
+    public static func maintenance(_ items: [MaintenanceItem], on date: Date, mileage: Int?, vehicle: Vehicle) -> VehicleRecord {
+        let record = VehicleRecord(kind: .maintenance, date: date, vehicle: vehicle)
+        record.maintenanceItems = items
+        record.mileage = mileage
+        return record
+    }
+
+    public static func repair(on date: Date, vehicle: Vehicle) -> VehicleRecord {
+        VehicleRecord(kind: .repair, date: date, vehicle: vehicle)
+    }
+
+    public static func expense(_ category: ExpenseCategory, amountMinor: Int, on date: Date, vehicle: Vehicle) -> VehicleRecord {
+        let record = VehicleRecord(kind: .expense, date: date, vehicle: vehicle)
+        record.expenseCategory = category
+        record.amountMinor = amountMinor
+        return record
     }
 }
 

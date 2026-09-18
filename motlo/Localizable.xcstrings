@@ -40,6 +40,16 @@
           }
         }
       }
+    },
+    "Plate %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plaka %@"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

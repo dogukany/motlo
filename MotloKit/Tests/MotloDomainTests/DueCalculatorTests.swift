@@ -2,7 +2,7 @@ import Foundation
 import MotloDomain
 import Testing
 
-/// Sabit saat dilimi ve takvimle, tarih dizelerinden hesap.
+/// Dates from strings, in a fixed time zone.
 struct Fixture {
     static let calendar: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
@@ -21,9 +21,9 @@ struct Fixture {
     }
 }
 
-@Suite("Km tahmini")
+@Suite("Distance estimate")
 struct DistanceEstimateTests {
-    let calculator = DueCalculator(rules: TurkeyRules(), calendar: Fixture.calendar)
+    let calculator = DueCalculator(rules: CountryRules(countryCode: "TR"), calendar: Fixture.calendar)
     let now = Fixture.date("2026-09-18")
     let readings = [
         OdometerSnapshot(date: Fixture.date("2026-06-18"), value: 42_000),
@@ -50,12 +50,11 @@ struct DistanceEstimateTests {
     }
 }
 
-@Suite("Türkiye yükümlülükleri")
+@Suite("Turkish obligations")
 struct TurkeyObligationTests {
-    let calculator = DueCalculator(rules: TurkeyRules(), calendar: Fixture.calendar)
+    let calculator = DueCalculator(rules: CountryRules(countryCode: "TR"), calendar: Fixture.calendar)
     let now = Fixture.date("2026-09-18")
-    let egea = VehicleSnapshot(id: UUID(), countryCode: "TR", firstRegistration: Fixture.date("2022-05-12"),
-                               trackingStart: Fixture.date("2026-09-01"))
+    let egea = VehicleSnapshot(id: UUID(), firstRegistration: Fixture.date("2022-05-12"), trackingStart: Fixture.date("2026-09-01"))
 
     func item(_ subject: DueSubject, _ items: [DueItem]) throws -> DueItem {
         try #require(items.first { $0.subject == subject })
@@ -64,9 +63,9 @@ struct TurkeyObligationTests {
     @Test func insuranceFollowsPolicyExpiry() throws {
         let records = [
             RecordSnapshot(kind: .insurance, coverage: .liability,
-                           date: Fixture.date("2025-10-07"), expiryDate: Fixture.date("2026-10-07")),
+                           date: Fixture.date("2025-10-07"), nextDueDate: Fixture.date("2026-10-07")),
             RecordSnapshot(kind: .insurance, coverage: .comprehensive,
-                           date: Fixture.date("2026-02-14"), expiryDate: Fixture.date("2027-02-14")),
+                           date: Fixture.date("2026-02-14"), nextDueDate: Fixture.date("2027-02-14")),
         ]
         let items = calculator.dueItems(vehicle: egea, records: records, readings: [], now: now)
         let liability = try item(.obligation(.insurance, .liability), items)
@@ -76,14 +75,14 @@ struct TurkeyObligationTests {
     }
 
     @Test func inspectionSuggestedFromFirstRegistration() throws {
-        // 2022 tescil → 2025 ilk muayene (takipten önce) → 2027.
+        // Registered 2022 → first inspection 2025 (before tracking) → 2027.
         let inspection = try item(.obligation(.inspection, nil), calculator.dueItems(vehicle: egea, records: [], readings: [], now: now))
         #expect(Fixture.day(inspection.dueDate) == "2027-05-12")
         #expect(inspection.isSuggestion)
     }
 
     @Test func inspectionOverdueFromRecord() throws {
-        let records = [RecordSnapshot(kind: .inspection, date: Fixture.date("2024-09-11"), expiryDate: Fixture.date("2026-09-11"))]
+        let records = [RecordSnapshot(kind: .inspection, date: Fixture.date("2024-09-11"), nextDueDate: Fixture.date("2026-09-11"))]
         let items = calculator.dueItems(vehicle: egea, records: records, readings: [], now: now)
         let inspection = try item(.obligation(.inspection, nil), items)
         #expect(inspection.status == .overdue)
@@ -95,31 +94,42 @@ struct TurkeyObligationTests {
         let tax = try item(.obligation(.tax, nil), calculator.dueItems(vehicle: egea, records: [], readings: [], now: now))
         #expect(Fixture.day(tax.dueDate) == "2027-01-31")
         #expect(tax.status == .ok)
+        #expect(tax.isSuggestion)
     }
 
     @Test func unpaidInstallmentAfterTrackingIsOverdue() throws {
-        let civic = VehicleSnapshot(id: UUID(), countryCode: "TR", firstRegistration: Fixture.date("2016-03-01"),
-                                    trackingStart: Fixture.date("2026-01-10"))
-        let paidJanuary = [RecordSnapshot(kind: .tax, date: Fixture.date("2026-01-20"))]
+        let civic = VehicleSnapshot(id: UUID(), firstRegistration: Fixture.date("2016-03-01"), trackingStart: Fixture.date("2026-01-10"))
+        let paidJanuary = [RecordSnapshot(kind: .tax, date: Fixture.date("2026-01-20"), nextDueDate: Fixture.date("2026-07-31"))]
         let tax = try item(.obligation(.tax, nil), calculator.dueItems(vehicle: civic, records: paidJanuary, readings: [], now: now))
         #expect(Fixture.day(tax.dueDate) == "2026-07-31")
         #expect(tax.status == .overdue)
         #expect(!tax.isSuggestion)
     }
+
+    @Test func latePaymentCountsForItsOwnInstallment() throws {
+        // July's installment paid in August covers July, so January is next.
+        let records = [
+            RecordSnapshot(kind: .tax, date: Fixture.date("2026-08-15"), nextDueDate: Fixture.date("2027-01-31")),
+            RecordSnapshot(kind: .tax, date: Fixture.date("2026-01-20"), nextDueDate: Fixture.date("2026-07-31")),
+        ]
+        let tax = try item(.obligation(.tax, nil), calculator.dueItems(vehicle: egea, records: records, readings: [], now: now))
+        #expect(Fixture.day(tax.dueDate) == "2027-01-31")
+    }
 }
 
-@Suite("Bakım: hangisi önce gelirse")
+@Suite("Maintenance: whichever comes first")
 struct MaintenanceTests {
-    let calculator = DueCalculator(rules: TurkeyRules(), calendar: Fixture.calendar)
+    let calculator = DueCalculator(rules: CountryRules(countryCode: "TR"), calendar: Fixture.calendar)
     let now = Fixture.date("2026-09-18")
-    let vehicle = VehicleSnapshot(id: UUID(), countryCode: "TR", firstRegistration: nil, trackingStart: Fixture.date("2026-09-01"))
+    let vehicle = VehicleSnapshot(id: UUID(), firstRegistration: nil, trackingStart: Fixture.date("2026-09-01"))
     let readings = [
         OdometerSnapshot(date: Fixture.date("2026-06-18"), value: 42_000),
         OdometerSnapshot(date: Fixture.date("2026-09-16"), value: 48_250),
     ]
 
     @Test func distanceComesBeforeDate() throws {
-        let oilChange = RecordSnapshot(kind: .maintenance, date: Fixture.date("2025-12-20"), mileage: 35_250, items: [.engineOil])
+        let oilChange = RecordSnapshot(kind: .maintenance, date: Fixture.date("2025-12-20"), mileage: 35_250,
+                                       maintenanceItems: [.engineOil])
         let items = calculator.dueItems(vehicle: vehicle, records: [oilChange], readings: readings, now: now)
         let oil = try #require(items.first { $0.subject == .maintenance(.engineOil) })
         #expect(oil.dueDistance == 50_250)
@@ -130,7 +140,7 @@ struct MaintenanceTests {
     }
 
     @Test func dateOnlyItemWithoutReadings() throws {
-        let fluid = RecordSnapshot(kind: .maintenance, date: Fixture.date("2025-01-10"), items: [.brakeFluid])
+        let fluid = RecordSnapshot(kind: .maintenance, date: Fixture.date("2025-01-10"), maintenanceItems: [.brakeFluid])
         let items = calculator.dueItems(vehicle: vehicle, records: [fluid], readings: [], now: now)
         let brakeFluid = try #require(items.first { $0.subject == .maintenance(.brakeFluid) })
         #expect(Fixture.day(brakeFluid.dueDate) == "2027-01-10")

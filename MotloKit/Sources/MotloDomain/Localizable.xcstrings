@@ -120,23 +120,6 @@
       },
       "extractionState": "manual"
     },
-    "rules.registration": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tescil"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Registration"
-          }
-        }
-      },
-      "extractionState": "manual"
-    },
     "rules.repair": {
       "localizations": {
         "tr": {

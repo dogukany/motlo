@@ -1,8 +1,7 @@
 // swift-tools-version: 6.2
 //
-// motlo'nun uygulamadan bağımsız katmanları. Uygulama hedefi yalnızca giriş
-// noktası ve ekranları taşır; iş kuralları ve veri burada, `swift test` ile
-// Mac'te test edilir.
+// motlo's app-independent layers. The app target holds only the entry point and
+// screens; business rules and data live here and are tested on the Mac with `swift test`.
 
 import PackageDescription
 
@@ -15,9 +14,9 @@ let package = Package(
         .library(name: "MotloData", targets: ["MotloData"]),
     ],
     targets: [
-        // Saf Swift: kavramlar, ülke kuralları, vade hesabı. UI ve kalıcılık bilmez.
+        // Pure Swift: concepts, country rules, due dates. No UI, no persistence.
         .target(name: "MotloDomain", resources: [.process("Localizable.xcstrings")]),
-        // SwiftData modelleri ve depo kurulumu.
+        // SwiftData models and the store.
         .target(
             name: "MotloData",
             dependencies: ["MotloDomain"],

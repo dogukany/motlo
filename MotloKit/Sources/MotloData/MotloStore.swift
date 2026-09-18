@@ -2,19 +2,15 @@
 //  MotloStore.swift
 //  MotloData
 //
-//  Uygulamanın tek veri deposu. iCloud senkronizasyonu kapalı; açıldığında
-//  yalnızca `cloudKitDatabase` değişir, modeller zaten uyumlu.
+//  The app's single data store. iCloud sync is off; turning it on only changes
+//  `cloudKitDatabase`, the models already follow CloudKit's rules.
 //
 
 import SwiftData
 
 public enum MotloStore {
-    public static let models: [any PersistentModel.Type] = [
-        Vehicle.self, VehicleRecord.self, OdometerReading.self, VehicleDocument.self,
-    ]
-
     public static func container(inMemory: Bool = false) throws -> ModelContainer {
-        let schema = Schema(models)
+        let schema = Schema(versionedSchema: MotloSchemaV1.self)
         let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: inMemory, cloudKitDatabase: .none)
         return try ModelContainer(for: schema, configurations: [configuration])
     }

@@ -2,8 +2,8 @@
 //  MotloApp.swift
 //  motlo
 //
-//  Giriş noktası: veri deposunu kurar ve kök görünümü açar. İş kuralları ve
-//  modeller MotloKit paketinde.
+//  Entry point: opens the data store and shows the root view. Business rules
+//  and models live in the MotloKit package.
 //
 
 import MotloData
@@ -18,7 +18,7 @@ struct MotloApp: App {
         do {
             container = try MotloStore.container()
         } catch {
-            // Depo açılamıyorsa uygulama anlamlı bir şey gösteremez.
+            // Without the store there is nothing meaningful to show.
             fatalError("motlo: data store could not be opened: \(error)")
         }
     }

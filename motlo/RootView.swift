@@ -2,7 +2,7 @@
 //  RootView.swift
 //  motlo
 //
-//  Sekme iskeleti. Ekranlar arayüz yönü seçildikten sonra buraya bağlanacak.
+//  Tab skeleton; screens plug in here.
 //
 
 import SwiftUI

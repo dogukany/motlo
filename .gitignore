@@ -5,7 +5,7 @@
 Icon?
 ._*
 
-# Xcode — kullanıcıya özel durum
+# Xcode — per-user state
 xcuserdata/
 *.xcuserstate
 *.xcscmblueprint
@@ -18,7 +18,7 @@ xcuserdata/
 timeline.xctimeline
 playground.xcworkspace
 
-# Xcode — derleme çıktıları
+# Xcode — build products
 build/
 DerivedData/
 *.xcresult
@@ -27,9 +27,9 @@ DerivedData/
 .build/
 .swiftpm/
 Packages/
-# Package.resolved uygulama için commit'lenir (bağımlılık sürümleri sabit kalsın)
+# Package.resolved is committed so dependency versions stay pinned
 
-# CocoaPods / Carthage (kullanılırsa)
+# CocoaPods / Carthage (if ever used)
 Pods/
 Carthage/Build/
 Carthage/Checkouts/
@@ -40,7 +40,7 @@ fastlane/Preview.html
 fastlane/screenshots/**/*.png
 fastlane/test_output
 
-# Gizli bilgiler & yerel yapılandırma
+# Secrets and local configuration
 *.xcconfig.local
 Secrets.xcconfig
 .env
@@ -50,13 +50,13 @@ Secrets.xcconfig
 *.cer
 AuthKey_*.p8
 
-# StoreKit test / yerel oturum dosyaları
+# StoreKit testing / local session files
 *.storekit.local
 
-# Claude Code yerel ayarları
+# Claude Code local settings
 .claude/settings.local.json
 
-# Editörler
+# Editors
 .vscode/
 .idea/
 *.swp

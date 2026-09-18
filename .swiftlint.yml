@@ -1,4 +1,4 @@
-# motlo — SwiftLint. `swiftlint` komutuyla repo kökünden çalışır.
+# motlo — SwiftLint. Run `swiftlint` from the repository root.
 included:
   - motlo
   - MotloKit/Sources
@@ -20,7 +20,7 @@ analyzer_rules:
   - unused_import
 
 disabled_rules:
-  - todo                 # TODO'lar serbest; kalıcı olanlar issue'ya taşınır
+  - todo                 # TODOs are fine; long-lived ones become issues
 
 line_length:
   warning: 140

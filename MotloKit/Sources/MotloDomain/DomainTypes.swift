@@ -2,37 +2,26 @@
 //  DomainTypes.swift
 //  MotloDomain
 //
-//  Ülkeden bağımsız çekirdek kavramlar. Veritabanında "MTV", "Kasko" gibi
-//  yerel isimler yok; kullanıcıya gösterilen ad ülke kurallarından gelir
-//  (bkz. CountryRules).
+//  Country-neutral concepts. Local names such as "MTV" or "Kasko" never reach
+//  the database; the name shown to the user comes from CountryRules.
 //
 
 import Foundation
 
-/// Bir kaydın ne olduğu. Yükümlülükler (muayene, sigorta, vergi, tescil) ile
-/// bakım ve masraf aynı kayıt yapısını kullanır.
+/// What a record is. Obligations, maintenance and expenses share one record type.
 public enum RecordKind: String, Codable, CaseIterable, Sendable {
-    case inspection      // periyodik muayene: TÜVTÜRK, MOT, HU…
-    case insurance       // kapsamı InsuranceCoverage ile
-    case tax             // araç vergisi: MTV, Vehicle Tax, Kfz-Steuer…
-    case registration    // tescil yenileme (ör. ABD eyaletleri)
-    case maintenance     // periyodik bakım kalemleri
+    case inspection      // periodic roadworthiness test: TÜVTÜRK, MOT, HU…
+    case insurance       // see InsuranceCoverage
+    case tax             // annual vehicle tax: MTV, VED, Kfz-Steuer…
+    case maintenance     // catalogue items, see MaintenanceItem
     case repair
-    case expense         // yakıt, otopark, köprü…
+    case expense         // see ExpenseCategory
     case other
-
-    /// Son tarihi olan, kaçırılınca yaptırımı olan kayıtlar.
-    public var isObligation: Bool {
-        switch self {
-        case .inspection, .insurance, .tax, .registration: true
-        default: false
-        }
-    }
 }
 
 public enum InsuranceCoverage: String, Codable, CaseIterable, Sendable {
-    case liability       // zorunlu üçüncü şahıs sorumluluk (TR: trafik sigortası)
-    case comprehensive   // isteğe bağlı kapsamlı (TR: kasko)
+    case liability       // mandatory third party (TR: trafik sigortası)
+    case comprehensive   // optional (TR: kasko)
     case other
 }
 
@@ -49,29 +38,62 @@ public enum DistanceUnit: String, Codable, CaseIterable, Sendable {
 }
 
 public enum DocumentKind: String, Codable, CaseIterable, Sendable {
-    case registration, insurancePolicy, inspectionReport, invoice, salesContract, warranty, driverLicence, other
+    case registration, insurancePolicy, inspectionReport, invoice, salesContract, warranty, other
 }
 
-/// Bakım kataloğu. Aralıklar ülke kurallarından gelir ve "varsayılan"dır;
-/// üretici kılavuzu esastır.
+/// Maintenance catalogue. Intervals are defaults; the owner's manual always wins.
 public enum MaintenanceItem: String, Codable, CaseIterable, Sendable {
     case engineOil, oilFilter, airFilter, cabinFilter, fuelFilter, sparkPlugs, timingBelt
     case brakePads, brakeFluid, coolant, transmissionFluid, battery, tyres, tyreRotation, alignment, airConditioning
 }
 
-// MARK: - Hesaplama girdileri (kalıcılıktan bağımsız anlık görüntüler)
+public struct MaintenanceInterval: Sendable, Equatable {
+    /// In the vehicle's distance unit.
+    public var distance: Int?
+    public var months: Int?
+
+    public init(distance: Int?, months: Int?) {
+        self.distance = distance
+        self.months = months
+    }
+}
+
+extension MaintenanceItem {
+    /// Common interval; rounded to 500 miles where miles are used.
+    public func defaultInterval(in unit: DistanceUnit) -> MaintenanceInterval {
+        let km = kilometreInterval
+        guard unit == .miles else { return km }
+        return MaintenanceInterval(distance: km.distance.map { Int((Double($0) / 1.609344 / 500).rounded()) * 500 },
+                                   months: km.months)
+    }
+
+    private var kilometreInterval: MaintenanceInterval {
+        switch self {
+        case .engineOil, .oilFilter, .cabinFilter: MaintenanceInterval(distance: 15_000, months: 12)
+        case .airFilter, .fuelFilter: MaintenanceInterval(distance: 30_000, months: 24)
+        case .sparkPlugs: MaintenanceInterval(distance: 60_000, months: 48)
+        case .timingBelt: MaintenanceInterval(distance: 90_000, months: 60)
+        case .brakePads: MaintenanceInterval(distance: 40_000, months: nil)
+        case .brakeFluid, .airConditioning: MaintenanceInterval(distance: nil, months: 24)
+        case .coolant, .transmissionFluid: MaintenanceInterval(distance: 60_000, months: 48)
+        case .battery: MaintenanceInterval(distance: nil, months: 48)
+        case .tyres: MaintenanceInterval(distance: 40_000, months: 60)
+        case .tyreRotation: MaintenanceInterval(distance: 10_000, months: 12)
+        case .alignment: MaintenanceInterval(distance: 20_000, months: 12)
+        }
+    }
+}
+
+// MARK: - Calculation inputs, independent of persistence
 
 public struct VehicleSnapshot: Sendable {
     public var id: UUID
-    public var countryCode: String
     public var firstRegistration: Date?
-    /// Bu tarihten önceki yükümlülük dönemleri "halledilmiş" sayılır; kullanıcı
-    /// aracı eklemeden önceki vergileri kaydetmediği için gecikmiş görünmesin.
+    /// Obligation periods before this date count as settled.
     public var trackingStart: Date
 
-    public init(id: UUID, countryCode: String, firstRegistration: Date?, trackingStart: Date) {
+    public init(id: UUID, firstRegistration: Date?, trackingStart: Date) {
         self.id = id
-        self.countryCode = countryCode
         self.firstRegistration = firstRegistration
         self.trackingStart = trackingStart
     }
@@ -81,22 +103,20 @@ public struct RecordSnapshot: Sendable {
     public var kind: RecordKind
     public var coverage: InsuranceCoverage?
     public var date: Date
-    public var expiryDate: Date?
     public var nextDueDate: Date?
     public var mileage: Int?
     public var nextDueMileage: Int?
-    public var items: [MaintenanceItem]
+    public var maintenanceItems: [MaintenanceItem]
 
-    public init(kind: RecordKind, coverage: InsuranceCoverage? = nil, date: Date, expiryDate: Date? = nil,
-                nextDueDate: Date? = nil, mileage: Int? = nil, nextDueMileage: Int? = nil, items: [MaintenanceItem] = []) {
+    public init(kind: RecordKind, coverage: InsuranceCoverage? = nil, date: Date, nextDueDate: Date? = nil,
+                mileage: Int? = nil, nextDueMileage: Int? = nil, maintenanceItems: [MaintenanceItem] = []) {
         self.kind = kind
         self.coverage = coverage
         self.date = date
-        self.expiryDate = expiryDate
         self.nextDueDate = nextDueDate
         self.mileage = mileage
         self.nextDueMileage = nextDueMileage
-        self.items = items
+        self.maintenanceItems = maintenanceItems
     }
 }
 

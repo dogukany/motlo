@@ -2,9 +2,9 @@
 //  DueCalculator.swift
 //  MotloDomain
 //
-//  Bir aracın sıradaki yükümlülük ve bakımlarını kayıtlardan hesaplar.
-//  Saf fonksiyon: aynı girdi, aynı sonuç. Ekranlar, widget'lar ve bildirim
-//  planlama buradan beslenir.
+//  Derives a vehicle's upcoming obligations and maintenance from its records.
+//  Pure: same input, same output. Screens, widgets and notification scheduling
+//  all read from here.
 //
 
 import Foundation
@@ -28,41 +28,38 @@ public struct DueItem: Identifiable, Hashable, Sendable {
     public var id: String { "\(vehicleID)-\(subject)" }
     public let vehicleID: UUID
     public let subject: DueSubject
-    /// Tarihe bağlı son gün.
     public let dueDate: Date?
-    /// Mesafeye bağlı sınır.
     public let dueDistance: Int?
-    /// `dueDistance`'a tahminen ulaşılacak gün (km ortalaması yeterliyse).
+    /// When `dueDistance` is expected to be reached, if there is a daily average.
     public let estimatedDistanceDate: Date?
-    /// "Hangisi önce gelirse": tetikleyen koşul.
+    /// Whichever limit comes first.
     public let trigger: DueTrigger
     public let status: DueStatus
-    /// Negatifse geçmiş.
+    /// Negative when past due.
     public let daysLeft: Int?
     public let distanceLeft: Int?
-    /// Kural önerisi; kullanıcı henüz bir kayıtla doğrulamadı.
+    /// Proposed by the country rules, not yet confirmed by a record.
     public let isSuggestion: Bool
 
-    /// Sıralama için etkin tarih: son gün ya da tahmini km tarihi, hangisi önceyse.
+    /// The earlier of the due date and the estimated distance date.
     public var effectiveDate: Date? {
         [dueDate, estimatedDistanceDate].compactMap { $0 }.min()
     }
 }
 
 public struct DueCalculator: Sendable {
-    public var rules: any CountryRules
+    public var rules: CountryRules
     public var calendar: Calendar
-    /// Bu kadar gün ya da mesafe kala durum "yaklaşıyor" olur.
+    /// Within this many days or distance units an item becomes `soon`.
     public var soonDays = 30
     public var soonDistance = 1_000
 
-    public init(rules: any CountryRules, calendar: Calendar = .current) {
+    public init(rules: CountryRules, calendar: Calendar = .current) {
         self.rules = rules
         self.calendar = calendar
     }
 
-    /// Son 365 gündeki okumalardan günlük ortalama. En az iki okuma ve aralarında
-    /// yedi gün yoksa tahmin yapılmaz.
+    /// Daily average over the last 365 days; needs two readings at least seven days apart.
     public func dailyDistance(_ readings: [OdometerSnapshot], now: Date) -> Double? {
         let windowStart = calendar.date(byAdding: .day, value: -365, to: now) ?? now
         let recent = readings.filter { $0.date >= windowStart }.sorted { $0.date < $1.date }
@@ -72,7 +69,7 @@ public struct DueCalculator: Sendable {
         return Double(last.value - first.value) / days
     }
 
-    /// Bugünkü tahmini sayaç değeri; ortalama yoksa son okuma.
+    /// Today's estimated odometer; the last reading when there is no average.
     public func currentDistance(_ readings: [OdometerSnapshot], now: Date) -> Int? {
         guard let last = readings.max(by: { $0.date < $1.date }) else { return nil }
         guard let perDay = dailyDistance(readings, now: now) else { return last.value }
@@ -87,7 +84,6 @@ public struct DueCalculator: Sendable {
                               odometer: currentDistance(readings, now: now))
         var items: [DueItem] = []
         items += insuranceItems(records, context)
-        items += registrationItems(records, context)
         items += inspectionItems(records, vehicle, context)
         items += taxItems(records, vehicle, context)
         items += maintenanceItems(records, context)
@@ -97,28 +93,23 @@ public struct DueCalculator: Sendable {
         }
     }
 
-    // MARK: - Yükümlülükler
+    // MARK: - Obligations
 
-    /// Sigorta: kapsam başına en son poliçenin bitişi.
+    /// The latest policy per coverage.
     private func insuranceItems(_ records: [RecordSnapshot], _ context: Context) -> [DueItem] {
         let byCoverage = Dictionary(grouping: records.filter { $0.kind == .insurance }) { $0.coverage ?? .other }
         return byCoverage.compactMap { coverage, list in
             guard let last = list.latest else { return nil }
-            let due = last.expiryDate ?? last.nextDueDate ?? calendar.date(byAdding: .year, value: 1, to: last.date)
+            let due = last.nextDueDate ?? calendar.date(byAdding: .year, value: 1, to: last.date)
             return context.item(.obligation(.insurance, coverage), date: due)
         }
     }
 
-    private func registrationItems(_ records: [RecordSnapshot], _ context: Context) -> [DueItem] {
-        guard let last = records.filter({ $0.kind == .registration }).latest else { return [] }
-        return [context.item(.obligation(.registration, nil), date: last.expiryDate ?? last.nextDueDate)].compactMap { $0 }
-    }
-
-    /// Muayene: kayıt varsa geçerlilik bitişi, yoksa ilk tescilden öneri.
+    /// From the latest inspection, otherwise suggested from the first registration.
     private func inspectionItems(_ records: [RecordSnapshot], _ vehicle: VehicleSnapshot, _ context: Context) -> [DueItem] {
         if let last = records.filter({ $0.kind == .inspection }).latest {
-            let validity = rules.inspectionValidityMonths.flatMap { calendar.date(byAdding: .month, value: $0, to: last.date) }
-            return [context.item(.obligation(.inspection, nil), date: last.expiryDate ?? last.nextDueDate ?? validity)].compactMap { $0 }
+            let validity = rules.inspection.flatMap { calendar.date(byAdding: .month, value: $0.everyMonths, to: last.date) }
+            return [context.item(.obligation(.inspection, nil), date: last.nextDueDate ?? validity)].compactMap { $0 }
         }
         guard let registered = vehicle.firstRegistration,
               let due = rules.suggestedInspection(firstRegistration: registered, after: vehicle.trackingStart, calendar: calendar)
@@ -126,41 +117,31 @@ public struct DueCalculator: Sendable {
         return [context.item(.obligation(.inspection, nil), date: due, suggestion: true)].compactMap { $0 }
     }
 
-    /// Vergi: taksit takvimi varsa takip başladıktan sonraki ilk ödenmemiş taksit,
-    /// yoksa son vergi kaydının bildirdiği tarih.
+    /// Due on the furthest date any payment covers, so a late payment never counts
+    /// for the wrong installment. With no payment, the first installment since tracking started.
     private func taxItems(_ records: [RecordSnapshot], _ vehicle: VehicleSnapshot, _ context: Context) -> [DueItem] {
-        let payments = records.filter { $0.kind == .tax }
-        let horizon = calendar.date(byAdding: .year, value: 2, to: context.now) ?? context.now
-        let deadlines = rules.taxDeadlines(from: vehicle.trackingStart, to: horizon, calendar: calendar)
-
-        guard !deadlines.isEmpty else {
-            guard let last = payments.latest else { return [] }
-            return [context.item(.obligation(.tax, nil), date: last.nextDueDate ?? last.expiryDate)].compactMap { $0 }
+        if let covered = records.filter({ $0.kind == .tax }).compactMap(\.nextDueDate).max() {
+            return [context.item(.obligation(.tax, nil), date: covered)].compactMap { $0 }
         }
-        let unpaid = deadlines.first { deadline in
-            let periodStart = calendar.date(byAdding: .month, value: -6, to: deadline) ?? deadline
-            let periodEnd = calendar.date(byAdding: .day, value: 1, to: deadline) ?? deadline
-            return !payments.contains { payment in
-                (payment.date > periodStart && payment.date < periodEnd) || (payment.nextDueDate.map { $0 > deadline } ?? false)
-            }
-        }
-        return [context.item(.obligation(.tax, nil), date: unpaid, suggestion: payments.isEmpty)].compactMap { $0 }
+        let horizon = calendar.date(byAdding: .year, value: 1, to: context.now) ?? context.now
+        guard let first = rules.taxDeadlines(from: vehicle.trackingStart, to: horizon, calendar: calendar).first else { return [] }
+        return [context.item(.obligation(.tax, nil), date: first, suggestion: true)].compactMap { $0 }
     }
 
-    // MARK: - Bakım
+    // MARK: - Maintenance
 
-    /// Katalogdaki her kalem için en son yapıldığı kayıt ve varsayılan aralık.
+    /// Each catalogue item that has been done at least once, with its default interval.
     private func maintenanceItems(_ records: [RecordSnapshot], _ context: Context) -> [DueItem] {
         MaintenanceItem.allCases.compactMap { item in
-            guard let last = records.filter({ $0.items.contains(item) }).latest else { return nil }
-            let interval = rules.defaultInterval(for: item)
-            let date = last.nextDueDate ?? interval?.months.flatMap { calendar.date(byAdding: .month, value: $0, to: last.date) }
-            let distance = last.nextDueMileage ?? interval?.distance.flatMap { step in last.mileage.map { $0 + step } }
+            guard let last = records.filter({ $0.maintenanceItems.contains(item) }).latest else { return nil }
+            let interval = item.defaultInterval(in: rules.distanceUnit)
+            let date = last.nextDueDate ?? interval.months.flatMap { calendar.date(byAdding: .month, value: $0, to: last.date) }
+            let distance = last.nextDueMileage ?? interval.distance.flatMap { step in last.mileage.map { $0 + step } }
             return context.item(.maintenance(item), date: date, distance: distance)
         }
     }
 
-    // MARK: - Durum hesabı
+    // MARK: - Status
 
     private struct Context {
         let calculator: DueCalculator
