@@ -8,6 +8,7 @@
 
 import MotloData
 import MotloDomain
+import QuickLook
 import SwiftData
 import SwiftUI
 
@@ -35,8 +36,11 @@ struct HistoryView: View {
 private struct RecordList: View {
     let vehicle: Vehicle
     @Environment(\.modelContext) private var context
+    @Environment(PremiumStore.self) private var premium
     @Query private var records: [VehicleRecord]
     @State private var editing: VehicleRecord?
+    @State private var exported: URL?
+    @State private var showingPaywall = false
 
     init(vehicle: Vehicle) {
         self.vehicle = vehicle
@@ -69,7 +73,28 @@ private struct RecordList: View {
                 }
             }
         }
+        .toolbar {
+            if !records.isEmpty {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu("Export", systemImage: "square.and.arrow.up") {
+                        Button("Service History PDF", systemImage: "doc.richtext") { export(Export.serviceHistory(of:)) }
+                        Button("Records as CSV", systemImage: "tablecells") { export(Export.csv(of:)) }
+                    }
+                }
+            }
+        }
         .sheet(item: $editing) { RecordForm(record: $0) }
+        .sheet(isPresented: $showingPaywall) { PaywallView() }
+        // Quick Look shows the file and shares it.
+        .quickLookPreview($exported)
+    }
+
+    private func export(_ file: (Vehicle) -> URL?) {
+        if premium.isPro {
+            exported = file(vehicle)
+        } else {
+            showingPaywall = true
+        }
     }
 
     /// Records are already newest first, so months come out in order.

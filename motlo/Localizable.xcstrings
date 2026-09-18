@@ -107,6 +107,16 @@
         }
       }
     },
+    "%@ service history" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ servis geçmişi"
+          }
+        }
+      }
+    },
     "%lld days" : {
       "localizations" : {
         "en" : {
@@ -649,6 +659,16 @@
         }
       }
     },
+    "Currency" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para birimi"
+          }
+        }
+      }
+    },
     "Current mileage" : {
       "localizations" : {
         "tr" : {
@@ -715,6 +735,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aracı sil"
+          }
+        }
+      }
+    },
+    "Details" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayrıntı"
           }
         }
       }
@@ -809,6 +839,16 @@
         }
       }
     },
+    "Entered by the owner in motlo. Created on %@." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bilgiler araç sahibi tarafından motlo'ya girilmiştir. %@ tarihinde oluşturuldu."
+          }
+        }
+      }
+    },
     "Every %@" : {
       "localizations" : {
         "tr" : {
@@ -881,6 +921,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Masraflar"
+          }
+        }
+      }
+    },
+    "Export" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dışa aktar"
           }
         }
       }
@@ -1215,6 +1265,16 @@
         }
       }
     },
+    "Next due" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sıradaki tarih"
+          }
+        }
+      }
+    },
     "Next payment" : {
       "localizations" : {
         "tr" : {
@@ -1485,6 +1545,16 @@
         }
       }
     },
+    "Records as CSV" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kayıtlar (CSV)"
+          }
+        }
+      }
+    },
     "Registration certificate" : {
       "localizations" : {
         "tr" : {
@@ -1605,12 +1675,32 @@
         }
       }
     },
+    "Service history" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servis geçmişi"
+          }
+        }
+      }
+    },
     "Service history PDF" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Servis geçmişi PDF'i"
+          }
+        }
+      }
+    },
+    "Service History PDF" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servis geçmişi (PDF)"
           }
         }
       }
