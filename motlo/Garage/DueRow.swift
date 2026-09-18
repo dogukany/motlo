@@ -35,7 +35,7 @@ struct DueRow: View {
     }
 }
 
-private struct DateBadge: View {
+struct DateBadge: View {
     let date: Date?
 
     var body: some View {

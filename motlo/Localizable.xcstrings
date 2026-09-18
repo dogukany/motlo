@@ -1,6 +1,16 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ a month on average" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayda ortalama %@"
+          }
+        }
+      }
+    },
     "%@ due soon." : {
       "localizations" : {
         "tr" : {
@@ -159,6 +169,16 @@
         }
       }
     },
+    "12 months" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12 ay"
+          }
+        }
+      }
+    },
     "Accessories" : {
       "localizations" : {
         "tr" : {
@@ -195,6 +215,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aracını ekle; muayene, sigorta ve vergi tarihlerini motlo hatırlasın."
+          }
+        }
+      }
+    },
+    "Add your vehicle in the Garage first." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önce Garaj'dan aracını ekle."
           }
         }
       }
@@ -239,12 +269,32 @@
         }
       }
     },
+    "All time" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tümü"
+          }
+        }
+      }
+    },
     "Amount" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tutar"
+          }
+        }
+      }
+    },
+    "Amounts from services, policies, tax and expenses add up here." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bakım, poliçe, vergi ve masraf tutarları burada toplanır."
           }
         }
       }
@@ -305,6 +355,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yıkama"
+          }
+        }
+      }
+    },
+    "Categories" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kategoriler"
           }
         }
       }
@@ -375,6 +435,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tarih"
+          }
+        }
+      }
+    },
+    "Delete" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sil"
+          }
+        }
+      }
+    },
+    "Delete Record" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydı sil"
+          }
+        }
+      }
+    },
+    "Delete this record?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu kayıt silinsin mi?"
           }
         }
       }
@@ -785,6 +875,26 @@
         }
       }
     },
+    "No expenses yet" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz masraf yok"
+          }
+        }
+      }
+    },
+    "No vehicle yet" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz araç yok"
+          }
+        }
+      }
+    },
     "Not set" : {
       "localizations" : {
         "tr" : {
@@ -801,6 +911,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not"
+          }
+        }
+      }
+    },
+    "Nothing recorded yet" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz kayıt yok"
           }
         }
       }
@@ -871,6 +991,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Otopark"
+          }
+        }
+      }
+    },
+    "Period" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dönem"
           }
         }
       }
@@ -951,6 +1081,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bakım"
+          }
+        }
+      }
+    },
+    "Services, renewals and expenses you add appear here." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eklediğin bakım, yenileme ve masraflar burada görünür."
           }
         }
       }
@@ -1091,6 +1231,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tür"
+          }
+        }
+      }
+    },
+    "Until %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ tarihine kadar"
           }
         }
       }

@@ -24,7 +24,12 @@ enum Money {
     static func format(minor: Int, currency: String, wholeUnits: Bool = false) -> String {
         let digits = fractionDigits(currency)
         let amount = Decimal(minor) / pow(10, digits)
-        return amount.formatted(.currency(code: currency).precision(.fractionLength(wholeUnits ? 0 : digits)))
+        return amount.formatted(.currency(code: currency).precision(.fractionLength(0...(wholeUnits ? 0 : digits))))
+    }
+
+    /// A stored amount back as the number the owner typed.
+    static func decimal(minor: Int, currency: String) -> Decimal {
+        Decimal(minor) / pow(10, fractionDigits(currency))
     }
 
     /// An entered amount in minor units.

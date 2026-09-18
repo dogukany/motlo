@@ -16,13 +16,9 @@ struct GarageView: View {
     @AppStorage("selectedVehicleID") private var selectedVehicleID = ""
     @State private var sheet: GarageSheet?
 
-    private var vehicle: Vehicle? {
-        vehicles.first { $0.id.uuidString == selectedVehicleID } ?? vehicles.first
-    }
-
     var body: some View {
         NavigationStack {
-            if let vehicle {
+            if let vehicle = vehicles.selected(selectedVehicleID) {
                 VehicleDashboard(vehicle: vehicle, vehicles: vehicles, selectedVehicleID: $selectedVehicleID, sheet: $sheet)
             } else {
                 EmptyGarage { sheet = .newVehicle }
@@ -250,25 +246,10 @@ private struct VehicleDashboard: View {
 
     @ViewBuilder
     private var vehicleMenu: some View {
-        // Buttons rather than a Picker: menus show a Button's second Text as a subtitle.
-        ForEach(vehicles) { other in
-            Button { selectedVehicleID = other.id.uuidString } label: {
-                if other.id == vehicle.id {
-                    Label(other.displayName, systemImage: "checkmark")
-                } else {
-                    Text(other.displayName)
-                }
-                Text(summary(of: other))
-            }
-        }
+        VehicleSwitcher(vehicles: vehicles, current: vehicle, selectedVehicleID: $selectedVehicleID)
         Divider()
         Button("Edit Vehicle", systemImage: "pencil") { sheet = .editVehicle(vehicle) }
         Button("Add Vehicle", systemImage: "plus") { sheet = .newVehicle }
-    }
-
-    private func summary(of vehicle: Vehicle) -> String {
-        guard let next = vehicle.dueItems().first else { return vehicle.plate }
-        return "\(vehicle.plate) · \(String(localized: next.subject.title)) · \(next.value(in: vehicle.distanceUnit))"
     }
 }
 

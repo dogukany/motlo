@@ -2,19 +2,23 @@
 //  RecordForm.swift
 //  motlo
 //
-//  Adding a record. Each kind shows only its own fields and is saved through its
-//  factory. Dates are the owner's; the form only proposes the period of the
-//  previous record of the same kind.
+//  Adding or editing a record. Each kind shows only its own fields; a new record
+//  is saved through its factory. Dates are the owner's; the form only proposes
+//  the period of the previous record of the same kind.
 //
 
 import MotloData
 import MotloDomain
+import SwiftData
 import SwiftUI
 
 struct RecordForm: View {
     let vehicle: Vehicle
     let kind: RecordKind
+    /// nil when adding.
+    let record: VehicleRecord?
 
+    @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
 
     @State private var coverage: InsuranceCoverage
@@ -26,6 +30,7 @@ struct RecordForm: View {
     @State private var amount: Decimal?
     @State private var provider = ""
     @State private var notes = ""
+    @State private var confirmingDelete = false
     @FocusState private var focus: Field?
 
     private enum Field { case mileage, amount, provider, notes }
@@ -33,8 +38,17 @@ struct RecordForm: View {
     init(vehicle: Vehicle, kind: RecordKind, coverage: InsuranceCoverage? = nil, item: MaintenanceItem? = nil) {
         self.vehicle = vehicle
         self.kind = kind
+        self.record = nil
         _coverage = State(initialValue: coverage ?? .liability)
         _maintenanceItems = State(initialValue: item.map { [$0] } ?? [])
+    }
+
+    init(record: VehicleRecord) {
+        self.vehicle = record.vehicle!  // records are created with their vehicle
+        self.kind = record.kind
+        self.record = record
+        _coverage = State(initialValue: record.coverage ?? .liability)
+        _maintenanceItems = State(initialValue: Set(record.maintenanceItems))
     }
 
     var body: some View {
@@ -45,6 +59,11 @@ struct RecordForm: View {
                 Section {
                     TextField("Notes", text: $notes, axis: .vertical)
                         .focused($focus, equals: .notes)
+                }
+                if record != nil {
+                    Section {
+                        Button("Delete Record", role: .destructive) { confirmingDelete = true }
+                    }
                 }
             }
             .scrollDismissesKeyboard(.interactively)
@@ -62,7 +81,10 @@ struct RecordForm: View {
                     Button("Done") { focus = nil }
                 }
             }
-            .onAppear(perform: prefill)
+            .confirmationDialog("Delete this record?", isPresented: $confirmingDelete, titleVisibility: .visible) {
+                Button("Delete Record", role: .destructive, action: delete)
+            }
+            .onAppear(perform: load)
         }
     }
 
@@ -177,6 +199,17 @@ struct RecordForm: View {
         }
     }
 
+    private func load() {
+        guard let record else { return prefill() }
+        date = record.date
+        nextDueDate = record.nextDueDate ?? record.date
+        category = record.expenseCategory ?? .fuel
+        mileage = record.mileage
+        amount = record.amountMinor.map { Money.decimal(minor: $0, currency: currency) }
+        provider = record.providerName ?? ""
+        notes = record.notes ?? ""
+    }
+
     /// Starts from the previous record of the same kind: a renewed policy begins where
     /// the old one ended, and the next date keeps the owner's own period.
     private func prefill() {
@@ -193,22 +226,50 @@ struct RecordForm: View {
         if kind == .maintenance || kind == .repair { mileage = vehicle.estimatedOdometer() }
     }
 
+    private var currency: String { record?.currencyCode ?? vehicle.country.currencyCode }
+
     private func save() {
-        let currency = vehicle.country.currencyCode
         let minor = amount.map { Money.minor(from: $0, currency: currency) }
-        let record: VehicleRecord = switch kind {
-        case .insurance: .insurance(coverage, from: date, until: nextDueDate, vehicle: vehicle)
-        case .inspection: .inspection(on: date, validUntil: nextDueDate, vehicle: vehicle)
-        case .tax: .tax(paidOn: date, nextDueDate: nextDueDate, vehicle: vehicle)
-        case .maintenance:
-            .maintenance(MaintenanceItem.allCases.filter(maintenanceItems.contains), on: date, mileage: mileage, vehicle: vehicle)
-        case .expense: .expense(category, amountMinor: minor ?? 0, on: date, vehicle: vehicle)
-        case .repair, .other: .repair(on: date, vehicle: vehicle)
-        }
+        let record = record.map(update) ?? create(minor: minor)
         record.mileage = mileage
         record.amountMinor = minor
         record.providerName = provider.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : provider
         record.notes = notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : notes
+        dismiss()
+    }
+
+    private var selectedItems: [MaintenanceItem] {
+        MaintenanceItem.allCases.filter(maintenanceItems.contains)
+    }
+
+    private func create(minor: Int?) -> VehicleRecord {
+        switch kind {
+        case .insurance: .insurance(coverage, from: date, until: nextDueDate, vehicle: vehicle)
+        case .inspection: .inspection(on: date, validUntil: nextDueDate, vehicle: vehicle)
+        case .tax: .tax(paidOn: date, nextDueDate: nextDueDate, vehicle: vehicle)
+        case .maintenance: .maintenance(selectedItems, on: date, mileage: mileage, vehicle: vehicle)
+        case .expense: .expense(category, amountMinor: minor ?? 0, on: date, vehicle: vehicle)
+        case .repair, .other: .repair(on: date, vehicle: vehicle)
+        }
+    }
+
+    /// Changes only what this kind's form shows.
+    private func update(_ record: VehicleRecord) -> VehicleRecord {
+        record.date = date
+        switch kind {
+        case .insurance:
+            record.coverage = coverage
+            record.nextDueDate = nextDueDate
+        case .inspection, .tax: record.nextDueDate = nextDueDate
+        case .maintenance: record.maintenanceItems = selectedItems
+        case .expense: record.expenseCategory = category
+        case .repair, .other: break
+        }
+        return record
+    }
+
+    private func delete() {
+        if let record { context.delete(record) }
         dismiss()
     }
 }
