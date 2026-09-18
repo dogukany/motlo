@@ -32,6 +32,14 @@ struct ReminderTests {
         #expect(reminders([policy], now: late).map(\.daysBefore) == [1])
     }
 
+    @Test func atTheOwnersTimeOfDay() throws {
+        let item = try #require(calculator.dueItems(vehicleID: UUID(), records: [policy], readings: [], now: now).first)
+        let reminders = item.reminders(now: now, hour: 19, minute: 30, calendar: Fixture.calendar)
+        #expect(reminders.allSatisfy {
+            Fixture.calendar.dateComponents([.hour, .minute], from: $0.date) == DateComponents(hour: 19, minute: 30)
+        })
+    }
+
     @Test func overdueItemsAreNotReminded() {
         let inspection = RecordSnapshot(kind: .inspection, date: Fixture.date("2024-09-11"), nextDueDate: Fixture.date("2026-09-11"))
         #expect(reminders([inspection]).isEmpty)

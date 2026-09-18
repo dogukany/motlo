@@ -18,14 +18,23 @@ struct GarageView: View {
 
     var body: some View {
         NavigationStack {
-            if let vehicle = vehicles.selected(selectedVehicleID) {
-                VehicleDashboard(vehicle: vehicle, vehicles: vehicles, selectedVehicleID: $selectedVehicleID, sheet: $sheet)
-            } else {
-                EmptyGarage { sheet = .newVehicle }
+            Group {
+                if let vehicle = vehicles.selected(selectedVehicleID) {
+                    VehicleDashboard(vehicle: vehicle, vehicles: vehicles, selectedVehicleID: $selectedVehicleID, sheet: $sheet)
+                } else {
+                    EmptyGarage { sheet = .newVehicle }
+                }
+            }
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("Settings", systemImage: "gearshape") { sheet = .settings }
+                }
             }
         }
         .sheet(item: $sheet) { sheet in
             switch sheet {
+            case .settings: SettingsView()
+            case .paywall: PaywallView()
             case .newVehicle: VehicleForm(vehicle: nil) { selectedVehicleID = $0.id.uuidString }
             case let .editVehicle(vehicle): VehicleForm(vehicle: vehicle)
             case let .odometer(vehicle): OdometerForm(vehicle: vehicle)
@@ -36,6 +45,8 @@ struct GarageView: View {
 }
 
 enum GarageSheet: Identifiable {
+    case settings
+    case paywall
     case newVehicle
     case editVehicle(Vehicle)
     case odometer(Vehicle)
@@ -51,6 +62,8 @@ enum GarageSheet: Identifiable {
 
     var id: String {
         switch self {
+        case .settings: "settings"
+        case .paywall: "paywall"
         case .newVehicle: "new"
         case let .editVehicle(vehicle): "edit-\(vehicle.id)"
         case let .odometer(vehicle): "odometer-\(vehicle.id)"
@@ -64,6 +77,7 @@ private struct VehicleDashboard: View {
     let vehicles: [Vehicle]
     @Binding var selectedVehicleID: String
     @Binding var sheet: GarageSheet?
+    @Environment(PremiumStore.self) private var premium
 
     var body: some View {
         let items = vehicle.dueItems()
@@ -249,7 +263,8 @@ private struct VehicleDashboard: View {
         VehicleSwitcher(vehicles: vehicles, current: vehicle, selectedVehicleID: $selectedVehicleID)
         Divider()
         Button("Edit Vehicle", systemImage: "pencil") { sheet = .editVehicle(vehicle) }
-        Button("Add Vehicle", systemImage: "plus") { sheet = .newVehicle }
+        // The free plan has one vehicle.
+        Button("Add Vehicle", systemImage: "plus") { sheet = premium.isPro ? .newVehicle : .paywall }
     }
 }
 

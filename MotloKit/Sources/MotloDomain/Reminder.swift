@@ -22,13 +22,14 @@ extension DueItem {
     /// The first one matches `DueCalculator.soonDays`, when the item moves to "Due soon".
     public static let reminderDays = [30, 7, 1]
 
-    /// At 9 in the morning, 30, 7 and 1 days before the item's date; only those still ahead.
-    /// Overdue items get none, the Garage already shows them.
-    public func reminders(now: Date, calendar: Calendar = .current) -> [Reminder] {
+    /// 30, 7 and 1 days before the item's date at the owner's time of day, 9:00 unless
+    /// they changed it; only those still ahead. Overdue items get none, the Garage
+    /// already shows them.
+    public func reminders(now: Date, hour: Int = 9, minute: Int = 0, calendar: Calendar = .current) -> [Reminder] {
         guard status != .overdue, let due = effectiveDate else { return [] }
         return Self.reminderDays.compactMap { days in
             guard let day = calendar.date(byAdding: .day, value: -days, to: calendar.startOfDay(for: due)),
-                  let date = calendar.date(bySettingHour: 9, minute: 0, second: 0, of: day),
+                  let date = calendar.date(bySettingHour: hour, minute: minute, second: 0, of: day),
                   date > now
             else { return nil }
             return Reminder(vehicleID: vehicleID, subject: subject, daysBefore: days,

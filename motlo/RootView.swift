@@ -18,9 +18,10 @@ struct RootView: View {
     @Query private var vehicles: [Vehicle]
     /// Also set when a notification is opened.
     @AppStorage("selectedTab") private var tab = RootTab.garage
+    @AppStorage("reminderMinutes") private var reminderMinutes = 9 * 60
 
     var body: some View {
-        let notifications = Notifications.plan(for: vehicles)
+        let notifications = Notifications.plan(for: vehicles, at: reminderMinutes)
         TabView(selection: $tab) {
             GarageView()
                 .tabItem { Label("Garage", systemImage: "car.fill") }

@@ -15,6 +15,7 @@ import UserNotifications
 struct MotloApp: App {
     private let container: ModelContainer
     private let notificationDelegate = NotificationDelegate()
+    @State private var premium = PremiumStore()
 
     init() {
         do {
@@ -30,6 +31,8 @@ struct MotloApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                .environment(premium)
+                .task { await premium.start() }
         }
         .modelContainer(container)
     }

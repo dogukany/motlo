@@ -25,9 +25,12 @@ enum Notifications {
     private static let limit = 64
 
     /// What is due together on a vehicle, such as the parts of one service, shares a notification.
-    static func plan(for vehicles: [Vehicle], now: Date = .now) -> [ReminderNotification] {
+    /// `minutes` is the time of day, after midnight.
+    static func plan(for vehicles: [Vehicle], at minutes: Int, now: Date = .now) -> [ReminderNotification] {
         let notifications = vehicles.flatMap { vehicle in
-            let reminders = vehicle.dueItems(now: now).flatMap { $0.reminders(now: now) }
+            let reminders = vehicle.dueItems(now: now).flatMap {
+                $0.reminders(now: now, hour: minutes / 60, minute: minutes % 60)
+            }
             return Dictionary(grouping: reminders) { "\($0.daysBefore)-\($0.date.timeIntervalSinceReferenceDate)" }
                 .map { key, reminders in
                     let days = reminders[0].daysBefore
