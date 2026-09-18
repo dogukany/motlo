@@ -101,6 +101,20 @@ extension InsuranceCoverage {
     }
 }
 
+extension DocumentKind {
+    var title: LocalizedStringResource {
+        switch self {
+        case .registration: "Registration certificate"
+        case .insurancePolicy: "Insurance policy"
+        case .inspectionReport: "Inspection report"
+        case .invoice: "Invoice"
+        case .salesContract: "Sales contract"
+        case .warranty: "Warranty"
+        case .other: "Other"
+        }
+    }
+}
+
 extension ExpenseCategory {
     var title: LocalizedStringResource {
         switch self {

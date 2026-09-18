@@ -30,10 +30,7 @@ struct RootView: View {
         case .expenses:
             ExpensesView()
         case .documents:
-            NavigationStack {
-                ContentUnavailableView(section.title, systemImage: section.systemImage)
-                    .navigationTitle(section.title)
-            }
+            DocumentsView()
         }
     }
 }

@@ -141,6 +141,34 @@
         }
       }
     },
+    "%lld pages" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld page"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld pages"
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld sayfa"
+          }
+        }
+      }
+    },
     "%lld things" : {
       "localizations" : {
         "en" : {
@@ -195,6 +223,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ekle"
+          }
+        }
+      }
+    },
+    "Add Document" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belge ekle"
           }
         }
       }
@@ -705,6 +743,16 @@
         }
       }
     },
+    "Import from Files" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dosyalar'dan al"
+          }
+        }
+      }
+    },
     "Inspected on" : {
       "localizations" : {
         "tr" : {
@@ -725,6 +773,16 @@
         }
       }
     },
+    "Inspection report" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muayene raporu"
+          }
+        }
+      }
+    },
     "Insurance" : {
       "localizations" : {
         "tr" : {
@@ -735,12 +793,32 @@
         }
       }
     },
+    "Insurance policy" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sigorta poliçesi"
+          }
+        }
+      }
+    },
     "Insurer" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sigorta şirketi"
+          }
+        }
+      }
+    },
+    "Invoice" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fatura"
           }
         }
       }
@@ -871,6 +949,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Takma ad, ör. Beyaz Egea"
+          }
+        }
+      }
+    },
+    "No documents yet" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz belge yok"
           }
         }
       }
@@ -1055,6 +1143,16 @@
         }
       }
     },
+    "Registration certificate" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruhsat"
+          }
+        }
+      }
+    },
     "Repair" : {
       "localizations" : {
         "tr" : {
@@ -1065,12 +1163,52 @@
         }
       }
     },
+    "Sales contract" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satış sözleşmesi"
+          }
+        }
+      }
+    },
     "Save" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kaydet"
+          }
+        }
+      }
+    },
+    "Save Document" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belgeyi kaydet"
+          }
+        }
+      }
+    },
+    "Scan" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tara"
+          }
+        }
+      }
+    },
+    "Scan the registration certificate, policies and invoices to keep them with the car." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruhsatı, poliçeleri ve faturaları tara; hepsi araçla birlikte dursun."
           }
         }
       }
@@ -1271,6 +1409,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "MTV"
+          }
+        }
+      }
+    },
+    "Warranty" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garanti belgesi"
           }
         }
       }
