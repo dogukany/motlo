@@ -8,7 +8,6 @@
 
 import MotloData
 import MotloDomain
-import PDFKit
 import QuickLook
 import SwiftData
 import SwiftUI
@@ -60,27 +59,36 @@ private struct DocumentList: View {
                     AddDocumentMenu(source: $source).buttonStyle(.borderedProminent)
                 }
             } else {
-                List {
-                    ForEach(DocumentKind.allCases, id: \.self) { kind in
-                        let ofKind = documents.filter { $0.kind == kind }
-                        if !ofKind.isEmpty {
-                            Section(String(localized: kind.title)) {
-                                ForEach(ofKind) { document in
-                                    Button { preview = document.previewURL() } label: {
-                                        // The section already names the kind; the row says which one it is.
-                                        DocumentRow(title: document.record?.title
-                                                        ?? document.createdAt.formatted(date: .long, time: .omitted),
-                                                    data: document.data)
-                                    }
-                                        .foregroundStyle(.primary)
-                                        .swipeActions {
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 10) {
+                        ForEach(DocumentKind.allCases, id: \.self) { kind in
+                            let ofKind = documents.filter { $0.kind == kind }
+                            if !ofKind.isEmpty {
+                                Text(kind.title)
+                                    .font(.headline)
+                                    .padding(.horizontal, 4)
+                                    .padding(.top, 12)
+                                LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible())], spacing: 12) {
+                                    ForEach(ofKind) { document in
+                                        Button { preview = document.previewURL() } label: {
+                                            // The heading already names the kind; the card says which one it is.
+                                            DocumentCard(title: document.record?.title
+                                                            ?? document.createdAt.formatted(date: .long, time: .omitted),
+                                                         data: document.data)
+                                        }
+                                        .buttonStyle(.plain)
+                                        .contextMenu {
                                             Button("Delete", systemImage: "trash", role: .destructive) { context.delete(document) }
                                         }
+                                    }
                                 }
                             }
                         }
                     }
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 16)
                 }
+                .background(Color(.systemGroupedBackground))
             }
         }
         .toolbar {
@@ -97,38 +105,67 @@ private struct PendingDocument: Identifiable {
     let data: Data
 }
 
-/// A PDF's first page, what it is and how many pages it has.
+/// A PDF's first page, what it is and how many pages it has; in forms.
 struct DocumentRow: View {
     let title: String
     let data: Data?
-    @State private var thumbnail: UIImage?
-    @State private var pageCount = 0
+    @State private var summary: (thumbnail: UIImage?, pages: Int) = (nil, 0)
 
     var body: some View {
         HStack(spacing: 14) {
-            Group {
-                if let thumbnail {
-                    Image(uiImage: thumbnail).resizable().scaledToFill()
-                } else {
-                    Color(.tertiarySystemFill)
-                }
-            }
-            .frame(width: 44, height: 58)
-            .clipShape(.rect(cornerRadius: 6))
-            .overlay { RoundedRectangle(cornerRadius: 6).strokeBorder(.separator) }
+            Thumbnail(image: summary.thumbnail)
+                .frame(width: 44, height: 58)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.body.weight(.semibold))
-                Text("\(pageCount) pages")
+                Text("\(summary.pages) pages")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
         }
-        .task(id: data) {
-            guard let data, let pdf = PDFDocument(data: data) else { return }
-            pageCount = pdf.pageCount
-            thumbnail = pdf.page(at: 0)?.thumbnail(of: CGSize(width: 88, height: 116), for: .mediaBox)
+        .task(id: data) { summary = PDF.summary(data, thumbnail: CGSize(width: 88, height: 116)) }
+    }
+}
+
+/// A document in the Documents grid: its first page, large.
+private struct DocumentCard: View {
+    let title: String
+    let data: Data?
+    @State private var summary: (thumbnail: UIImage?, pages: Int) = (nil, 0)
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Thumbnail(image: summary.thumbnail)
+                .aspectRatio(3 / 4, contentMode: .fit)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.subheadline.weight(.semibold))
+                    .lineLimit(1)
+                Text("\(summary.pages) pages")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.horizontal, 2)
         }
+        .padding(10)
+        .card()
+        .contentShape(.rect)
+        .task(id: data) { summary = PDF.summary(data, thumbnail: CGSize(width: 320, height: 426)) }
+    }
+}
+
+private struct Thumbnail: View {
+    let image: UIImage?
+
+    var body: some View {
+        Color(.tertiarySystemFill)
+            .overlay {
+                if let image {
+                    Image(uiImage: image).resizable().scaledToFill()
+                }
+            }
+            .clipShape(.rect(cornerRadius: 8))
+            .overlay { RoundedRectangle(cornerRadius: 8).strokeBorder(.separator) }
     }
 }
 

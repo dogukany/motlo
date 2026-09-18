@@ -1,0 +1,69 @@
+//
+//  Theme.swift
+//  motlo
+//
+//  The look the screens share: the brand blue, cards on the grouped background,
+//  and DIN for figures, the face of the plate.
+//
+
+import SwiftUI
+
+extension Color {
+    /// The top of the brand gradient; also the Garage's navigation bar.
+    static let brand = Color(red: 0.10, green: 0.61, blue: 1.0)
+}
+
+extension ShapeStyle where Self == LinearGradient {
+    /// Starts as the navigation bar's blue, so the two meet without a seam.
+    static var brandGradient: LinearGradient {
+        LinearGradient(stops: [
+            .init(color: .brand, location: 0),
+            .init(color: .brand, location: 0.3),
+            .init(color: Color(red: 0.04, green: 0.50, blue: 0.94), location: 0.7),
+            .init(color: Color(red: 0, green: 0.41, blue: 0.85), location: 1),
+        ], startPoint: .top, endPoint: .bottom)
+    }
+}
+
+extension Date {
+    /// "7 Oct", with the year when it isn't this year.
+    var dayAndMonth: String {
+        Calendar.current.isDate(self, equalTo: .now, toGranularity: .year)
+            ? formatted(.dateTime.day().month())
+            : formatted(.dateTime.day().month().year())
+    }
+}
+
+extension Font {
+    /// Mileage and money, in the plate's DIN.
+    static func figures(_ size: CGFloat, relativeTo style: TextStyle = .title) -> Font {
+        .custom(PlateView.fontName, size: size, relativeTo: style)
+    }
+}
+
+extension View {
+    /// A rounded card on the grouped background.
+    func card() -> some View {
+        background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 22, style: .continuous))
+    }
+}
+
+/// A small capsule button: tinted for the main action, grey beside it.
+struct PillButton: View {
+    let title: String
+    let systemImage: String
+    var prominent = false
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Label(title, systemImage: systemImage)
+                .font(.subheadline.weight(.semibold))
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .foregroundStyle(prominent ? Color.accentColor : .primary)
+                .background(prominent ? Color.accentColor.opacity(0.12) : Color(.tertiarySystemFill), in: .capsule)
+        }
+        .buttonStyle(.plain)
+    }
+}

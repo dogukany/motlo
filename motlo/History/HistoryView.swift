@@ -54,23 +54,42 @@ private struct RecordList: View {
                 ContentUnavailableView("Nothing recorded yet", systemImage: "clock.arrow.circlepath",
                                        description: Text("Services, renewals and expenses you add appear here."))
             } else {
-                List {
-                    ForEach(months, id: \.start) { month in
-                        Section {
-                            ForEach(month.records) { record in
-                                Button { editing = record } label: {
-                                    RecordRow(record: record, unit: vehicle.distanceUnit)
-                                }
-                                .foregroundStyle(.primary)
-                                .swipeActions {
-                                    Button("Delete", systemImage: "trash", role: .destructive) { context.delete(record) }
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 10) {
+                        ForEach(months, id: \.start) { month in
+                            HStack(alignment: .firstTextBaseline) {
+                                Text(month.start, format: .dateTime.month(.wide).year())
+                                    .font(.headline)
+                                Spacer()
+                                if let total = total(of: month.records) {
+                                    Text(total)
+                                        .font(.figures(16, relativeTo: .subheadline))
+                                        .foregroundStyle(.secondary)
                                 }
                             }
-                        } header: {
-                            Text(month.start, format: .dateTime.month(.wide).year())
+                            .padding(.horizontal, 4)
+                            .padding(.top, 12)
+                            VStack(spacing: 0) {
+                                ForEach(Array(month.records.enumerated()), id: \.element.id) { index, record in
+                                    if index > 0 {
+                                        Divider().padding(.leading, 66)
+                                    }
+                                    Button { editing = record } label: {
+                                        RecordRow(record: record, unit: vehicle.distanceUnit)
+                                    }
+                                    .buttonStyle(.plain)
+                                    .contextMenu {
+                                        Button("Delete", systemImage: "trash", role: .destructive) { context.delete(record) }
+                                    }
+                                }
+                            }
+                            .card()
                         }
                     }
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 16)
                 }
+                .background(Color(.systemGroupedBackground))
             }
         }
         .toolbar {
@@ -87,6 +106,13 @@ private struct RecordList: View {
         .sheet(isPresented: $showingPaywall) { PaywallView() }
         // Quick Look shows the file and shares it.
         .quickLookPreview($exported)
+    }
+
+    /// What the month cost, in the vehicle's currency.
+    private func total(of records: [VehicleRecord]) -> String? {
+        let currency = vehicle.country.currencyCode
+        let amounts = records.filter { $0.currencyCode == currency }.compactMap(\.amountMinor)
+        return amounts.isEmpty ? nil : Money.format(minor: amounts.reduce(0, +), currency: currency, wholeUnits: true)
     }
 
     private func export(_ file: (Vehicle) -> URL?) {
@@ -118,37 +144,44 @@ private struct RecordRow: View {
     let unit: DistanceUnit
 
     var body: some View {
-        HStack(spacing: 16) {
-            DateBadge(date: record.date)
+        HStack(spacing: 12) {
+            Image(systemName: icon)
+                .font(.body.weight(.semibold))
+                .foregroundStyle(.tint)
+                .frame(width: 40, height: 40)
+                .background(Color.accentColor.opacity(0.13), in: .rect(cornerRadius: 12, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
                 Text(record.title)
                     .font(.body.weight(.semibold))
                     .lineLimit(2)
-                if !details.isEmpty {
-                    Text(details)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                }
+                Text(details)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
             }
             Spacer(minLength: 8)
             if let amount = record.amountMinor, let currency = record.currencyCode {
-                Text(Money.format(minor: amount, currency: currency))
-                    .font(.subheadline.weight(.semibold))
-                    .fontDesign(.rounded)
-                    .monospacedDigit()
+                Text(Money.format(minor: amount, currency: currency, wholeUnits: true))
+                    .font(.figures(18, relativeTo: .body))
             }
         }
-        .padding(.vertical, 2)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .contentShape(.rect)
         .accessibilityElement(children: .combine)
     }
 
-    /// Where, at what mileage and, for obligations, until when.
+    private var icon: String {
+        record.kind == .expense ? (record.expenseCategory ?? .other).systemImage : record.kind.systemImage
+    }
+
+    /// The day, or the period an obligation covers; then where and at what mileage.
     private var details: String {
-        let until = [RecordKind.insurance, .inspection, .tax].contains(record.kind)
-            ? record.nextDueDate.map { String(localized: "Until \($0.formatted(date: .abbreviated, time: .omitted))") }
-            : nil
-        return [record.providerName, record.mileage.map(unit.format), until]
+        var day = record.date.formatted(.dateTime.day().month())
+        if [RecordKind.insurance, .inspection, .tax].contains(record.kind), let end = record.nextDueDate {
+            day += " – " + end.dayAndMonth
+        }
+        return [day, record.providerName, record.mileage.map(unit.format)]
             .compactMap { $0 }
             .joined(separator: " · ")
     }

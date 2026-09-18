@@ -8,6 +8,7 @@
 
 import MotloData
 import MotloDomain
+import QuickLook
 import SwiftData
 import SwiftUI
 
@@ -78,66 +79,119 @@ private struct VehicleDashboard: View {
     @Binding var selectedVehicleID: String
     @Binding var sheet: GarageSheet?
     @Environment(PremiumStore.self) private var premium
+    @AppStorage("selectedTab") private var tab = RootTab.garage
+    @State private var preview: URL?
 
     var body: some View {
         let items = vehicle.dueItems()
-        List {
-            Section {
-                header(items)
-            }
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets())
+        let next = items.first { $0.status != .overdue }
+        let overdue = items.filter { $0.status == .overdue }
+        let later = items.filter { $0.status != .overdue && $0.id != next?.id }
+        let unit = vehicle.distanceUnit
 
-            if let other = vehicleWithOverdue {
-                Section { overdueElsewhere(other) }
-            }
-
-            Section {
-                HStack(spacing: 12) {
-                    Button { sheet = .odometer(vehicle) } label: { mileageTile }
-                        .buttonStyle(.plain)
-                    spendingTile
+        ScrollView {
+            VStack(spacing: -32) {
+                GarageHeader(vehicle: vehicle) {
+                    sheet = .odometer(vehicle)
+                } showSpending: {
+                    tab = .expenses
                 }
-                .fixedSize(horizontal: false, vertical: true)
-            }
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets())
-
-            ForEach([DueStatus.overdue, .soon, .ok], id: \.self) { status in
-                let rows = items.filter { $0.status == status }
-                if !rows.isEmpty {
-                    Section(status.sectionTitle) {
-                        ForEach(rows) { item in
-                            Button { sheet = .record(for: item, of: vehicle) } label: {
-                                DueRow(item: item, vehicle: vehicle)
-                            }
-                            .foregroundStyle(.primary)
+                VStack(spacing: 12) {
+                    if let other = vehicleWithOverdue {
+                        overdueElsewhere(other)
+                    }
+                    if let next {
+                        let document = vehicle.document(for: next)
+                        NextUpCard(item: next, unit: unit, documentTitle: document.map { String(localized: $0.kind.title) }) {
+                            sheet = .record(for: next, of: vehicle)
+                        } openDocument: {
+                            preview = document?.previewURL()
                         }
                     }
-                }
-            }
-
-            if items.isEmpty {
-                Section {
-                    ForEach([RecordKind.insurance, .inspection, .tax], id: \.self) { kind in
-                        Button { sheet = .record(kind, vehicle) } label: {
-                            Label { Text(kind.title) } icon: { Image(systemName: kind.systemImage) }
-                        }
+                    if !overdue.isEmpty {
+                        rows(overdue, unit: unit)
+                            .background(Color.statusOverdue.opacity(0.1), in: .rect(cornerRadius: 22, style: .continuous))
                     }
-                } header: {
-                    Text("Set up reminders")
-                } footer: {
-                    Text("motlo reminds you before each date.")
+                    if !later.isEmpty {
+                        rows(later, unit: unit).card()
+                    }
+                    if items.isEmpty {
+                        setUpReminders
+                    }
                 }
+                .padding(16)
+                .frame(maxWidth: .infinity)
+                .background(Color(.systemGroupedBackground),
+                            in: UnevenRoundedRectangle(topLeadingRadius: 32, topTrailingRadius: 32, style: .continuous))
             }
         }
-        .listSectionSpacing(.compact)
-        .contentMargins(.top, 4, for: .scrollContent)
+        // Blue above the header when pulled down, grey below the content.
+        .background {
+            VStack(spacing: 0) {
+                Color.brand.frame(height: 320)
+                Color(.systemGroupedBackground)
+            }
+            .ignoresSafeArea()
+        }
         .navigationTitle(vehicle.displayName)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(Color.brand, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
+        .toolbarColorScheme(.dark, for: .navigationBar)
         .toolbarTitleMenu { vehicleMenu }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) { addMenu }
+        }
+        .quickLookPreview($preview)
+    }
+
+    private func rows(_ items: [DueItem], unit: DistanceUnit) -> some View {
+        VStack(spacing: 0) {
+            ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
+                if index > 0 {
+                    Divider().padding(.leading, 66)
+                }
+                Button { sheet = .record(for: item, of: vehicle) } label: {
+                    DueRow(item: item, unit: unit)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    private var setUpReminders: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Set up reminders")
+                .font(.headline)
+                .padding(.horizontal, 4)
+            VStack(spacing: 0) {
+                ForEach([RecordKind.insurance, .inspection, .tax], id: \.self) { kind in
+                    if kind != .insurance {
+                        Divider().padding(.leading, 66)
+                    }
+                    Button { sheet = .record(kind, vehicle) } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: kind.systemImage)
+                                .font(.body.weight(.semibold))
+                                .foregroundStyle(.tint)
+                                .frame(width: 40, height: 40)
+                                .background(Color.accentColor.opacity(0.13), in: .rect(cornerRadius: 12, style: .continuous))
+                            Text(kind.title).font(.body.weight(.semibold))
+                            Spacer()
+                            Image(systemName: "plus.circle.fill").font(.title3).foregroundStyle(.tint)
+                        }
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 12)
+                        .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .card()
+            Text("motlo reminds you before each date.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 4)
         }
     }
 
@@ -159,71 +213,6 @@ private struct VehicleDashboard: View {
         Button { sheet = .record(kind, vehicle) } label: {
             Label { Text(kind.title) } icon: { Image(systemName: kind.systemImage) }
         }
-    }
-
-    // MARK: - Header
-
-    /// Plate, model line and a one-sentence status, centred like a profile.
-    private func header(_ items: [DueItem]) -> some View {
-        VStack(spacing: 8) {
-            PlateView(text: vehicle.plate, bandCode: vehicle.country.plateBandCode, height: 50)
-                .padding(.bottom, 4)
-            if !details.isEmpty {
-                Text(details)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            }
-            Headline(items: items)
-                .font(.title3.weight(.semibold))
-                .multilineTextAlignment(.center)
-                .padding(.top, 8)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.bottom, 4)
-    }
-
-    /// Model, year and fuel; the model is left out when it is already the title.
-    private var details: String {
-        let makeAndModel = [vehicle.make, vehicle.model].compactMap { $0 }.joined(separator: " ")
-        let parts = [
-            vehicle.nickname == nil ? nil : makeAndModel,
-            vehicle.modelYear.map { String($0) },
-            vehicle.fuel.map { String(localized: $0.title) },
-        ]
-        return parts.compactMap { $0 }.joined(separator: " · ")
-    }
-
-    // MARK: - Numbers
-
-    private var mileageTile: some View {
-        StatTile(title: "Mileage", systemImage: "gauge.with.dots.needle.33percent") {
-            Text(vehicle.lastOdometer.map { vehicle.distanceUnit.format($0.value) } ?? "—")
-        } caption: {
-            if let odometer = vehicle.lastOdometer {
-                Text("Updated \(Text(odometer.date, format: .relative(presentation: .named)))")
-            } else {
-                Text("Tap to enter")
-            }
-        } accessory: {
-            Image(systemName: "plus.circle.fill")
-                .font(.title3)
-                .foregroundStyle(.tint)
-        }
-    }
-
-    private var spendingTile: some View {
-        StatTile(title: "Expenses", systemImage: "creditcard") {
-            Text(Money.format(minor: spentThisYear, currency: vehicle.country.currencyCode, wholeUnits: true))
-        } caption: {
-            Text("This year")
-        } accessory: {
-            EmptyView()
-        }
-    }
-
-    private var spentThisYear: Int {
-        let start = Calendar.current.dateInterval(of: .year, for: .now)?.start ?? .now
-        return vehicle.spending(since: start)
     }
 
     // MARK: - Other vehicles
@@ -254,8 +243,10 @@ private struct VehicleDashboard: View {
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(.tertiary)
             }
+            .padding(14)
+            .card()
         }
-        .foregroundStyle(.primary)
+        .buttonStyle(.plain)
     }
 
     @ViewBuilder
@@ -268,68 +259,19 @@ private struct VehicleDashboard: View {
     }
 }
 
-/// A number with its label, on a card.
-private struct StatTile<Value: View, Caption: View, Accessory: View>: View {
-    let title: LocalizedStringKey
-    let systemImage: String
-    @ViewBuilder let value: Value
-    @ViewBuilder let caption: Caption
-    @ViewBuilder let accessory: Accessory
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Label(title, systemImage: systemImage)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                Spacer(minLength: 0)
-                accessory
+private extension Vehicle {
+    /// The newest document on the record behind a due item: the policy, the report, the invoice.
+    func document(for item: DueItem) -> VehicleDocument? {
+        let behind = (records ?? []).filter { record in
+            switch item.subject {
+            case let .obligation(kind, coverage): record.kind == kind && (kind != .insurance || record.coverage == coverage)
+            case let .maintenance(maintenance): record.maintenanceItems.contains(maintenance)
             }
-            .frame(minHeight: 28)
-            value
-                .font(.title2.weight(.bold))
-                .fontDesign(.rounded)
-                .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-            caption
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
         }
-        .padding(14)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 22, style: .continuous))
-        .contentShape(.rect)
-    }
-}
-
-/// "2 things due soon." The counts carry the status colour.
-private struct Headline: View {
-    let items: [DueItem]
-
-    var body: some View {
-        let overdue = items.filter { $0.status == .overdue }.count
-        let soon = items.filter { $0.status == .soon }.count
-        let overdueText = Text("\(overdue) things").foregroundStyle(.statusOverdue)
-        let soonText = Text("\(soon) things").foregroundStyle(.statusSoon)
-        switch (overdue, soon) {
-        case (0, 0) where items.isEmpty: Text("Nothing tracked yet.")
-        case (0, 0): Text("All good.")
-        case (_, 0): Text("\(overdueText) overdue.")
-        case (0, _): Text("\(soonText) due soon.")
-        default: Text("\(overdueText) overdue, \(soonText) due soon.")
-        }
-    }
-}
-
-private extension DueStatus {
-    var sectionTitle: LocalizedStringKey {
-        switch self {
-        case .overdue: "Overdue"
-        case .soon: "Due soon"
-        case .ok: "Later"
-        }
+        return behind.sorted { $0.date > $1.date }
+            .lazy
+            .compactMap { $0.documents?.max { $0.createdAt < $1.createdAt } }
+            .first
     }
 }
 

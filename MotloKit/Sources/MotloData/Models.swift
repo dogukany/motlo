@@ -156,6 +156,11 @@ extension Vehicle {
         DueCalculator(distanceUnit: distanceUnit).currentDistance(odometerHistory, now: now)
     }
 
+    /// Distance a day over the last year; nil until two entries are a week apart.
+    public func dailyDistance(now: Date = .now) -> Double? {
+        DueCalculator(distanceUnit: distanceUnit).dailyDistance(odometerHistory, now: now)
+    }
+
     /// The most recent mileage the owner entered, from a reading or a record.
     public var lastOdometer: OdometerSnapshot? {
         odometerHistory.max { $0.date < $1.date }

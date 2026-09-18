@@ -98,6 +98,17 @@ struct ObligationTests {
         #expect(tax.status == .ok)
     }
 
+    @Test func periodRunsFromTheCurrentRecord() throws {
+        // A year's policy with 19 days left is about 95% through.
+        let liability = try item(.obligation(.insurance, .liability), dueItems([
+            RecordSnapshot(kind: .insurance, coverage: .liability,
+                           date: Fixture.date("2025-10-07"), nextDueDate: Fixture.date("2026-10-07")),
+        ]))
+        #expect(Fixture.day(liability.since) == "2025-10-07")
+        let elapsed = try #require(liability.elapsed(now: now))
+        #expect(abs(elapsed - 0.948) < 0.001)
+    }
+
     @Test func overdueComesFirst() {
         let items = dueItems([
             RecordSnapshot(kind: .insurance, coverage: .liability,

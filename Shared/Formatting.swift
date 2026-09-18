@@ -130,6 +130,22 @@ extension ExpenseCategory {
     }
 }
 
+extension ExpenseCategory {
+    var systemImage: String {
+        switch self {
+        case .fuel: "fuelpump"
+        case .charging: "bolt"
+        case .parking: "parkingsign"
+        case .tolls: "road.lanes"
+        case .fine: "exclamationmark.triangle"
+        case .wash: "drop"
+        case .tyres: "circle.circle"
+        case .accessories: "bag"
+        case .other: "ellipsis"
+        }
+    }
+}
+
 extension FuelType {
     var title: LocalizedStringResource {
         switch self {

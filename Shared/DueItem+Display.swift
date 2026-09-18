@@ -57,6 +57,15 @@ extension DueItem {
         return String(localized: "\(Int((Double(daysLeft) / 30.44).rounded())) months")
     }
 
+    /// Rings, bars and icons: red when overdue, amber when soon, blue otherwise.
+    var statusColor: Color {
+        switch status {
+        case .overdue: .statusOverdue
+        case .soon: .statusSoon
+        case .ok: .accentColor
+        }
+    }
+
     var tint: Color {
         switch status {
         case .overdue: .statusOverdue

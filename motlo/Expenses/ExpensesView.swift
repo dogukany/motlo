@@ -60,6 +60,13 @@ private enum SpendingCategory: Hashable {
         case let .expense(category): category.title
         }
     }
+
+    var systemImage: String {
+        switch self {
+        case let .record(kind): kind.systemImage
+        case let .expense(category): category.systemImage
+        }
+    }
 }
 
 private struct SpendingSummary: View {
@@ -77,61 +84,77 @@ private struct SpendingSummary: View {
     private let calendar = Calendar.current
 
     var body: some View {
-        List {
-            Section {
+        ScrollView {
+            VStack(spacing: 16) {
                 Picker("Period", selection: $period) {
                     ForEach(Period.allCases, id: \.self) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.segmented)
-            }
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets())
 
-            if spent.isEmpty {
-                ContentUnavailableView("No expenses yet", systemImage: "chart.pie",
-                                       description: Text("Amounts from services, policies, tax and expenses add up here."))
-                    .listRowBackground(Color.clear)
-            } else {
-                Section { totals }
-                Section("Categories") {
-                    ForEach(categories, id: \.category) { row in
-                        CategoryRow(title: row.category.title, amount: row.amount,
-                                    share: Double(row.amount) / Double(max(total, 1)), currency: currency)
+                if spent.isEmpty {
+                    ContentUnavailableView("No expenses yet", systemImage: "chart.pie",
+                                           description: Text("Amounts from services, policies, tax and expenses add up here."))
+                        .padding(.top, 40)
+                } else {
+                    totals
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Categories")
+                            .font(.headline)
+                            .padding(.horizontal, 4)
+                        VStack(spacing: 0) {
+                            ForEach(Array(categories.enumerated()), id: \.element.category) { index, row in
+                                if index > 0 {
+                                    Divider().padding(.leading, 66)
+                                }
+                                CategoryRow(category: row.category, amount: row.amount,
+                                            share: Double(row.amount) / Double(max(total, 1)), currency: currency)
+                            }
+                        }
+                        .card()
                     }
                 }
             }
+            .padding(16)
         }
-        .listSectionSpacing(.compact)
-        .contentMargins(.top, 4, for: .scrollContent)
+        .background(Color(.systemGroupedBackground))
     }
 
     // MARK: - Totals
 
+    /// On the brand blue, like the Garage's header.
     private var totals: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(Money.format(minor: total, currency: currency, wholeUnits: true))
-                .font(.largeTitle.weight(.bold))
-                .fontDesign(.rounded)
-                .monospacedDigit()
+                .font(.figures(40))
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
             Text("\(Money.format(minor: total / max(1, monthsCovered), currency: currency, wholeUnits: true)) a month on average")
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .opacity(0.85)
             Chart(buckets, id: \.start) { bucket in
                 // The axis is hidden; minor units draw the same bars.
                 BarMark(x: .value("Date", bucket.start, unit: bucketUnit), y: .value("Amount", bucket.amount))
-                    .foregroundStyle(.tint)
+                    .foregroundStyle(.white.opacity(isCurrent(bucket.start) ? 1 : 0.5))
                     .cornerRadius(4)
             }
             .chartYAxis(.hidden)
             .chartXAxis {
                 AxisMarks(values: .stride(by: bucketUnit)) { _ in
                     AxisValueLabel(format: bucketUnit == .year ? .dateTime.year() : .dateTime.month(.narrow), centered: true)
+                        .foregroundStyle(.white.opacity(0.75))
                 }
             }
             .frame(height: 120)
-            .padding(.top, 12)
+            .padding(.top, 14)
         }
-        .padding(.vertical, 6)
+        .foregroundStyle(.white)
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.brandGradient, in: .rect(cornerRadius: 26, style: .continuous))
+    }
+
+    private func isCurrent(_ start: Date) -> Bool {
+        calendar.isDate(start, equalTo: .now, toGranularity: bucketUnit)
     }
 
     // MARK: - Figures
@@ -187,25 +210,39 @@ private struct SpendingSummary: View {
 }
 
 private struct CategoryRow: View {
-    let title: LocalizedStringResource
+    let category: SpendingCategory
     let amount: Int
     /// Of the period's total, 0...1.
     let share: Double
     let currency: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text(title)
-                Spacer()
-                Text(Money.format(minor: amount, currency: currency, wholeUnits: true))
-                    .fontWeight(.semibold)
-                    .fontDesign(.rounded)
-                    .monospacedDigit()
+        HStack(spacing: 12) {
+            Image(systemName: category.systemImage)
+                .font(.body.weight(.semibold))
+                .foregroundStyle(.tint)
+                .frame(width: 40, height: 40)
+                .background(Color.accentColor.opacity(0.13), in: .rect(cornerRadius: 12, style: .continuous))
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(category.title)
+                        .font(.body.weight(.semibold))
+                    Spacer()
+                    Text(Money.format(minor: amount, currency: currency, wholeUnits: true))
+                        .font(.figures(18, relativeTo: .body))
+                }
+                Capsule()
+                    .fill(Color(.tertiarySystemFill))
+                    .frame(height: 6)
+                    .overlay(alignment: .leading) {
+                        GeometryReader { proxy in
+                            Capsule().fill(.tint).frame(width: proxy.size.width * share)
+                        }
+                    }
             }
-            ProgressView(value: share)
         }
-        .padding(.vertical, 2)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
         .accessibilityElement(children: .combine)
     }
 }

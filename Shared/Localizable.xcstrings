@@ -51,16 +51,6 @@
         }
       }
     },
-    "%@ due soon." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ yaklaşıyor."
-          }
-        }
-      }
-    },
     "%@ once. No subscription." : {
       "localizations" : {
         "tr" : {
@@ -77,32 +67,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ geçti"
-          }
-        }
-      }
-    },
-    "%@ overdue, %@ due soon." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ overdue, %2$@ due soon."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ gecikti, %@ yaklaşıyor."
-          }
-        }
-      }
-    },
-    "%@ overdue." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ gecikti."
           }
         }
       }
@@ -313,30 +277,22 @@
         }
       }
     },
-    "%lld things" : {
+    "~%@ a day" : {
       "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld thing"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld things"
-                }
-              }
-            }
-          }
-        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld şey"
+            "value" : "günde ~%@"
+          }
+        }
+      }
+    },
+    "~%@ a month" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ayda ~%@"
           }
         }
       }
@@ -469,16 +425,6 @@
         }
       }
     },
-    "All good." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Her şey yolunda."
-          }
-        }
-      }
-    },
     "All of its records and documents are deleted too." : {
       "localizations" : {
         "tr" : {
@@ -515,6 +461,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bakım, poliçe, vergi ve masraf tutarları burada toplanır."
+          }
+        }
+      }
+    },
+    "at %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@'de"
           }
         }
       }
@@ -795,16 +751,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bitti"
-          }
-        }
-      }
-    },
-    "Due soon" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yaklaşan"
           }
         }
       }
@@ -1145,16 +1091,6 @@
         }
       }
     },
-    "Later" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sonra"
-          }
-        }
-      }
-    },
     "Liability insurance" : {
       "localizations" : {
         "tr" : {
@@ -1171,6 +1107,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ömür boyu"
+          }
+        }
+      }
+    },
+    "Log payment" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ödemeyi kaydet"
+          }
+        }
+      }
+    },
+    "Log service" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bakımı kaydet"
           }
         }
       }
@@ -1425,16 +1381,6 @@
         }
       }
     },
-    "Nothing tracked yet." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Henüz takip edilen bir şey yok."
-          }
-        }
-      }
-    },
     "Notifications are off, so motlo can't remind you." : {
       "localizations" : {
         "tr" : {
@@ -1481,16 +1427,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diğer sigorta"
-          }
-        }
-      }
-    },
-    "Overdue" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gecikmiş"
           }
         }
       }
@@ -1641,6 +1577,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hatırlatmalar, kayıtlar ve belgeler hep ücretsiz. Pro, daha çok araç ve daha fazla ayrıntı için."
+          }
+        }
+      }
+    },
+    "Renew" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yenile"
           }
         }
       }
@@ -2051,16 +1997,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sınırsız araç, servis geçmişi PDF'i, büyük widget ve CSV dışa aktarma."
-          }
-        }
-      }
-    },
-    "Until %@" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ tarihine kadar"
           }
         }
       }

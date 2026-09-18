@@ -28,6 +28,8 @@ public struct DueItem: Identifiable, Sendable {
     public var id: String { "\(vehicleID)-\(subject)" }
     public let vehicleID: UUID
     public let subject: DueSubject
+    /// When the current period began: the policy's start, the last inspection or payment, the last service.
+    public let since: Date?
     public let dueDate: Date?
     public let dueDistance: Int?
     /// When `dueDistance` is expected to be reached, if there is a daily average.
@@ -42,6 +44,12 @@ public struct DueItem: Identifiable, Sendable {
     /// The earlier of the due date and the estimated distance date.
     public var effectiveDate: Date? {
         [dueDate, estimatedDistanceDate].compactMap { $0 }.min()
+    }
+
+    /// How much of the period has passed, 0...1; 1 once it is due.
+    public func elapsed(now: Date) -> Double? {
+        guard let since, let end = effectiveDate, end > since else { return nil }
+        return min(max(now.timeIntervalSince(since) / end.timeIntervalSince(since), 0), 1)
     }
 }
 
@@ -97,7 +105,8 @@ public struct DueCalculator: Sendable {
             DueSubject.obligation(record.kind, record.kind == .insurance ? record.coverage ?? .other : nil)
         }
         return bySubject.compactMap { subject, list in
-            context.item(subject, date: list.compactMap(\.nextDueDate).max())
+            let current = list.filter { $0.nextDueDate != nil }.max { $0.nextDueDate! < $1.nextDueDate! }
+            return context.item(subject, since: current?.date, date: current?.nextDueDate)
         }
     }
 
@@ -110,7 +119,7 @@ public struct DueCalculator: Sendable {
             let interval = item.defaultInterval(in: distanceUnit)
             let date = interval.months.flatMap { calendar.date(byAdding: .month, value: $0, to: last.date) }
             let distance = interval.distance.flatMap { step in last.mileage.map { $0 + step } }
-            return context.item(.maintenance(item), date: date, distance: distance)
+            return context.item(.maintenance(item), since: last.date, date: date, distance: distance)
         }
     }
 
@@ -123,7 +132,7 @@ public struct DueCalculator: Sendable {
         let perDay: Double?
         let odometer: Int?
 
-        func item(_ subject: DueSubject, date: Date?, distance: Int? = nil) -> DueItem? {
+        func item(_ subject: DueSubject, since: Date?, date: Date?, distance: Int? = nil) -> DueItem? {
             guard date != nil || distance != nil else { return nil }
             let calendar = calculator.calendar
             let today = calendar.startOfDay(for: now)
@@ -150,7 +159,7 @@ public struct DueCalculator: Sendable {
                 || (distanceLeft ?? .max) <= calculator.soonDistance
                 || (daysToDistance ?? .max) <= calculator.soonDays
 
-            return DueItem(vehicleID: vehicleID, subject: subject, dueDate: date, dueDistance: distance,
+            return DueItem(vehicleID: vehicleID, subject: subject, since: since, dueDate: date, dueDistance: distance,
                            estimatedDistanceDate: distanceDate, trigger: trigger,
                            status: overdue ? .overdue : (soon ? .soon : .ok),
                            daysLeft: daysLeft, distanceLeft: distanceLeft)

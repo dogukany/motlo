@@ -110,6 +110,12 @@ enum PDF {
         return UIImage(data: data).map { make(from: [$0]) }
     }
 
+    /// The first page as an image, and how many pages there are.
+    static func summary(_ data: Data?, thumbnail size: CGSize) -> (thumbnail: UIImage?, pages: Int) {
+        guard let data, let document = PDFDocument(data: data) else { return (nil, 0) }
+        return (document.page(at: 0)?.thumbnail(of: size, for: .mediaBox), document.pageCount)
+    }
+
     /// QuickLook and sharing need a file; the PDF is written to a temporary one.
     static func file(_ data: Data?, named name: String) -> URL? {
         guard let data else { return nil }
