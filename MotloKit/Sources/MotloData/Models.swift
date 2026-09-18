@@ -64,10 +64,9 @@ public enum MotloSchemaV1: VersionedSchema {
         public var maintenanceItemsRaw: [String] = []
         /// The day of the service or payment, or the start of the policy.
         public var date: Date = Date.now
-        /// When this is next due: policy expiry, inspection validity, next service, next tax installment.
+        /// Obligations only: policy expiry, inspection validity or the next tax installment.
         public var nextDueDate: Date?
         public var mileage: Int?
-        public var nextDueMileage: Int?
         /// In the currency's minor unit (kuruş, cent).
         public var amountMinor: Int?
         public var currencyCode: String?
@@ -162,12 +161,12 @@ extension Vehicle {
         odometerHistory.max { $0.date < $1.date }
     }
 
-    /// Total spent since `start`, per currency, in minor units.
-    public func spending(since start: Date) -> [String: Int] {
-        (records ?? []).reduce(into: [:]) { totals, record in
-            guard record.date >= start, let amount = record.amountMinor, let currency = record.currencyCode else { return }
-            totals[currency, default: 0] += amount
-        }
+    /// Total spent since `start`, in minor units of the vehicle's currency.
+    public func spending(since start: Date) -> Int {
+        let currency = country.currencyCode
+        return (records ?? [])
+            .filter { $0.date >= start && $0.currencyCode == currency }
+            .reduce(0) { $0 + ($1.amountMinor ?? 0) }
     }
 
     /// Odometer readings plus the mileage on records, so a service's mileage is never entered twice.
@@ -200,7 +199,7 @@ extension VehicleRecord {
 
     var snapshot: RecordSnapshot {
         RecordSnapshot(kind: kind, coverage: coverage, date: date, nextDueDate: nextDueDate,
-                       mileage: mileage, nextDueMileage: nextDueMileage, maintenanceItems: maintenanceItems)
+                       mileage: mileage, maintenanceItems: maintenanceItems)
     }
 }
 
@@ -223,8 +222,7 @@ extension VehicleRecord {
         return record
     }
 
-    /// `nextDueDate` is when the next payment is due; without it there is no reminder.
-    public static func tax(paidOn date: Date, nextDueDate: Date?, vehicle: Vehicle) -> VehicleRecord {
+    public static func tax(paidOn date: Date, nextDueDate: Date, vehicle: Vehicle) -> VehicleRecord {
         let record = VehicleRecord(kind: .tax, date: date, vehicle: vehicle)
         record.nextDueDate = nextDueDate
         return record

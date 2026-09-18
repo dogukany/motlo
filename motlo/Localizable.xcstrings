@@ -113,6 +113,34 @@
         }
       }
     },
+    "%lld days left · %@" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld day left · %2$@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld days left · %2$@"
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld gün kaldı · %2$@"
+          }
+        }
+      }
+    },
     "%lld months" : {
       "localizations" : {
         "en" : {
@@ -203,6 +231,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "12 ay"
+          }
+        }
+      }
+    },
+    "About %lld days left · %@" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "About %1$lld day left · %2$@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "About %1$lld days left · %2$@"
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yaklaşık %1$lld gün kaldı · %2$@"
           }
         }
       }

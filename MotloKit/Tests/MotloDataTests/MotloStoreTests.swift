@@ -27,7 +27,7 @@ struct MotloStoreTests {
         #expect(fuel.vehicle === vehicle)
         #expect(fuel.currencyCode == "TRY")
         #expect(vehicle.records?.count == 1)
-        #expect(vehicle.spending(since: .distantPast) == ["TRY": 215_000])
+        #expect(vehicle.spending(since: .distantPast) == 215_000)
     }
 
     @Test func recordsRoundTripAndDriveDueItems() throws {

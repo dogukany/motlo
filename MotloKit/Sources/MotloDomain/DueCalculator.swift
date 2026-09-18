@@ -24,7 +24,7 @@ public enum DueTrigger: Sendable {
     case date, distance
 }
 
-public struct DueItem: Identifiable, Hashable, Sendable {
+public struct DueItem: Identifiable, Sendable {
     public var id: String { "\(vehicleID)-\(subject)" }
     public let vehicleID: UUID
     public let subject: DueSubject
@@ -103,13 +103,13 @@ public struct DueCalculator: Sendable {
 
     // MARK: - Maintenance
 
-    /// Each catalogue item that has been done at least once, with its default interval.
+    /// Each catalogue item that has been done at least once, next due after its common interval.
     private func maintenanceItems(_ records: [RecordSnapshot], _ context: Context) -> [DueItem] {
         MaintenanceItem.allCases.compactMap { item in
             guard let last = records.filter({ $0.maintenanceItems.contains(item) }).latest else { return nil }
             let interval = item.defaultInterval(in: distanceUnit)
-            let date = last.nextDueDate ?? interval.months.flatMap { calendar.date(byAdding: .month, value: $0, to: last.date) }
-            let distance = last.nextDueMileage ?? interval.distance.flatMap { step in last.mileage.map { $0 + step } }
+            let date = interval.months.flatMap { calendar.date(byAdding: .month, value: $0, to: last.date) }
+            let distance = interval.distance.flatMap { step in last.mileage.map { $0 + step } }
             return context.item(.maintenance(item), date: date, distance: distance)
         }
     }

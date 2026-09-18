@@ -22,9 +22,8 @@ extension DistanceUnit {
 enum Money {
     /// An amount stored in minor units (kuruş, cent), in the user's number format.
     static func format(minor: Int, currency: String, wholeUnits: Bool = false) -> String {
-        let digits = fractionDigits(currency)
-        let amount = Decimal(minor) / pow(10, digits)
-        return amount.formatted(.currency(code: currency).precision(.fractionLength(0...(wholeUnits ? 0 : digits))))
+        let digits = wholeUnits ? 0 : fractionDigits(currency)
+        return decimal(minor: minor, currency: currency).formatted(.currency(code: currency).precision(.fractionLength(0...digits)))
     }
 
     /// A stored amount back as the number the owner typed.

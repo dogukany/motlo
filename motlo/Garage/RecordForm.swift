@@ -172,9 +172,7 @@ struct RecordForm: View {
     }
 
     private var itemsSummary: String {
-        MaintenanceItem.allCases.filter(maintenanceItems.contains)
-            .map { String(localized: $0.title) }
-            .joined(separator: ", ")
+        selectedItems.map { String(localized: $0.title) }.joined(separator: ", ")
     }
 
     /// Moving the start keeps the period, so a policy's end follows its start.

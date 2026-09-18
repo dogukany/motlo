@@ -12,7 +12,7 @@ import SwiftUI
 struct PlateView: View {
     let text: String
     let bandCode: String?
-    var height: CGFloat = 26
+    let height: CGFloat
 
     /// Close to real plate lettering; ships with iOS.
     static let fontName = "DINAlternate-Bold"
@@ -76,7 +76,7 @@ private extension Color {
 #Preview {
     VStack(spacing: 14) {
         PlateView(text: "34 MTL 026", bandCode: "TR", height: 44)
-        PlateView(text: "34 MTL 026", bandCode: "TR")
+        PlateView(text: "34 MTL 026", bandCode: "TR", height: 26)
         PlateView(text: "B MW 1234", bandCode: nil, height: 44)
     }
     .padding()

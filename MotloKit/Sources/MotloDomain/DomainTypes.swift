@@ -9,7 +9,7 @@
 import Foundation
 
 /// What a record is. Obligations, maintenance and expenses share one record type.
-public enum RecordKind: String, Codable, CaseIterable, Sendable {
+public enum RecordKind: String, Sendable {
     case inspection      // periodic roadworthiness test: TÜVTÜRK, MOT, HU…
     case insurance       // see InsuranceCoverage
     case tax             // annual vehicle tax: MTV, VED, Kfz-Steuer…
@@ -19,30 +19,30 @@ public enum RecordKind: String, Codable, CaseIterable, Sendable {
     case other
 }
 
-public enum InsuranceCoverage: String, Codable, CaseIterable, Sendable {
+public enum InsuranceCoverage: String, CaseIterable, Sendable {
     case liability       // mandatory third party (TR: trafik sigortası)
     case comprehensive   // optional (TR: kasko)
     case other
 }
 
-public enum ExpenseCategory: String, Codable, CaseIterable, Sendable {
+public enum ExpenseCategory: String, CaseIterable, Sendable {
     case fuel, charging, parking, tolls, fine, wash, tyres, accessories, other
 }
 
-public enum FuelType: String, Codable, CaseIterable, Sendable {
+public enum FuelType: String, CaseIterable, Sendable {
     case petrol, diesel, lpg, hybrid, electric, other
 }
 
-public enum DistanceUnit: String, Codable, CaseIterable, Sendable {
+public enum DistanceUnit: String, Sendable {
     case kilometers, miles
 }
 
-public enum DocumentKind: String, Codable, CaseIterable, Sendable {
+public enum DocumentKind: String, CaseIterable, Sendable {
     case registration, insurancePolicy, inspectionReport, invoice, salesContract, warranty, other
 }
 
-/// Maintenance catalogue. Intervals are defaults; the owner's manual always wins.
-public enum MaintenanceItem: String, Codable, CaseIterable, Sendable {
+/// Maintenance catalogue. Each item is next due after its common interval, whichever limit comes first.
+public enum MaintenanceItem: String, CaseIterable, Sendable {
     case engineOil, oilFilter, airFilter, cabinFilter, fuelFilter, sparkPlugs, timingBelt
     case brakePads, brakeFluid, coolant, transmissionFluid, battery, tyres, tyreRotation, alignment, airConditioning
 }
@@ -92,17 +92,15 @@ public struct RecordSnapshot: Sendable {
     public var date: Date
     public var nextDueDate: Date?
     public var mileage: Int?
-    public var nextDueMileage: Int?
     public var maintenanceItems: [MaintenanceItem]
 
     public init(kind: RecordKind, coverage: InsuranceCoverage? = nil, date: Date, nextDueDate: Date? = nil,
-                mileage: Int? = nil, nextDueMileage: Int? = nil, maintenanceItems: [MaintenanceItem] = []) {
+                mileage: Int? = nil, maintenanceItems: [MaintenanceItem] = []) {
         self.kind = kind
         self.coverage = coverage
         self.date = date
         self.nextDueDate = nextDueDate
         self.mileage = mileage
-        self.nextDueMileage = nextDueMileage
         self.maintenanceItems = maintenanceItems
     }
 }

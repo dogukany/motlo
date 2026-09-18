@@ -2,59 +2,39 @@
 //  RootView.swift
 //  motlo
 //
-//  Tab skeleton; screens plug in here.
+//  The four tabs. Reminders are rescheduled from here whenever any vehicle's
+//  due items change.
 //
 
+import MotloData
+import SwiftData
 import SwiftUI
 
-struct RootView: View {
-    @State private var selection = Section.garage
-
-    var body: some View {
-        TabView(selection: $selection) {
-            ForEach(Section.allCases) { section in
-                content(for: section)
-                    .tabItem { Label(section.title, systemImage: section.systemImage) }
-                    .tag(section)
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func content(for section: Section) -> some View {
-        switch section {
-        case .garage:
-            GarageView()
-        case .history:
-            HistoryView()
-        case .expenses:
-            ExpensesView()
-        case .documents:
-            DocumentsView()
-        }
-    }
+enum RootTab: String {
+    case garage, history, documents, expenses
 }
 
-private enum Section: CaseIterable, Identifiable {
-    case garage, history, documents, expenses
+struct RootView: View {
+    @Query private var vehicles: [Vehicle]
+    /// Also set when a notification is opened.
+    @AppStorage("selectedTab") private var tab = RootTab.garage
 
-    var id: Self { self }
-
-    var title: LocalizedStringKey {
-        switch self {
-        case .garage: "Garage"
-        case .history: "History"
-        case .documents: "Documents"
-        case .expenses: "Expenses"
+    var body: some View {
+        let notifications = Notifications.plan(for: vehicles)
+        TabView(selection: $tab) {
+            GarageView()
+                .tabItem { Label("Garage", systemImage: "car.fill") }
+                .tag(RootTab.garage)
+            HistoryView()
+                .tabItem { Label("History", systemImage: "clock.arrow.circlepath") }
+                .tag(RootTab.history)
+            DocumentsView()
+                .tabItem { Label("Documents", systemImage: "doc.text.fill") }
+                .tag(RootTab.documents)
+            ExpensesView()
+                .tabItem { Label("Expenses", systemImage: "chart.pie.fill") }
+                .tag(RootTab.expenses)
         }
-    }
-
-    var systemImage: String {
-        switch self {
-        case .garage: "car.fill"
-        case .history: "clock.arrow.circlepath"
-        case .documents: "doc.text.fill"
-        case .expenses: "chart.pie.fill"
-        }
+        .task(id: notifications) { await Notifications.schedule(notifications) }
     }
 }

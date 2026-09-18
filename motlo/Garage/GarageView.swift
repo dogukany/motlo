@@ -209,7 +209,7 @@ private struct VehicleDashboard: View {
 
     private var spentThisYear: Int {
         let start = Calendar.current.dateInterval(of: .year, for: .now)?.start ?? .now
-        return vehicle.spending(since: start)[vehicle.country.currencyCode] ?? 0
+        return vehicle.spending(since: start)
     }
 
     // MARK: - Other vehicles

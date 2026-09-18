@@ -14,12 +14,11 @@ import SwiftUI
 struct HistoryView: View {
     @Query(sort: \Vehicle.createdAt) private var vehicles: [Vehicle]
     @AppStorage("selectedVehicleID") private var selectedVehicleID = ""
-    @State private var editing: VehicleRecord?
 
     var body: some View {
         NavigationStack {
             if let vehicle = vehicles.selected(selectedVehicleID) {
-                RecordList(vehicle: vehicle, editing: $editing)
+                RecordList(vehicle: vehicle)
                     .navigationTitle(vehicle.displayName)
                     .navigationBarTitleDisplayMode(.inline)
                     .toolbarTitleMenu {
@@ -30,46 +29,47 @@ struct HistoryView: View {
                                        description: Text("Add your vehicle in the Garage first."))
             }
         }
-        .sheet(item: $editing) { RecordForm(record: $0) }
     }
 }
 
 private struct RecordList: View {
     let vehicle: Vehicle
-    @Binding var editing: VehicleRecord?
     @Environment(\.modelContext) private var context
     @Query private var records: [VehicleRecord]
+    @State private var editing: VehicleRecord?
 
-    init(vehicle: Vehicle, editing: Binding<VehicleRecord?>) {
+    init(vehicle: Vehicle) {
         self.vehicle = vehicle
-        _editing = editing
         let id = vehicle.id
         _records = Query(filter: #Predicate<VehicleRecord> { $0.vehicle?.id == id }, sort: \.date, order: .reverse)
     }
 
     var body: some View {
-        if records.isEmpty {
-            ContentUnavailableView("Nothing recorded yet", systemImage: "clock.arrow.circlepath",
-                                   description: Text("Services, renewals and expenses you add appear here."))
-        } else {
-            List {
-                ForEach(months, id: \.start) { month in
-                    Section {
-                        ForEach(month.records) { record in
-                            Button { editing = record } label: {
-                                RecordRow(record: record, unit: vehicle.distanceUnit)
+        Group {
+            if records.isEmpty {
+                ContentUnavailableView("Nothing recorded yet", systemImage: "clock.arrow.circlepath",
+                                       description: Text("Services, renewals and expenses you add appear here."))
+            } else {
+                List {
+                    ForEach(months, id: \.start) { month in
+                        Section {
+                            ForEach(month.records) { record in
+                                Button { editing = record } label: {
+                                    RecordRow(record: record, unit: vehicle.distanceUnit)
+                                }
+                                .foregroundStyle(.primary)
+                                .swipeActions {
+                                    Button("Delete", systemImage: "trash", role: .destructive) { context.delete(record) }
+                                }
                             }
-                            .foregroundStyle(.primary)
-                            .swipeActions {
-                                Button("Delete", systemImage: "trash", role: .destructive) { context.delete(record) }
-                            }
+                        } header: {
+                            Text(month.start, format: .dateTime.month(.wide).year())
                         }
-                    } header: {
-                        Text(month.start, format: .dateTime.month(.wide).year())
                     }
                 }
             }
         }
+        .sheet(item: $editing) { RecordForm(record: $0) }
     }
 
     /// Records are already newest first, so months come out in order.

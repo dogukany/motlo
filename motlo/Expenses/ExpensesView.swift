@@ -117,8 +117,8 @@ private struct SpendingSummary: View {
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
             Chart(buckets, id: \.start) { bucket in
-                BarMark(x: .value("Date", bucket.start, unit: bucketUnit),
-                        y: .value("Amount", NSDecimalNumber(decimal: Money.decimal(minor: bucket.amount, currency: currency)).doubleValue))
+                // The axis is hidden; minor units draw the same bars.
+                BarMark(x: .value("Date", bucket.start, unit: bucketUnit), y: .value("Amount", bucket.amount))
                     .foregroundStyle(.tint)
                     .cornerRadius(4)
             }
@@ -159,26 +159,24 @@ private struct SpendingSummary: View {
     private var bucketUnit: Calendar.Component { period == .allTime && monthsCovered > 24 ? .year : .month }
 
     /// One bar per month (per year for long histories), empty ones included.
+    /// This year's axis runs to December.
     private var buckets: [(start: Date, amount: Int)] {
         var totals: [Date: Int] = [:]
         for record in spent {
-            let start = calendar.dateInterval(of: bucketUnit, for: record.date)?.start ?? record.date
-            totals[start, default: 0] += record.amountMinor ?? 0
+            totals[bucketStart(record.date), default: 0] += record.amountMinor ?? 0
         }
+        let end = period == .thisYear ? calendar.dateInterval(of: .year, for: .now)?.end ?? .now : .now
         var starts: [Date] = []
-        var cursor = periodStart
-        while cursor <= .now {
-            starts.append(calendar.dateInterval(of: bucketUnit, for: cursor)?.start ?? cursor)
-            cursor = calendar.date(byAdding: bucketUnit, value: 1, to: cursor) ?? .distantFuture
-        }
-        if period == .thisYear {
-            // The rest of the year stays on the axis, empty.
-            while let next = calendar.date(byAdding: .month, value: 1, to: starts.last ?? cursor),
-                  calendar.isDate(next, equalTo: .now, toGranularity: .year) {
-                starts.append(next)
-            }
+        var cursor = bucketStart(periodStart)
+        while cursor < end {
+            starts.append(cursor)
+            cursor = calendar.date(byAdding: bucketUnit, value: 1, to: cursor) ?? end
         }
         return starts.map { ($0, totals[$0] ?? 0) }
+    }
+
+    private func bucketStart(_ date: Date) -> Date {
+        calendar.dateInterval(of: bucketUnit, for: date)?.start ?? date
     }
 
     private var categories: [(category: SpendingCategory, amount: Int)] {
