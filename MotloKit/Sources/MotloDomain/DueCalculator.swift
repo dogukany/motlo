@@ -38,8 +38,6 @@ public struct DueItem: Identifiable, Hashable, Sendable {
     /// Negative when past due.
     public let daysLeft: Int?
     public let distanceLeft: Int?
-    /// Proposed by the country rules, not yet confirmed by a record.
-    public let isSuggestion: Bool
 
     /// The earlier of the due date and the estimated distance date.
     public var effectiveDate: Date? {
@@ -48,14 +46,14 @@ public struct DueItem: Identifiable, Hashable, Sendable {
 }
 
 public struct DueCalculator: Sendable {
-    public var rules: CountryRules
+    public var distanceUnit: DistanceUnit
     public var calendar: Calendar
     /// Within this many days or distance units an item becomes `soon`.
     public var soonDays = 30
     public var soonDistance = 1_000
 
-    public init(rules: CountryRules, calendar: Calendar = .current) {
-        self.rules = rules
+    public init(distanceUnit: DistanceUnit, calendar: Calendar = .current) {
+        self.distanceUnit = distanceUnit
         self.calendar = calendar
     }
 
@@ -77,16 +75,12 @@ public struct DueCalculator: Sendable {
         return last.value + Int((perDay * days).rounded())
     }
 
-    public func dueItems(vehicle: VehicleSnapshot, records: [RecordSnapshot], readings: [OdometerSnapshot],
+    public func dueItems(vehicleID: UUID, records: [RecordSnapshot], readings: [OdometerSnapshot],
                          now: Date = .now) -> [DueItem] {
-        let context = Context(calculator: self, vehicle: vehicle, now: now,
+        let context = Context(calculator: self, vehicleID: vehicleID, now: now,
                               perDay: dailyDistance(readings, now: now),
                               odometer: currentDistance(readings, now: now))
-        var items: [DueItem] = []
-        items += insuranceItems(records, context)
-        items += inspectionItems(records, vehicle, context)
-        items += taxItems(records, vehicle, context)
-        items += maintenanceItems(records, context)
+        let items = obligationItems(records, context) + maintenanceItems(records, context)
         return items.sorted { lhs, rhs in
             if lhs.status != rhs.status { return lhs.status < rhs.status }
             return (lhs.effectiveDate ?? .distantFuture) < (rhs.effectiveDate ?? .distantFuture)
@@ -95,37 +89,16 @@ public struct DueCalculator: Sendable {
 
     // MARK: - Obligations
 
-    /// The latest policy per coverage.
-    private func insuranceItems(_ records: [RecordSnapshot], _ context: Context) -> [DueItem] {
-        let byCoverage = Dictionary(grouping: records.filter { $0.kind == .insurance }) { $0.coverage ?? .other }
-        return byCoverage.compactMap { coverage, list in
-            guard let last = list.latest else { return nil }
-            let due = last.nextDueDate ?? calendar.date(byAdding: .year, value: 1, to: last.date)
-            return context.item(.obligation(.insurance, coverage), date: due)
+    /// Inspection, each insurance coverage and tax are due on the furthest date their
+    /// records cover. A late payment or an old policy entered afterwards never moves it back.
+    private func obligationItems(_ records: [RecordSnapshot], _ context: Context) -> [DueItem] {
+        let obligations = records.filter { [.inspection, .insurance, .tax].contains($0.kind) }
+        let bySubject = Dictionary(grouping: obligations) { record in
+            DueSubject.obligation(record.kind, record.kind == .insurance ? record.coverage ?? .other : nil)
         }
-    }
-
-    /// From the latest inspection, otherwise suggested from the first registration.
-    private func inspectionItems(_ records: [RecordSnapshot], _ vehicle: VehicleSnapshot, _ context: Context) -> [DueItem] {
-        if let last = records.filter({ $0.kind == .inspection }).latest {
-            let validity = rules.inspection.flatMap { calendar.date(byAdding: .month, value: $0.everyMonths, to: last.date) }
-            return [context.item(.obligation(.inspection, nil), date: last.nextDueDate ?? validity)].compactMap { $0 }
+        return bySubject.compactMap { subject, list in
+            context.item(subject, date: list.compactMap(\.nextDueDate).max())
         }
-        guard let registered = vehicle.firstRegistration,
-              let due = rules.suggestedInspection(firstRegistration: registered, after: vehicle.trackingStart, calendar: calendar)
-        else { return [] }
-        return [context.item(.obligation(.inspection, nil), date: due, suggestion: true)].compactMap { $0 }
-    }
-
-    /// Due on the furthest date any payment covers, so a late payment never counts
-    /// for the wrong installment. With no payment, the first installment since tracking started.
-    private func taxItems(_ records: [RecordSnapshot], _ vehicle: VehicleSnapshot, _ context: Context) -> [DueItem] {
-        if let covered = records.filter({ $0.kind == .tax }).compactMap(\.nextDueDate).max() {
-            return [context.item(.obligation(.tax, nil), date: covered)].compactMap { $0 }
-        }
-        let horizon = calendar.date(byAdding: .year, value: 1, to: context.now) ?? context.now
-        guard let first = rules.taxDeadlines(from: vehicle.trackingStart, to: horizon, calendar: calendar).first else { return [] }
-        return [context.item(.obligation(.tax, nil), date: first, suggestion: true)].compactMap { $0 }
     }
 
     // MARK: - Maintenance
@@ -134,7 +107,7 @@ public struct DueCalculator: Sendable {
     private func maintenanceItems(_ records: [RecordSnapshot], _ context: Context) -> [DueItem] {
         MaintenanceItem.allCases.compactMap { item in
             guard let last = records.filter({ $0.maintenanceItems.contains(item) }).latest else { return nil }
-            let interval = item.defaultInterval(in: rules.distanceUnit)
+            let interval = item.defaultInterval(in: distanceUnit)
             let date = last.nextDueDate ?? interval.months.flatMap { calendar.date(byAdding: .month, value: $0, to: last.date) }
             let distance = last.nextDueMileage ?? interval.distance.flatMap { step in last.mileage.map { $0 + step } }
             return context.item(.maintenance(item), date: date, distance: distance)
@@ -145,12 +118,12 @@ public struct DueCalculator: Sendable {
 
     private struct Context {
         let calculator: DueCalculator
-        let vehicle: VehicleSnapshot
+        let vehicleID: UUID
         let now: Date
         let perDay: Double?
         let odometer: Int?
 
-        func item(_ subject: DueSubject, date: Date?, distance: Int? = nil, suggestion: Bool = false) -> DueItem? {
+        func item(_ subject: DueSubject, date: Date?, distance: Int? = nil) -> DueItem? {
             guard date != nil || distance != nil else { return nil }
             let calendar = calculator.calendar
             let today = calendar.startOfDay(for: now)
@@ -177,10 +150,10 @@ public struct DueCalculator: Sendable {
                 || (distanceLeft ?? .max) <= calculator.soonDistance
                 || (daysToDistance ?? .max) <= calculator.soonDays
 
-            return DueItem(vehicleID: vehicle.id, subject: subject, dueDate: date, dueDistance: distance,
+            return DueItem(vehicleID: vehicleID, subject: subject, dueDate: date, dueDistance: distance,
                            estimatedDistanceDate: distanceDate, trigger: trigger,
                            status: overdue ? .overdue : (soon ? .soon : .ok),
-                           daysLeft: daysLeft, distanceLeft: distanceLeft, isSuggestion: suggestion)
+                           daysLeft: daysLeft, distanceLeft: distanceLeft)
         }
     }
 }

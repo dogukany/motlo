@@ -13,12 +13,22 @@ struct RootView: View {
     var body: some View {
         TabView(selection: $selection) {
             ForEach(Section.allCases) { section in
-                NavigationStack {
-                    ContentUnavailableView(section.title, systemImage: section.systemImage)
-                        .navigationTitle(section.title)
-                }
-                .tabItem { Label(section.title, systemImage: section.systemImage) }
-                .tag(section)
+                content(for: section)
+                    .tabItem { Label(section.title, systemImage: section.systemImage) }
+                    .tag(section)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func content(for section: Section) -> some View {
+        switch section {
+        case .garage:
+            GarageView()
+        case .history, .documents, .expenses:
+            NavigationStack {
+                ContentUnavailableView(section.title, systemImage: section.systemImage)
+                    .navigationTitle(section.title)
             }
         }
     }
@@ -46,8 +56,4 @@ private enum Section: CaseIterable, Identifiable {
         case .expenses: "chart.pie.fill"
         }
     }
-}
-
-#Preview {
-    RootView()
 }

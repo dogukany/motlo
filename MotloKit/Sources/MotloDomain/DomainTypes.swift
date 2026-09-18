@@ -3,7 +3,7 @@
 //  MotloDomain
 //
 //  Country-neutral concepts. Local names such as "MTV" or "Kasko" never reach
-//  the database; the name shown to the user comes from CountryRules.
+//  the database; they are the Turkish translations of these concepts.
 //
 
 import Foundation
@@ -85,19 +85,6 @@ extension MaintenanceItem {
 }
 
 // MARK: - Calculation inputs, independent of persistence
-
-public struct VehicleSnapshot: Sendable {
-    public var id: UUID
-    public var firstRegistration: Date?
-    /// Obligation periods before this date count as settled.
-    public var trackingStart: Date
-
-    public init(id: UUID, firstRegistration: Date?, trackingStart: Date) {
-        self.id = id
-        self.firstRegistration = firstRegistration
-        self.trackingStart = trackingStart
-    }
-}
 
 public struct RecordSnapshot: Sendable {
     public var kind: RecordKind

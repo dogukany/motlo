@@ -27,6 +27,7 @@ struct MotloStoreTests {
         #expect(fuel.vehicle === vehicle)
         #expect(fuel.currencyCode == "TRY")
         #expect(vehicle.records?.count == 1)
+        #expect(vehicle.spending(since: .distantPast) == ["TRY": 215_000])
     }
 
     @Test func recordsRoundTripAndDriveDueItems() throws {
@@ -72,8 +73,7 @@ struct MotloStoreTests {
 
         // One service with mileage and one reading are enough for an estimate.
         _ = VehicleRecord.maintenance([.engineOil], on: .now - 60 * day, mileage: 40_000, vehicle: vehicle)
-        let reading = OdometerReading(value: 43_000)
-        reading.vehicle = vehicle
+        _ = OdometerReading(value: 43_000, date: .now, vehicle: vehicle)
         try context.save()
 
         let oil = try #require(vehicle.dueItems().first { $0.subject == .maintenance(.engineOil) })

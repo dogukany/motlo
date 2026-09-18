@@ -35,12 +35,10 @@ public enum MotloSchemaV1: VersionedSchema {
         public var model: String?
         public var modelYear: Int?
         public var fuelRaw: String?
-        public var firstRegistration: Date?
         public var countryCode: String = "TR"
         /// Fixed when the vehicle is added so stored mileages keep their meaning.
         public var distanceUnitRaw: String = DistanceUnit.kilometers.rawValue
-        /// Obligation periods before this date count as settled.
-        public var trackingStart: Date = Date.now
+        public var createdAt: Date = Date.now
 
         @Relationship(deleteRule: .cascade, inverse: \VehicleRecord.vehicle)
         public var records: [VehicleRecord]? = []
@@ -49,13 +47,12 @@ public enum MotloSchemaV1: VersionedSchema {
         @Relationship(deleteRule: .cascade, inverse: \VehicleDocument.vehicle)
         public var documents: [VehicleDocument]? = []
 
-        public init(plate: String, make: String, countryCode: String, trackingStart: Date = .now) {
-            let rules = CountryRules(countryCode: countryCode)
+        public init(plate: String, make: String, countryCode: String) {
+            let country = Country(code: countryCode)
             self.plate = plate
             self.make = make
-            self.countryCode = rules.countryCode
-            self.distanceUnitRaw = rules.distanceUnit.rawValue
-            self.trackingStart = trackingStart
+            self.countryCode = country.code
+            self.distanceUnitRaw = country.distanceUnit.rawValue
         }
     }
 
@@ -86,7 +83,7 @@ public enum MotloSchemaV1: VersionedSchema {
         init(kind: RecordKind, date: Date, vehicle: Vehicle) {
             self.kindRaw = kind.rawValue
             self.date = date
-            self.currencyCode = vehicle.rules.currencyCode
+            self.currencyCode = vehicle.country.currencyCode
             self.vehicle = vehicle
         }
     }
@@ -97,9 +94,10 @@ public enum MotloSchemaV1: VersionedSchema {
         public var value: Int = 0
         public var vehicle: Vehicle?
 
-        public init(value: Int, date: Date = .now) {
+        public init(value: Int, date: Date, vehicle: Vehicle) {
             self.value = value
             self.date = date
+            self.vehicle = vehicle
         }
     }
 
@@ -140,18 +138,36 @@ extension Vehicle {
     }
 
     public var distanceUnit: DistanceUnit { DistanceUnit(rawValue: distanceUnitRaw) ?? .kilometers }
-    public var rules: CountryRules { CountryRules(countryCode: countryCode) }
+    public var country: Country { Country(code: countryCode) }
 
     public var displayName: String {
         nickname ?? [make, model].compactMap { $0 }.joined(separator: " ")
     }
 
     public func dueItems(now: Date = .now, calendar: Calendar = .current) -> [DueItem] {
-        DueCalculator(rules: rules, calendar: calendar).dueItems(
-            vehicle: VehicleSnapshot(id: id, firstRegistration: firstRegistration, trackingStart: trackingStart),
+        DueCalculator(distanceUnit: distanceUnit, calendar: calendar).dueItems(
+            vehicleID: id,
             records: (records ?? []).map(\.snapshot),
             readings: odometerHistory,
             now: now)
+    }
+
+    /// Today's mileage, projected from the daily average; the last entry when there is none.
+    public func estimatedOdometer(now: Date = .now) -> Int? {
+        DueCalculator(distanceUnit: distanceUnit).currentDistance(odometerHistory, now: now)
+    }
+
+    /// The most recent mileage the owner entered, from a reading or a record.
+    public var lastOdometer: OdometerSnapshot? {
+        odometerHistory.max { $0.date < $1.date }
+    }
+
+    /// Total spent since `start`, per currency, in minor units.
+    public func spending(since start: Date) -> [String: Int] {
+        (records ?? []).reduce(into: [:]) { totals, record in
+            guard record.date >= start, let amount = record.amountMinor, let currency = record.currencyCode else { return }
+            totals[currency, default: 0] += amount
+        }
     }
 
     /// Odometer readings plus the mileage on records, so a service's mileage is never entered twice.
@@ -207,7 +223,7 @@ extension VehicleRecord {
         return record
     }
 
-    /// `nextDueDate` is the next installment, proposed by the form from the country's tax calendar.
+    /// `nextDueDate` is when the next payment is due; without it there is no reminder.
     public static func tax(paidOn date: Date, nextDueDate: Date?, vehicle: Vehicle) -> VehicleRecord {
         let record = VehicleRecord(kind: .tax, date: date, vehicle: vehicle)
         record.nextDueDate = nextDueDate

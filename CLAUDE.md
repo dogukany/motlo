@@ -39,6 +39,14 @@ xcodebuild -project motlo.xcodeproj -scheme motlo -destination 'generic/platform
 xcodebuild -exportLocalizations -project motlo.xcodeproj -localizationPath build/l10n -exportLanguage tr
 ```
 
+Simülatör: günlük çalışma iPhone 18 Pro, iOS 27 (`1CF425A8-239C-4001-BF72-D69694FDA3FE`). Başka cihaz ve sürümlere mağaza gönderiminden önce bakılır; aynı anda başka simülatörler de açık olabilir, komutlarda cihaz her zaman açıkça verilir.
+
+```bash
+xcodebuild -project motlo.xcodeproj -scheme motlo -destination 'id=1CF425A8-239C-4001-BF72-D69694FDA3FE' -derivedDataPath build/sim build
+xcrun simctl install 1CF425A8-239C-4001-BF72-D69694FDA3FE build/sim/Build/Products/Debug-iphonesimulator/motlo.app
+xcrun simctl launch 1CF425A8-239C-4001-BF72-D69694FDA3FE com.app.motlo -AppleLanguages "(tr)" -AppleLocale tr_TR
+```
+
 Cihaza kurma (geliştiricinin iPhone'u):
 
 ```bash
