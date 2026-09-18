@@ -27,6 +27,21 @@ enum Money {
         return amount.formatted(.currency(code: currency).precision(.fractionLength(wholeUnits ? 0 : digits)))
     }
 
+    /// An entered amount in minor units.
+    static func minor(from amount: Decimal, currency: String) -> Int {
+        var scaled = amount * pow(10, fractionDigits(currency))
+        var rounded = Decimal()
+        NSDecimalRound(&rounded, &scaled, 0, .plain)
+        return NSDecimalNumber(decimal: rounded).intValue
+    }
+
+    static func symbol(_ currency: String) -> String {
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .currency
+        formatter.currencyCode = currency
+        return formatter.currencySymbol
+    }
+
     private static func fractionDigits(_ currency: String) -> Int {
         let formatter = NumberFormatter()
         formatter.numberStyle = .currency
@@ -38,13 +53,61 @@ enum Money {
 extension DueSubject {
     var title: LocalizedStringResource {
         switch self {
-        case .obligation(.inspection, _): "Inspection"
-        case .obligation(.insurance, .liability?): "Liability insurance"
-        case .obligation(.insurance, .comprehensive?): "Comprehensive insurance"
-        case .obligation(.insurance, _): "Insurance"
-        case .obligation(.tax, _): "Vehicle tax"
-        case .obligation: "Other"
+        case let .obligation(.insurance, coverage?): coverage.title
+        case let .obligation(kind, _): kind.title
         case let .maintenance(item): item.title
+        }
+    }
+}
+
+extension RecordKind {
+    var title: LocalizedStringResource {
+        switch self {
+        case .inspection: "Inspection"
+        case .insurance: "Insurance"
+        case .tax: "Vehicle tax"
+        case .maintenance: "Service"
+        case .repair: "Repair"
+        case .expense: "Expense"
+        case .other: "Other"
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .inspection: "checkmark.seal"
+        case .insurance: "shield.lefthalf.filled"
+        case .tax: "building.columns"
+        case .maintenance: "wrench.and.screwdriver"
+        case .repair: "hammer"
+        case .expense: "creditcard"
+        case .other: "doc"
+        }
+    }
+}
+
+extension InsuranceCoverage {
+    var title: LocalizedStringResource {
+        switch self {
+        case .liability: "Liability insurance"
+        case .comprehensive: "Comprehensive insurance"
+        case .other: "Other insurance"
+        }
+    }
+}
+
+extension ExpenseCategory {
+    var title: LocalizedStringResource {
+        switch self {
+        case .fuel: "Fuel"
+        case .charging: "Charging"
+        case .parking: "Parking"
+        case .tolls: "Tolls"
+        case .fine: "Fine"
+        case .wash: "Car wash"
+        case .tyres: "Tires"
+        case .accessories: "Accessories"
+        case .other: "Other"
         }
     }
 }
@@ -77,7 +140,7 @@ extension MaintenanceItem {
         case .coolant: "Coolant"
         case .transmissionFluid: "Transmission fluid"
         case .battery: "Battery"
-        case .tyres: "Tires"
+        case .tyres: "Tire replacement"
         case .tyreRotation: "Tire rotation"
         case .alignment: "Wheel alignment"
         case .airConditioning: "Air conditioning"

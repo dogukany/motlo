@@ -159,6 +159,26 @@
         }
       }
     },
+    "Accessories" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aksesuar"
+          }
+        }
+      }
+    },
+    "Add" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ekle"
+          }
+        }
+      }
+    },
     "Add Vehicle" : {
       "localizations" : {
         "tr" : {
@@ -219,6 +239,16 @@
         }
       }
     },
+    "Amount" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutar"
+          }
+        }
+      }
+    },
     "Battery" : {
       "localizations" : {
         "tr" : {
@@ -265,6 +295,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vazgeç"
+          }
+        }
+      }
+    },
+    "Car wash" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yıkama"
+          }
+        }
+      }
+    },
+    "Category" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kategori"
+          }
+        }
+      }
+    },
+    "Charging" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şarj"
           }
         }
       }
@@ -379,6 +439,16 @@
         }
       }
     },
+    "Each item's next service follows from its usual interval." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her kalemin sıradaki bakımı olağan aralığına göre hesaplanır."
+          }
+        }
+      }
+    },
     "Edit Vehicle" : {
       "localizations" : {
         "tr" : {
@@ -395,6 +465,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elektrik"
+          }
+        }
+      }
+    },
+    "Ends" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitiş"
           }
         }
       }
@@ -445,12 +525,32 @@
         }
       }
     },
+    "Expense" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masraf"
+          }
+        }
+      }
+    },
     "Expenses" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Masraflar"
+          }
+        }
+      }
+    },
+    "Fine" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ceza"
           }
         }
       }
@@ -515,6 +615,16 @@
         }
       }
     },
+    "Inspected on" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muayene tarihi"
+          }
+        }
+      }
+    },
     "Inspection" : {
       "localizations" : {
         "tr" : {
@@ -531,6 +641,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sigorta"
+          }
+        }
+      }
+    },
+    "Insurer" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sigorta şirketi"
           }
         }
       }
@@ -605,6 +725,26 @@
         }
       }
     },
+    "motlo reminds you before each date." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "motlo her tarihten önce hatırlatır."
+          }
+        }
+      }
+    },
+    "motlo reminds you before the next payment." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sıradaki ödemeden önce motlo hatırlatır."
+          }
+        }
+      }
+    },
     "New Vehicle" : {
       "localizations" : {
         "tr" : {
@@ -655,6 +795,16 @@
         }
       }
     },
+    "Notes" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not"
+          }
+        }
+      }
+    },
     "Nothing tracked yet." : {
       "localizations" : {
         "tr" : {
@@ -685,12 +835,52 @@
         }
       }
     },
+    "Other insurance" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diğer sigorta"
+          }
+        }
+      }
+    },
     "Overdue" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gecikmiş"
+          }
+        }
+      }
+    },
+    "Paid on" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ödeme tarihi"
+          }
+        }
+      }
+    },
+    "Parking" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otopark"
+          }
+        }
+      }
+    },
+    "Place" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yer"
           }
         }
       }
@@ -725,6 +915,26 @@
         }
       }
     },
+    "Premium" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prim"
+          }
+        }
+      }
+    },
+    "Repair" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onarım"
+          }
+        }
+      }
+    },
     "Save" : {
       "localizations" : {
         "tr" : {
@@ -735,12 +945,52 @@
         }
       }
     },
+    "Service" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bakım"
+          }
+        }
+      }
+    },
+    "Set up reminders" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hatırlatmaları kur"
+          }
+        }
+      }
+    },
     "Spark plugs" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buji"
+          }
+        }
+      }
+    },
+    "Starts" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başlangıç"
+          }
+        }
+      }
+    },
+    "Station" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İstasyon"
           }
         }
       }
@@ -775,6 +1025,16 @@
         }
       }
     },
+    "Tire replacement" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lastik değişimi"
+          }
+        }
+      }
+    },
     "Tire rotation" : {
       "localizations" : {
         "tr" : {
@@ -790,7 +1050,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lastik değişimi"
+            "value" : "Lastik"
           }
         }
       }
@@ -805,12 +1065,32 @@
         }
       }
     },
+    "Tolls" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Köprü ve otoyol"
+          }
+        }
+      }
+    },
     "Transmission fluid" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Şanzıman yağı"
+          }
+        }
+      }
+    },
+    "Type" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tür"
           }
         }
       }
@@ -851,6 +1131,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rot balans"
+          }
+        }
+      }
+    },
+    "Work done" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yapılanlar"
+          }
+        }
+      }
+    },
+    "Workshop" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servis"
           }
         }
       }

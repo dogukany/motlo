@@ -33,6 +33,7 @@ struct GarageView: View {
             case .newVehicle: VehicleForm(vehicle: nil) { selectedVehicleID = $0.id.uuidString }
             case let .editVehicle(vehicle): VehicleForm(vehicle: vehicle)
             case let .odometer(vehicle): OdometerForm(vehicle: vehicle)
+            case let .record(kind, vehicle, coverage, item): RecordForm(vehicle: vehicle, kind: kind, coverage: coverage, item: item)
             }
         }
     }
@@ -42,12 +43,22 @@ enum GarageSheet: Identifiable {
     case newVehicle
     case editVehicle(Vehicle)
     case odometer(Vehicle)
+    case record(RecordKind, Vehicle, coverage: InsuranceCoverage? = nil, item: MaintenanceItem? = nil)
+
+    /// A new record for what is due: renewing a policy, or doing a service item.
+    static func record(for item: DueItem, of vehicle: Vehicle) -> GarageSheet {
+        switch item.subject {
+        case let .obligation(kind, coverage): .record(kind, vehicle, coverage: coverage)
+        case let .maintenance(maintenance): .record(.maintenance, vehicle, item: maintenance)
+        }
+    }
 
     var id: String {
         switch self {
         case .newVehicle: "new"
         case let .editVehicle(vehicle): "edit-\(vehicle.id)"
         case let .odometer(vehicle): "odometer-\(vehicle.id)"
+        case let .record(kind, vehicle, _, _): "record-\(kind)-\(vehicle.id)"
         }
     }
 }
@@ -86,8 +97,27 @@ private struct VehicleDashboard: View {
                 let rows = items.filter { $0.status == status }
                 if !rows.isEmpty {
                     Section(status.sectionTitle) {
-                        ForEach(rows) { DueRow(item: $0, vehicle: vehicle) }
+                        ForEach(rows) { item in
+                            Button { sheet = .record(for: item, of: vehicle) } label: {
+                                DueRow(item: item, vehicle: vehicle)
+                            }
+                            .foregroundStyle(.primary)
+                        }
                     }
+                }
+            }
+
+            if items.isEmpty {
+                Section {
+                    ForEach([RecordKind.insurance, .inspection, .tax], id: \.self) { kind in
+                        Button { sheet = .record(kind, vehicle) } label: {
+                            Label { Text(kind.title) } icon: { Image(systemName: kind.systemImage) }
+                        }
+                    }
+                } header: {
+                    Text("Set up reminders")
+                } footer: {
+                    Text("motlo reminds you before each date.")
                 }
             }
         }
@@ -96,6 +126,29 @@ private struct VehicleDashboard: View {
         .navigationTitle(vehicle.displayName)
         .navigationBarTitleDisplayMode(.inline)
         .toolbarTitleMenu { vehicleMenu }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) { addMenu }
+        }
+    }
+
+    private var addMenu: some View {
+        Menu {
+            Section {
+                ForEach([RecordKind.maintenance, .repair, .expense], id: \.self, content: addButton)
+            }
+            Section {
+                ForEach([RecordKind.insurance, .inspection, .tax], id: \.self, content: addButton)
+            }
+            Button("Mileage", systemImage: "gauge.with.dots.needle.33percent") { sheet = .odometer(vehicle) }
+        } label: {
+            Label("Add", systemImage: "plus")
+        }
+    }
+
+    private func addButton(_ kind: RecordKind) -> some View {
+        Button { sheet = .record(kind, vehicle) } label: {
+            Label { Text(kind.title) } icon: { Image(systemName: kind.systemImage) }
+        }
     }
 
     // MARK: - Header
