@@ -76,9 +76,11 @@ private struct DocumentList: View {
                                                             ?? document.createdAt.formatted(date: .long, time: .omitted),
                                                          data: document.data)
                                         }
-                                        .buttonStyle(.plain)
+                                        .buttonStyle(.pressable)
                                         .contextMenu {
-                                            Button("Delete", systemImage: "trash", role: .destructive) { context.delete(document) }
+                                            Button("Delete", systemImage: "trash", role: .destructive) {
+                                                withAnimation(.snappy) { context.delete(document) }
+                                            }
                                         }
                                     }
                                 }

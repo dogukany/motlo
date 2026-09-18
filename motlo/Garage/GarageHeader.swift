@@ -33,7 +33,7 @@ struct GarageHeader: View {
                     .padding(.horizontal, 16)
                 Button(action: showSpending) { spending }
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.pressable)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.top, 16)
             .overlay(alignment: .top) {
@@ -67,6 +67,8 @@ struct GarageHeader: View {
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(vehicle.lastOdometer.map { $0.value.formatted() } ?? "—")
                     .font(.figures(31))
+                    .contentTransition(.numericText())
+                    .animation(.snappy, value: vehicle.lastOdometer?.value)
                 Text(unit.symbol)
                     .font(.figures(17))
                     .opacity(0.8)
@@ -89,6 +91,8 @@ struct GarageHeader: View {
         return Figure(title: "This year", systemImage: "creditcard", accessory: nil) {
             Text(Money.format(minor: spent, currency: currency, wholeUnits: true))
                 .font(.figures(31))
+                .contentTransition(.numericText())
+                .animation(.snappy, value: spent)
         } caption: {
             Text("~\(Money.format(minor: spent / months, currency: currency, wholeUnits: true)) a month")
         }

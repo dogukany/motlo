@@ -12,6 +12,12 @@ import QuickLook
 import SwiftData
 import SwiftUI
 
+/// How far the header has scrolled past the top, so the navigation bar can match it.
+private struct HeaderOffsetKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() }
+}
+
 struct GarageView: View {
     @Query(sort: \Vehicle.createdAt) private var vehicles: [Vehicle]
     @AppStorage("selectedVehicleID") private var selectedVehicleID = ""
@@ -22,10 +28,14 @@ struct GarageView: View {
             Group {
                 if let vehicle = vehicles.selected(selectedVehicleID) {
                     VehicleDashboard(vehicle: vehicle, vehicles: vehicles, selectedVehicleID: $selectedVehicleID, sheet: $sheet)
+                        .id(vehicle.id)
+                        .transition(.opacity)
                 } else {
                     EmptyGarage { sheet = .newVehicle }
+                        .transition(.opacity)
                 }
             }
+            .animation(.default, value: selectedVehicleID)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Settings", systemImage: "gearshape") { sheet = .settings }
@@ -81,6 +91,10 @@ private struct VehicleDashboard: View {
     @Environment(PremiumStore.self) private var premium
     @AppStorage("selectedTab") private var tab = RootTab.garage
     @State private var preview: URL?
+    /// Fades the dashboard in once, instead of it snapping into place.
+    @State private var appeared = false
+    /// The navigation bar stays clear over the header and only turns solid once it scrolls away.
+    @State private var scrolledPastHeader = false
 
     var body: some View {
         let items = vehicle.dueItems()
@@ -123,6 +137,23 @@ private struct VehicleDashboard: View {
                 .frame(maxWidth: .infinity)
                 .background(Color(.systemGroupedBackground),
                             in: UnevenRoundedRectangle(topLeadingRadius: 32, topTrailingRadius: 32, style: .continuous))
+                .animation(.snappy, value: next?.id)
+                .animation(.snappy, value: overdue.map(\.id))
+                .animation(.snappy, value: later.map(\.id))
+            }
+            .background {
+                GeometryReader { proxy in
+                    Color.clear.preference(key: HeaderOffsetKey.self, value: proxy.frame(in: .named("garageScroll")).minY)
+                }
+            }
+        }
+        .coordinateSpace(name: "garageScroll")
+        .onPreferenceChange(HeaderOffsetKey.self) { minY in
+            // The gradient stays flat brand blue for its first 30%; switching within
+            // that band means the bar turns solid before the color underneath changes.
+            let pastHeader = minY < -80
+            if pastHeader != scrolledPastHeader {
+                withAnimation(.easeInOut(duration: 0.2)) { scrolledPastHeader = pastHeader }
             }
         }
         // Blue above the header when pulled down, grey below the content.
@@ -133,10 +164,16 @@ private struct VehicleDashboard: View {
             }
             .ignoresSafeArea()
         }
+        .opacity(appeared ? 1 : 0)
+        .offset(y: appeared ? 0 : 12)
+        .onAppear {
+            withAnimation(.easeOut(duration: 0.35)) { appeared = true }
+        }
         .navigationTitle(vehicle.displayName)
         .navigationBarTitleDisplayMode(.inline)
+        // Transparent over the header's own blue; only turns into a solid bar once that scrolls away.
         .toolbarBackground(Color.brand, for: .navigationBar)
-        .toolbarBackground(.visible, for: .navigationBar)
+        .toolbarBackground(scrolledPastHeader ? .visible : .hidden, for: .navigationBar)
         .toolbarColorScheme(.dark, for: .navigationBar)
         .toolbarTitleMenu { vehicleMenu }
         .toolbar {
@@ -154,7 +191,7 @@ private struct VehicleDashboard: View {
                 Button { sheet = .record(for: item, of: vehicle) } label: {
                     DueRow(item: item, unit: unit)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressable)
             }
         }
     }
@@ -184,7 +221,7 @@ private struct VehicleDashboard: View {
                         .padding(.vertical, 12)
                         .contentShape(.rect)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressable)
                 }
             }
             .card()
@@ -246,7 +283,7 @@ private struct VehicleDashboard: View {
             .padding(14)
             .card()
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
     }
 
     @ViewBuilder

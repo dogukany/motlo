@@ -65,6 +65,7 @@ private struct RecordList: View {
                                     Text(total)
                                         .font(.figures(16, relativeTo: .subheadline))
                                         .foregroundStyle(.secondary)
+                                        .contentTransition(.numericText())
                                 }
                             }
                             .padding(.horizontal, 4)
@@ -77,9 +78,11 @@ private struct RecordList: View {
                                     Button { editing = record } label: {
                                         RecordRow(record: record, unit: vehicle.distanceUnit)
                                     }
-                                    .buttonStyle(.plain)
+                                    .buttonStyle(.pressable)
                                     .contextMenu {
-                                        Button("Delete", systemImage: "trash", role: .destructive) { context.delete(record) }
+                                        Button("Delete", systemImage: "trash", role: .destructive) {
+                                            withAnimation(.snappy) { context.delete(record) }
+                                        }
                                     }
                                 }
                             }

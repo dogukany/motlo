@@ -115,6 +115,7 @@ private struct SpendingSummary: View {
                 }
             }
             .padding(16)
+            .animation(.snappy, value: period)
         }
         .background(Color(.systemGroupedBackground))
     }
@@ -128,6 +129,7 @@ private struct SpendingSummary: View {
                 .font(.figures(40))
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
+                .contentTransition(.numericText())
             Text("\(Money.format(minor: total / max(1, monthsCovered), currency: currency, wholeUnits: true)) a month on average")
                 .font(.subheadline)
                 .opacity(0.85)
@@ -230,6 +232,7 @@ private struct CategoryRow: View {
                     Spacer()
                     Text(Money.format(minor: amount, currency: currency, wholeUnits: true))
                         .font(.figures(18, relativeTo: .body))
+                        .contentTransition(.numericText())
                 }
                 Capsule()
                     .fill(Color(.tertiarySystemFill))
@@ -239,6 +242,7 @@ private struct CategoryRow: View {
                             Capsule().fill(.tint).frame(width: proxy.size.width * share)
                         }
                     }
+                    .animation(.snappy, value: share)
             }
         }
         .padding(.horizontal, 14)

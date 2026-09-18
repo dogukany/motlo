@@ -48,6 +48,8 @@ struct NextUpCard: View {
                     .foregroundStyle(item.statusColor)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
+                    .contentTransition(.numericText())
+                    .animation(.snappy, value: item.value(in: unit))
             }
             .padding(.top, 6)
             if let elapsed = item.elapsed(now: .now) {
@@ -61,6 +63,7 @@ struct NextUpCard: View {
                     }
                     .padding(.top, 14)
                     .accessibilityHidden(true)
+                    .animation(.easeOut(duration: 0.6), value: elapsed)
             }
             HStack(spacing: 8) {
                 PillButton(title: String(localized: item.subject.action), systemImage: "plus", prominent: true, action: act)
