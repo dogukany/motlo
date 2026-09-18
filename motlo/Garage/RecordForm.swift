@@ -9,6 +9,7 @@
 
 import MotloData
 import MotloDomain
+import QuickLook
 import SwiftData
 import SwiftUI
 
@@ -30,6 +31,10 @@ struct RecordForm: View {
     @State private var amount: Decimal?
     @State private var provider = ""
     @State private var notes = ""
+    /// Added in this form; saved with the record.
+    @State private var newDocuments: [Data] = []
+    @State private var documentSource: DocumentSource?
+    @State private var preview: URL?
     @State private var confirmingDelete = false
     @FocusState private var focus: Field?
 
@@ -56,6 +61,7 @@ struct RecordForm: View {
             Form {
                 kindSection
                 detailsSection
+                documentsSection
                 Section {
                     TextField("Notes", text: $notes, axis: .vertical)
                         .focused($focus, equals: .notes)
@@ -84,6 +90,8 @@ struct RecordForm: View {
             .confirmationDialog("Delete this record?", isPresented: $confirmingDelete, titleVisibility: .visible) {
                 Button("Delete Record", role: .destructive, action: delete)
             }
+            .documentPicker($documentSource) { newDocuments.append($0) }
+            .quickLookPreview($preview)
             .onAppear(perform: load)
         }
     }
@@ -161,6 +169,26 @@ struct RecordForm: View {
         }
     }
 
+    /// Invoices, policies and reports that belong to this record. They are deleted in the Documents tab.
+    private var documentsSection: some View {
+        Section("Documents") {
+            ForEach((record?.documents ?? []).sorted { $0.createdAt < $1.createdAt }) { document in
+                Button { preview = document.previewURL() } label: {
+                    DocumentRow(title: String(localized: document.kind.title), data: document.data)
+                }
+                .foregroundStyle(.primary)
+            }
+            ForEach(newDocuments.indices, id: \.self) { index in
+                Button { preview = PDF.file(newDocuments[index], named: String(localized: kind.documentKind.title)) } label: {
+                    DocumentRow(title: String(localized: kind.documentKind.title), data: newDocuments[index])
+                }
+                .foregroundStyle(.primary)
+            }
+            .onDelete { newDocuments.remove(atOffsets: $0) }
+            AddDocumentMenu(source: $documentSource)
+        }
+    }
+
     private var providerPrompt: LocalizedStringKey? {
         switch kind {
         case .insurance: "Insurer"
@@ -233,6 +261,9 @@ struct RecordForm: View {
         record.amountMinor = minor
         record.providerName = provider.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : provider
         record.notes = notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : notes
+        for data in newDocuments {
+            _ = VehicleDocument(kind: kind.documentKind, data: data, record: record)
+        }
         dismiss()
     }
 
@@ -269,6 +300,18 @@ struct RecordForm: View {
     private func delete() {
         if let record { context.delete(record) }
         dismiss()
+    }
+}
+
+private extension RecordKind {
+    /// What a document added to this kind of record usually is.
+    var documentKind: DocumentKind {
+        switch self {
+        case .insurance: .insurancePolicy
+        case .inspection: .inspectionReport
+        case .maintenance, .repair, .expense: .invoice
+        case .tax, .other: .other
+        }
     }
 }
 

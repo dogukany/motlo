@@ -12,7 +12,6 @@ import PDFKit
 import QuickLook
 import SwiftData
 import SwiftUI
-import VisionKit
 
 struct DocumentsView: View {
     @Query(sort: \Vehicle.createdAt) private var vehicles: [Vehicle]
@@ -39,8 +38,7 @@ private struct DocumentList: View {
     let vehicle: Vehicle
     @Environment(\.modelContext) private var context
     @Query private var documents: [VehicleDocument]
-    @State private var scanning = false
-    @State private var importing = false
+    @State private var source: DocumentSource?
     @State private var pending: PendingDocument?
     @State private var preview: URL?
 
@@ -59,7 +57,7 @@ private struct DocumentList: View {
                 } description: {
                     Text("Scan the registration certificate, policies and invoices to keep them with the car.")
                 } actions: {
-                    addMenu.buttonStyle(.borderedProminent)
+                    AddDocumentMenu(source: $source).buttonStyle(.borderedProminent)
                 }
             } else {
                 List {
@@ -68,7 +66,12 @@ private struct DocumentList: View {
                         if !ofKind.isEmpty {
                             Section(String(localized: kind.title)) {
                                 ForEach(ofKind) { document in
-                                    Button { preview = document.previewURL() } label: { DocumentRow(document: document) }
+                                    Button { preview = document.previewURL() } label: {
+                                        // The section already names the kind; the row says which one it is.
+                                        DocumentRow(title: document.record?.title
+                                                        ?? document.createdAt.formatted(date: .long, time: .omitted),
+                                                    data: document.data)
+                                    }
                                         .foregroundStyle(.primary)
                                         .swipeActions {
                                             Button("Delete", systemImage: "trash", role: .destructive) { context.delete(document) }
@@ -81,32 +84,11 @@ private struct DocumentList: View {
             }
         }
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) { addMenu }
+            ToolbarItem(placement: .topBarTrailing) { AddDocumentMenu(source: $source) }
         }
-        .fullScreenCover(isPresented: $scanning) {
-            DocumentScanner { images in
-                scanning = false
-                if !images.isEmpty { pending = PendingDocument(data: PDF.make(from: images)) }
-            }
-            .ignoresSafeArea()
-        }
-        .fileImporter(isPresented: $importing, allowedContentTypes: [.pdf, .image]) { result in
-            guard let url = try? result.get(), let data = PDF.read(url) else { return }
-            pending = PendingDocument(data: data)
-        }
+        .documentPicker($source) { pending = PendingDocument(data: $0) }
         .sheet(item: $pending) { SaveDocumentForm(vehicle: vehicle, data: $0.data) }
         .quickLookPreview($preview)
-    }
-
-    private var addMenu: some View {
-        Menu {
-            if VNDocumentCameraViewController.isSupported {
-                Button("Scan", systemImage: "doc.viewfinder") { scanning = true }
-            }
-            Button("Import from Files", systemImage: "folder") { importing = true }
-        } label: {
-            Label("Add Document", systemImage: "plus")
-        }
     }
 }
 
@@ -115,8 +97,10 @@ private struct PendingDocument: Identifiable {
     let data: Data
 }
 
-private struct DocumentRow: View {
-    let document: VehicleDocument
+/// A PDF's first page, what it is and how many pages it has.
+struct DocumentRow: View {
+    let title: String
+    let data: Data?
     @State private var thumbnail: UIImage?
     @State private var pageCount = 0
 
@@ -133,16 +117,15 @@ private struct DocumentRow: View {
             .clipShape(.rect(cornerRadius: 6))
             .overlay { RoundedRectangle(cornerRadius: 6).strokeBorder(.separator) }
             VStack(alignment: .leading, spacing: 2) {
-                // The section already names the kind; the row says which one it is.
-                Text(document.record?.title ?? document.createdAt.formatted(date: .long, time: .omitted))
+                Text(title)
                     .font(.body.weight(.semibold))
                 Text("\(pageCount) pages")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
         }
-        .task(id: document.persistentModelID) {
-            guard let data = document.data, let pdf = PDFDocument(data: data) else { return }
+        .task(id: data) {
+            guard let data, let pdf = PDFDocument(data: data) else { return }
             pageCount = pdf.pageCount
             thumbnail = pdf.page(at: 0)?.thumbnail(of: CGSize(width: 88, height: 116), for: .mediaBox)
         }
@@ -182,12 +165,7 @@ private struct SaveDocumentForm: View {
 }
 
 extension VehicleDocument {
-    /// QuickLook needs a file; the PDF is written to a temporary one.
     func previewURL() -> URL? {
-        guard let data else { return nil }
-        let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent(String(localized: kind.title))
-            .appendingPathExtension("pdf")
-        return (try? data.write(to: url)) == nil ? nil : url
+        PDF.file(data, named: String(localized: kind.title))
     }
 }
