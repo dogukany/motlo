@@ -429,6 +429,16 @@
         }
       }
     },
+    "Add your vehicle in motlo." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aracını motlo'ya ekle."
+          }
+        }
+      }
+    },
     "Add your vehicle in the Garage first." : {
       "localizations" : {
         "tr" : {
@@ -605,6 +615,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kapat"
+          }
+        }
+      }
+    },
+    "Coming up" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yaklaşanlar"
           }
         }
       }
@@ -891,6 +911,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bütün kayıtlar ve masraflar bir tabloda."
+          }
+        }
+      }
+    },
+    "Everything coming up for every vehicle. motlo Pro." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bütün araçlarında yaklaşan her şey. motlo Pro."
           }
         }
       }
@@ -1285,6 +1315,16 @@
         }
       }
     },
+    "Next up" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sıradaki"
+          }
+        }
+      }
+    },
     "Nickname" : {
       "localizations" : {
         "tr" : {
@@ -1361,6 +1401,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not"
+          }
+        }
+      }
+    },
+    "Nothing due" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yaklaşan bir şey yok"
           }
         }
       }
@@ -1665,6 +1715,16 @@
         }
       }
     },
+    "See everything coming up for every vehicle." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bütün araçlarında yaklaşan her şeyi gör."
+          }
+        }
+      }
+    },
     "Service" : {
       "localizations" : {
         "tr" : {
@@ -1805,6 +1865,16 @@
         }
       }
     },
+    "Tap to unlock" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açmak için dokun"
+          }
+        }
+      }
+    },
     "Terms of Use" : {
       "localizations" : {
         "tr" : {
@@ -1821,6 +1891,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "App Store'a şu an ulaşılamıyor. Biraz sonra tekrar dene."
+          }
+        }
+      }
+    },
+    "The next date or service coming up." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sıradaki tarih ya da bakım."
           }
         }
       }

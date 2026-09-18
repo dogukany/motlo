@@ -45,7 +45,7 @@ final class PremiumStore {
     #endif
 
     init() {
-        isPro = UserDefaults.standard.bool(forKey: "isPro") || Self.forcesPro
+        isPro = UserDefaults.shared.bool(forKey: "isPro") || Self.forcesPro
     }
 
     /// Called once at launch. Listens for transactions that arrive on their own (renewals,
@@ -123,7 +123,7 @@ final class PremiumStore {
         }
         activePlan = plan
         isPro = plan != nil || Self.forcesPro
-        UserDefaults.standard.set(plan != nil, forKey: "isPro")
+        UserDefaults.shared.set(plan != nil, forKey: "isPro")
     }
 }
 
