@@ -294,26 +294,17 @@ private struct VehicleHome: View {
         }
     }
 
+    /// The whole row opens the reminder; everything you can do to it is behind a
+    /// long press. There was a tick button here too, but it was a 25pt target
+    /// beside a full-width one, so taps meant for it opened the editor instead.
     private func reminderRow(_ upcoming: Upcoming) -> some View {
-        HStack(spacing: 8) {
-            Button { sheet = .reminder(upcoming.reminder, vehicle) } label: {
-                ReminderRow(due: upcoming.due, unit: unit)
-                    .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-
-            Button { complete(upcoming.reminder) } label: {
-                Image(systemName: "checkmark.circle")
-                    .font(.title3)
-                    .foregroundStyle(.tint)
-                    .padding(.vertical, 6)
-                    .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(Text("Mark as Done"))
+        Button { sheet = .reminder(upcoming.reminder, vehicle) } label: {
+            ReminderRow(due: upcoming.due, unit: unit)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 11)
+                .contentShape(.rect)
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 11)
+        .buttonStyle(.plain)
         .contextMenu {
             Button(String(localized: upcoming.reminder.kind.recordKind.addTitle),
                    systemImage: upcoming.reminder.kind.symbol) {
