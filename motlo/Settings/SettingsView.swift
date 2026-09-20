@@ -11,7 +11,6 @@ import UserNotifications
 
 struct SettingsView: View {
     @Environment(PremiumStore.self) private var premium
-    @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
     /// Minutes after midnight; read when reminders are scheduled.
@@ -65,10 +64,6 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle("Settings")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
-            }
             .sheet(isPresented: $showingPaywall) { PaywallView() }
             .manageSubscriptionsSheet(isPresented: $managingSubscription)
             .alert("No purchases to restore", isPresented: $nothingRestored) {

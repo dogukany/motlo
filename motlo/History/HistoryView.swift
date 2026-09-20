@@ -40,6 +40,11 @@ struct HistoryView: View {
     }
 }
 
+/// Pushed from the history.
+private enum HistoryRoute: Hashable {
+    case spending
+}
+
 /// What the history is narrowed down to.
 enum RecordFilter: String, CaseIterable, Identifiable {
     case all, service, fuel, spending, obligations
@@ -110,11 +115,17 @@ private struct RecordHistory: View {
         }
         .toolbar {
             if !records.isEmpty {
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink(value: HistoryRoute.spending) {
+                        Label("Expenses", systemImage: "chart.bar")
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) { filterMenu }
                 ToolbarItem(placement: .topBarTrailing) { exportMenu }
             }
         }
         .navigationDestination(for: VehicleRecord.self) { RecordDetailView(record: $0) }
+        .navigationDestination(for: HistoryRoute.self) { _ in SpendingView(vehicle: vehicle) }
         .sheet(isPresented: $showingPaywall) { PaywallView() }
         // Quick Look shows the file and shares it.
         .quickLookPreview($exported)

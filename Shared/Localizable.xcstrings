@@ -1,9 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "" : {
-
-    },
     "%@ · %@" : {
       "localizations" : {
         "en" : {
@@ -500,12 +497,12 @@
         }
       }
     },
-    "Add your car and motlo takes it from there." : {
+    "Add your car and motlo keeps its dates, its services and what it costs you." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aracını ekle, gerisini motlo hatırlasın."
+            "value" : "Aracını ekle; motlo tarihlerini, bakımlarını ve sana neye mal olduğunu takip etsin."
           }
         }
       }
@@ -1281,16 +1278,6 @@
         }
       }
     },
-    "Inspection, insurance and tax, well before the date." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Muayene, sigorta ve vergi; tarihi gelmeden."
-          }
-        }
-      }
-    },
     "Insurance" : {
       "localizations" : {
         "tr" : {
@@ -1327,16 +1314,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fatura"
-          }
-        }
-      }
-    },
-    "Its papers" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Belgeleri"
           }
         }
       }
@@ -2069,16 +2046,6 @@
         }
       }
     },
-    "Registration, policies and invoices, scanned and to hand." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ruhsat, poliçe ve faturalar; tarayıp yanında taşı."
-          }
-        }
-      }
-    },
     "Remind me" : {
       "localizations" : {
         "tr" : {
@@ -2110,14 +2077,7 @@
       }
     },
     "Reminders" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hatırlatmalar"
-          }
-        }
-      }
+
     },
     "Reminders, records and documents are always free. Pro is for more cars and more detail." : {
       "localizations" : {
@@ -2326,16 +2286,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eklediğin bakım, yakıt ve masraflar en yeniden başlayarak burada görünür."
-          }
-        }
-      }
-    },
-    "Services, fuel and expenses, added up by year." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bakım, yakıt ve masraflar; yıl yıl toplanır."
           }
         }
       }
@@ -2686,16 +2636,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Garanti belgesi"
-          }
-        }
-      }
-    },
-    "What it costs" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ne kadara mal oluyor"
           }
         }
       }

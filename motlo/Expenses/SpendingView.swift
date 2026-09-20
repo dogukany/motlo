@@ -1,9 +1,11 @@
 //
-//  ExpensesView.swift
+//  SpendingView.swift
 //  motlo
 //
 //  What the vehicle costs: the total for a period, what it averages a month,
-//  one chart of how it is spread, and where the money actually went.
+//  one chart of how it is spread, and where the money actually went. Reached
+//  from the Garage's figure and from the History tab — spending is a view of
+//  the same records, not a place of its own.
 //
 
 import Charts
@@ -11,33 +13,6 @@ import MotloData
 import MotloDomain
 import SwiftData
 import SwiftUI
-
-struct ExpensesView: View {
-    @Query(sort: \Vehicle.createdAt) private var vehicles: [Vehicle]
-    @AppStorage("selectedVehicleID") private var selectedVehicleID = ""
-
-    var body: some View {
-        NavigationStack {
-            if let vehicle = vehicles.selected(selectedVehicleID) {
-                SpendingSummary(vehicle: vehicle)
-                    .id(vehicle.id)
-                    .navigationTitle("Expenses")
-                    .toolbarTitleMenu {
-                        VehicleSwitcher(vehicles: vehicles, current: vehicle, selectedVehicleID: $selectedVehicleID)
-                    }
-                    .toolbar {
-                        ToolbarItem(placement: .topBarLeading) {
-                            VehicleMenuButton(vehicles: vehicles, current: vehicle,
-                                              selectedVehicleID: $selectedVehicleID)
-                        }
-                    }
-            } else {
-                NoVehicle()
-                    .navigationTitle("Expenses")
-            }
-        }
-    }
-}
 
 private enum Period: String, CaseIterable, Identifiable {
     case thisYear, twelveMonths, allTime
@@ -77,7 +52,7 @@ enum SpendingCategory: Hashable {
     }
 }
 
-private struct SpendingSummary: View {
+struct SpendingView: View {
     let vehicle: Vehicle
 
     @Query private var records: [VehicleRecord]
@@ -131,6 +106,8 @@ private struct SpendingSummary: View {
             }
         }
         .animation(reduceMotion ? nil : .default, value: period)
+        .navigationTitle("Expenses")
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     // MARK: - Totals

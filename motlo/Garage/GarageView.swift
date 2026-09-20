@@ -40,7 +40,6 @@ struct GarageView: View {
             case let .mileage(vehicle): MileageEditor(vehicle: vehicle)
             case let .record(kind, vehicle): RecordEditor(vehicle: vehicle, kind: kind)
             case let .reminder(reminder, vehicle): ReminderEditor(vehicle: vehicle, reminder: reminder)
-            case .settings: SettingsView()
             case .paywall: PaywallView()
             }
         }
@@ -54,7 +53,6 @@ enum GarageSheet: Identifiable {
     case mileage(Vehicle)
     case record(RecordKind, Vehicle)
     case reminder(VehicleReminder?, Vehicle)
-    case settings
     case paywall
 
     var id: String {
@@ -63,7 +61,6 @@ enum GarageSheet: Identifiable {
         case let .mileage(vehicle): "mileage-\(vehicle.id)"
         case let .record(kind, vehicle): "record-\(kind.rawValue)-\(vehicle.id)"
         case let .reminder(reminder, vehicle): "reminder-\(reminder?.id.uuidString ?? "new")-\(vehicle.id)"
-        case .settings: "settings"
         case .paywall: "paywall"
         }
     }
@@ -71,7 +68,7 @@ enum GarageSheet: Identifiable {
 
 /// Pushed from the Garage.
 private enum GarageRoute: Hashable {
-    case mileage, reminders
+    case mileage, reminders, spending
 }
 
 private struct VehicleHome: View {
@@ -117,6 +114,7 @@ private struct VehicleHome: View {
             switch route {
             case .mileage: MileageHistoryView(vehicle: vehicle)
             case .reminders: RemindersView(vehicle: vehicle)
+            case .spending: SpendingView(vehicle: vehicle)
             }
         }
         .navigationDestination(for: VehicleRecord.self) { RecordDetailView(record: $0) }
@@ -129,7 +127,6 @@ private struct VehicleHome: View {
     /// the hero has scrolled behind it.
     private var bar: some View {
         HStack(spacing: 12) {
-            HeaderButton(title: "Settings", systemImage: "gearshape") { sheet = .settings }
             Spacer(minLength: 0)
             // One line, never two: the bar is a `safeAreaInset`, so growing it
             // would move the content that decided the name belongs here.
@@ -184,7 +181,7 @@ private struct VehicleHome: View {
                 }
                 .buttonStyle(.plain)
 
-                Button { tab = .expenses } label: {
+                NavigationLink(value: GarageRoute.spending) {
                     Dial(symbol: "chart.bar", title: "This year",
                          value: spentThisYear, caption: monthlyAverage)
                 }
@@ -497,20 +494,7 @@ private struct MoreLabel: View {
     }
 }
 
-/// One of the bar's round actions, in white on the blue.
-private struct HeaderButton: View {
-    let title: LocalizedStringKey
-    let systemImage: String
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            HeaderButtonLabel(systemImage: systemImage)
-        }
-        .accessibilityLabel(Text(title))
-    }
-}
-
+/// The bar's round action, in white on the colour.
 private struct HeaderButtonLabel: View {
     let systemImage: String
 
@@ -611,80 +595,14 @@ private struct EmptyGarage: View {
     @Binding var sheet: GarageSheet?
 
     var body: some View {
-        GeometryReader { proxy in
-            ScrollView {
-                VStack(spacing: 0) {
-                    Text("Your garage is empty")
-                        .font(.title2.weight(.semibold))
-                    Text("Add your car and motlo takes it from there.")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                        .padding(.top, 6)
-
-                    Button {
-                        sheet = .vehicle(nil)
-                    } label: {
-                        Text("Add Vehicle").frame(maxWidth: 260)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
-                    .padding(.top, 24)
-
-                    VStack(spacing: 0) {
-                        Promise(symbol: "bell.badge", title: "Reminders",
-                                detail: "Inspection, insurance and tax, well before the date.")
-                        Divider().padding(.leading, 60)
-                        Promise(symbol: "chart.bar", title: "What it costs",
-                                detail: "Services, fuel and expenses, added up by year.")
-                        Divider().padding(.leading, 60)
-                        Promise(symbol: "doc.text", title: "Its papers",
-                                detail: "Registration, policies and invoices, scanned and to hand.")
-                    }
-                    .background(Color.surface, in: .rect(cornerRadius: 16, style: .continuous))
-                    .padding(.top, 36)
-                }
-                .padding(.horizontal, 24)
-                .padding(.vertical, 24)
-                .frame(maxWidth: .infinity)
-                // Centred while it fits, scrollable once it doesn't.
-                .frame(minHeight: proxy.size.height, alignment: .center)
-            }
+        ContentUnavailableView {
+            Label("Your garage is empty", systemImage: "car")
+        } description: {
+            Text("Add your car and motlo keeps its dates, its services and what it costs you.")
+        } actions: {
+            Button("Add Vehicle") { sheet = .vehicle(nil) }
+                .buttonStyle(.borderedProminent)
         }
-        .background(Color.canvas)
-        .navigationTitle("")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button("Settings", systemImage: "gearshape") { sheet = .settings }
-            }
-        }
-    }
-}
-
-/// One line of what motlo does, on the empty garage.
-private struct Promise: View {
-    let symbol: String
-    let title: LocalizedStringKey
-    let detail: LocalizedStringKey
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 14) {
-            Image(systemName: symbol)
-                .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(.tint)
-                .frame(width: 30)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.subheadline.weight(.semibold))
-                Text(detail)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(16)
-        .accessibilityElement(children: .combine)
+        .navigationTitle("Garage")
     }
 }

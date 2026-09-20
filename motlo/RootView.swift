@@ -11,7 +11,7 @@ import SwiftData
 import SwiftUI
 
 enum RootTab: String {
-    case garage, history, documents, expenses
+    case garage, history, documents, settings
 }
 
 struct RootView: View {
@@ -31,9 +31,9 @@ struct RootView: View {
             DocumentsView()
                 .tabItem { Label("Documents", systemImage: "doc.text.fill") }
                 .tag(RootTab.documents)
-            ExpensesView()
-                .tabItem { Label("Expenses", systemImage: "chart.bar.fill") }
-                .tag(RootTab.expenses)
+            SettingsView()
+                .tabItem { Label("Settings", systemImage: "gearshape.fill") }
+                .tag(RootTab.settings)
         }
         // Rescheduled whenever a reminder, a date or the reminder time changes.
         .task(id: notifications) { await Notifications.schedule(notifications) }
