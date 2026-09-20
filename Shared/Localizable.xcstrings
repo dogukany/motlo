@@ -375,6 +375,17 @@
         }
       }
     },
+    "A new best." : {
+      "comment" : "Shown when the hidden racing game score beats the stored best.",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni rekor."
+          }
+        }
+      }
+    },
     "A notification arrives 30, 7 and 1 days before, and on the day." : {
       "localizations" : {
         "tr" : {
@@ -506,6 +517,17 @@
         }
       }
     },
+    "Again" : {
+      "comment" : "Restarts the hidden racing game.",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tekrar"
+          }
+        }
+      }
+    },
     "All" : {
       "localizations" : {
         "tr" : {
@@ -592,6 +614,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ait olduğu"
+          }
+        }
+      }
+    },
+    "Best %@" : {
+      "comment" : "Score line in the hidden racing game.",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En iyi %@"
           }
         }
       }

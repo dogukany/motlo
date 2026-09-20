@@ -5,9 +5,6 @@
 	<key>com.apple.security.application-groups</key>
 	<array>
 		<string>group.com.motlo.app</string>
-		<!-- Temporary: lets the one-time migration in MotloStore read a device's old data
-		     before this is removed once everyone has moved over. -->
-		<string>group.com.app.motlo</string>
 	</array>
 </dict>
 </plist>

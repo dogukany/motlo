@@ -85,6 +85,7 @@ private struct VehicleHome: View {
     /// the name over so you always know which car you are looking at.
     @State private var barShowsName = false
     @State private var completed: UUID?
+    @State private var racing = false
     @Distance private var unit
 
     private static let scrollSpace = "garage"
@@ -121,6 +122,7 @@ private struct VehicleHome: View {
         }
         .navigationDestination(for: VehicleRecord.self) { RecordDetailView(record: $0) }
         .sensoryFeedback(.success, trigger: completed)
+        .fullScreenCover(isPresented: $racing) { RaceGame() }
     }
 
     // MARK: - The bar
@@ -161,23 +163,31 @@ private struct VehicleHome: View {
     /// has gone and what it has cost.
     private var hero: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Menu {
-                VehicleSwitcher(vehicles: vehicles, current: vehicle, selectedVehicleID: $selectedVehicleID)
-                Divider()
-                Button("Edit Vehicle", systemImage: "pencil") { sheet = .vehicle(vehicle) }
-                Button("Add Vehicle", systemImage: "plus") { addVehicle() }
-            } label: {
-                identity
-            }
-            .accessibilityLabel(Text("Vehicle, \(vehicle.displayName)"))
-            .accessibilityHint(Text("Switches vehicles"))
-            // Measured on the name itself, so the bar picks it up the moment it
-            // tucks under rather than waiting for the whole hero to leave.
-            .background {
-                GeometryReader { proxy in
-                    Color.clear.preference(key: NameHiddenKey.self,
-                                           value: proxy.frame(in: .named(Self.scrollSpace)).maxY < 8)
+            HStack(alignment: .center, spacing: 14) {
+                Menu {
+                    VehicleSwitcher(vehicles: vehicles, current: vehicle, selectedVehicleID: $selectedVehicleID)
+                    Divider()
+                    Button("Edit Vehicle", systemImage: "pencil") { sheet = .vehicle(vehicle) }
+                    Button("Add Vehicle", systemImage: "plus") { addVehicle() }
+                } label: {
+                    identity
                 }
+                .accessibilityLabel(Text("Vehicle, \(vehicle.displayName)"))
+                .accessibilityHint(Text("Switches vehicles"))
+                // Measured on the name itself, so the bar picks it up the moment
+                // it tucks under rather than waiting for the whole hero to leave.
+                .background {
+                    GeometryReader { proxy in
+                        Color.clear.preference(key: NameHiddenKey.self,
+                                               value: proxy.frame(in: .named(Self.scrollSpace)).maxY < 8)
+                    }
+                }
+
+                Spacer(minLength: 8)
+                // Outside the menu, so the long press is ours alone: hold the
+                // plate and the car goes for a drive.
+                PlateView(text: vehicle.plate, height: 38)
+                    .onLongPressGesture(minimumDuration: 1.1) { racing = true }
             }
 
             HStack(spacing: 10) {
@@ -217,35 +227,31 @@ private struct VehicleHome: View {
         }
     }
 
+    /// What the car is: its name, and under it the year and what it runs on.
     private var identity: some View {
-        HStack(alignment: .center, spacing: 14) {
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 6) {
-                    Text(vehicle.displayName)
-                        .font(.title2.weight(.semibold))
-                        .foregroundStyle(.white)
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 6) {
+                Text(vehicle.displayName)
+                    .font(.title2.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.white.opacity(0.7))
+            }
+            HStack(spacing: 8) {
+                if !vehicle.subtitle.isEmpty {
+                    Text(vehicle.subtitle)
+                        .font(.subheadline)
+                        .foregroundStyle(.white.opacity(0.8))
                         .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                    Image(systemName: "chevron.up.chevron.down")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.white.opacity(0.7))
                 }
-                HStack(spacing: 8) {
-                    if !vehicle.subtitle.isEmpty {
-                        Text(vehicle.subtitle)
-                            .font(.subheadline)
-                            .foregroundStyle(.white.opacity(0.8))
-                            .lineLimit(1)
-                    }
-                    if let fuel = vehicle.fuel {
-                        Chip(symbol: fuel.isElectric ? "bolt.fill" : "fuelpump.fill", title: fuel.title)
-                    }
+                if let fuel = vehicle.fuel {
+                    Chip(symbol: fuel.isElectric ? "bolt.fill" : "fuelpump.fill", title: fuel.title)
                 }
             }
-            Spacer(minLength: 8)
-            PlateView(text: vehicle.plate, height: 38)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(.rect)
     }
 
