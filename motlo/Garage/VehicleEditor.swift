@@ -130,7 +130,9 @@ struct VehicleEditor: View {
     }
 
     private func load() {
-        guard let vehicle else { return focus = .plate }
+        // No auto-focus: raising the keyboard while the sheet is still sliding
+        // up makes the whole form jump.
+        guard let vehicle else { return }
         plate = vehicle.plate
         make = vehicle.make
         model = vehicle.model ?? ""

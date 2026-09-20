@@ -53,6 +53,12 @@ struct MileageEditor: View {
                 }
             }
             .onAppear(perform: load)
+            .task {
+                // After the sheet has settled: a keyboard rising into a sheet
+                // that is still moving makes the form jump.
+                try? await Task.sleep(for: .milliseconds(350))
+                focused = true
+            }
         }
         .presentationDetents([.medium])
     }
@@ -71,7 +77,6 @@ struct MileageEditor: View {
             value = unit.value(kilometers: reading.value)
             date = reading.date
         }
-        focused = true
     }
 
     private func save() {
