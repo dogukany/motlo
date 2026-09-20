@@ -24,43 +24,78 @@ struct MileageEditor: View {
 
     @Distance private var unit
 
+    /// One number and a date it almost never needs. A form with a navigation bar
+    /// and two labelled rows was a whole screen's worth of frame around a field
+    /// you type four digits into, so this is just the field: the number at the
+    /// size you are reading it, the last entry under it, and one button.
     var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    FieldRow(title: "Mileage", suffix: unit.symbol) {
-                        TextField("Mileage", value: $value, format: .number,
-                                  prompt: Text(vehicle.latestMileage.map { unit.value(kilometers: $0).formatted() } ?? ""))
-                            .keyboardType(.numberPad)
-                            .focused($focused)
-                    }
-                    DatePicker("Date", selection: $date, in: ...Date.now, displayedComponents: .date)
-                } footer: {
-                    if let warning {
-                        Label(warning, systemImage: "exclamationmark.triangle")
-                            .foregroundStyle(.statusSoon)
-                    } else if let last = vehicle.odometerHistory.latest {
-                        Text("Last entry \(unit.format(last.value)) on \(last.date.short).")
-                    }
-                }
+        VStack(spacing: 16) {
+            Text(reading == nil ? "Update Mileage" : "Mileage")
+                .font(.headline)
+
+            HStack(alignment: .firstTextBaseline, spacing: 7) {
+                TextField("Mileage", value: $value, format: .number,
+                          prompt: Text(verbatim: placeholder))
+                    .font(.system(size: 44, weight: .semibold, design: .rounded))
+                    .monospacedDigit()
+                    .multilineTextAlignment(.trailing)
+                    .keyboardType(.numberPad)
+                    .focused($focused)
+                    .fixedSize()
+                Text(unit.symbol)
+                    .font(.title3.weight(.medium))
+                    .foregroundStyle(.secondary)
             }
-            .navigationTitle(reading == nil ? "Update Mileage" : "Mileage")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Save", action: save).disabled((value ?? 0) <= 0)
-                }
+            .frame(maxWidth: .infinity)
+
+            // A fixed height, so the sheet does not jump when the warning appears.
+            note.frame(height: 36)
+
+            DatePicker("Date", selection: $date, in: ...Date.now, displayedComponents: .date)
+                .labelsHidden()
+
+            Button(action: save) {
+                Text("Save").frame(maxWidth: .infinity)
             }
-            .onAppear(perform: load)
-            .task {
-                // After the sheet has settled: a keyboard rising into a sheet
-                // that is still moving makes the form jump.
-                try? await Task.sleep(for: .milliseconds(350))
-                focused = true
-            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
+            .disabled((value ?? 0) <= 0)
         }
-        .presentationDetents([.medium])
+        .padding(.horizontal, 24)
+        .padding(.top, 22)
+        .padding(.bottom, 18)
+        .presentationDetents([.height(300)])
+        .presentationDragIndicator(.visible)
+        // Without a Form under it the sheet falls back to a translucent
+        // background and the garage shows through the numbers.
+        .presentationBackground(Color.surface)
+        .onAppear(perform: load)
+        .task {
+            // After the sheet has settled: a keyboard rising into a sheet that is
+            // still moving makes the whole thing jump.
+            try? await Task.sleep(for: .milliseconds(350))
+            focused = true
+        }
+    }
+
+    /// The last mileage, greyed out behind the field: the number you are about
+    /// to beat, and something to type over.
+    private var placeholder: String {
+        vehicle.latestMileage.map { unit.value(kilometers: $0).formatted() } ?? "0"
+    }
+
+    @ViewBuilder
+    private var note: some View {
+        if let warning {
+            Label(warning, systemImage: "exclamationmark.triangle")
+                .font(.footnote)
+                .foregroundStyle(.statusSoon)
+                .multilineTextAlignment(.center)
+        } else if let last = vehicle.odometerHistory.latest {
+            Text("Last entry \(unit.format(last.value)) on \(last.date.short).")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
     }
 
     /// A reading that goes backwards is usually a typo, but it can be a correction,
