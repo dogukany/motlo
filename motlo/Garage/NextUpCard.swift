@@ -74,7 +74,6 @@ extension DueSubject {
         switch self {
         case .obligation(.tax, _): "Log payment"
         case .obligation: "Renew"
-        case .maintenance: "Log service"
         }
     }
 }

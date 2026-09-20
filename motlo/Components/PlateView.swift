@@ -2,9 +2,9 @@
 //  PlateView.swift
 //  motlo
 //
-//  A vehicle's plate: European-size, with a blue band on the left when its
-//  country has a band code (Country.plateBandCode). Width follows from height,
-//  so every plate has the same size.
+//  A vehicle's plate: European-size, with a blue band on the left when the
+//  caller passes one (motlo is Turkey-only, so always "TR" for now). Width
+//  follows from height, so every plate has the same size.
 //
 
 import SwiftUI

@@ -43,15 +43,9 @@ struct DueRow: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// When it falls due; for services, also at what mileage.
+    /// When it falls due.
     private var subtitle: String {
         let date = item.effectiveDate?.dayAndMonth
-        switch item.subject {
-        case .obligation:
-            return [item.detail(in: unit), date].compactMap { $0 }.joined(separator: " · ")
-        case .maintenance:
-            let distance = item.dueDistance.map { String(localized: "at \(unit.format($0))") }
-            return [date.map { item.trigger == .distance ? "~" + $0 : $0 }, distance].compactMap { $0 }.joined(separator: " · ")
-        }
+        return [item.detail(in: unit), date].compactMap { $0 }.joined(separator: " · ")
     }
 }

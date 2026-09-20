@@ -3,7 +3,7 @@
 //  motlo
 //
 //  The one upgrade screen, shown where a Pro feature is reached: a second vehicle,
-//  the service history PDF, CSV export, the large widget, and Settings.
+//  the service history PDF, CSV export, and Settings.
 //
 
 import StoreKit
@@ -61,8 +61,6 @@ struct PaywallView: View {
                     detail: "Keep every car in the household in one place.")
             Feature(systemImage: "doc.richtext.fill", title: "Service history PDF",
                     detail: "Show a buyer everything that was done, with dates and mileage.")
-            Feature(systemImage: "calendar", title: "Large widget",
-                    detail: "Everything coming up, on your Home Screen.")
             Feature(systemImage: "tablecells.fill", title: "CSV export",
                     detail: "Every record and expense in a spreadsheet.")
         }

@@ -3,8 +3,7 @@
 //  motlo
 //
 //  Adding or editing a record. Each kind shows only its own fields; a new record
-//  is saved through its factory. Dates are the owner's; the form only proposes
-//  the period of the previous record of the same kind.
+//  is saved through its factory. Dates are the owner's.
 //
 
 import MotloData
@@ -23,7 +22,6 @@ struct RecordForm: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var coverage: InsuranceCoverage
-    @State private var maintenanceItems: Set<MaintenanceItem>
     @State private var category = ExpenseCategory.fuel
     @State private var date = Date.now
     @State private var nextDueDate = Date.now
@@ -40,12 +38,11 @@ struct RecordForm: View {
 
     private enum Field { case mileage, amount, provider, notes }
 
-    init(vehicle: Vehicle, kind: RecordKind, coverage: InsuranceCoverage? = nil, item: MaintenanceItem? = nil) {
+    init(vehicle: Vehicle, kind: RecordKind, coverage: InsuranceCoverage? = nil) {
         self.vehicle = vehicle
         self.kind = kind
         self.record = nil
         _coverage = State(initialValue: coverage ?? .liability)
-        _maintenanceItems = State(initialValue: item.map { [$0] } ?? [])
     }
 
     init(record: VehicleRecord) {
@@ -53,7 +50,6 @@ struct RecordForm: View {
         self.kind = record.kind
         self.record = record
         _coverage = State(initialValue: record.coverage ?? .liability)
-        _maintenanceItems = State(initialValue: Set(record.maintenanceItems))
     }
 
     var body: some View {
@@ -106,31 +102,20 @@ struct RecordForm: View {
                 Picker("Type", selection: $coverage) {
                     ForEach(InsuranceCoverage.allCases, id: \.self) { Text($0.title).tag($0) }
                 }
-                DatePicker("Starts", selection: startDate, displayedComponents: .date)
+                DatePicker("Starts", selection: $date, displayedComponents: .date)
                 DatePicker("Ends", selection: $nextDueDate, in: date..., displayedComponents: .date)
             }
         case .inspection:
             Section {
-                DatePicker("Inspected on", selection: startDate, in: ...Date.now, displayedComponents: .date)
+                DatePicker("Inspected on", selection: $date, in: ...Date.now, displayedComponents: .date)
                 DatePicker("Valid until", selection: $nextDueDate, in: date..., displayedComponents: .date)
             }
         case .tax:
             Section {
-                DatePicker("Paid on", selection: startDate, in: ...Date.now, displayedComponents: .date)
+                DatePicker("Paid on", selection: $date, in: ...Date.now, displayedComponents: .date)
                 DatePicker("Next payment", selection: $nextDueDate, in: date..., displayedComponents: .date)
             } footer: {
                 Text("motlo reminds you before the next payment.")
-            }
-        case .maintenance:
-            Section {
-                DatePicker("Date", selection: $date, in: ...Date.now, displayedComponents: .date)
-                NavigationLink {
-                    MaintenanceItemPicker(selection: $maintenanceItems)
-                } label: {
-                    LabeledContent("Work done", value: itemsSummary)
-                }
-            } footer: {
-                Text("Each item's next service follows from its usual interval.")
             }
         case .expense:
             Section {
@@ -139,7 +124,7 @@ struct RecordForm: View {
                 }
                 DatePicker("Date", selection: $date, in: ...Date.now, displayedComponents: .date)
             }
-        case .repair, .other:
+        case .maintenance, .repair, .other:
             Section {
                 DatePicker("Date", selection: $date, in: ...Date.now, displayedComponents: .date)
             }
@@ -160,7 +145,7 @@ struct RecordForm: View {
                 TextField(kind == .insurance ? "Premium" : "Amount", value: $amount, format: .number.precision(.fractionLength(0...2)))
                     .keyboardType(.decimalPad)
                     .focused($focus, equals: .amount)
-                Text(Money.symbol(vehicle.country.currencyCode)).foregroundStyle(.secondary)
+                Text(Money.symbol(vehicle.currencyCode)).foregroundStyle(.secondary)
             }
             if let providerPrompt {
                 TextField(providerPrompt, text: $provider)
@@ -199,29 +184,13 @@ struct RecordForm: View {
         }
     }
 
-    private var itemsSummary: String {
-        selectedItems.map { String(localized: $0.title) }.joined(separator: ", ")
-    }
-
-    /// Moving the start keeps the period, so a policy's end follows its start.
-    private var startDate: Binding<Date> {
-        Binding {
-            date
-        } set: { newValue in
-            let days = Calendar.current.dateComponents([.day], from: date, to: newValue).day ?? 0
-            nextDueDate = Calendar.current.date(byAdding: .day, value: days, to: nextDueDate) ?? nextDueDate
-            date = newValue
-        }
-    }
-
     // MARK: - Saving
 
     private var canSave: Bool {
         switch kind {
         case .insurance, .inspection, .tax: nextDueDate > date
-        case .maintenance: !maintenanceItems.isEmpty
         case .expense: (amount ?? 0) > 0
-        case .repair, .other: true
+        case .maintenance, .repair, .other: true
         }
     }
 
@@ -236,23 +205,14 @@ struct RecordForm: View {
         notes = record.notes ?? ""
     }
 
-    /// Starts from the previous record of the same kind: a renewed policy begins where
-    /// the old one ended, and the next date keeps the owner's own period.
+    /// Sensible starting values for a new record; the owner corrects them as needed.
     private func prefill() {
-        let calendar = Calendar.current
-        let previous = (vehicle.records ?? [])
-            .filter { $0.kind == kind && (kind != .insurance || $0.coverage == coverage) }
-            .max { $0.date < $1.date }
-        if kind == .insurance, let end = previous?.nextDueDate { date = end }
-        let previousMonths = previous.flatMap { record in
-            record.nextDueDate.flatMap { calendar.dateComponents([.month], from: record.date, to: $0).month }
-        }
-        let months = previousMonths.flatMap { $0 > 0 ? $0 : nil } ?? (kind == .inspection ? 24 : 12)
-        nextDueDate = calendar.date(byAdding: .month, value: months, to: date) ?? date
+        let months = kind == .inspection ? 24 : 12
+        nextDueDate = Calendar.current.date(byAdding: .month, value: months, to: date) ?? date
         if kind == .maintenance || kind == .repair { mileage = vehicle.estimatedOdometer() }
     }
 
-    private var currency: String { record?.currencyCode ?? vehicle.country.currencyCode }
+    private var currency: String { record?.currencyCode ?? vehicle.currencyCode }
 
     private func save() {
         let minor = amount.map { Money.minor(from: $0, currency: currency) }
@@ -267,16 +227,12 @@ struct RecordForm: View {
         dismiss()
     }
 
-    private var selectedItems: [MaintenanceItem] {
-        MaintenanceItem.allCases.filter(maintenanceItems.contains)
-    }
-
     private func create(minor: Int?) -> VehicleRecord {
         switch kind {
         case .insurance: .insurance(coverage, from: date, until: nextDueDate, vehicle: vehicle)
         case .inspection: .inspection(on: date, validUntil: nextDueDate, vehicle: vehicle)
         case .tax: .tax(paidOn: date, nextDueDate: nextDueDate, vehicle: vehicle)
-        case .maintenance: .maintenance(selectedItems, on: date, mileage: mileage, vehicle: vehicle)
+        case .maintenance: .maintenance(on: date, vehicle: vehicle)
         case .expense: .expense(category, amountMinor: minor ?? 0, on: date, vehicle: vehicle)
         case .repair, .other: .repair(on: date, vehicle: vehicle)
         }
@@ -290,9 +246,8 @@ struct RecordForm: View {
             record.coverage = coverage
             record.nextDueDate = nextDueDate
         case .inspection, .tax: record.nextDueDate = nextDueDate
-        case .maintenance: record.maintenanceItems = selectedItems
         case .expense: record.expenseCategory = category
-        case .repair, .other: break
+        case .maintenance, .repair, .other: break
         }
         return record
     }
@@ -312,28 +267,5 @@ private extension RecordKind {
         case .maintenance, .repair, .expense: .invoice
         case .tax, .other: .other
         }
-    }
-}
-
-private struct MaintenanceItemPicker: View {
-    @Binding var selection: Set<MaintenanceItem>
-
-    var body: some View {
-        List(MaintenanceItem.allCases, id: \.self) { item in
-            Button {
-                if selection.contains(item) { selection.remove(item) } else { selection.insert(item) }
-            } label: {
-                HStack {
-                    Text(item.title)
-                    Spacer()
-                    if selection.contains(item) {
-                        Image(systemName: "checkmark").foregroundStyle(.tint)
-                    }
-                }
-            }
-            .foregroundStyle(.primary)
-        }
-        .navigationTitle("Work done")
-        .navigationBarTitleDisplayMode(.inline)
     }
 }

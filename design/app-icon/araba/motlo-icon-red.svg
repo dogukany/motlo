@@ -1,55 +1,47 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#FF4963"/>
-      <stop offset="1" stop-color="#FA3856"/>
+      <stop offset="0" stop-color="#FF6B7E"/>
+      <stop offset="1" stop-color="#F02F4F"/>
     </linearGradient>
-    <linearGradient id="body" gradientUnits="userSpaceOnUse" x1="0" y1="241" x2="0" y2="721">
-      <stop offset="0" stop-color="#FFFFFF"/>
-      <stop offset="0.5" stop-color="#FDF9FA"/>
-      <stop offset="1" stop-color="#FAE5E8"/>
+    <linearGradient id="body" gradientUnits="userSpaceOnUse" x1="0" y1="219" x2="0" y2="735">
+      <stop offset="0" stop-color="#FEF8F9"/>
+      <stop offset="0.6" stop-color="#F6ECEE"/>
+      <stop offset="1" stop-color="#EACFD5"/>
     </linearGradient>
-    <!-- Paths trace the INNER (white) edge; the outline is a 76px stroke drawn
-         underneath, so 38px of it shows outside. Mirrors union with the body. -->
-    <g id="shell">
-      <path d="M 512 241 L 456 241 C 396 241 341.5 252 310 297 C 285.5 332 263 379 250 419 L 245 430 C 238 418 224 401 206 396 C 176 390 150 398 151 430 L 151 432 C 151 445 163 455 182 457 L 206 459 C 213 462 215 468 214 472 C 213 478 205 486 199 496 C 192 510 182 530 181 560 L 180 640 C 180 688 222 721 300 721 L 724 721 C 802 721 844 688 844 640 L 843 560 C 842 530 832 510 825 496 C 819 486 811 478 810 472 C 809 468 811 462 818 459 L 842 457 C 861 455 873 445 873 432 L 873 430 C 874 398 848 390 818 396 C 800 401 786 418 779 430 L 774 419 C 761 379 738.5 332 714 297 C 682.5 252 628 241 568 241 Z"/>
-    </g>
+    <linearGradient id="glass" gradientUnits="userSpaceOnUse" x1="0" y1="265" x2="0" y2="423">
+      <stop offset="0" stop-color="#744A52"/>
+      <stop offset="1" stop-color="#58333C"/>
+    </linearGradient>
   </defs>
 
   <rect width="1024" height="1024" fill="url(#bg)"/>
 
-  <!-- wheels -->
-  <g fill="#080606">
-    <rect x="170" y="690" width="167" height="143" rx="52"/>
-    <rect x="687" y="690" width="167" height="143" rx="52"/>
-  </g>
-  <g fill="#201F1F">
-    <rect x="208" y="690" width="91" height="105" rx="14"/>
-    <rect x="725" y="690" width="91" height="105" rx="14"/>
+  <!-- wheels: the body covers their upper half -->
+  <g fill="#3B2128">
+    <rect x="168" y="660" width="156" height="152" rx="40"/>
+    <rect x="706" y="660" width="156" height="152" rx="40"/>
   </g>
 
-  <!-- chassis: squares off the lower corners outside the rounded white body -->
-  <path fill="#080606" d="M 142 600 L 142 650 C 142 684 160 706 170 726 L 170 742 Q 170 759 188 759
-        L 836 759 Q 854 759 854 742 L 854 726 C 864 706 882 684 882 650 L 882 600 Z"/>
+  <!-- wing mirrors: their own blobs, merged into the body's shoulder -->
+  <g fill="url(#body)">
+    <rect x="125" y="372" width="101" height="81" rx="34"/>
+    <rect x="804" y="372" width="101" height="81" rx="34"/>
+  </g>
 
-  <use href="#shell" fill="#080606" stroke="#080606" stroke-width="76" stroke-linejoin="round"/>
-  <use href="#shell" fill="url(#body)"/>
+  <path fill="url(#body)" d="M 515 219 C 495 219.3 474.6 219.1 455 220 C 436.2 220.8 418.2 221.7 400 224 C 381.9 226.3 361.9 228.9 346 234 C 332.9 238.2 322.5 244.7 313 252 C 304.2 258.7 297.4 267.7 291 276 C 285 283.7 281.4 290.6 276 300 C 269.1 311.9 260.6 326.5 254 340 C 247.6 353.2 243.9 366.9 237 380 C 229.9 393.6 220.3 406.7 212 420 C 203.7 433.3 195.6 446.7 187 460 C 178.3 473.4 167.1 486.2 160 500 C 153.4 512.9 149.1 527.3 146 540 C 143.4 550.7 143.4 556.8 143 570 C 142.4 590.1 141.7 619.2 143 640 C 144 655.9 145.6 668.3 150 680 C 153.9 690.3 160.5 698.5 168 706 C 175.8 713.8 186.2 721 196 726 C 205.2 730.7 205 734.1 225 735 L 805 735 C 825 734.1 824.8 730.7 834 726 C 843.8 721 854.2 713.8 862 706 C 869.5 698.5 876.1 690.3 880 680 C 884.4 668.3 886 655.9 887 640 C 888.3 619.2 887.6 590.1 887 570 C 886.6 556.8 886.6 550.7 884 540 C 880.9 527.3 876.6 512.9 870 500 C 862.9 486.2 851.7 473.4 843 460 C 834.4 446.7 826.3 433.3 818 420 C 809.7 406.7 800.1 393.6 793 380 C 786.1 366.9 782.4 353.2 776 340 C 769.4 326.5 760.9 311.9 754 300 C 748.6 290.6 745 283.7 739 276 C 732.6 267.7 725.8 258.7 717 252 C 707.5 244.7 697.1 238.2 684 234 C 668.1 228.9 648.1 226.3 630 224 C 611.8 221.7 593.8 220.8 575 220 C 555.4 219.1 535 219.3 515 219 Z"/>
 
   <!-- windshield + reflection -->
-  <path fill="#0B0C0C" d="M 512 290 C 460 290 420 292 400 296 C 372 300 354 310 347 326
-        C 328 358 306 396 300 420 C 295 432 300 440 314 440 L 710 440 C 724 440 729 432 724 420
-        C 718 396 696 358 677 326 C 670 310 652 300 624 296 C 604 292 564 290 512 290 Z"/>
-  <path fill="#565757" d="M 392 322 C 410 318 436 318 434 326 C 426 350 400 385 368 406
-        C 358 413 340 414 334 408 C 336 380 350 346 370 330 C 377 325 384 323 392 322 Z"/>
+  <path fill="url(#glass)" d="M 515 265 C 456.9 265 412.1 267.1 389.8 271.3 C 358.5 275.5 338.4 286 330.5 302.9 C 309.3 336.6 284.7 376.6 278 401.9 C 272.4 414.5 278 423 293.6 423 L 736.4 423 C 752 423 757.6 414.5 752 401.9 C 745.3 376.6 720.7 336.6 699.5 302.9 C 691.6 286 671.5 275.5 640.2 271.3 C 617.9 267.1 573.1 265 515 265 Z"/>
+  <path fill="#916F77" d="M 380.8 298.7 C 401 294.4 430 294.4 427.8 302.9 C 418.8 328.2 389.8 365 354 387.1 C 342.8 394.5 322.7 395.6 316 389.2 C 318.2 359.8 333.9 323.9 356.2 307.1 C 364.1 301.8 371.9 299.7 380.8 298.7 Z"/>
 
   <!-- happy eyes -->
-  <g fill="none" stroke="#080606" stroke-width="36" stroke-linecap="round">
-    <path d="M 249.5 572.4 A 45 45 0 0 1 336.5 572.4"/>
-    <path d="M 687.5 572.4 A 45 45 0 0 1 774.5 572.4"/>
+  <g fill="none" stroke="#3D222A" stroke-width="37" stroke-linecap="round">
+    <path d="M 228.7 566.5 A 56 56 0 0 1 325.7 566.5"/>
+    <path d="M 704.3 566.5 A 56 56 0 0 1 801.3 566.5"/>
   </g>
 
   <!-- smile -->
-  <path fill="#080606" d="M 426 590 L 598 590 Q 622 590 621 614 C 621 650 588 668 512 668
-        C 436 668 403 650 403 614 Q 402 590 426 590 Z"/>
-  <rect x="446" y="629" width="132" height="13" rx="6.5" fill="#141313"/>
+  <path fill="#3D222A" d="M 419.5 588 L 610.5 588 Q 637.1 588 636 612 C 636 648 599.4 666 515 666 C 430.6 666 394 648 394 612 Q 392.9 588 419.5 588 Z"/>
+  <rect x="441.7" y="627" width="146.5" height="14" rx="7" fill="#573A41"/>
 </svg>

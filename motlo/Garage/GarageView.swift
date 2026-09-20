@@ -2,8 +2,8 @@
 //  GarageView.swift
 //  motlo
 //
-//  The selected vehicle's page: its plate, what's due and its numbers. The
-//  navigation title is the vehicle switcher.
+//  The selected vehicle's page: its plate and numbers, what's coming up, and
+//  its most recent records. The navigation title is the vehicle switcher.
 //
 
 import MotloData
@@ -15,6 +15,7 @@ import SwiftUI
 struct GarageView: View {
     @Query(sort: \Vehicle.createdAt) private var vehicles: [Vehicle]
     @AppStorage("selectedVehicleID") private var selectedVehicleID = ""
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var sheet: GarageSheet?
 
     var body: some View {
@@ -29,7 +30,7 @@ struct GarageView: View {
                         .transition(.opacity)
                 }
             }
-            .animation(.default, value: selectedVehicleID)
+            .animation(reduceMotion ? nil : .default, value: selectedVehicleID)
         }
         .sheet(item: $sheet) { sheet in
             switch sheet {
@@ -38,7 +39,7 @@ struct GarageView: View {
             case .newVehicle: VehicleForm(vehicle: nil) { selectedVehicleID = $0.id.uuidString }
             case let .editVehicle(vehicle): VehicleForm(vehicle: vehicle)
             case let .odometer(vehicle): OdometerForm(vehicle: vehicle)
-            case let .record(kind, vehicle, coverage, item): RecordForm(vehicle: vehicle, kind: kind, coverage: coverage, item: item)
+            case let .record(kind, vehicle, coverage): RecordForm(vehicle: vehicle, kind: kind, coverage: coverage)
             }
         }
     }
@@ -50,13 +51,12 @@ enum GarageSheet: Identifiable {
     case newVehicle
     case editVehicle(Vehicle)
     case odometer(Vehicle)
-    case record(RecordKind, Vehicle, coverage: InsuranceCoverage? = nil, item: MaintenanceItem? = nil)
+    case record(RecordKind, Vehicle, coverage: InsuranceCoverage? = nil)
 
-    /// A new record for what is due: renewing a policy, or doing a service item.
+    /// A new record for what is due: renewing a policy.
     static func record(for item: DueItem, of vehicle: Vehicle) -> GarageSheet {
         switch item.subject {
         case let .obligation(kind, coverage): .record(kind, vehicle, coverage: coverage)
-        case let .maintenance(maintenance): .record(.maintenance, vehicle, item: maintenance)
         }
     }
 
@@ -67,7 +67,7 @@ enum GarageSheet: Identifiable {
         case .newVehicle: "new"
         case let .editVehicle(vehicle): "edit-\(vehicle.id)"
         case let .odometer(vehicle): "odometer-\(vehicle.id)"
-        case let .record(kind, vehicle, _, _): "record-\(kind)-\(vehicle.id)"
+        case let .record(kind, vehicle, _): "record-\(kind)-\(vehicle.id)"
         }
     }
 }
@@ -78,17 +78,20 @@ private struct VehicleDashboard: View {
     @Binding var selectedVehicleID: String
     @Binding var sheet: GarageSheet?
     @Environment(PremiumStore.self) private var premium
+    @Environment(\.modelContext) private var context
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage("selectedTab") private var tab = RootTab.garage
     @State private var preview: URL?
+    @State private var editingRecord: VehicleRecord?
     /// Fades the dashboard in once, instead of it snapping into place.
     @State private var appeared = false
 
     var body: some View {
         let items = vehicle.dueItems()
-        let next = items.first { $0.status != .overdue }
-        let overdue = items.filter { $0.status == .overdue }
-        let later = items.filter { $0.status != .overdue && $0.id != next?.id }
+        let featured = items.first
+        let rest = Array(items.dropFirst())
         let unit = vehicle.distanceUnit
+        let recent = Array((vehicle.records ?? []).sorted { $0.date > $1.date }.prefix(3))
 
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
@@ -101,54 +104,38 @@ private struct VehicleDashboard: View {
                     if let other = vehicleWithOverdue {
                         overdueElsewhere(other)
                     }
-                    if let next {
+                    if let featured {
                         VStack(alignment: .leading, spacing: 10) {
-                            sectionTitle("Next up")
-                            let document = vehicle.document(for: next)
-                            NextUpCard(item: next, unit: unit, documentTitle: document.map { String(localized: $0.kind.title) }) {
-                                sheet = .record(for: next, of: vehicle)
+                            sectionTitle("Upcoming")
+                            let document = vehicle.document(for: featured)
+                            NextUpCard(item: featured, unit: unit, documentTitle: document.map { String(localized: $0.kind.title) }) {
+                                sheet = .record(for: featured, of: vehicle)
                             } openDocument: {
                                 preview = document?.previewURL()
                             }
+                            if !rest.isEmpty {
+                                rows(rest, unit: unit)
+                            }
                         }
-                    }
-                    if !overdue.isEmpty {
-                        VStack(alignment: .leading, spacing: 10) {
-                            sectionTitle("Overdue", tint: .statusOverdue)
-                            rows(overdue, unit: unit)
-                        }
-                    }
-                    if !later.isEmpty {
-                        VStack(alignment: .leading, spacing: 10) {
-                            sectionTitle("Other")
-                            rows(later, unit: unit)
-                        }
-                    }
-                    if items.isEmpty {
+                    } else {
                         setUpReminders
                     }
+                    recentActivity(recent)
                 }
                 .padding(.horizontal, 20)
-                .padding(.top, 4)
-                .padding(.bottom, 16)
+                .padding(.top, 16)
+                .padding(.bottom, 88)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Color(.systemBackground))
-                .animation(.snappy, value: next?.id)
-                .animation(.snappy, value: overdue.map(\.id))
-                .animation(.snappy, value: later.map(\.id))
+                .animation(reduceMotion ? nil : .snappy, value: rest.map(\.id))
+                .animation(reduceMotion ? nil : .snappy, value: recent.map(\.id))
             }
         }
-        // Blue above the header when pulled down, plain below the content.
-        .background {
-            VStack(spacing: 0) {
-                Color.brand.frame(height: 210)
-                Color(.systemBackground)
-            }
-            .ignoresSafeArea()
-        }
+        .coordinateSpace(name: GarageMetrics.scrollSpace)
+        .background(Color(.systemGroupedBackground))
         .opacity(appeared ? 1 : 0)
         .offset(y: appeared ? 0 : 12)
         .onAppear {
+            guard !reduceMotion else { return appeared = true }
             withAnimation(.easeOut(duration: 0.35)) { appeared = true }
         }
         .overlay(alignment: .bottomTrailing) {
@@ -165,14 +152,13 @@ private struct VehicleDashboard: View {
         .toolbarColorScheme(.dark, for: .navigationBar)
         .toolbarTitleMenu { vehicleMenu }
         .quickLookPreview($preview)
+        .sheet(item: $editingRecord) { RecordForm(record: $0) }
     }
 
-    private func sectionTitle(_ key: LocalizedStringKey, tint: Color = .secondary) -> some View {
+    private func sectionTitle(_ key: LocalizedStringKey) -> some View {
         Text(key)
-            .font(.caption.weight(.bold))
-            .textCase(.uppercase)
-            .kerning(0.3)
-            .foregroundStyle(tint)
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(.secondary)
     }
 
     private func rows(_ items: [DueItem], unit: DistanceUnit) -> some View {
@@ -184,9 +170,70 @@ private struct VehicleDashboard: View {
                 Button { sheet = .record(for: item, of: vehicle) } label: {
                     DueRow(item: item, unit: unit)
                 }
-                .buttonStyle(.pressable)
+                .buttonStyle(.plain)
             }
         }
+        .floatingCard()
+    }
+
+    /// The last few records, newest first; a link into the full history.
+    @ViewBuilder
+    private func recentActivity(_ records: [VehicleRecord]) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            sectionTitle("Recent activity")
+            if records.isEmpty {
+                recentActivityEmptyState
+            } else {
+                VStack(spacing: 0) {
+                    ForEach(Array(records.enumerated()), id: \.element.id) { index, record in
+                        if index > 0 {
+                            Divider().padding(.leading, 66)
+                        }
+                        Button { editingRecord = record } label: {
+                            RecordRow(record: record, unit: vehicle.distanceUnit)
+                        }
+                        .buttonStyle(.plain)
+                        .contextMenu {
+                            Button("Delete", systemImage: "trash", role: .destructive) {
+                                withAnimation(reduceMotion ? nil : .snappy) { context.delete(record) }
+                            }
+                        }
+                    }
+                    Divider().padding(.leading, 16)
+                    Button { tab = .history } label: {
+                        HStack {
+                            Text("See all")
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.footnote.weight(.semibold))
+                        }
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.tint)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 12)
+                        .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                }
+                .floatingCard()
+            }
+        }
+    }
+
+    private var recentActivityEmptyState: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Nothing recorded yet")
+                .font(.body.weight(.semibold))
+            Text("Services, renewals and expenses you add appear here.")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            Button("Add Record") { sheet = .record(.maintenance, vehicle) }
+                .buttonStyle(.bordered)
+                .buttonBorderShape(.capsule)
+                .padding(.top, 4)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .floatingCard()
     }
 
@@ -214,7 +261,7 @@ private struct VehicleDashboard: View {
                         .padding(.vertical, 12)
                         .contentShape(.rect)
                     }
-                    .buttonStyle(.pressable)
+                    .buttonStyle(.plain)
                 }
             }
             .floatingCard()
@@ -240,7 +287,7 @@ private struct VehicleDashboard: View {
                 .foregroundStyle(.white)
                 .frame(width: 56, height: 56)
                 .background(Color.accentColor, in: .circle)
-                .shadow(color: .black.opacity(0.25), radius: 12, y: 6)
+                .shadow(color: .black.opacity(0.2), radius: 10, y: 4)
         }
         .accessibilityLabel(Text("Add"))
     }
@@ -283,7 +330,7 @@ private struct VehicleDashboard: View {
             .padding(.vertical, 12)
             .floatingCard()
         }
-        .buttonStyle(.pressable)
+        .buttonStyle(.plain)
     }
 
     @ViewBuilder
@@ -299,14 +346,10 @@ private struct VehicleDashboard: View {
 }
 
 private extension Vehicle {
-    /// The newest document on the record behind a due item: the policy, the report, the invoice.
+    /// The newest document on the record behind a due item: the policy or the report.
     func document(for item: DueItem) -> VehicleDocument? {
-        let behind = (records ?? []).filter { record in
-            switch item.subject {
-            case let .obligation(kind, coverage): record.kind == kind && (kind != .insurance || record.coverage == coverage)
-            case let .maintenance(maintenance): record.maintenanceItems.contains(maintenance)
-            }
-        }
+        guard case let .obligation(kind, coverage) = item.subject else { return nil }
+        let behind = (records ?? []).filter { $0.kind == kind && (kind != .insurance || $0.coverage == coverage) }
         return behind.sorted { $0.date > $1.date }
             .lazy
             .compactMap { $0.documents?.max { $0.createdAt < $1.createdAt } }

@@ -12,6 +12,12 @@ import MotloData
 import MotloDomain
 import SwiftUI
 
+/// Shared between the header and the Garage's `ScrollView`, so the header can measure how
+/// far it has been pulled down from that scroll view's own top.
+enum GarageMetrics {
+    static let scrollSpace = "garageScroll"
+}
+
 struct GarageHeader: View {
     let vehicle: Vehicle
     let enterMileage: () -> Void
@@ -28,7 +34,7 @@ struct GarageHeader: View {
                     mileage(alignment: .trailing)
                     spending(alignment: .trailing)
                 }
-                .buttonStyle(.pressable)
+                .buttonStyle(.plain)
             }
             VStack(alignment: .leading, spacing: 16) {
                 identity
@@ -36,19 +42,32 @@ struct GarageHeader: View {
                     mileage(alignment: .leading)
                     spending(alignment: .leading)
                 }
-                .buttonStyle(.pressable)
+                .buttonStyle(.plain)
             }
         }
         .padding(.horizontal, 20)
-        .padding(.top, 8)
-        .padding(.bottom, 20)
+        .padding(.top, 6)
+        .padding(.bottom, 16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.brandGradient)
+        .background(stretchyBackground)
+        .ignoresSafeArea(edges: .top)
+    }
+
+    /// Fills its own height at rest; stretches to cover the gap instead of showing what's
+    /// behind when the scroll view is pulled down past the top.
+    private var stretchyBackground: some View {
+        GeometryReader { proxy in
+            let pulled = max(0, proxy.frame(in: .named(GarageMetrics.scrollSpace)).minY)
+            Rectangle()
+                .fill(.brandGradient)
+                .frame(height: proxy.size.height + pulled)
+                .offset(y: -pulled)
+        }
     }
 
     private var identity: some View {
         VStack(alignment: .leading, spacing: 10) {
-            PlateView(text: vehicle.plate, bandCode: vehicle.country.plateBandCode, height: Self.plateHeight)
+            PlateView(text: vehicle.plate, bandCode: "TR", height: Self.plateHeight)
             if !details.isEmpty {
                 Text(details)
                     .font(.subheadline)
@@ -97,7 +116,7 @@ struct GarageHeader: View {
     }
 
     private func spending(alignment: HorizontalAlignment) -> some View {
-        let currency = vehicle.country.currencyCode
+        let currency = vehicle.currencyCode
         let spent = vehicle.spending(since: Calendar.current.dateInterval(of: .year, for: .now)?.start ?? .now)
         let months = Calendar.current.component(.month, from: .now)
         return Button(action: showSpending) {

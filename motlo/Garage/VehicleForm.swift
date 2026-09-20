@@ -19,7 +19,6 @@ struct VehicleForm: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var plate = ""
-    @State private var countryCode = Locale.current.region?.identifier ?? "TR"
     @State private var make = ""
     @State private var model = ""
     @State private var modelYear: Int?
@@ -39,12 +38,6 @@ struct VehicleForm: View {
                         .textInputAutocapitalization(.characters)
                         .autocorrectionDisabled()
                         .focused($focus, equals: .plate)
-                    if vehicle == nil {
-                        Picker("Country", selection: $countryCode) {
-                            ForEach(Self.countries, id: \.code) { Text($0.name).tag($0.code) }
-                        }
-                        .pickerStyle(.navigationLink)
-                    }
                 }
 
                 Section {
@@ -67,7 +60,7 @@ struct VehicleForm: View {
                             TextField("Current mileage", value: $odometer, format: .number)
                                 .keyboardType(.numberPad)
                                 .focused($focus, equals: .mileage)
-                            Text(Country(code: countryCode).distanceUnit.symbol)
+                            Text(DistanceUnit.kilometers.symbol)
                                 .foregroundStyle(.secondary)
                         }
                     }
@@ -128,7 +121,7 @@ struct VehicleForm: View {
         if let vehicle {
             target = vehicle
         } else {
-            target = Vehicle(plate: "", make: "", countryCode: countryCode)
+            target = Vehicle(plate: "", make: "")
             context.insert(target)
         }
         // Plates are Latin capitals; a Turkish keyboard can still type İ.
@@ -152,12 +145,6 @@ struct VehicleForm: View {
         context.delete(vehicle)
         dismiss()
     }
-
-    private static let countries: [(code: String, name: String)] = Locale.Region.isoRegions
-        .map(\.identifier)
-        .filter { $0.count == 2 && $0.allSatisfy(\.isLetter) }
-        .compactMap { code in Locale.current.localizedString(forRegionCode: code).map { (code, $0) } }
-        .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
 }
 
 private extension String {

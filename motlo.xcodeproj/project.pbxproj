@@ -9,49 +9,17 @@
 /* Begin PBXBuildFile section */
 		4D6F0A012E90000100A10001 /* MotloData in Frameworks */ = {isa = PBXBuildFile; productRef = 4D6F0A112E90000100A10001 /* MotloData */; };
 		4D6F0A022E90000100A10001 /* MotloDomain in Frameworks */ = {isa = PBXBuildFile; productRef = 4D6F0A122E90000100A10001 /* MotloDomain */; };
-		4D6F0B01000000000000000F /* MotloData in Frameworks */ = {isa = PBXBuildFile; productRef = 4D6F0B010000000000000011 /* MotloData */; };
-		4D6F0B010000000000000010 /* MotloDomain in Frameworks */ = {isa = PBXBuildFile; productRef = 4D6F0B010000000000000012 /* MotloDomain */; };
-		4D6F0B01000000000000000C /* motloWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 4D6F0B010000000000000001 /* motloWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
-/* Begin PBXContainerItemProxy section */
-		4D6F0B01000000000000000E /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = F3EF7CD930587BED00A9656F /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 4D6F0B010000000000000004;
-			remoteInfo = motloWidgetExtension;
-		};
-/* End PBXContainerItemProxy section */
-
-/* Begin PBXCopyFilesBuildPhase section */
-		4D6F0B01000000000000000B /* Embed Foundation Extensions */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = "";
-			dstSubfolderSpec = 13;
-			files = (
-				4D6F0B01000000000000000C /* motloWidgetExtension.appex in Embed Foundation Extensions */,
-			);
-			name = "Embed Foundation Extensions";
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-/* End PBXCopyFilesBuildPhase section */
-
 /* Begin PBXFileReference section */
-		F3EF7CE130587BED00A9656F /* motlo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = motlo.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4D6F0B010000000000000001 /* motloWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = motloWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		F3EF7CE130587BED00A9656F /* motlo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = motlo.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		4D6F0B010000000000000003 /* Shared */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = Shared;
-			sourceTree = "<group>";
-		};
-		4D6F0B010000000000000002 /* motloWidget */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = motloWidget;
 			sourceTree = "<group>";
 		};
 		F3EF7CE330587BED00A9656F /* motlo */ = {
@@ -71,15 +39,6 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		4D6F0B010000000000000006 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				4D6F0B01000000000000000F /* MotloData in Frameworks */,
-				4D6F0B010000000000000010 /* MotloDomain in Frameworks */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -87,7 +46,6 @@
 			isa = PBXGroup;
 			children = (
 				F3EF7CE330587BED00A9656F /* motlo */,
-				4D6F0B010000000000000002 /* motloWidget */,
 				4D6F0B010000000000000003 /* Shared */,
 				F3EF7CE230587BED00A9656F /* Products */,
 			);
@@ -112,16 +70,14 @@
 				F3EF7CDD30587BED00A9656F /* Sources */,
 				F3EF7CDE30587BED00A9656F /* Frameworks */,
 				F3EF7CDF30587BED00A9656F /* Resources */,
-				4D6F0B01000000000000000B /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				4D6F0B01000000000000000D /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				F3EF7CE330587BED00A9656F /* motlo */,
 				4D6F0B010000000000000003 /* Shared */,
+				F3EF7CE330587BED00A9656F /* motlo */,
 			);
 			name = motlo;
 			packageProductDependencies = (
@@ -131,31 +87,6 @@
 			productName = motlo;
 			productReference = F3EF7CE130587BED00A9656F /* motlo.app */;
 			productType = "com.apple.product-type.application";
-		};
-		4D6F0B010000000000000004 /* motloWidgetExtension */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 4D6F0B010000000000000008 /* Build configuration list for PBXNativeTarget "motloWidgetExtension" */;
-			buildPhases = (
-				4D6F0B010000000000000005 /* Sources */,
-				4D6F0B010000000000000006 /* Frameworks */,
-				4D6F0B010000000000000007 /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			fileSystemSynchronizedGroups = (
-				4D6F0B010000000000000002 /* motloWidget */,
-				4D6F0B010000000000000003 /* Shared */,
-			);
-			name = motloWidgetExtension;
-			packageProductDependencies = (
-				4D6F0B010000000000000011 /* MotloData */,
-				4D6F0B010000000000000012 /* MotloDomain */,
-			);
-			productName = motloWidgetExtension;
-			productReference = 4D6F0B010000000000000001 /* motloWidgetExtension.appex */;
-			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -168,9 +99,6 @@
 				LastUpgradeCheck = 2660;
 				TargetAttributes = {
 					F3EF7CE030587BED00A9656F = {
-						CreatedOnToolsVersion = 26.6;
-					};
-					4D6F0B010000000000000004 = {
 						CreatedOnToolsVersion = 26.6;
 					};
 				};
@@ -194,20 +122,12 @@
 			projectRoot = "";
 			targets = (
 				F3EF7CE030587BED00A9656F /* motlo */,
-				4D6F0B010000000000000004 /* motloWidgetExtension */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		F3EF7CDF30587BED00A9656F /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		4D6F0B010000000000000007 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -224,22 +144,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		4D6F0B010000000000000005 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 /* End PBXSourcesBuildPhase section */
-
-/* Begin PBXTargetDependency section */
-		4D6F0B01000000000000000D /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 4D6F0B010000000000000004 /* motloWidgetExtension */;
-			targetProxy = 4D6F0B01000000000000000E /* PBXContainerItemProxy */;
-		};
-/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		F3EF7CEC30587BEE00A9656F /* Debug */ = {
@@ -435,64 +340,6 @@
 			};
 			name = Release;
 		};
-		4D6F0B010000000000000009 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = Config/motloWidget.entitlements;
-				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = NKULW643BF;
-				ENABLE_PREVIEWS = YES;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = "Config/motloWidget-Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = motlo;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@executable_path/../../Frameworks",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.motlo.app.widget;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SKIP_INSTALL = YES;
-				STRING_CATALOG_GENERATE_SYMBOLS = YES;
-				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 6.0;
-				TARGETED_DEVICE_FAMILY = 1;
-			};
-			name = Debug;
-		};
-		4D6F0B01000000000000000A /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = Config/motloWidget.entitlements;
-				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = NKULW643BF;
-				ENABLE_PREVIEWS = YES;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = "Config/motloWidget-Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = motlo;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@executable_path/../../Frameworks",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.motlo.app.widget;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SKIP_INSTALL = YES;
-				STRING_CATALOG_GENERATE_SYMBOLS = YES;
-				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 6.0;
-				TARGETED_DEVICE_FAMILY = 1;
-			};
-			name = Release;
-		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -514,15 +361,6 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		4D6F0B010000000000000008 /* Build configuration list for PBXNativeTarget "motloWidgetExtension" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				4D6F0B010000000000000009 /* Debug */,
-				4D6F0B01000000000000000A /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -538,14 +376,6 @@
 			productName = MotloData;
 		};
 		4D6F0A122E90000100A10001 /* MotloDomain */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = MotloDomain;
-		};
-		4D6F0B010000000000000011 /* MotloData */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = MotloData;
-		};
-		4D6F0B010000000000000012 /* MotloDomain */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = MotloDomain;
 		};

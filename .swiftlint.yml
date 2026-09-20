@@ -1,7 +1,6 @@
 # motlo — SwiftLint. Run `swiftlint` from the repository root.
 included:
   - motlo
-  - motloWidget
   - Shared
   - MotloKit/Sources
   - MotloKit/Tests

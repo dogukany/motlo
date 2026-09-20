@@ -2,171 +2,88 @@
 //  DueCalculator.swift
 //  MotloDomain
 //
-//  Derives a vehicle's upcoming obligations and maintenance from its records.
-//  Pure: same input, same output. Screens, widgets and notification scheduling
-//  all read from here.
+//  How close a reminder is, by date and by distance. Pure: the same reminders
+//  and the same mileage always give the same answer, so the Garage, the
+//  reminder list and the notifications never disagree.
 //
 
 import Foundation
 
 public enum DueStatus: Int, Comparable, Sendable {
-    case overdue, soon, ok
+    case overdue, soon, upcoming
 
     public static func < (lhs: Self, rhs: Self) -> Bool { lhs.rawValue < rhs.rawValue }
 }
 
-public enum DueSubject: Hashable, Sendable {
-    case obligation(RecordKind, InsuranceCoverage?)
-    case maintenance(MaintenanceItem)
-}
-
-public enum DueTrigger: Sendable {
-    case date, distance
-}
-
-public struct DueItem: Identifiable, Sendable {
-    public var id: String { "\(vehicleID)-\(subject)" }
-    public let vehicleID: UUID
-    public let subject: DueSubject
-    /// When the current period began: the policy's start, the last inspection or payment, the last service.
-    public let since: Date?
-    public let dueDate: Date?
-    public let dueDistance: Int?
-    /// When `dueDistance` is expected to be reached, if there is a daily average.
-    public let estimatedDistanceDate: Date?
-    /// Whichever limit comes first.
-    public let trigger: DueTrigger
+/// A reminder measured against today and the latest mileage.
+public struct DueEvaluation: Identifiable, Hashable, Sendable {
+    public let reminder: ReminderSnapshot
     public let status: DueStatus
-    /// Negative when past due.
+    /// Days until the due date; negative once it has passed. nil without a date.
     public let daysLeft: Int?
+    /// Distance to the target; negative once passed. nil without a target or a known mileage.
     public let distanceLeft: Int?
 
-    /// The earlier of the due date and the estimated distance date.
-    public var effectiveDate: Date? {
-        [dueDate, estimatedDistanceDate].compactMap { $0 }.min()
-    }
-
-    /// How much of the period has passed, 0...1; 1 once it is due.
-    public func elapsed(now: Date) -> Double? {
-        guard let since, let end = effectiveDate, end > since else { return nil }
-        return min(max(now.timeIntervalSince(since) / end.timeIntervalSince(since), 0), 1)
-    }
+    public var id: UUID { reminder.id }
+    public var vehicleID: UUID { reminder.vehicleID }
+    public var isOverdue: Bool { status == .overdue }
 }
 
 public struct DueCalculator: Sendable {
-    public var distanceUnit: DistanceUnit
+    /// Within this many days a reminder becomes `soon`. Matches the first notification.
+    public var soonDays: Int
+    /// Within this distance of its target a reminder becomes `soon`.
+    public var soonDistance: Int
     public var calendar: Calendar
-    /// Within this many days or distance units an item becomes `soon`.
-    public var soonDays = 30
-    public var soonDistance = 1_000
 
-    public init(distanceUnit: DistanceUnit, calendar: Calendar = .current) {
-        self.distanceUnit = distanceUnit
+    public init(calendar: Calendar = .current, soonDays: Int = 30, soonDistance: Int = 1_000) {
         self.calendar = calendar
+        self.soonDays = soonDays
+        self.soonDistance = soonDistance
     }
 
-    /// Daily average over the last 365 days; needs two readings at least seven days apart.
-    public func dailyDistance(_ readings: [OdometerSnapshot], now: Date) -> Double? {
-        let windowStart = calendar.date(byAdding: .day, value: -365, to: now) ?? now
-        let recent = readings.filter { $0.date >= windowStart }.sorted { $0.date < $1.date }
-        guard let first = recent.first, let last = recent.last else { return nil }
-        let days = last.date.timeIntervalSince(first.date) / 86_400
-        guard days >= 7, last.value > first.value else { return nil }
-        return Double(last.value - first.value) / days
-    }
-
-    /// Today's estimated odometer; the last reading when there is no average.
-    public func currentDistance(_ readings: [OdometerSnapshot], now: Date) -> Int? {
-        guard let last = readings.max(by: { $0.date < $1.date }) else { return nil }
-        guard let perDay = dailyDistance(readings, now: now) else { return last.value }
-        let days = max(0, now.timeIntervalSince(last.date) / 86_400)
-        return last.value + Int((perDay * days).rounded())
-    }
-
-    public func dueItems(vehicleID: UUID, records: [RecordSnapshot], readings: [OdometerSnapshot],
-                         now: Date = .now) -> [DueItem] {
-        let context = Context(calculator: self, vehicleID: vehicleID, now: now,
-                              perDay: dailyDistance(readings, now: now),
-                              odometer: currentDistance(readings, now: now))
-        let items = obligationItems(records, context) + maintenanceItems(records, context)
-        return items.sorted { lhs, rhs in
-            if lhs.status != rhs.status { return lhs.status < rhs.status }
-            return (lhs.effectiveDate ?? .distantFuture) < (rhs.effectiveDate ?? .distantFuture)
+    /// nil when the reminder is done or tracks nothing.
+    public func evaluate(_ reminder: ReminderSnapshot, mileage: Int?, now: Date) -> DueEvaluation? {
+        guard reminder.isTrackable else { return nil }
+        let daysLeft = reminder.dueDate.map { due in
+            calendar.dateComponents([.day], from: calendar.startOfDay(for: now),
+                                    to: calendar.startOfDay(for: due)).day ?? 0
         }
+        var distanceLeft: Int?
+        if let target = reminder.targetMileage, let mileage { distanceLeft = target - mileage }
+
+        // Whichever axis is more urgent decides; a reminder with both is due as
+        // soon as either one is.
+        let statuses = [daysLeft.map(status(days:)), distanceLeft.map(status(distance:))].compactMap { $0 }
+        return DueEvaluation(reminder: reminder, status: statuses.min() ?? .upcoming,
+                             daysLeft: daysLeft, distanceLeft: distanceLeft)
     }
 
-    // MARK: - Obligations
-
-    /// Inspection, each insurance coverage and tax are due on the furthest date their
-    /// records cover. A late payment or an old policy entered afterwards never moves it back.
-    private func obligationItems(_ records: [RecordSnapshot], _ context: Context) -> [DueItem] {
-        let obligations = records.filter { [.inspection, .insurance, .tax].contains($0.kind) }
-        let bySubject = Dictionary(grouping: obligations) { record in
-            DueSubject.obligation(record.kind, record.kind == .insurance ? record.coverage ?? .other : nil)
-        }
-        return bySubject.compactMap { subject, list in
-            let current = list.filter { $0.nextDueDate != nil }.max { $0.nextDueDate! < $1.nextDueDate! }
-            return context.item(subject, since: current?.date, date: current?.nextDueDate)
-        }
-    }
-
-    // MARK: - Maintenance
-
-    /// Each catalogue item that has been done at least once, next due after its common interval.
-    private func maintenanceItems(_ records: [RecordSnapshot], _ context: Context) -> [DueItem] {
-        MaintenanceItem.allCases.compactMap { item in
-            guard let last = records.filter({ $0.maintenanceItems.contains(item) }).latest else { return nil }
-            let interval = item.defaultInterval(in: distanceUnit)
-            let date = interval.months.flatMap { calendar.date(byAdding: .month, value: $0, to: last.date) }
-            let distance = interval.distance.flatMap { step in last.mileage.map { $0 + step } }
-            return context.item(.maintenance(item), since: last.date, date: date, distance: distance)
-        }
-    }
-
-    // MARK: - Status
-
-    private struct Context {
-        let calculator: DueCalculator
-        let vehicleID: UUID
-        let now: Date
-        let perDay: Double?
-        let odometer: Int?
-
-        func item(_ subject: DueSubject, since: Date?, date: Date?, distance: Int? = nil) -> DueItem? {
-            guard date != nil || distance != nil else { return nil }
-            let calendar = calculator.calendar
-            let today = calendar.startOfDay(for: now)
-            let daysLeft = date.map { calendar.dateComponents([.day], from: today, to: calendar.startOfDay(for: $0)).day ?? 0 }
-            let distanceLeft = distance.flatMap { limit in odometer.map { limit - $0 } }
-
-            var distanceDate: Date?
-            if let distanceLeft, let perDay, perDay > 0 {
-                distanceDate = calendar.date(byAdding: .day, value: Int((Double(distanceLeft) / perDay).rounded()), to: now)
+    /// Every trackable reminder, the most urgent first.
+    public func evaluate(_ reminders: [ReminderSnapshot], mileage: Int?, now: Date) -> [DueEvaluation] {
+        reminders
+            .compactMap { evaluate($0, mileage: mileage, now: now) }
+            .sorted { lhs, rhs in
+                if lhs.status != rhs.status { return lhs.status < rhs.status }
+                return sortKey(lhs) < sortKey(rhs)
             }
-            let daysToDistance = distanceDate.map { calendar.dateComponents([.day], from: today, to: $0).day ?? 0 }
-
-            let trigger: DueTrigger
-            if let date, let distanceDate {
-                trigger = distanceDate < date ? .distance : .date
-            } else if date == nil || (distanceLeft ?? 1) <= 0 {
-                trigger = .distance
-            } else {
-                trigger = .date
-            }
-
-            let overdue = (daysLeft ?? 1) < 0 || (distanceLeft ?? 1) < 0
-            let soon = (daysLeft ?? .max) <= calculator.soonDays
-                || (distanceLeft ?? .max) <= calculator.soonDistance
-                || (daysToDistance ?? .max) <= calculator.soonDays
-
-            return DueItem(vehicleID: vehicleID, subject: subject, since: since, dueDate: date, dueDistance: distance,
-                           estimatedDistanceDate: distanceDate, trigger: trigger,
-                           status: overdue ? .overdue : (soon ? .soon : .ok),
-                           daysLeft: daysLeft, distanceLeft: distanceLeft)
-        }
     }
-}
 
-private extension Array where Element == RecordSnapshot {
-    var latest: RecordSnapshot? { self.max { $0.date < $1.date } }
+    private func status(days: Int) -> DueStatus {
+        if days < 0 { return .overdue }
+        return days <= soonDays ? .soon : .upcoming
+    }
+
+    private func status(distance: Int) -> DueStatus {
+        if distance <= 0 { return .overdue }
+        return distance <= soonDistance ? .soon : .upcoming
+    }
+
+    /// Dated reminders sort by their date; distance-only ones by how far off they are,
+    /// scaled so a whole `soonDistance` reads like a month.
+    private func sortKey(_ evaluation: DueEvaluation) -> Double {
+        if let days = evaluation.daysLeft { return Double(days) }
+        guard let distance = evaluation.distanceLeft else { return .greatestFiniteMagnitude }
+        return Double(distance) / Double(soonDistance) * 30
+    }
 }

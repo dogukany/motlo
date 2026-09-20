@@ -2,8 +2,8 @@
 //  DueItem+Display.swift
 //  motlo
 //
-//  How a due item reads, in the app and in the widgets: its date badge, what it
-//  is, how far away it is and the colour of its status.
+//  How a due item reads on screen: its date badge, what it is, how far away
+//  it is and the colour of its status.
 //
 
 import MotloDomain
@@ -40,17 +40,12 @@ extension DueItem {
         case .obligation(.inspection, _): String(localized: "Valid until")
         case .obligation(.tax, _): String(localized: "Next payment")
         case .obligation: ""
-        case let .maintenance(item): item.intervalDescription(in: unit)
         }
     }
 
-    /// How far away it is: days or months, the distance left, or how late it is.
+    /// How far away it is: days or months, or how late it is.
     func value(in unit: DistanceUnit) -> String {
-        if status == .overdue {
-            if let daysLeft, daysLeft < 0 { return String(localized: "\(-daysLeft) days late") }
-            if let distanceLeft, distanceLeft < 0 { return String(localized: "\(unit.format(-distanceLeft)) over") }
-        }
-        if trigger == .distance, let distanceLeft { return "~" + unit.format(distanceLeft) }
+        if status == .overdue, let daysLeft, daysLeft < 0 { return String(localized: "\(-daysLeft) days late") }
         guard let daysLeft else { return "" }
         if daysLeft == 0 { return String(localized: "Today") }
         if daysLeft < 45 { return String(localized: "\(daysLeft) days") }
@@ -79,7 +74,6 @@ extension DueSubject {
     var systemImage: String {
         switch self {
         case let .obligation(kind, _): kind.systemImage
-        case .maintenance: RecordKind.maintenance.systemImage
         }
     }
 }

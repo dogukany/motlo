@@ -9,14 +9,12 @@ import Foundation
 import MotloDomain
 
 extension DistanceUnit {
-    var symbol: String { unitLength.symbol }
+    var symbol: String { UnitLength.kilometers.symbol }
 
     func format(_ value: Int) -> String {
-        Measurement(value: Double(value), unit: unitLength)
+        Measurement(value: Double(value), unit: UnitLength.kilometers)
             .formatted(.measurement(width: .abbreviated, usage: .asProvided, numberFormatStyle: .number))
     }
-
-    private var unitLength: UnitLength { self == .miles ? .miles : .kilometers }
 }
 
 enum Money {
@@ -59,7 +57,6 @@ extension DueSubject {
         switch self {
         case let .obligation(.insurance, coverage?): coverage.title
         case let .obligation(kind, _): kind.title
-        case let .maintenance(item): item.title
         }
     }
 }
@@ -155,39 +152,6 @@ extension FuelType {
         case .hybrid: "Hybrid"
         case .electric: "Electric"
         case .other: "Other"
-        }
-    }
-}
-
-extension MaintenanceItem {
-    var title: LocalizedStringResource {
-        switch self {
-        case .engineOil: "Engine oil"
-        case .oilFilter: "Oil filter"
-        case .airFilter: "Air filter"
-        case .cabinFilter: "Cabin filter"
-        case .fuelFilter: "Fuel filter"
-        case .sparkPlugs: "Spark plugs"
-        case .timingBelt: "Timing belt"
-        case .brakePads: "Brake pads"
-        case .brakeFluid: "Brake fluid"
-        case .coolant: "Coolant"
-        case .transmissionFluid: "Transmission fluid"
-        case .battery: "Battery"
-        case .tyres: "Tire replacement"
-        case .tyreRotation: "Tire rotation"
-        case .alignment: "Wheel alignment"
-        case .airConditioning: "Air conditioning"
-        }
-    }
-
-    func intervalDescription(in unit: DistanceUnit) -> String {
-        let interval = defaultInterval(in: unit)
-        return switch (interval.distance, interval.months) {
-        case let (distance?, months?): String(localized: "Every \(unit.format(distance)) or \(months) months")
-        case let (distance?, nil): String(localized: "Every \(unit.format(distance))")
-        case let (nil, months?): String(localized: "Every \(months) months")
-        case (nil, nil): ""
         }
     }
 }

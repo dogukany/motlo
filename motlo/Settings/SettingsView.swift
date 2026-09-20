@@ -98,7 +98,7 @@ struct SettingsView: View {
             Button { showingPaywall = true } label: {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: "motlo Pro").font(.body.weight(.semibold))
-                    Text("Unlimited vehicles, service history PDF, large widget and CSV export.")
+                    Text("Unlimited vehicles, service history PDF and CSV export.")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }

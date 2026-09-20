@@ -9,20 +9,16 @@
 import SwiftUI
 
 extension Color {
-    /// The top of the brand gradient; also the Garage's navigation bar.
-    static let brand = Color(red: 0.10, green: 0.61, blue: 1.0)
+    /// The top of the brand gradient; also the Garage's navigation bar. `#4B9DFD`.
+    static let brand = Color(red: 0x4B / 255, green: 0x9D / 255, blue: 0xFD / 255)
+    /// The bottom of the brand gradient. `#1E6DE9`.
+    static let brandDeep = Color(red: 0x1E / 255, green: 0x6D / 255, blue: 0xE9 / 255)
 }
 
 extension ShapeStyle where Self == LinearGradient {
-    /// Starts as the navigation bar's blue, so the two meet without a seam, then deepens
-    /// into a richer navy.
+    /// The brand gradient: `#4B9DFD` → `#1E6DE9`, top to bottom.
     static var brandGradient: LinearGradient {
-        LinearGradient(stops: [
-            .init(color: .brand, location: 0),
-            .init(color: .brand, location: 0.35),
-            .init(color: Color(red: 0.03, green: 0.42, blue: 0.92), location: 0.7),
-            .init(color: Color(red: 0.01, green: 0.22, blue: 0.62), location: 1),
-        ], startPoint: .top, endPoint: .bottom)
+        LinearGradient(colors: [.brand, .brandDeep], startPoint: .top, endPoint: .bottom)
     }
 }
 
@@ -48,14 +44,11 @@ extension View {
         background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 22, style: .continuous))
     }
 
-    /// A white card that lifts softly off a plain background with a hairline border and a shadow.
+    /// A card on the grouped background, same as `card()` but with a tighter, list-row radius.
+    /// Flat on purpose: no border, no shadow. The fill against the grouped canvas is what
+    /// reads as "raised" — a stroke and a shadow on top of that is decoration, not signal.
     func floatingCard(cornerRadius: CGFloat = 16) -> some View {
         background(Color(.systemBackground), in: .rect(cornerRadius: cornerRadius, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .strokeBorder(Color(.separator).opacity(0.25), lineWidth: 1)
-            }
-            .shadow(color: .black.opacity(0.06), radius: 8, y: 3)
     }
 }
 
@@ -75,20 +68,25 @@ struct PillButton: View {
                 .foregroundStyle(prominent ? .white : .primary)
                 .background(prominent ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(Color(.tertiarySystemFill)), in: .capsule)
         }
-        .buttonStyle(.pressable)
+        .buttonStyle(.scale)
     }
 }
 
-/// Scales down and dims slightly on press, for rows and buttons that don't use a system style.
-struct PressableButtonStyle: ButtonStyle {
+/// A button that gently scales down while held and taps back — for the app's actual
+/// controls (pills, the floating add button), not for a row whose tap just navigates.
+struct ScaleButtonStyle: ButtonStyle {
+    var scale: CGFloat = 0.94
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .scaleEffect(configuration.isPressed ? 0.96 : 1)
-            .opacity(configuration.isPressed ? 0.85 : 1)
-            .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
+            .scaleEffect(configuration.isPressed ? scale : 1)
+            .animation(.spring(response: 0.25, dampingFraction: 0.6), value: configuration.isPressed)
+            .sensoryFeedback(trigger: configuration.isPressed) { _, isPressed in
+                isPressed ? .impact(weight: .light) : nil
+            }
     }
 }
 
-extension ButtonStyle where Self == PressableButtonStyle {
-    static var pressable: PressableButtonStyle { PressableButtonStyle() }
+extension ButtonStyle where Self == ScaleButtonStyle {
+    static var scale: ScaleButtonStyle { ScaleButtonStyle() }
 }

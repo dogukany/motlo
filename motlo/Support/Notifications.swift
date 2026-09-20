@@ -39,9 +39,7 @@ enum Notifications {
                         id: "\(vehicle.id)-\(key)",
                         vehicleID: vehicle.id,
                         title: ListFormatter.localizedString(byJoining: titles),
-                        body: reminders.allSatisfy(\.isEstimate)
-                            ? String(localized: "About \(days) days left · \(vehicle.displayName)")
-                            : String(localized: "\(days) days left · \(vehicle.displayName)"),
+                        body: String(localized: "\(days) days left · \(vehicle.displayName)"),
                         date: reminders[0].date)
                 }
         }

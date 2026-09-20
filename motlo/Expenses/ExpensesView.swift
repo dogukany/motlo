@@ -80,7 +80,7 @@ private struct SpendingSummary: View {
         _records = Query(filter: #Predicate<VehicleRecord> { $0.vehicle?.id == id && $0.amountMinor != nil })
     }
 
-    private var currency: String { vehicle.country.currencyCode }
+    private var currency: String { vehicle.currencyCode }
     private let calendar = Calendar.current
 
     var body: some View {
