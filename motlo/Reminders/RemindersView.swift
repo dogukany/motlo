@@ -22,7 +22,7 @@ struct RemindersView: View {
     private var unit: DistanceUnit { vehicle.distanceUnit }
 
     var body: some View {
-        let due = vehicle.dueReminders()
+        let due = vehicle.upcoming()
         let done = (vehicle.reminders ?? [])
             .filter(\.isDone)
             .sorted { ($0.completedAt ?? .distantPast) > ($1.completedAt ?? .distantPast) }
@@ -32,8 +32,8 @@ struct RemindersView: View {
                 if due.isEmpty {
                     Text("Nothing coming up.").foregroundStyle(.secondary)
                 }
-                ForEach(due) { evaluation in
-                    row(evaluation)
+                ForEach(due) { upcoming in
+                    row(upcoming)
                 }
             }
             if !done.isEmpty {
@@ -57,24 +57,23 @@ struct RemindersView: View {
         .sensoryFeedback(.success, trigger: completed)
     }
 
-    private func row(_ evaluation: DueEvaluation) -> some View {
-        let reminder = vehicle.openReminders.first { $0.id == evaluation.id }
-        return Button {
-            editing = reminder
+    private func row(_ upcoming: Upcoming) -> some View {
+        Button {
+            editing = upcoming.reminder
         } label: {
-            ReminderRow(due: evaluation, unit: unit).contentShape(.rect)
+            ReminderRow(due: upcoming.due, unit: unit).contentShape(.rect)
         }
         .buttonStyle(.plain)
         .swipeActions(edge: .leading) {
             Button("Done", systemImage: "checkmark") {
-                reminder?.complete(mileage: vehicle.latestMileage)
-                completed = reminder?.id
+                upcoming.reminder.complete(mileage: vehicle.latestMileage)
+                completed = upcoming.reminder.id
             }
             .tint(.green)
         }
         .swipeActions(edge: .trailing) {
             Button("Delete", systemImage: "trash", role: .destructive) {
-                if let reminder { context.delete(reminder) }
+                context.delete(upcoming.reminder)
             }
         }
     }

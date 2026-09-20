@@ -150,19 +150,19 @@ struct ReminderLifecycleTests {
         let insurance = reminder(.insurance, of: vehicle)
         insurance.coverage = .liability
         insurance.dueDate = calendar.date(byAdding: .day, value: 10, to: .now)
-        let due = try #require(vehicle.dueReminders().first)
-        #expect(due.status == .soon)
-        #expect(due.reminder.kind == .insurance)
-        #expect(due.vehicleID == vehicle.id)
+        let next = try #require(vehicle.upcoming().first)
+        #expect(next.due.status == .soon)
+        #expect(next.reminder.kind == .insurance)
+        #expect(next.due.vehicleID == vehicle.id)
     }
 
     @Test func aMileageReminderComparesAgainstTheLatestReading() throws {
         let vehicle = store.vehicle(mileage: 59_600)
         let service = reminder(.maintenance, of: vehicle)
         service.targetMileage = 60_000
-        let due = try #require(vehicle.dueReminders().first)
-        #expect(due.status == .soon)
-        #expect(due.distanceLeft == 400)
+        let next = try #require(vehicle.upcoming().first)
+        #expect(next.due.status == .soon)
+        #expect(next.due.distanceLeft == 400)
     }
 
     @Test func completingAOneOffReminderPutsItAway() {
@@ -173,7 +173,7 @@ struct ReminderLifecycleTests {
         once.complete()
         #expect(once.isDone)
         #expect(vehicle.openReminders.isEmpty)
-        #expect(vehicle.dueReminders().isEmpty)
+        #expect(vehicle.upcoming().isEmpty)
     }
 
     @Test func aRepeatingReminderRollsForwardInsteadOfClosing() throws {

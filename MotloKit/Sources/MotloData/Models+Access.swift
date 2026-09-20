@@ -19,11 +19,6 @@ extension Vehicle {
         set { fuelRaw = newValue?.rawValue }
     }
 
-    public var color: VehicleColor {
-        get { VehicleColor(rawValue: colorRaw) ?? .default }
-        set { colorRaw = newValue.rawValue }
-    }
-
     public var distanceUnit: DistanceUnit {
         get { DistanceUnit(rawValue: distanceUnitRaw) ?? .kilometers }
         set { distanceUnitRaw = newValue.rawValue }
@@ -63,9 +58,16 @@ extension Vehicle {
     /// this, never against an estimate.
     public var latestMileage: Int? { odometerHistory.latest?.value }
 
-    /// Open reminders measured against today and the latest mileage, most urgent first.
-    public func dueReminders(now: Date = .now, calculator: DueCalculator = DueCalculator()) -> [DueEvaluation] {
-        calculator.evaluate(openReminders.map(\.snapshot), mileage: latestMileage, now: now)
+    /// Open reminders with how due each one is, most urgent first.
+    public func upcoming(now: Date = .now, calculator: DueCalculator = DueCalculator()) -> [Upcoming] {
+        let open = openReminders
+        let evaluations = calculator.evaluate(open.map(\.snapshot), mileage: latestMileage, now: now)
+        var upcoming: [Upcoming] = []
+        for evaluation in evaluations {
+            guard let reminder = open.first(where: { $0.id == evaluation.id }) else { continue }
+            upcoming.append(Upcoming(reminder: reminder, due: evaluation))
+        }
+        return upcoming
     }
 
     /// Total spent in the vehicle's currency between two dates, in minor units.
@@ -77,6 +79,19 @@ extension Vehicle {
             return total + amount
         }
     }
+}
+
+/// A reminder and how close it is, which is how every screen shows one.
+nonisolated public struct Upcoming: Identifiable {
+    public let reminder: VehicleReminder
+    public let due: DueEvaluation
+
+    public init(reminder: VehicleReminder, due: DueEvaluation) {
+        self.reminder = reminder
+        self.due = due
+    }
+
+    public var id: UUID { due.id }
 }
 
 // MARK: - Record

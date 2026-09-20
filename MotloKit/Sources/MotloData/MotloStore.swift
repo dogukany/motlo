@@ -17,19 +17,12 @@ public enum MotloStore {
         Schema([Vehicle.self, VehicleRecord.self, VehicleReminder.self, OdometerReading.self, VehicleDocument.self])
     }
 
-    /// `inMemory` is for tests and previews; `url` puts the store somewhere else,
-    /// which the Mac tests need because there is no App Group there.
-    public static func container(inMemory: Bool = false, url: URL? = nil) throws -> ModelContainer {
+    /// `inMemory` is for tests and previews.
+    public static func container(inMemory: Bool = false) throws -> ModelContainer {
         let schema = schema
-        let configuration: ModelConfiguration
-        if inMemory {
-            configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
-        } else if let url {
-            configuration = ModelConfiguration(schema: schema, url: url, cloudKitDatabase: .none)
-        } else {
-            configuration = ModelConfiguration(schema: schema, groupContainer: .identifier(appGroup),
-                                               cloudKitDatabase: .none)
-        }
+        let configuration = inMemory
+            ? ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
+            : ModelConfiguration(schema: schema, groupContainer: .identifier(appGroup), cloudKitDatabase: .none)
         return try ModelContainer(for: schema, configurations: [configuration])
     }
 }

@@ -36,22 +36,6 @@ extension View {
     }
 }
 
-/// A button that dips slightly while held. For real actions, not for rows that
-/// only navigate.
-struct PressButtonStyle: ButtonStyle {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.97 : 1)
-            .animation(.spring(response: 0.25, dampingFraction: 0.7), value: configuration.isPressed)
-    }
-}
-
-extension ButtonStyle where Self == PressButtonStyle {
-    static var press: PressButtonStyle { PressButtonStyle() }
-}
-
 /// A labelled field in a form: the label on the left, what you type on the
 /// right, and its unit or currency after it. Not `LabeledContent`, which is for
 /// values you only read — its content does not take taps.

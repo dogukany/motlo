@@ -42,13 +42,4 @@ public struct OdometerHistory: Sendable {
         let days = max(0, now.timeIntervalSince(latest.date) / 86_400)
         return latest.value + Int((perDay * days).rounded())
     }
-
-    /// Roughly how many days until the odometer reaches `mileage`; nil without an
-    /// average, or when it is already past.
-    public func daysUntil(_ mileage: Int, now: Date) -> Int? {
-        guard let perDay = dailyDistance(now: now), perDay > 0,
-              let current = projected(now: now), mileage > current
-        else { return nil }
-        return Int((Double(mileage - current) / perDay).rounded())
-    }
 }

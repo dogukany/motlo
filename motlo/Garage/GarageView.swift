@@ -90,7 +90,7 @@ private struct VehicleHome: View {
     private static let scrollSpace = "garage"
 
     var body: some View {
-        let due = vehicle.dueReminders()
+        let due = vehicle.upcoming()
         let recent = Array(vehicle.sortedRecords.prefix(5))
 
         ScrollView {
@@ -265,41 +265,32 @@ private struct VehicleHome: View {
     // MARK: - Upcoming
 
     @ViewBuilder
-    private func remindersSection(_ due: [DueEvaluation]) -> some View {
-        CardSection(title: "Upcoming", surface: Color.surface) {
+    private func remindersSection(_ due: [Upcoming]) -> some View {
+        CardSection(title: "Upcoming") {
             if due.isEmpty {
                 EmptyRow(title: "Nothing coming up",
                          detail: "motlo reminds you 30, 7 and 1 days before a date, and warns you as a mileage comes close.",
                          action: "Add Reminder") { sheet = .reminder(nil, vehicle) }
             } else {
-                Rows(due.prefix(4).map(\.id)) { id in
-                    if let evaluation = due.first(where: { $0.id == id }) {
-                        reminderRow(evaluation)
-                    }
-                }
+                Rows(Array(due.prefix(4)), row: reminderRow)
                 if due.count > 4 {
                     Divider().padding(.leading, 16)
-                    MoreRow(title: "All Reminders", value: GarageRoute.reminders)
+                    NavigationLink(value: GarageRoute.reminders) { MoreLabel(title: "All Reminders") }
+                        .buttonStyle(.plain)
                 }
             }
         }
     }
 
-    private func reminderRow(_ evaluation: DueEvaluation) -> some View {
-        let reminder = vehicle.openReminders.first { $0.id == evaluation.id }
-        return HStack(spacing: 8) {
-            Button {
-                if let reminder { sheet = .reminder(reminder, vehicle) }
-            } label: {
-                ReminderRow(due: evaluation, unit: unit)
+    private func reminderRow(_ upcoming: Upcoming) -> some View {
+        HStack(spacing: 8) {
+            Button { sheet = .reminder(upcoming.reminder, vehicle) } label: {
+                ReminderRow(due: upcoming.due, unit: unit)
                     .contentShape(.rect)
             }
             .buttonStyle(.plain)
 
-            Button {
-                reminder?.complete(mileage: vehicle.latestMileage)
-                completed = reminder?.id
-            } label: {
+            Button { complete(upcoming.reminder) } label: {
                 Image(systemName: "checkmark.circle")
                     .font(.title3)
                     .foregroundStyle(.tint)
@@ -312,40 +303,42 @@ private struct VehicleHome: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 11)
         .contextMenu {
-            if let reminder {
-                Button(String(localized: reminder.kind.recordKind.addTitle),
-                       systemImage: reminder.kind.symbol) { sheet = .record(reminder.kind.recordKind, vehicle) }
-                Button("Mark as Done", systemImage: "checkmark") {
-                    reminder.complete(mileage: vehicle.latestMileage)
-                    completed = reminder.id
-                }
-                Button("Delete", systemImage: "trash", role: .destructive) { context.delete(reminder) }
+            Button(String(localized: upcoming.reminder.kind.recordKind.addTitle),
+                   systemImage: upcoming.reminder.kind.symbol) {
+                sheet = .record(upcoming.reminder.kind.recordKind, vehicle)
+            }
+            Button("Mark as Done", systemImage: "checkmark") { complete(upcoming.reminder) }
+            Button("Delete", systemImage: "trash", role: .destructive) {
+                context.delete(upcoming.reminder)
             }
         }
+    }
+
+    private func complete(_ reminder: VehicleReminder) {
+        reminder.complete(mileage: vehicle.latestMileage)
+        completed = reminder.id
     }
 
     // MARK: - Recent
 
     @ViewBuilder
     private func recentSection(_ records: [VehicleRecord]) -> some View {
-        CardSection(title: "Recent", surface: Color.surface) {
+        CardSection(title: "Recent") {
             if records.isEmpty {
                 EmptyRow(title: "Nothing logged yet",
                          detail: "Services, fuel and expenses you log appear here, newest first.",
                          action: "Log Service") { sheet = .record(.maintenance, vehicle) }
             } else {
-                Rows(records.map(\.id)) { id in
-                    if let record = records.first(where: { $0.id == id }) {
-                        NavigationLink(value: record) {
-                            RecordRow(record: record)
-                                .padding(.horizontal, 16)
-                                .padding(.vertical, 11)
-                                .contentShape(.rect)
-                        }
-                        .buttonStyle(.plain)
-                        .contextMenu {
-                            Button("Delete", systemImage: "trash", role: .destructive) { context.delete(record) }
-                        }
+                Rows(records) { record in
+                    NavigationLink(value: record) {
+                        RecordRow(record: record)
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 11)
+                            .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .contextMenu {
+                        Button("Delete", systemImage: "trash", role: .destructive) { context.delete(record) }
                     }
                 }
                 Divider().padding(.leading, 16)
@@ -390,219 +383,3 @@ private struct VehicleHome: View {
 }
 
 // MARK: - Pieces
-
-private struct NameHiddenKey: PreferenceKey {
-    static let defaultValue = false
-
-    static func reduce(value: inout Bool, nextValue: () -> Bool) {
-        value = value || nextValue()
-    }
-}
-
-/// A titled group of rows, the way a grouped list draws one.
-private struct CardSection<Content: View>: View {
-    let title: LocalizedStringKey
-    let surface: Color
-    @ViewBuilder let content: Content
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(title)
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(.secondary)
-                .textCase(.uppercase)
-                .padding(.horizontal, 20)
-
-            VStack(spacing: 0) { content }
-                .background(surface, in: .rect(cornerRadius: 16, style: .continuous))
-                .padding(.horizontal, 16)
-        }
-    }
-}
-
-/// Rows with a hairline between them, like a list's.
-private struct Rows<ID: Hashable, Row: View>: View {
-    let ids: [ID]
-    @ViewBuilder let row: (ID) -> Row
-
-    init(_ ids: [ID], @ViewBuilder row: @escaping (ID) -> Row) {
-        self.ids = ids
-        self.row = row
-    }
-
-    var body: some View {
-        ForEach(Array(ids.enumerated()), id: \.element) { index, id in
-            if index > 0 {
-                Divider().padding(.leading, 16)
-            }
-            row(id)
-        }
-    }
-}
-
-private struct EmptyRow: View {
-    let title: LocalizedStringKey
-    let detail: LocalizedStringKey
-    let action: LocalizedStringKey
-    let perform: () -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(title)
-                .font(.subheadline.weight(.medium))
-            Text(detail)
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            Button(action, action: perform)
-                .font(.subheadline.weight(.medium))
-                .padding(.top, 4)
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
-private struct MoreRow<Value: Hashable>: View {
-    let title: LocalizedStringKey
-    let value: Value
-
-    var body: some View {
-        NavigationLink(value: value) {
-            MoreLabel(title: title)
-        }
-        .buttonStyle(.plain)
-    }
-}
-
-private struct MoreLabel: View {
-    let title: LocalizedStringKey
-
-    var body: some View {
-        HStack {
-            Text(title)
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(.tint)
-            Spacer()
-            Image(systemName: "chevron.right")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.tertiary)
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-        .contentShape(.rect)
-    }
-}
-
-/// The bar's round action, in white on the colour.
-private struct HeaderButtonLabel: View {
-    let systemImage: String
-
-    var body: some View {
-        Image(systemName: systemImage)
-            .font(.system(size: 16, weight: .semibold))
-            .foregroundStyle(.white)
-            .frame(width: 34, height: 34)
-            .background(.white.opacity(0.2), in: .circle)
-    }
-}
-
-/// One of the hero's two dials: what it measures, where it stands, and the
-/// line under it that says since when.
-private struct Dial: View {
-    let symbol: String
-    let title: LocalizedStringKey
-    let value: String
-    let caption: String
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 7) {
-            HStack(spacing: 5) {
-                Image(systemName: symbol)
-                    .font(.caption2.weight(.semibold))
-                Text(title)
-                    .font(.caption2.weight(.semibold))
-                    .textCase(.uppercase)
-                    .kerning(0.4)
-            }
-            .foregroundStyle(.white.opacity(0.8))
-            Text(value)
-                .font(.title3.weight(.semibold))
-                .foregroundStyle(.white)
-                .monospacedDigit()
-                .contentTransition(.numericText())
-                .minimumScaleFactor(0.6)
-            Text(caption)
-                .font(.caption2)
-                .foregroundStyle(.white.opacity(0.7))
-        }
-        .lineLimit(1)
-        .padding(.horizontal, 13)
-        .padding(.vertical, 12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.white.opacity(0.16), in: .rect(cornerRadius: 16, style: .continuous))
-        .contentShape(.rect)
-        .accessibilityElement(children: .combine)
-    }
-}
-
-/// A small fact about the car, such as what it runs on.
-private struct Chip: View {
-    let symbol: String
-    let title: LocalizedStringResource
-
-    var body: some View {
-        HStack(spacing: 4) {
-            Image(systemName: symbol)
-                .font(.system(size: 10, weight: .semibold))
-            Text(title)
-                .font(.caption.weight(.medium))
-        }
-        .foregroundStyle(.white.opacity(0.9))
-        .padding(.horizontal, 8)
-        .padding(.vertical, 3)
-        .background(.white.opacity(0.16), in: .capsule)
-    }
-}
-
-/// The vehicles, the current one checked, each with what is next on it.
-struct VehicleSwitcher: View {
-    let vehicles: [Vehicle]
-    let current: Vehicle
-    @Binding var selectedVehicleID: String
-
-    var body: some View {
-        // Buttons rather than a Picker: a menu shows a Button's second Text as a subtitle.
-        ForEach(vehicles) { vehicle in
-            Button { selectedVehicleID = vehicle.id.uuidString } label: {
-                if vehicle.id == current.id {
-                    Label(vehicle.displayName, systemImage: "checkmark")
-                } else {
-                    Text(vehicle.displayName)
-                }
-                Text(summary(of: vehicle))
-            }
-        }
-    }
-
-    private func summary(of vehicle: Vehicle) -> String {
-        guard let next = vehicle.dueReminders().first else { return vehicle.plate }
-        return "\(vehicle.plate) · \(next.title) · \(next.value(unit: vehicle.distanceUnit))"
-    }
-}
-
-private struct EmptyGarage: View {
-    @Binding var sheet: GarageSheet?
-
-    var body: some View {
-        ContentUnavailableView {
-            Label("Your garage is empty", systemImage: "car")
-        } description: {
-            Text("Add your car and motlo keeps its dates, its services and what it costs you.")
-        } actions: {
-            Button("Add Vehicle") { sheet = .vehicle(nil) }
-                .buttonStyle(.borderedProminent)
-        }
-        .navigationTitle("Garage")
-    }
-}

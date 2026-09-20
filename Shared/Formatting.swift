@@ -54,9 +54,6 @@ extension DistanceUnit {
         Measurement(value: Double(value), unit: UnitLength.kilometers)
             .formatted(.measurement(width: .abbreviated, usage: .asProvided, numberFormatStyle: .number))
     }
-
-    /// Just the number, for a figure that already has its unit beside it.
-    func formatValue(_ value: Int) -> String { value.formatted(.number) }
 }
 
 extension Date {

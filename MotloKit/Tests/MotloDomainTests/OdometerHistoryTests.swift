@@ -42,15 +42,5 @@ struct OdometerHistoryTests {
         let empty = OdometerHistory([], calendar: Fixture.calendar)
         #expect(empty.latest == nil)
         #expect(empty.projected(now: now) == nil)
-        #expect(empty.daysUntil(50_000, now: now) == nil)
-    }
-
-    @Test func daysUntilATargetMileage() throws {
-        let days = try #require(history.daysUntil(55_000, now: now))
-        #expect(days == 95)   // 6_611 km at ~69.4 km a day
-    }
-
-    @Test func noEstimateForAMileageAlreadyPassed() {
-        #expect(history.daysUntil(40_000, now: now) == nil)
     }
 }

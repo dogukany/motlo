@@ -39,7 +39,6 @@ struct ReminderRow: View {
 
 struct RecordRow: View {
     let record: VehicleRecord
-    var showsVehicle = false
 
     var body: some View {
         HStack(spacing: 12) {
@@ -84,7 +83,6 @@ struct RecordRow: View {
             parts.append("\(quantity.formatted(.number.precision(.fractionLength(0...2)))) \(String(localized: fuelUnit.quantityUnit))")
         }
         if let provider = record.providerName, !provider.isEmpty { parts.append(provider) }
-        if showsVehicle, let vehicle = record.vehicle { parts.append(vehicle.displayName) }
         return parts.joined(separator: " · ")
     }
 }

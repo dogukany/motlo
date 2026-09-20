@@ -30,7 +30,13 @@ struct VehicleEditor: View {
     @State private var confirmingDelete = false
     @FocusState private var focus: Field?
 
-    private enum Field { case plate, make, model, year, nickname, mileage }
+    private enum Field { case plate, model, nickname, mileage }
+
+    /// Model years, newest first; a year or two ahead is normal for a new car.
+    private static let years: [Int] = {
+        let current = Calendar.current.component(.year, from: .now)
+        return Array((1970...(current + 1)).reversed())
+    }()
 
     var body: some View {
         NavigationStack {
@@ -43,21 +49,31 @@ struct VehicleEditor: View {
                 }
 
                 Section("Vehicle") {
-                    TextField("Make", text: $make, prompt: Text(verbatim: "Fiat"))
-                        .autocorrectionDisabled()
-                        .focused($focus, equals: .make)
-                    TextField("Model", text: $model, prompt: Text(verbatim: "Egea"))
-                        .autocorrectionDisabled()
-                        .focused($focus, equals: .model)
-                    FieldRow(title: "Year") {
-                        TextField("Optional", value: $modelYear, format: .number.grouping(.never))
-                            .keyboardType(.numberPad)
-                            .focused($focus, equals: .year)
+                    NavigationLink {
+                        MakePicker(selection: $make)
+                    } label: {
+                        LabeledContent("Make") {
+                            Text(make.isEmpty ? String(localized: "Choose") : make)
+                                .foregroundStyle(make.isEmpty ? .secondary : .primary)
+                        }
                     }
+                    FieldRow(title: "Model") {
+                        TextField("Optional", text: $model)
+                            .autocorrectionDisabled()
+                            .focused($focus, equals: .model)
+                    }
+                    Picker("Year", selection: $modelYear) {
+                        Text("Not set").tag(Int?.none)
+                        ForEach(Self.years, id: \.self) { year in
+                            Text(verbatim: String(year)).tag(Int?.some(year))
+                        }
+                    }
+                    .pickerStyle(.navigationLink)
                     Picker("Fuel", selection: $fuel) {
                         Text("Not set").tag(FuelType?.none)
                         ForEach(FuelType.allCases, id: \.self) { Text($0.title).tag(Optional($0)) }
                     }
+                    .pickerStyle(.navigationLink)
                 }
 
                 Section {

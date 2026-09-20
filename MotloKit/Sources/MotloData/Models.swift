@@ -38,8 +38,6 @@ public final class Vehicle {
     public var fuelRaw: String?
     /// Every amount on this vehicle's records is in this currency.
     public var currencyCode: String = "TRY"
-    /// What the owner painted it: the colour the Garage wears for this vehicle.
-    public var colorRaw: String = "blue"
     public var distanceUnitRaw: String = "kilometers"
     public var createdAt: Date = Date.now
 
