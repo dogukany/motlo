@@ -39,6 +39,7 @@ struct ReminderRow: View {
 
 struct RecordRow: View {
     let record: VehicleRecord
+    @Distance private var unit
 
     var body: some View {
         HStack(spacing: 12) {
@@ -72,7 +73,6 @@ struct RecordRow: View {
 
     /// The day, then whatever else this kind actually knows.
     private var detail: String {
-        let unit = record.vehicle?.distanceUnit ?? .kilometers
         var parts: [String] = [record.date.short]
         if record.kind.isObligation, let end = record.validUntil {
             parts[0] += " – " + end.short

@@ -318,9 +318,7 @@ struct StoredValueTests {
         #expect(RecordKind.other.rawValue == "other")
         #expect(ReminderKind.other.rawValue == "other")
         #expect(DocumentKind.other.rawValue == "other")
-        #expect(DistanceUnit.kilometers.rawValue == "kilometers")
         #expect(VehicleRecord(kindRaw: "nonsense").kind == .other)
-        #expect(Vehicle().distanceUnit == .kilometers)
     }
 
     @Test func aVehicleReadsAsItsNickname() {

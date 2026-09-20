@@ -13,8 +13,7 @@ import UIKit
 enum Export {
     /// Services, repairs and inspections, newest first, on A4 pages. Amounts are left out;
     /// a buyer needs what was done and when.
-    static func serviceHistory(of vehicle: Vehicle) -> URL? {
-        let unit = vehicle.distanceUnit
+    static func serviceHistory(of vehicle: Vehicle, unit: DistanceUnit) -> URL? {
         let rows = (vehicle.records ?? [])
             .filter { [RecordKind.maintenance, .repair, .inspection].contains($0.kind) }
             .sorted { $0.date > $1.date }

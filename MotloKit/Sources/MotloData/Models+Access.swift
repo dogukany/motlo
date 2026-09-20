@@ -19,11 +19,6 @@ extension Vehicle {
         set { fuelRaw = newValue?.rawValue }
     }
 
-    public var distanceUnit: DistanceUnit {
-        get { DistanceUnit(rawValue: distanceUnitRaw) ?? .kilometers }
-        set { distanceUnitRaw = newValue.rawValue }
-    }
-
     /// The nickname if there is one, otherwise the make and model.
     public var displayName: String {
         if let nickname, !nickname.isEmpty { return nickname }

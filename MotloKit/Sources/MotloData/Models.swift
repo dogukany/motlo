@@ -38,7 +38,6 @@ public final class Vehicle {
     public var fuelRaw: String?
     /// Every amount on this vehicle's records is in this currency.
     public var currencyCode: String = "TRY"
-    public var distanceUnitRaw: String = "kilometers"
     public var createdAt: Date = Date.now
 
     @Relationship(deleteRule: .cascade, inverse: \VehicleRecord.vehicle)

@@ -15,6 +15,7 @@ struct SettingsView: View {
     @Environment(\.scenePhase) private var scenePhase
     /// Minutes after midnight; read when reminders are scheduled.
     @AppStorage("reminderMinutes") private var reminderMinutes = 9 * 60
+    @AppStorage("distanceUnit") private var distance = DistanceSetting.automatic
     @State private var notificationsOff = false
     @State private var showingPaywall = false
     @State private var managingSubscription = false
@@ -40,6 +41,14 @@ struct SettingsView: View {
                     } else {
                         Text("motlo reminds you 30, 7 and 1 days before a date, and on the day itself.")
                     }
+                }
+
+                Section {
+                    Picker("Distance", selection: $distance) {
+                        ForEach(DistanceSetting.allCases) { Text($0.title).tag($0) }
+                    }
+                } footer: {
+                    Text("Left automatic, motlo follows your region. Distances are stored the same way either way.")
                 }
 
                 Section {

@@ -27,6 +27,7 @@ struct VehicleEditor: View {
     @State private var fuel: FuelType?
     @State private var nickname = ""
     @State private var mileage: Int?
+    @Distance private var unit
     @State private var confirmingDelete = false
     @FocusState private var focus: Field?
 
@@ -85,7 +86,7 @@ struct VehicleEditor: View {
 
                 if vehicle == nil {
                     Section {
-                        FieldRow(title: "Mileage", suffix: DistanceUnit.kilometers.symbol) {
+                        FieldRow(title: "Mileage", suffix: unit.symbol) {
                             TextField("Required", value: $mileage, format: .number)
                                 .keyboardType(.numberPad)
                                 .focused($focus, equals: .mileage)
@@ -152,7 +153,7 @@ struct VehicleEditor: View {
         target.fuel = fuel
         target.nickname = nickname.trimmed.nilIfEmpty
         if vehicle == nil, let mileage {
-            context.insert(OdometerReading(value: mileage, date: .now, vehicle: target))
+            context.insert(OdometerReading(value: unit.kilometers(from: mileage), date: .now, vehicle: target))
             onCreate(target)
         }
         dismiss()

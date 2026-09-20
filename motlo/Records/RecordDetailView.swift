@@ -21,7 +21,7 @@ struct RecordDetailView: View {
     @State private var preview: URL?
     @State private var confirmingDelete = false
 
-    private var unit: DistanceUnit { record.vehicle?.distanceUnit ?? .kilometers }
+    @Distance private var unit
 
     var body: some View {
         List {

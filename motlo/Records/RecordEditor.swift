@@ -43,7 +43,7 @@ struct RecordEditor: View {
 
     private enum Field { case mileage, amount, quantity, provider, notes }
 
-    private var unit: DistanceUnit { vehicle.distanceUnit }
+    @Distance private var unit
     private var currency: String { record?.currencyCode ?? vehicle.currencyCode }
 
     var body: some View {
@@ -260,7 +260,7 @@ struct RecordEditor: View {
         validUntil = record.validUntil ?? record.date
         coverage = record.coverage ?? .liability
         category = record.expenseCategory ?? .parking
-        mileage = record.mileage
+        mileage = record.mileage.map { unit.value(kilometers: $0) }
         amount = record.amountMinor.map { Money.decimal($0, currency: currency) }
         quantity = record.quantity
         isFullTank = record.isFullTank
@@ -273,7 +273,7 @@ struct RecordEditor: View {
     private func prefill() {
         let months = kind == .inspection ? 24 : 12
         validUntil = Calendar.current.date(byAdding: .month, value: months, to: date) ?? date
-        if showsMileage { mileage = vehicle.odometerHistory.projected(now: .now) }
+        if showsMileage { mileage = vehicle.odometerHistory.projected(now: .now).map { unit.value(kilometers: $0) } }
         if kind == .insurance, let open = vehicle.openReminders.first(where: { $0.kind == .insurance }) {
             coverage = open.coverage ?? .liability
         }
@@ -293,7 +293,7 @@ struct RecordEditor: View {
         target.isFullTank = kind == .fuel && isFullTank
         target.providerName = provider.trimmed.nilIfEmpty
         target.notes = notes.trimmed.nilIfEmpty
-        target.setMileage(showsMileage ? mileage : nil, in: context)
+        target.setMileage(showsMileage ? mileage.map { unit.kilometers(from: $0) } : nil, in: context)
 
         for document in newDocuments {
             let stored = VehicleDocument(kindRaw: kind.documentKind.rawValue, data: document.data,

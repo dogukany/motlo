@@ -73,8 +73,26 @@ public enum FuelType: String, CaseIterable, Sendable {
     public var isElectric: Bool { self == .electric }
 }
 
+/// What the owner reads distances in. Everything motlo stores is kilometres;
+/// this only decides what a figure says and what a typed one means.
 public enum DistanceUnit: String, CaseIterable, Sendable {
-    case kilometers
+    case kilometers, miles
+
+    private static let kilometersPerMile = 1.609344
+
+    /// A stored distance, in this unit.
+    public func value(kilometers: Int) -> Int {
+        self == .miles ? Int((Double(kilometers) / Self.kilometersPerMile).rounded()) : kilometers
+    }
+
+    public func value(kilometers: Double) -> Double {
+        self == .miles ? kilometers / Self.kilometersPerMile : kilometers
+    }
+
+    /// A distance the owner typed, as kilometres to store.
+    public func kilometers(from value: Int) -> Int {
+        self == .miles ? Int((Double(value) * Self.kilometersPerMile).rounded()) : value
+    }
 }
 
 public enum DocumentKind: String, CaseIterable, Sendable {

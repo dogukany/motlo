@@ -19,7 +19,7 @@ struct RemindersView: View {
     @State private var adding = false
     @State private var completed: UUID?
 
-    private var unit: DistanceUnit { vehicle.distanceUnit }
+    @Distance private var unit
 
     var body: some View {
         let due = vehicle.upcoming()

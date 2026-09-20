@@ -44,3 +44,26 @@ struct OdometerHistoryTests {
         #expect(empty.projected(now: now) == nil)
     }
 }
+
+@Suite("Distance units")
+struct DistanceUnitTests {
+    @Test func kilometresPassThrough() {
+        #expect(DistanceUnit.kilometers.value(kilometers: 48_250) == 48_250)
+        #expect(DistanceUnit.kilometers.kilometers(from: 48_250) == 48_250)
+    }
+
+    @Test func milesConvertBothWays() {
+        #expect(DistanceUnit.miles.value(kilometers: 100) == 62)
+        #expect(DistanceUnit.miles.kilometers(from: 62) == 100)
+        #expect(DistanceUnit.miles.value(kilometers: 48_250) == 29_981)
+    }
+
+    @Test func aTypedDistanceSurvivesTheRoundTrip() {
+        // What the owner typed comes back as the same number, whatever is stored.
+        for unit in DistanceUnit.allCases {
+            for value in [1, 999, 15_000, 250_000] {
+                #expect(unit.value(kilometers: unit.kilometers(from: value)) == value)
+            }
+        }
+    }
+}

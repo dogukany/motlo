@@ -565,6 +565,16 @@
         }
       }
     },
+    "Automatic": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otomatik"
+          }
+        }
+      }
+    },
     "Average": {
       "localizations": {
         "tr": {
@@ -586,6 +596,7 @@
       }
     },
     "Black": {
+      "extractionState": "stale",
       "localizations": {
         "tr": {
           "stringUnit": {
@@ -596,6 +607,7 @@
       }
     },
     "Blue": {
+      "extractionState": "stale",
       "localizations": {
         "tr": {
           "stringUnit": {
@@ -852,6 +864,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dizel"
+          }
+        }
+      }
+    },
+    "Distance": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesafe"
           }
         }
       }
@@ -1186,6 +1208,7 @@
       }
     },
     "Gray": {
+      "extractionState": "stale",
       "localizations": {
         "tr": {
           "stringUnit": {
@@ -1196,6 +1219,7 @@
       }
     },
     "Green": {
+      "extractionState": "stale",
       "localizations": {
         "tr": {
           "stringUnit": {
@@ -1345,6 +1369,16 @@
         }
       }
     },
+    "Kilometers": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilometre"
+          }
+        }
+      }
+    },
     "L": {
       "localizations": {
         "tr": {
@@ -1387,6 +1421,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Son giriş: %2$@ tarihinde %1$@."
+          }
+        }
+      }
+    },
+    "Left automatic, motlo follows your region. Distances are stored the same way either way.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otomatik bırakılırsa motlo bölgeni izler. Mesafeler her durumda aynı şekilde saklanır."
           }
         }
       }
@@ -1543,6 +1587,7 @@
       }
     },
     "Maroon": {
+      "extractionState": "stale",
       "localizations": {
         "tr": {
           "stringUnit": {
@@ -1558,6 +1603,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kilometre"
+          }
+        }
+      }
+    },
+    "Miles": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mil"
           }
         }
       }
@@ -1593,6 +1648,7 @@
       }
     },
     "Navy": {
+      "extractionState": "stale",
       "localizations": {
         "tr": {
           "stringUnit": {
@@ -1984,6 +2040,7 @@
       }
     },
     "Red": {
+      "extractionState": "stale",
       "localizations": {
         "tr": {
           "stringUnit": {
@@ -2033,7 +2090,16 @@
         }
       }
     },
-    "Reminders": {},
+    "Reminders": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hatırlatmalar"
+          }
+        }
+      }
+    },
     "Reminders, records and documents are always free. Pro is for more cars and more detail.": {
       "localizations": {
         "tr": {
@@ -2486,6 +2552,7 @@
       }
     },
     "Turquoise": {
+      "extractionState": "stale",
       "localizations": {
         "tr": {
           "stringUnit": {

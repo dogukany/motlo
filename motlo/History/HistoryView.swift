@@ -93,6 +93,7 @@ private struct RecordHistory: View {
     @State private var search = ""
     @State private var exported: URL?
     @State private var showingPaywall = false
+    @Distance private var unit
 
     init(vehicle: Vehicle) {
         self.vehicle = vehicle
@@ -184,7 +185,9 @@ private struct RecordHistory: View {
 
     private var exportMenu: some View {
         Menu {
-            Button("Service History PDF", systemImage: "doc.richtext") { export(Export.serviceHistory(of:)) }
+            Button("Service History PDF", systemImage: "doc.richtext") {
+                export { Export.serviceHistory(of: $0, unit: unit) }
+            }
             Button("Records as CSV", systemImage: "tablecells") { export(Export.csv(of:)) }
         } label: {
             Label("Export", systemImage: "square.and.arrow.up")

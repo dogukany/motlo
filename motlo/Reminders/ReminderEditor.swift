@@ -40,7 +40,7 @@ struct ReminderEditor: View {
 
     private enum Field { case title, mileage, repeatDistance, notes }
 
-    private var unit: DistanceUnit { vehicle.distanceUnit }
+    @Distance private var unit
 
     var body: some View {
         NavigationStack {
@@ -159,9 +159,9 @@ struct ReminderEditor: View {
         hasDate = reminder.dueDate != nil
         date = reminder.dueDate ?? .now
         hasMileage = reminder.targetMileage != nil
-        mileage = reminder.targetMileage
+        mileage = reminder.targetMileage.map { unit.value(kilometers: $0) }
         repeatMonths = reminder.repeatMonths
-        repeatDistance = reminder.repeatDistance
+        repeatDistance = reminder.repeatDistance.map { unit.value(kilometers: $0) }
         notes = reminder.notes ?? ""
     }
 
@@ -172,9 +172,9 @@ struct ReminderEditor: View {
         target.coverage = chosenKind == .insurance ? chosenCoverage : nil
         target.customTitle = chosenKind == .other ? title.trimmed.nilIfEmpty : nil
         target.dueDate = hasDate ? date : nil
-        target.targetMileage = hasMileage ? mileage : nil
+        target.targetMileage = hasMileage ? mileage.map { unit.kilometers(from: $0) } : nil
         target.repeatMonths = hasDate ? repeatMonths : nil
-        target.repeatDistance = hasMileage ? repeatDistance : nil
+        target.repeatDistance = hasMileage ? repeatDistance.map { unit.kilometers(from: $0) } : nil
         target.notes = notes.trimmed.nilIfEmpty
         target.completedAt = nil
         dismiss()

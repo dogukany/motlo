@@ -14,6 +14,7 @@ struct VehicleSwitcher: View {
     let vehicles: [Vehicle]
     let current: Vehicle
     @Binding var selectedVehicleID: String
+    @Distance private var unit
 
     var body: some View {
         // Buttons rather than a Picker: a menu shows a Button's second Text as a subtitle.
@@ -31,6 +32,6 @@ struct VehicleSwitcher: View {
 
     private func summary(of vehicle: Vehicle) -> String {
         guard let next = vehicle.upcoming().first?.due else { return vehicle.plate }
-        return "\(vehicle.plate) · \(next.title) · \(next.value(unit: vehicle.distanceUnit))"
+        return "\(vehicle.plate) · \(next.title) · \(next.value(unit: unit))"
     }
 }

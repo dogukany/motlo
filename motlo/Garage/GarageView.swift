@@ -85,8 +85,8 @@ private struct VehicleHome: View {
     /// the name over so you always know which car you are looking at.
     @State private var barShowsName = false
     @State private var completed: UUID?
+    @Distance private var unit
 
-    private var unit: DistanceUnit { vehicle.distanceUnit }
     private static let scrollSpace = "garage"
 
     var body: some View {

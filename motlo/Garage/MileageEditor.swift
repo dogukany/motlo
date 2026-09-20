@@ -22,7 +22,7 @@ struct MileageEditor: View {
     @State private var date = Date.now
     @FocusState private var focused: Bool
 
-    private var unit: DistanceUnit { vehicle.distanceUnit }
+    @Distance private var unit
 
     var body: some View {
         NavigationStack {
@@ -30,7 +30,7 @@ struct MileageEditor: View {
                 Section {
                     FieldRow(title: "Mileage", suffix: unit.symbol) {
                         TextField("Mileage", value: $value, format: .number,
-                                  prompt: Text(vehicle.latestMileage.map { $0.formatted() } ?? ""))
+                                  prompt: Text(vehicle.latestMileage.map { unit.value(kilometers: $0).formatted() } ?? ""))
                             .keyboardType(.numberPad)
                             .focused($focused)
                     }
@@ -60,14 +60,15 @@ struct MileageEditor: View {
     /// A reading that goes backwards is usually a typo, but it can be a correction,
     /// so it is a warning and not a rule.
     private var warning: String? {
-        guard let value, let last = vehicle.odometerHistory.latest, last.date <= date, value < last.value
+        guard let value, let last = vehicle.odometerHistory.latest, last.date <= date,
+              unit.kilometers(from: value) < last.value
         else { return nil }
         return String(localized: "Lower than the last entry, \(unit.format(last.value)).")
     }
 
     private func load() {
         if let reading {
-            value = reading.value
+            value = unit.value(kilometers: reading.value)
             date = reading.date
         }
         focused = true
@@ -75,14 +76,15 @@ struct MileageEditor: View {
 
     private func save() {
         guard let value else { return }
+        let kilometers = unit.kilometers(from: value)
         if let reading {
-            reading.value = value
+            reading.value = kilometers
             reading.date = date
         } else if let sameDay = sameDayReading {
             // One entry a day: the newer number is the one that counts.
-            sameDay.value = value
+            sameDay.value = kilometers
         } else {
-            context.insert(OdometerReading(value: value, date: date, vehicle: vehicle))
+            context.insert(OdometerReading(value: kilometers, date: date, vehicle: vehicle))
         }
         dismiss()
     }
@@ -104,7 +106,7 @@ struct MileageHistoryView: View {
     @State private var editing: OdometerReading?
     @State private var adding = false
 
-    private var unit: DistanceUnit { vehicle.distanceUnit }
+    @Distance private var unit
 
     var body: some View {
         List {

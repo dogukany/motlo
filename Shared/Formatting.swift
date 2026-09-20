@@ -47,12 +47,16 @@ enum Money {
 }
 
 extension DistanceUnit {
-    var symbol: String { UnitLength.kilometers.symbol }
+    var length: UnitLength { self == .miles ? .miles : .kilometers }
 
-    /// "48.250 km"
-    func format(_ value: Int) -> String {
-        Measurement(value: Double(value), unit: UnitLength.kilometers)
-            .formatted(.measurement(width: .abbreviated, usage: .asProvided, numberFormatStyle: .number))
+    var symbol: String { length.symbol }
+
+    /// A stored distance — always kilometres — as the owner reads it: "48.250 km".
+    func format(_ kilometers: Int) -> String {
+        Measurement(value: Double(kilometers), unit: UnitLength.kilometers)
+            .converted(to: length)
+            .formatted(.measurement(width: .abbreviated, usage: .asProvided,
+                                    numberFormatStyle: .number.precision(.fractionLength(0))))
     }
 }
 
