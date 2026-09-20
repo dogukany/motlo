@@ -1,6 +1,6 @@
 # motlo
 
-Araç sahiplerinin muayene, sigorta, vergi ve bakım tarihlerini takip eden iOS uygulaması. Şimdilik yalnızca Türkiye: para birimi TL, mesafe km, plaka TR formatında — ülke seçimi ya da çoklu para birimi yok. Marka adı her yerde küçük harfle yazılır: **motlo**. Marka rengi mavi (`#4B9DFD → #1E6DE9`), ikon gülen beyaz araba (`motlo/AppIcon.icon`, kaynakları `design/app-icon/araba/`).
+Araç sahiplerinin muayene, sigorta, vergi ve bakım tarihlerini takip eden iOS uygulaması. **Her ülkede çalışır, hiçbir ülkeyi tanımadan:** uygulamada ülke seçimi, ülke takvimi, plaka formatı ya da yükümlülük süresi tablosu yoktur. Ülkeye göre değişen üç şey vardır ve üçü de dallanma olmadan çözülür — mesafe birimi Ayarlar'da (varsayılanı cihazın ölçü sistemi), para birimi araçta (varsayılanı `Locale.current.currency`), adlandırma ise String Catalog'da ("Vehicle tax" → "Vergi", "Liability insurance" → "Trafik sigortası"). Süreler kullanıcıdan gelir: bir yükümlülüğü ikinci kez girerken form, o araçta bir öncekinin ne kadar sürdüğünü tekrar eder, ilkinde bir yıl önerir. Marka adı her yerde küçük harfle yazılır: **motlo**. Marka rengi mavi (`#4B9DFD → #1E6DE9`), ikon gülen beyaz araba (`motlo/AppIcon.icon`, kaynakları `design/app-icon/araba/`).
 
 ## Mimari
 

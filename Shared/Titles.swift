@@ -3,8 +3,9 @@
 //  motlo
 //
 //  What the domain's concepts are called on screen, and the symbol that stands
-//  for each. The names live in the String Catalog; "Inspection" is "Muayene"
-//  in Turkish, and nothing in the database knows that.
+//  for each. The names live in the String Catalog: "Vehicle tax" is "Vergi" in
+//  Turkish and "Liability insurance" is "Trafik sigortası", and nothing in the
+//  database knows that. This is the only place a country shows through.
 //
 
 import MotloDomain

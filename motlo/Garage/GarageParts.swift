@@ -100,16 +100,17 @@ struct MoreLabel: View {
     }
 }
 
-/// The bar's round action, in white on the colour.
-struct HeaderButtonLabel: View {
-    let systemImage: String
-
+/// The Garage's one action, floating clear of the content in the corner the
+/// thumb already rests in. Solid brand blue so it reads as motlo's own button
+/// against both the canvas and the cards it passes over.
+struct AddButtonLabel: View {
     var body: some View {
-        Image(systemName: systemImage)
-            .font(.system(size: 16, weight: .semibold))
+        Image(systemName: "plus")
+            .font(.system(size: 22, weight: .semibold))
             .foregroundStyle(.white)
-            .frame(width: 34, height: 34)
-            .background(.white.opacity(0.2), in: .circle)
+            .frame(width: 56, height: 56)
+            .background(Color.brand, in: .circle)
+            .shadow(color: .black.opacity(0.18), radius: 10, y: 4)
     }
 }
 

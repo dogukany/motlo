@@ -101,12 +101,14 @@ private struct VehicleHome: View {
                     recentSection(recent)
                 }
                 .padding(.top, 22)
-                .padding(.bottom, 24)
+                // Room to scroll the last card clear of the add button.
+                .padding(.bottom, 92)
             }
         }
         .coordinateSpace(name: Self.scrollSpace)
         .background(Color.canvas)
         .safeAreaInset(edge: .top, spacing: 0) { bar }
+        .overlay(alignment: .bottomTrailing) { addButton }
         .animation(reduceMotion ? nil : .default, value: due.map(\.id))
         .animation(reduceMotion ? nil : .default, value: recent.map(\.id))
         .toolbar(.hidden, for: .navigationBar)
@@ -123,27 +125,32 @@ private struct VehicleHome: View {
 
     // MARK: - The bar
 
-    /// Always there, always blue: the two actions, and the vehicle's name once
-    /// the hero has scrolled behind it.
+    /// Empty until the hero's name scrolls behind it, and blue throughout: this
+    /// is what carries motlo's colour up through the status bar, so it stays in
+    /// the layout even with nothing in it. Its height is fixed, because a bar
+    /// that grew when the name arrived would move the very content that decided
+    /// the name belongs here.
     private var bar: some View {
-        HStack(spacing: 12) {
-            Spacer(minLength: 0)
-            // One line, never two: the bar is a `safeAreaInset`, so growing it
-            // would move the content that decided the name belongs here.
+        ZStack {
             if barShowsName {
-                Text(vehicle.displayName)
-                    .font(.headline)
-                    .foregroundStyle(.white)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                    .transition(.opacity.combined(with: .offset(y: 10)))
+                HStack(spacing: 12) {
+                    Text(vehicle.displayName)
+                        .font(.headline)
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                    Spacer(minLength: 8)
+                    // Same sides as the hero, so the two read as one thing tucking up.
+                    PlateView(text: vehicle.plate, height: 26)
+                }
+                .frame(maxWidth: .infinity)
+                // Name and plate arrive together, from the right: a car pulling in.
+                .transition(.move(edge: .trailing).combined(with: .opacity))
             }
-            Spacer(minLength: 0)
-            addMenu
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 6)
-        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 20)
+        .frame(maxWidth: .infinity, minHeight: 40)
+        .clipped()
         .background(Color.brand.ignoresSafeArea(edges: .top))
     }
 
@@ -190,7 +197,6 @@ private struct VehicleHome: View {
             .padding(.top, 20)
         }
         .padding(.horizontal, 20)
-        .padding(.top, 10)
         .padding(.bottom, 22)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
@@ -350,7 +356,7 @@ private struct VehicleHome: View {
         }
     }
 
-    private var addMenu: some View {
+    private var addButton: some View {
         Menu {
             Section {
                 ForEach([RecordKind.maintenance, .fuel, .expense, .repair], id: \.self) { kind in
@@ -371,9 +377,11 @@ private struct VehicleHome: View {
                 Button("Update Mileage", systemImage: "gauge.with.dots.needle.33percent") { sheet = .mileage(vehicle) }
             }
         } label: {
-            HeaderButtonLabel(systemImage: "plus")
+            AddButtonLabel()
                 .accessibilityLabel(Text("Add"))
         }
+        .padding(.trailing, 20)
+        .padding(.bottom, 12)
     }
 
     /// The free plan keeps one vehicle; a second one is what Pro is for.

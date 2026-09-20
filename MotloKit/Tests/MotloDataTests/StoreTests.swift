@@ -348,3 +348,55 @@ enum Fixture {
             .map { String(format: "%04d-%02d-%02d", $0.year!, $0.month!, $0.day!) }
     }
 }
+
+@MainActor
+@Suite("Validity period")
+struct ValidityPeriodTests {
+    let store: Store
+
+    init() throws {
+        store = try Store()
+    }
+
+    private func day(_ offset: Int) -> Date {
+        Calendar.current.date(byAdding: .day, value: offset, to: .now) ?? .now
+    }
+
+    @Test func noPreviousRecordMeansNoPeriod() throws {
+        let vehicle = store.vehicle()
+        #expect(vehicle.lastValidityPeriod(for: .inspection) == nil)
+    }
+
+    @Test func aRecordWithoutAnEndDateIsIgnored() throws {
+        let vehicle = store.vehicle()
+        store.record(.inspection, on: day(-400), of: vehicle)
+        #expect(vehicle.lastValidityPeriod(for: .inspection) == nil)
+    }
+
+    @Test func thePeriodIsTheLastRecordsOwnLength() throws {
+        let vehicle = store.vehicle()
+        let record = store.record(.inspection, on: day(-400), of: vehicle)
+        record.validUntil = day(-400 + 730)
+        #expect(vehicle.lastValidityPeriod(for: .inspection) == 730)
+    }
+
+    @Test func theMostRecentRecordWins() throws {
+        let vehicle = store.vehicle()
+        let old = store.record(.inspection, on: day(-800), of: vehicle)
+        old.validUntil = day(-800 + 730)
+        let recent = store.record(.inspection, on: day(-100), of: vehicle)
+        recent.validUntil = day(-100 + 365)
+        #expect(vehicle.lastValidityPeriod(for: .inspection) == 365)
+    }
+
+    @Test func eachKindKeepsItsOwnPeriod() throws {
+        let vehicle = store.vehicle()
+        let inspection = store.record(.inspection, on: day(-100), of: vehicle)
+        inspection.validUntil = day(-100 + 730)
+        let tax = store.record(.tax, on: day(-100), of: vehicle)
+        tax.validUntil = day(-100 + 182)
+        #expect(vehicle.lastValidityPeriod(for: .inspection) == 730)
+        #expect(vehicle.lastValidityPeriod(for: .tax) == 182)
+        #expect(vehicle.lastValidityPeriod(for: .insurance) == nil)
+    }
+}

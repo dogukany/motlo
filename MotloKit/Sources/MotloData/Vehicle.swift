@@ -20,8 +20,10 @@ public final class Vehicle {
     public var model: String?
     public var modelYear: Int?
     public var fuelRaw: String?
-    /// Every amount on this vehicle's records is in this currency.
-    public var currencyCode: String = "TRY"
+    /// Every amount on this vehicle's records is in this currency. A car kept
+    /// abroad keeps the currency it was bought in, so it belongs to the vehicle
+    /// and not to the app.
+    public var currencyCode: String = "USD"
     public var createdAt: Date = Date.now
 
     @Relationship(deleteRule: .cascade, inverse: \VehicleRecord.vehicle)
@@ -33,7 +35,8 @@ public final class Vehicle {
     @Relationship(deleteRule: .cascade, inverse: \VehicleDocument.vehicle)
     public var documents: [VehicleDocument]? = []
 
-    public init(plate: String = "", make: String = "", currencyCode: String = "TRY") {
+    public init(plate: String = "", make: String = "",
+                currencyCode: String = Vehicle.localCurrencyCode) {
         self.id = UUID()
         self.plate = plate
         self.make = make
@@ -43,6 +46,11 @@ public final class Vehicle {
 }
 
 extension Vehicle {
+    /// What a new vehicle starts in: whatever the owner's region spends.
+    public static var localCurrencyCode: String {
+        Locale.current.currency?.identifier ?? "USD"
+    }
+
     public var fuel: FuelType? {
         get { fuelRaw.flatMap(FuelType.init) }
         set { fuelRaw = newValue?.rawValue }
@@ -92,6 +100,22 @@ extension Vehicle {
             upcoming.append(Upcoming(reminder: reminder, due: evaluation))
         }
         return upcoming
+    }
+
+    /// How long the last record of this kind stayed valid, in days. An inspection
+    /// is good for a year in one country and two in another, and tax is paid once
+    /// or twice a year, so motlo repeats what the owner entered last time instead
+    /// of keeping a table of countries. nil the first time, and the form starts
+    /// from a year.
+    public func lastValidityPeriod(for kind: RecordKind, calendar: Calendar = .current) -> Int? {
+        guard let previous = (records ?? [])
+            .filter({ $0.kind == kind && $0.validUntil != nil })
+            .max(by: { $0.date < $1.date }),
+            let until = previous.validUntil,
+            let days = calendar.dateComponents([.day], from: previous.date, to: until).day,
+            days > 0
+        else { return nil }
+        return days
     }
 
     /// Total spent in the vehicle's currency between two dates, in minor units.

@@ -43,7 +43,9 @@ struct VehicleEditor: View {
         NavigationStack {
             Form {
                 Section("Plate") {
-                    TextField("Plate", text: $plate, prompt: Text(verbatim: "34 ABC 123"))
+                    // The example is translated, not the field: plates are stored
+                    // as typed and motlo does not know a country's format.
+                    TextField("Plate", text: $plate, prompt: Text("ABC 1234"))
                         .textInputAutocapitalization(.characters)
                         .autocorrectionDisabled()
                         .focused($focus, equals: .plate)

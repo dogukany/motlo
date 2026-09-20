@@ -3,8 +3,9 @@
 //  motlo
 //
 //  Choosing the make from a list instead of typing it, so "Mercedes-Benz",
-//  "mercedes" and "Merecdes" don't end up as three different cars. The list is
-//  what is actually on the road in Turkey; anything missing is typed by hand.
+//  "mercedes" and "Merecdes" don't end up as three different cars. One list for
+//  everyone, in alphabetical order: which makes are common depends on where the
+//  owner lives, and motlo does not ask. Anything missing is typed by hand.
 //
 
 import SwiftUI
@@ -18,9 +19,6 @@ enum VehicleMakes {
         "Opel", "Peugeot", "Porsche", "Renault", "Seat", "Škoda", "Smart", "SsangYong", "Subaru",
         "Suzuki", "Tesla", "Togg", "Toyota", "Volkswagen", "Volvo",
     ]
-
-    /// The ones most cars on Turkish roads carry, kept at the top of the list.
-    static let common = ["Renault", "Fiat", "Volkswagen", "Ford", "Toyota", "Hyundai", "Opel", "Peugeot"]
 }
 
 struct MakePicker: View {
@@ -33,27 +31,11 @@ struct MakePicker: View {
 
     var body: some View {
         List {
-            if search.isEmpty {
-                Section {
-                    ForEach(VehicleMakes.common, id: \.self) { make in
-                        row(make)
-                    }
-                } header: {
-                    Text("Common")
-                }
+            ForEach(matches, id: \.self) { make in
+                row(make)
             }
-
-            Section {
-                ForEach(matches, id: \.self) { make in
-                    row(make)
-                }
-                if matches.isEmpty || !search.isEmpty {
-                    otherRow
-                }
-            } header: {
-                if search.isEmpty {
-                    Text("All makes")
-                }
+            if matches.isEmpty || !search.isEmpty {
+                otherRow
             }
         }
         .navigationTitle("Make")
