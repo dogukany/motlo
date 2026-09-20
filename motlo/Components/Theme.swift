@@ -2,91 +2,75 @@
 //  Theme.swift
 //  motlo
 //
-//  The look the screens share: the brand blue, cards on the grouped background,
-//  and DIN for figures, the face of the plate.
+//  The few shared looks. Everything else is a standard control: lists, sheets
+//  and menus carry iOS's own appearance, in both light and dark.
 //
 
 import SwiftUI
 
-extension Color {
-    /// The top of the brand gradient; also the Garage's navigation bar. `#4B9DFD`.
-    static let brand = Color(red: 0x4B / 255, green: 0x9D / 255, blue: 0xFD / 255)
-    /// The bottom of the brand gradient. `#1E6DE9`.
-    static let brandDeep = Color(red: 0x1E / 255, green: 0x6D / 255, blue: 0xE9 / 255)
-}
-
-extension ShapeStyle where Self == LinearGradient {
-    /// The brand gradient: `#4B9DFD` → `#1E6DE9`, top to bottom.
-    static var brandGradient: LinearGradient {
-        LinearGradient(colors: [.brand, .brandDeep], startPoint: .top, endPoint: .bottom)
-    }
-}
-
-extension Date {
-    /// "7 Oct", with the year when it isn't this year.
-    var dayAndMonth: String {
-        Calendar.current.isDate(self, equalTo: .now, toGranularity: .year)
-            ? formatted(.dateTime.day().month())
-            : formatted(.dateTime.day().month().year())
-    }
-}
-
-extension Font {
-    /// Mileage and money, in the plate's DIN.
-    static func figures(_ size: CGFloat, relativeTo style: TextStyle = .title) -> Font {
-        .custom(PlateView.fontName, size: size, relativeTo: style)
-    }
-}
-
-extension View {
-    /// A rounded card on the grouped background.
-    func card() -> some View {
-        background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 22, style: .continuous))
-    }
-
-    /// A card on the grouped background, same as `card()` but with a tighter, list-row radius.
-    /// Flat on purpose: no border, no shadow. The fill against the grouped canvas is what
-    /// reads as "raised" — a stroke and a shadow on top of that is decoration, not signal.
-    func floatingCard(cornerRadius: CGFloat = 16) -> some View {
-        background(Color(.systemBackground), in: .rect(cornerRadius: cornerRadius, style: .continuous))
-    }
-}
-
-/// A small capsule button: filled for the main action, grey beside it.
-struct PillButton: View {
-    let title: String
-    let systemImage: String
-    var prominent = false
-    let action: () -> Void
+/// A row's leading symbol, at a consistent size. Tinted when it carries a signal,
+/// plain and secondary when it is only telling you what kind of thing a row is.
+struct RowIcon: View {
+    let systemName: String
+    var tint: Color?
 
     var body: some View {
-        Button(action: action) {
-            Label(title, systemImage: systemImage)
-                .font(.subheadline.weight(.semibold))
-                .padding(.horizontal, 14)
-                .padding(.vertical, 9)
-                .foregroundStyle(prominent ? .white : .primary)
-                .background(prominent ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(Color(.tertiarySystemFill)), in: .capsule)
-        }
-        .buttonStyle(.scale)
+        Image(systemName: systemName)
+            .font(.system(size: 15, weight: .semibold))
+            .foregroundStyle(tint ?? .secondary)
+            .frame(width: 29, height: 29)
+            .background {
+                if let tint {
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .fill(tint.opacity(0.14))
+                }
+            }
+            .accessibilityHidden(true)
     }
 }
 
-/// A button that gently scales down while held and taps back — for the app's actual
-/// controls (pills, the floating add button), not for a row whose tap just navigates.
-struct ScaleButtonStyle: ButtonStyle {
-    var scale: CGFloat = 0.94
+/// A figure that should line up and not jump as it changes.
+extension View {
+    func figure() -> some View {
+        monospacedDigit().contentTransition(.numericText())
+    }
+}
+
+/// A button that dips slightly while held. For real actions, not for rows that
+/// only navigate.
+struct PressButtonStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .scaleEffect(configuration.isPressed ? scale : 1)
-            .animation(.spring(response: 0.25, dampingFraction: 0.6), value: configuration.isPressed)
-            .sensoryFeedback(trigger: configuration.isPressed) { _, isPressed in
-                isPressed ? .impact(weight: .light) : nil
-            }
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.97 : 1)
+            .animation(.spring(response: 0.25, dampingFraction: 0.7), value: configuration.isPressed)
     }
 }
 
-extension ButtonStyle where Self == ScaleButtonStyle {
-    static var scale: ScaleButtonStyle { ScaleButtonStyle() }
+extension ButtonStyle where Self == PressButtonStyle {
+    static var press: PressButtonStyle { PressButtonStyle() }
+}
+
+/// A labelled field in a form: the label on the left, what you type on the
+/// right, and its unit or currency after it. Not `LabeledContent`, which is for
+/// values you only read — its content does not take taps.
+struct FieldRow<Field: View>: View {
+    let title: LocalizedStringKey
+    var suffix: String?
+    @ViewBuilder let field: Field
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text(title)
+                .layoutPriority(1)
+            field
+                .multilineTextAlignment(.trailing)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+            if let suffix {
+                Text(suffix)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
 }

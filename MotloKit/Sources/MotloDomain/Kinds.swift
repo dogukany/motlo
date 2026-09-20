@@ -77,6 +77,15 @@ public enum DistanceUnit: String, CaseIterable, Sendable {
     case kilometers
 }
 
+/// The colour the owner gives a vehicle, which is what the Garage wears. A
+/// fixed set of car colours rather than a free picker: each one is deep enough
+/// to carry white text and calm enough to fill half a screen.
+public enum VehicleColor: String, CaseIterable, Sendable {
+    case blue, navy, teal, green, red, maroon, graphite, black
+
+    public static let `default` = VehicleColor.blue
+}
+
 public enum DocumentKind: String, CaseIterable, Sendable {
     case registration, insurancePolicy, inspectionReport, invoice, salesContract, warranty, other
 }

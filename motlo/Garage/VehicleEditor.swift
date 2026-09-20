@@ -1,8 +1,10 @@
 //
-//  VehicleForm.swift
+//  VehicleEditor.swift
 //  motlo
 //
-//  Adding and editing a vehicle. Only plate, make and mileage are required.
+//  Adding and editing a vehicle. Only the plate and the make are required; a
+//  new vehicle also asks for today's mileage, which is what every later
+//  estimate is built on.
 //
 
 import MotloData
@@ -10,8 +12,8 @@ import MotloDomain
 import SwiftData
 import SwiftUI
 
-struct VehicleForm: View {
-    /// nil when adding a new vehicle.
+struct VehicleEditor: View {
+    /// nil when adding.
     let vehicle: Vehicle?
     var onCreate: (Vehicle) -> Void = { _ in }
 
@@ -23,52 +25,58 @@ struct VehicleForm: View {
     @State private var model = ""
     @State private var modelYear: Int?
     @State private var fuel: FuelType?
-    @State private var odometer: Int?
     @State private var nickname = ""
+    @State private var mileage: Int?
     @State private var confirmingDelete = false
     @FocusState private var focus: Field?
 
-    private enum Field { case plate, make, model, year, mileage, nickname }
+    private enum Field { case plate, make, model, year, nickname, mileage }
 
     var body: some View {
         NavigationStack {
             Form {
-                Section {
-                    TextField("Plate", text: $plate)
+                Section("Plate") {
+                    TextField("Plate", text: $plate, prompt: Text(verbatim: "34 ABC 123"))
                         .textInputAutocapitalization(.characters)
                         .autocorrectionDisabled()
                         .focused($focus, equals: .plate)
                 }
 
-                Section {
-                    TextField("Make", text: $make)
+                Section("Vehicle") {
+                    TextField("Make", text: $make, prompt: Text(verbatim: "Fiat"))
+                        .autocorrectionDisabled()
                         .focused($focus, equals: .make)
-                    TextField("Model", text: $model)
+                    TextField("Model", text: $model, prompt: Text(verbatim: "Egea"))
+                        .autocorrectionDisabled()
                         .focused($focus, equals: .model)
-                    TextField("Year", value: $modelYear, format: .number.grouping(.never))
-                        .keyboardType(.numberPad)
-                        .focused($focus, equals: .year)
+                    FieldRow(title: "Year") {
+                        TextField("Optional", value: $modelYear, format: .number.grouping(.never))
+                            .keyboardType(.numberPad)
+                            .focused($focus, equals: .year)
+                    }
                     Picker("Fuel", selection: $fuel) {
                         Text("Not set").tag(FuelType?.none)
                         ForEach(FuelType.allCases, id: \.self) { Text($0.title).tag(Optional($0)) }
                     }
                 }
 
-                if vehicle == nil {
-                    Section {
-                        HStack {
-                            TextField("Current mileage", value: $odometer, format: .number)
-                                .keyboardType(.numberPad)
-                                .focused($focus, equals: .mileage)
-                            Text(DistanceUnit.kilometers.symbol)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
+                Section {
+                    TextField("Name", text: $nickname, prompt: Text("Optional, e.g. White Egea"))
+                        .focused($focus, equals: .nickname)
+                } footer: {
+                    Text("Shown instead of the make and model.")
                 }
 
-                Section {
-                    TextField("Nickname", text: $nickname, prompt: Text("Nickname, e.g. White Egea"))
-                        .focused($focus, equals: .nickname)
+                if vehicle == nil {
+                    Section {
+                        FieldRow(title: "Mileage", suffix: DistanceUnit.kilometers.symbol) {
+                            TextField("Required", value: $mileage, format: .number)
+                                .keyboardType(.numberPad)
+                                .focused($focus, equals: .mileage)
+                        }
+                    } footer: {
+                        Text("Today's reading on the odometer.")
+                    }
                 }
 
                 if vehicle != nil {
@@ -78,12 +86,10 @@ struct VehicleForm: View {
                 }
             }
             .scrollDismissesKeyboard(.interactively)
-            .navigationTitle(vehicle == nil ? "New Vehicle" : "Edit Vehicle")
+            .navigationTitle(vehicle == nil ? "New Vehicle" : "Vehicle")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
-                }
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save", action: save).disabled(!canSave)
                 }
@@ -96,18 +102,18 @@ struct VehicleForm: View {
             .confirmationDialog("Delete this vehicle?", isPresented: $confirmingDelete, titleVisibility: .visible) {
                 Button("Delete Vehicle", role: .destructive, action: delete)
             } message: {
-                Text("All of its records and documents are deleted too.")
+                Text("Its records, reminders and documents are deleted with it.")
             }
             .onAppear(perform: load)
         }
     }
 
     private var canSave: Bool {
-        !plate.trimmed.isEmpty && !make.trimmed.isEmpty && (vehicle != nil || (odometer ?? 0) > 0)
+        !plate.trimmed.isEmpty && !make.trimmed.isEmpty && (vehicle != nil || (mileage ?? 0) > 0)
     }
 
     private func load() {
-        guard let vehicle else { return }
+        guard let vehicle else { return focus = .plate }
         plate = vehicle.plate
         make = vehicle.make
         model = vehicle.model ?? ""
@@ -117,24 +123,20 @@ struct VehicleForm: View {
     }
 
     private func save() {
-        let target: Vehicle
-        if let vehicle {
-            target = vehicle
-        } else {
-            target = Vehicle(plate: "", make: "")
-            context.insert(target)
-        }
-        // Plates are Latin capitals; a Turkish keyboard can still type İ.
+        let target = vehicle ?? Vehicle()
+        if vehicle == nil { context.insert(target) }
+        // Plates are Latin capitals; a Turkish keyboard can still produce İ.
         target.plate = plate.trimmed.uppercased()
             .replacingOccurrences(of: "İ", with: "I")
-            .split(whereSeparator: \.isWhitespace).joined(separator: " ")
+            .split(whereSeparator: \.isWhitespace)
+            .joined(separator: " ")
         target.make = make.trimmed
         target.model = model.trimmed.nilIfEmpty
         target.modelYear = modelYear
         target.fuel = fuel
         target.nickname = nickname.trimmed.nilIfEmpty
-        if vehicle == nil, let odometer {
-            _ = OdometerReading(value: odometer, date: .now, vehicle: target)
+        if vehicle == nil, let mileage {
+            context.insert(OdometerReading(value: mileage, date: .now, vehicle: target))
             onCreate(target)
         }
         dismiss()
@@ -147,7 +149,7 @@ struct VehicleForm: View {
     }
 }
 
-private extension String {
+extension String {
     var trimmed: String { trimmingCharacters(in: .whitespacesAndNewlines) }
     var nilIfEmpty: String? { isEmpty ? nil : self }
 }

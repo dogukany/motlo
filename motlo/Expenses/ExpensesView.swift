@@ -2,8 +2,8 @@
 //  ExpensesView.swift
 //  motlo
 //
-//  What the selected vehicle has cost: services, policies, tax and expenses
-//  together, by period and by category.
+//  What the vehicle costs: the total for a period, what it averages a month,
+//  one chart of how it is spread, and where the money actually went.
 //
 
 import Charts
@@ -20,139 +20,164 @@ struct ExpensesView: View {
         NavigationStack {
             if let vehicle = vehicles.selected(selectedVehicleID) {
                 SpendingSummary(vehicle: vehicle)
-                    .navigationTitle(vehicle.displayName)
-                    .navigationBarTitleDisplayMode(.inline)
+                    .id(vehicle.id)
+                    .navigationTitle("Expenses")
                     .toolbarTitleMenu {
                         VehicleSwitcher(vehicles: vehicles, current: vehicle, selectedVehicleID: $selectedVehicleID)
                     }
+                    .toolbar {
+                        ToolbarItem(placement: .topBarLeading) {
+                            VehicleMenuButton(vehicles: vehicles, current: vehicle,
+                                              selectedVehicleID: $selectedVehicleID)
+                        }
+                    }
             } else {
-                ContentUnavailableView("No vehicle yet", systemImage: "car",
-                                       description: Text("Add your vehicle in the Garage first."))
+                NoVehicle()
+                    .navigationTitle("Expenses")
             }
         }
     }
 }
 
-private enum Period: CaseIterable {
-    case thisYear, lastTwelveMonths, allTime
+private enum Period: String, CaseIterable, Identifiable {
+    case thisYear, twelveMonths, allTime
+
+    var id: String { rawValue }
 
     var title: LocalizedStringKey {
         switch self {
         case .thisYear: "This year"
-        case .lastTwelveMonths: "12 months"
+        case .twelveMonths: "12 months"
         case .allTime: "All time"
         }
     }
 }
 
-/// Where the money went: an expense's category, or the kind of record.
-private enum SpendingCategory: Hashable {
-    case record(RecordKind)
+/// Where the money went: an expense's category, or the kind of record it was.
+enum SpendingCategory: Hashable {
+    case kind(RecordKind)
     case expense(ExpenseCategory)
 
     init(_ record: VehicleRecord) {
-        self = record.kind == .expense ? .expense(record.expenseCategory ?? .other) : .record(record.kind)
+        self = record.kind == .expense ? .expense(record.expenseCategory ?? .other) : .kind(record.kind)
     }
 
     var title: LocalizedStringResource {
         switch self {
-        case let .record(kind): kind.title
+        case let .kind(kind): kind.title
         case let .expense(category): category.title
         }
     }
 
-    var systemImage: String {
+    var symbol: String {
         switch self {
-        case let .record(kind): kind.systemImage
-        case let .expense(category): category.systemImage
+        case let .kind(kind): kind.symbol
+        case let .expense(category): category.symbol
         }
     }
 }
 
 private struct SpendingSummary: View {
     let vehicle: Vehicle
-    @State private var period = Period.thisYear
+
     @Query private var records: [VehicleRecord]
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var period = Period.thisYear
+
+    private let calendar = Calendar.current
 
     init(vehicle: Vehicle) {
         self.vehicle = vehicle
         let id = vehicle.id
-        _records = Query(filter: #Predicate<VehicleRecord> { $0.vehicle?.id == id && $0.amountMinor != nil })
+        _records = Query(filter: #Predicate<VehicleRecord> { $0.vehicle?.id == id && $0.amountMinor != nil },
+                         sort: \.date, order: .reverse)
     }
 
     private var currency: String { vehicle.currencyCode }
-    private let calendar = Calendar.current
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 16) {
+        List {
+            Section {
                 Picker("Period", selection: $period) {
-                    ForEach(Period.allCases, id: \.self) { Text($0.title).tag($0) }
+                    ForEach(Period.allCases) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.segmented)
+                .listRowBackground(Color.clear)
+                .listRowInsets(.init(top: 4, leading: 0, bottom: 4, trailing: 0))
+            }
 
-                if spent.isEmpty {
-                    ContentUnavailableView("No expenses yet", systemImage: "chart.pie",
-                                           description: Text("Amounts from services, policies, tax and expenses add up here."))
-                        .padding(.top, 40)
-                } else {
-                    totals
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Categories")
-                            .font(.headline)
-                            .padding(.horizontal, 4)
-                        VStack(spacing: 0) {
-                            ForEach(Array(categories.enumerated()), id: \.element.category) { index, row in
-                                if index > 0 {
-                                    Divider().padding(.leading, 66)
-                                }
-                                CategoryRow(category: row.category, amount: row.amount,
-                                            share: Double(row.amount) / Double(max(total, 1)), currency: currency)
-                            }
+            if spent.isEmpty {
+                Section {
+                    ContentUnavailableView {
+                        Label("Nothing spent yet", systemImage: "creditcard")
+                    } description: {
+                        Text("Amounts from services, fuel, policies, tax and expenses add up here.")
+                    }
+                    .listRowBackground(Color.clear)
+                }
+            } else {
+                Section { totals }
+                Section("Where it went") {
+                    ForEach(categories, id: \.category) { row in
+                        NavigationLink {
+                            CategoryRecords(vehicle: vehicle, category: row.category,
+                                            records: spent.filter { SpendingCategory($0) == row.category })
+                        } label: {
+                            CategoryRow(category: row.category, amount: row.amount,
+                                        share: Double(row.amount) / Double(max(total, 1)), currency: currency)
                         }
-                        .card()
                     }
                 }
             }
-            .padding(16)
-            .animation(.snappy, value: period)
         }
-        .background(Color(.systemGroupedBackground))
+        .animation(reduceMotion ? nil : .default, value: period)
     }
 
     // MARK: - Totals
 
-    /// On the brand blue, like the Garage's header.
     private var totals: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(Money.format(minor: total, currency: currency, wholeUnits: true))
-                .font(.figures(40))
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .contentTransition(.numericText())
-            Text("\(Money.format(minor: total / max(1, monthsCovered), currency: currency, wholeUnits: true)) a month on average")
-                .font(.subheadline)
-                .opacity(0.85)
-            Chart(buckets, id: \.start) { bucket in
-                // The axis is hidden; minor units draw the same bars.
-                BarMark(x: .value("Date", bucket.start, unit: bucketUnit), y: .value("Amount", bucket.amount))
-                    .foregroundStyle(.white.opacity(isCurrent(bucket.start) ? 1 : 0.5))
-                    .cornerRadius(4)
+        VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(Money.format(total, currency: currency))
+                    .font(.largeTitle.weight(.semibold))
+                    .figure()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                Text("\(Money.format(total / max(1, monthsCovered), currency: currency)) a month on average")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
             }
-            .chartYAxis(.hidden)
-            .chartXAxis {
-                AxisMarks(values: .stride(by: bucketUnit)) { _ in
-                    AxisValueLabel(format: bucketUnit == .year ? .dateTime.year() : .dateTime.month(.narrow), centered: true)
-                        .foregroundStyle(.white.opacity(0.75))
+            chart
+        }
+        .padding(.vertical, 6)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var chart: some View {
+        Chart(buckets, id: \.start) { bucket in
+            BarMark(x: .value("Date", bucket.start, unit: bucketUnit),
+                    y: .value("Amount", Money.decimal(bucket.amount, currency: currency)))
+                .foregroundStyle(isCurrent(bucket.start) ? Color.accentColor : Color.accentColor.opacity(0.35))
+                .cornerRadius(3)
+        }
+        .chartYAxis {
+            AxisMarks(position: .trailing, values: .automatic(desiredCount: 3)) { value in
+                AxisGridLine()
+                AxisValueLabel {
+                    if let amount = value.as(Decimal.self) {
+                        Text(amount.formatted(.number.notation(.compactName)))
+                    }
                 }
             }
-            .frame(height: 120)
-            .padding(.top, 14)
         }
-        .foregroundStyle(.white)
-        .padding(20)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.brandGradient, in: .rect(cornerRadius: 26, style: .continuous))
+        .chartXAxis {
+            AxisMarks(values: .stride(by: bucketUnit)) { _ in
+                AxisValueLabel(format: bucketUnit == .year ? .dateTime.year() : .dateTime.month(.narrow),
+                               centered: true)
+            }
+        }
+        .frame(height: 140)
+        .accessibilityHidden(true)
     }
 
     private func isCurrent(_ start: Date) -> Bool {
@@ -170,10 +195,13 @@ private struct SpendingSummary: View {
 
     private var periodStart: Date {
         switch period {
-        case .thisYear: calendar.dateInterval(of: .year, for: .now)?.start ?? .now
-        case .lastTwelveMonths:
-            calendar.date(byAdding: .month, value: -11, to: calendar.dateInterval(of: .month, for: .now)?.start ?? .now) ?? .now
-        case .allTime: records.map(\.date).min().flatMap { calendar.dateInterval(of: .month, for: $0)?.start } ?? .now
+        case .thisYear:
+            calendar.dateInterval(of: .year, for: .now)?.start ?? .now
+        case .twelveMonths:
+            calendar.date(byAdding: .month, value: -11,
+                          to: calendar.dateInterval(of: .month, for: .now)?.start ?? .now) ?? .now
+        case .allTime:
+            records.map(\.date).min().flatMap { calendar.dateInterval(of: .month, for: $0)?.start } ?? .now
         }
     }
 
@@ -183,14 +211,14 @@ private struct SpendingSummary: View {
 
     private var bucketUnit: Calendar.Component { period == .allTime && monthsCovered > 24 ? .year : .month }
 
-    /// One bar per month (per year for long histories), empty ones included.
-    /// This year's axis runs to December.
+    /// One bar per month, or per year for a long history; empty ones included so
+    /// the gaps are visible. This year runs to December.
     private var buckets: [(start: Date, amount: Int)] {
         var totals: [Date: Int] = [:]
         for record in spent {
             totals[bucketStart(record.date), default: 0] += record.amountMinor ?? 0
         }
-        let end = period == .thisYear ? calendar.dateInterval(of: .year, for: .now)?.end ?? .now : .now
+        let end = period == .thisYear ? calendar.dateInterval(of: .year, for: .now)?.end ?? .now : Date.now
         var starts: [Date] = []
         var cursor = bucketStart(periodStart)
         while cursor < end {
@@ -220,33 +248,47 @@ private struct CategoryRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: category.systemImage)
-                .font(.body.weight(.semibold))
-                .foregroundStyle(.tint)
-                .frame(width: 40, height: 40)
-                .background(Color.accentColor.opacity(0.13), in: .rect(cornerRadius: 12, style: .continuous))
-            VStack(alignment: .leading, spacing: 8) {
+            RowIcon(systemName: category.symbol)
+            VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(category.title)
-                        .font(.body.weight(.semibold))
-                    Spacer()
-                    Text(Money.format(minor: amount, currency: currency, wholeUnits: true))
-                        .font(.figures(18, relativeTo: .body))
-                        .contentTransition(.numericText())
+                    Spacer(minLength: 8)
+                    Text(Money.format(amount, currency: currency))
+                        .font(.subheadline.weight(.medium))
+                        .figure()
                 }
                 Capsule()
-                    .fill(Color(.tertiarySystemFill))
-                    .frame(height: 6)
+                    .fill(Color(.quaternarySystemFill))
+                    .frame(height: 4)
                     .overlay(alignment: .leading) {
                         GeometryReader { proxy in
-                            Capsule().fill(.tint).frame(width: proxy.size.width * share)
+                            Capsule()
+                                .fill(Color.accentColor)
+                                .frame(width: proxy.size.width * share)
                         }
                     }
-                    .animation(.snappy, value: share)
+                    .accessibilityHidden(true)
             }
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 12)
+        .lineLimit(1)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// What made up one category in the chosen period.
+private struct CategoryRecords: View {
+    let vehicle: Vehicle
+    let category: SpendingCategory
+    let records: [VehicleRecord]
+
+    var body: some View {
+        List {
+            ForEach(records) { record in
+                NavigationLink(value: record) { RecordRow(record: record) }
+            }
+        }
+        .navigationTitle(Text(category.title))
+        .navigationBarTitleDisplayMode(.inline)
+        .navigationDestination(for: VehicleRecord.self) { RecordDetailView(record: $0) }
     }
 }

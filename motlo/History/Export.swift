@@ -16,7 +16,7 @@ enum Export {
     static func serviceHistory(of vehicle: Vehicle) -> URL? {
         let unit = vehicle.distanceUnit
         let rows = (vehicle.records ?? [])
-            .filter { [.maintenance, .repair, .inspection].contains($0.kind) }
+            .filter { [RecordKind.maintenance, .repair, .inspection].contains($0.kind) }
             .sorted { $0.date > $1.date }
             .map { record in
                 let notes = record.notes.map { "<div class=\"note\">\(escaped($0))</div>" } ?? ""
@@ -27,7 +27,7 @@ enum Export {
         let details = [
             vehicle.modelYear.map { String($0) },
             vehicle.fuel.map { String(localized: $0.title) },
-            vehicle.lastOdometer.map { unit.format($0.value) },
+            vehicle.odometerHistory.latest.map { unit.format($0.value) },
         ]
             .compactMap { $0 }.joined(separator: " · ")
         let html = """
@@ -62,15 +62,18 @@ enum Export {
     static func csv(of vehicle: Vehicle) -> URL? {
         let header = [
             String(localized: "Date"), String(localized: "Type"), String(localized: "Details"),
-            String(localized: "Mileage"), String(localized: "Amount"), String(localized: "Currency"),
-            String(localized: "Next due"), String(localized: "Place"), String(localized: "Notes"),
+            String(localized: "Mileage"), String(localized: "Quantity"), String(localized: "Amount"),
+            String(localized: "Currency"), String(localized: "Valid until"), String(localized: "Place"),
+            String(localized: "Notes"),
         ]
         let rows = (vehicle.records ?? []).sorted { $0.date < $1.date }.map { record in
             let type = String(localized: record.kind.title)
             return [
                 iso(record.date), type, record.title == type ? "" : record.title,
-                record.mileage.map { String($0) } ?? "", amount(record), record.currencyCode ?? "",
-                record.nextDueDate.map(iso) ?? "", record.providerName ?? "", record.notes ?? "",
+                record.mileage.map { String($0) } ?? "",
+                record.quantity.map { NSDecimalNumber(decimal: $0).stringValue } ?? "",
+                amount(record), record.currencyCode ?? "",
+                record.validUntil.map(iso) ?? "", record.providerName ?? "", record.notes ?? "",
             ]
         }
         let text = ([header] + rows).map { $0.map(csvField).joined(separator: ",") }.joined(separator: "\r\n")
@@ -110,7 +113,7 @@ enum Export {
 
     private static func amount(_ record: VehicleRecord) -> String {
         guard let minor = record.amountMinor, let currency = record.currencyCode else { return "" }
-        return NSDecimalNumber(decimal: Money.decimal(minor: minor, currency: currency)).stringValue
+        return NSDecimalNumber(decimal: Money.decimal(minor, currency: currency)).stringValue
     }
 
     private static func csvField(_ field: String) -> String {

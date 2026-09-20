@@ -46,7 +46,6 @@ struct PaywallView: View {
         VStack(spacing: 8) {
             Text(verbatim: "motlo Pro")
                 .font(.largeTitle.weight(.bold))
-                .fontDesign(.rounded)
             Text("Reminders, records and documents are always free. Pro is for more cars and more detail.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
@@ -197,7 +196,7 @@ private struct PlanRow: View {
                 Spacer()
                 Text(price)
                     .font(.body.weight(.semibold))
-                    .monospacedDigit()
+                    .figure()
             }
             .padding(16)
             .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 18, style: .continuous))

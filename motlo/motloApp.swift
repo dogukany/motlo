@@ -2,8 +2,8 @@
 //  MotloApp.swift
 //  motlo
 //
-//  Entry point: opens the data store and shows the root view. Business rules
-//  and models live in the MotloKit package.
+//  Entry point: opens the store and shows the tabs. Everything that isn't a
+//  screen lives in the MotloKit package.
 //
 
 import MotloData
@@ -32,6 +32,7 @@ struct MotloApp: App {
         WindowGroup {
             RootView()
                 .environment(premium)
+                .tint(.accentColor)
                 .task { await premium.start() }
         }
         .modelContainer(container)

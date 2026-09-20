@@ -2,35 +2,28 @@
 //  Formatting.swift
 //  motlo
 //
-//  How domain values read on screen.
+//  Money, distances and dates as the owner reads them, in their locale.
 //
 
 import Foundation
 import MotloDomain
 
-extension DistanceUnit {
-    var symbol: String { UnitLength.kilometers.symbol }
-
-    func format(_ value: Int) -> String {
-        Measurement(value: Double(value), unit: UnitLength.kilometers)
-            .formatted(.measurement(width: .abbreviated, usage: .asProvided, numberFormatStyle: .number))
-    }
-}
-
 enum Money {
-    /// An amount stored in minor units (kuruş, cent), in the user's number format.
-    static func format(minor: Int, currency: String, wholeUnits: Bool = false) -> String {
-        let digits = wholeUnits ? 0 : fractionDigits(currency)
-        return decimal(minor: minor, currency: currency).formatted(.currency(code: currency).precision(.fractionLength(0...digits)))
+    /// An amount stored in minor units (kuruş, cent). Whole units by default:
+    /// "₺4.200", not "₺4.200,00".
+    static func format(_ minor: Int, currency: String, showsFraction: Bool = false) -> String {
+        let digits = showsFraction ? fractionDigits(currency) : 0
+        return decimal(minor, currency: currency)
+            .formatted(.currency(code: currency).precision(.fractionLength(0...digits)))
     }
 
     /// A stored amount back as the number the owner typed.
-    static func decimal(minor: Int, currency: String) -> Decimal {
+    static func decimal(_ minor: Int, currency: String) -> Decimal {
         Decimal(minor) / pow(10, fractionDigits(currency))
     }
 
     /// An entered amount in minor units.
-    static func minor(from amount: Decimal, currency: String) -> Int {
+    static func minor(_ amount: Decimal, currency: String) -> Int {
         var scaled = amount * pow(10, fractionDigits(currency))
         var rounded = Decimal()
         NSDecimalRound(&rounded, &scaled, 0, .plain)
@@ -38,120 +31,42 @@ enum Money {
     }
 
     static func symbol(_ currency: String) -> String {
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .currency
-        formatter.currencyCode = currency
-        return formatter.currencySymbol
+        formatter(currency).currencySymbol
     }
 
     private static func fractionDigits(_ currency: String) -> Int {
+        formatter(currency).maximumFractionDigits
+    }
+
+    private static func formatter(_ currency: String) -> NumberFormatter {
         let formatter = NumberFormatter()
         formatter.numberStyle = .currency
         formatter.currencyCode = currency
-        return formatter.maximumFractionDigits
+        return formatter
     }
 }
 
-extension DueSubject {
-    var title: LocalizedStringResource {
-        switch self {
-        case let .obligation(.insurance, coverage?): coverage.title
-        case let .obligation(kind, _): kind.title
-        }
+extension DistanceUnit {
+    var symbol: String { UnitLength.kilometers.symbol }
+
+    /// "48.250 km"
+    func format(_ value: Int) -> String {
+        Measurement(value: Double(value), unit: UnitLength.kilometers)
+            .formatted(.measurement(width: .abbreviated, usage: .asProvided, numberFormatStyle: .number))
     }
+
+    /// Just the number, for a figure that already has its unit beside it.
+    func formatValue(_ value: Int) -> String { value.formatted(.number) }
 }
 
-extension RecordKind {
-    var title: LocalizedStringResource {
-        switch self {
-        case .inspection: "Inspection"
-        case .insurance: "Insurance"
-        case .tax: "Vehicle tax"
-        case .maintenance: "Service"
-        case .repair: "Repair"
-        case .expense: "Expense"
-        case .other: "Other"
-        }
+extension Date {
+    /// "7 Eki", with the year when it isn't this year.
+    var short: String {
+        Calendar.current.isDate(self, equalTo: .now, toGranularity: .year)
+            ? formatted(.dateTime.day().month(.abbreviated))
+            : formatted(.dateTime.day().month(.abbreviated).year())
     }
 
-    var systemImage: String {
-        switch self {
-        case .inspection: "checkmark.seal"
-        case .insurance: "shield.lefthalf.filled"
-        case .tax: "building.columns"
-        case .maintenance: "wrench.and.screwdriver"
-        case .repair: "hammer"
-        case .expense: "creditcard"
-        case .other: "doc"
-        }
-    }
-}
-
-extension InsuranceCoverage {
-    var title: LocalizedStringResource {
-        switch self {
-        case .liability: "Liability insurance"
-        case .comprehensive: "Comprehensive insurance"
-        case .other: "Other insurance"
-        }
-    }
-}
-
-extension DocumentKind {
-    var title: LocalizedStringResource {
-        switch self {
-        case .registration: "Registration certificate"
-        case .insurancePolicy: "Insurance policy"
-        case .inspectionReport: "Inspection report"
-        case .invoice: "Invoice"
-        case .salesContract: "Sales contract"
-        case .warranty: "Warranty"
-        case .other: "Other"
-        }
-    }
-}
-
-extension ExpenseCategory {
-    var title: LocalizedStringResource {
-        switch self {
-        case .fuel: "Fuel"
-        case .charging: "Charging"
-        case .parking: "Parking"
-        case .tolls: "Tolls"
-        case .fine: "Fine"
-        case .wash: "Car wash"
-        case .tyres: "Tires"
-        case .accessories: "Accessories"
-        case .other: "Other"
-        }
-    }
-}
-
-extension ExpenseCategory {
-    var systemImage: String {
-        switch self {
-        case .fuel: "fuelpump"
-        case .charging: "bolt"
-        case .parking: "parkingsign"
-        case .tolls: "road.lanes"
-        case .fine: "exclamationmark.triangle"
-        case .wash: "drop"
-        case .tyres: "circle.circle"
-        case .accessories: "bag"
-        case .other: "ellipsis"
-        }
-    }
-}
-
-extension FuelType {
-    var title: LocalizedStringResource {
-        switch self {
-        case .petrol: "Gasoline"
-        case .diesel: "Diesel"
-        case .lpg: "LPG"
-        case .hybrid: "Hybrid"
-        case .electric: "Electric"
-        case .other: "Other"
-        }
-    }
+    /// "7 Ekim 2026"
+    var long: String { formatted(date: .long, time: .omitted) }
 }

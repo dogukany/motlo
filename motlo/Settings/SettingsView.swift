@@ -2,7 +2,7 @@
 //  SettingsView.swift
 //  motlo
 //
-//  Pro, when reminders arrive, the app's language, and the legal pages.
+//  When reminders arrive, Pro, the app's language and the legal pages.
 //
 
 import StoreKit
@@ -29,7 +29,9 @@ struct SettingsView: View {
                 Section {
                     DatePicker("Reminder time", selection: reminderTime, displayedComponents: .hourAndMinute)
                     if notificationsOff {
-                        Button("Turn On Notifications") { openURL(URL(string: UIApplication.openNotificationSettingsURLString)!) }
+                        Button("Turn On Notifications") {
+                            openURL(URL(string: UIApplication.openNotificationSettingsURLString)!)
+                        }
                     }
                 } header: {
                     Text("Reminders")
@@ -37,7 +39,7 @@ struct SettingsView: View {
                     if notificationsOff {
                         Text("Notifications are off, so motlo can't remind you.")
                     } else {
-                        Text("motlo reminds you 30, 7 and 1 days before each date.")
+                        Text("motlo reminds you 30, 7 and 1 days before a date, and on the day itself.")
                     }
                 }
 
@@ -65,9 +67,7 @@ struct SettingsView: View {
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
-                }
+                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
             .sheet(isPresented: $showingPaywall) { PaywallView() }
             .manageSubscriptionsSheet(isPresented: $managingSubscription)
@@ -78,7 +78,8 @@ struct SettingsView: View {
             }
             // Again when coming back from iOS Settings.
             .task(id: scenePhase) {
-                notificationsOff = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .denied
+                notificationsOff = await UNUserNotificationCenter.current()
+                    .notificationSettings().authorizationStatus == .denied
             }
         }
     }
@@ -109,7 +110,8 @@ struct SettingsView: View {
 
     private var reminderTime: Binding<Date> {
         Binding {
-            Calendar.current.date(bySettingHour: reminderMinutes / 60, minute: reminderMinutes % 60, second: 0, of: .now) ?? .now
+            Calendar.current.date(bySettingHour: reminderMinutes / 60, minute: reminderMinutes % 60,
+                                  second: 0, of: .now) ?? .now
         } set: { date in
             let time = Calendar.current.dateComponents([.hour, .minute], from: date)
             reminderMinutes = (time.hour ?? 9) * 60 + (time.minute ?? 0)

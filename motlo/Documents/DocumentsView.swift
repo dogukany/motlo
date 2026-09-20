@@ -2,8 +2,9 @@
 //  DocumentsView.swift
 //  motlo
 //
-//  The selected vehicle's documents, by kind. They are scanned with the camera
-//  or imported from Files and kept as PDFs.
+//  The selected vehicle's papers: registration, policies, reports and invoices,
+//  scanned or imported, each kept with the vehicle and, when it came in with
+//  one, with its record.
 //
 
 import MotloData
@@ -19,140 +20,146 @@ struct DocumentsView: View {
     var body: some View {
         NavigationStack {
             if let vehicle = vehicles.selected(selectedVehicleID) {
-                DocumentList(vehicle: vehicle)
-                    .navigationTitle(vehicle.displayName)
-                    .navigationBarTitleDisplayMode(.inline)
+                DocumentLibrary(vehicle: vehicle)
+                    .id(vehicle.id)
+                    .navigationTitle("Documents")
                     .toolbarTitleMenu {
                         VehicleSwitcher(vehicles: vehicles, current: vehicle, selectedVehicleID: $selectedVehicleID)
                     }
+                    .toolbar {
+                        ToolbarItem(placement: .topBarLeading) {
+                            VehicleMenuButton(vehicles: vehicles, current: vehicle,
+                                              selectedVehicleID: $selectedVehicleID)
+                        }
+                    }
             } else {
-                ContentUnavailableView("No vehicle yet", systemImage: "car",
-                                       description: Text("Add your vehicle in the Garage first."))
+                NoVehicle()
+                    .navigationTitle("Documents")
             }
         }
     }
 }
 
-private struct DocumentList: View {
+private struct DocumentLibrary: View {
     let vehicle: Vehicle
-    @Environment(\.modelContext) private var context
-    @Query private var documents: [VehicleDocument]
-    @State private var source: DocumentSource?
-    @State private var pending: PendingDocument?
-    @State private var preview: URL?
 
-    init(vehicle: Vehicle) {
-        self.vehicle = vehicle
-        let id = vehicle.id
-        _documents = Query(filter: #Predicate<VehicleDocument> { $0.vehicle?.id == id },
-                           sort: \.createdAt, order: .reverse)
-    }
+    @Environment(\.modelContext) private var context
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var source: DocumentSource?
+    @State private var pending: ImportedDocument?
+    @State private var editing: VehicleDocument?
+    @State private var preview: URL?
+    @State private var search = ""
 
     var body: some View {
         Group {
-            if documents.isEmpty {
+            if (vehicle.documents ?? []).isEmpty {
                 ContentUnavailableView {
-                    Label("No documents yet", systemImage: "doc.text")
+                    Label("No documents yet", systemImage: "folder")
                 } description: {
-                    Text("Scan the registration certificate, policies and invoices to keep them with the car.")
+                    Text("Keep the registration, policies and invoices with the car, so they are with you when you need them.")
                 } actions: {
-                    AddDocumentMenu(source: $source).buttonStyle(.borderedProminent)
+                    AddDocumentMenu(source: $source) {
+                        Text("Add Document")
+                    }
+                    .buttonStyle(.borderedProminent)
                 }
             } else {
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 10) {
-                        ForEach(DocumentKind.allCases, id: \.self) { kind in
-                            let ofKind = documents.filter { $0.kind == kind }
-                            if !ofKind.isEmpty {
-                                Text(kind.title)
-                                    .font(.headline)
-                                    .padding(.horizontal, 4)
-                                    .padding(.top, 12)
-                                LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible())], spacing: 12) {
-                                    ForEach(ofKind) { document in
-                                        Button { preview = document.previewURL() } label: {
-                                            // The heading already names the kind; the card says which one it is.
-                                            DocumentCard(title: document.record?.title
-                                                            ?? document.createdAt.formatted(date: .long, time: .omitted),
-                                                         data: document.data)
-                                        }
-                                        .buttonStyle(.plain)
-                                        .contextMenu {
-                                            Button("Delete", systemImage: "trash", role: .destructive) {
-                                                withAnimation(.snappy) { context.delete(document) }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 16)
-                }
-                .background(Color(.systemGroupedBackground))
+                list
             }
         }
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) { AddDocumentMenu(source: $source) }
+            ToolbarItem(placement: .topBarTrailing) {
+                AddDocumentMenu(source: $source) {
+                    Label("Add Document", systemImage: "plus")
+                }
+            }
         }
-        .documentPicker($source) { pending = PendingDocument(data: $0) }
-        .sheet(item: $pending) { SaveDocumentForm(vehicle: vehicle, data: $0.data) }
+        .documentImporter($source) { pending = $0 }
+        .sheet(item: $pending) { DocumentEditor(vehicle: vehicle, imported: $0) }
+        .sheet(item: $editing) { DocumentEditor(vehicle: vehicle, document: $0) }
         .quickLookPreview($preview)
+    }
+
+    private var list: some View {
+        List {
+            ForEach(sections, id: \.kind) { section in
+                Section(String(localized: section.kind.title)) {
+                    ForEach(section.documents) { document in
+                        Button { preview = document.previewURL() } label: {
+                            DocumentRow(title: document.displayTitle, data: document.data,
+                                        isPDF: document.isPDF, detail: detail(of: document))
+                        }
+                        .foregroundStyle(.primary)
+                        .swipeActions(edge: .trailing) {
+                            Button("Delete", systemImage: "trash", role: .destructive) {
+                                context.delete(document)
+                            }
+                            Button("Edit", systemImage: "pencil") { editing = document }
+                                .tint(.gray)
+                        }
+                    }
+                }
+            }
+        }
+        .animation(reduceMotion ? nil : .default, value: (vehicle.documents ?? []).count)
+        .searchable(text: $search, prompt: Text("Search documents"))
+        .overlay {
+            if !search.isEmpty, sections.isEmpty {
+                ContentUnavailableView.search(text: search)
+            }
+        }
+    }
+
+    /// By kind, in the order the kinds are declared; newest first inside each.
+    private var sections: [(kind: DocumentKind, documents: [VehicleDocument])] {
+        let matching = (vehicle.documents ?? []).filter { document in
+            guard !search.isEmpty else { return true }
+            return document.displayTitle.localizedCaseInsensitiveContains(search)
+                || String(localized: document.kind.title).localizedCaseInsensitiveContains(search)
+        }
+        return DocumentKind.allCases.compactMap { kind in
+            let documents = matching.filter { $0.kind == kind }.sorted { $0.createdAt > $1.createdAt }
+            return documents.isEmpty ? nil : (kind, documents)
+        }
+    }
+
+    private func detail(of document: VehicleDocument) -> String {
+        [document.record?.title, document.createdAt.short].compactMap { $0 }.joined(separator: " · ")
     }
 }
 
-private struct PendingDocument: Identifiable {
-    let id = UUID()
-    let data: Data
-}
-
-/// A PDF's first page, what it is and how many pages it has; in forms.
+/// A document in a list: its first page, what it is called, and what it belongs to.
 struct DocumentRow: View {
     let title: String
     let data: Data?
-    @State private var summary: (thumbnail: UIImage?, pages: Int) = (nil, 0)
+    let isPDF: Bool
+    var detail: String?
+
+    @State private var preview: (image: UIImage?, pages: Int) = (nil, 0)
 
     var body: some View {
         HStack(spacing: 14) {
-            Thumbnail(image: summary.thumbnail)
-                .frame(width: 44, height: 58)
+            Thumbnail(image: preview.image)
+                .frame(width: 40, height: 52)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(.body.weight(.semibold))
-                Text("\(summary.pages) pages")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            }
-        }
-        .task(id: data) { summary = PDF.summary(data, thumbnail: CGSize(width: 88, height: 116)) }
-    }
-}
-
-/// A document in the Documents grid: its first page, large.
-private struct DocumentCard: View {
-    let title: String
-    let data: Data?
-    @State private var summary: (thumbnail: UIImage?, pages: Int) = (nil, 0)
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Thumbnail(image: summary.thumbnail)
-                .aspectRatio(3 / 4, contentMode: .fit)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.subheadline.weight(.semibold))
-                    .lineLimit(1)
-                Text("\(summary.pages) pages")
+                    .font(.body)
+                Text(detail ?? pageCount)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
-            .padding(.horizontal, 2)
+            Spacer(minLength: 0)
         }
-        .padding(10)
-        .card()
-        .contentShape(.rect)
-        .task(id: data) { summary = PDF.summary(data, thumbnail: CGSize(width: 320, height: 426)) }
+        .lineLimit(1)
+        .task(id: data) {
+            preview = Documents.preview(data, isPDF: isPDF, size: CGSize(width: 120, height: 156))
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private var pageCount: String {
+        isPDF ? String(localized: "\(preview.pages) pages") : String(localized: "Photo")
     }
 }
 
@@ -160,51 +167,101 @@ private struct Thumbnail: View {
     let image: UIImage?
 
     var body: some View {
-        Color(.tertiarySystemFill)
+        RoundedRectangle(cornerRadius: 6, style: .continuous)
+            .fill(Color(.tertiarySystemFill))
             .overlay {
                 if let image {
-                    Image(uiImage: image).resizable().scaledToFill()
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFill()
+                        .clipShape(.rect(cornerRadius: 6, style: .continuous))
+                } else {
+                    Image(systemName: "doc")
+                        .foregroundStyle(.secondary)
                 }
             }
-            .clipShape(.rect(cornerRadius: 8))
-            .overlay { RoundedRectangle(cornerRadius: 8).strokeBorder(.separator) }
+            .overlay {
+                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    .strokeBorder(Color(.separator), lineWidth: 0.5)
+            }
+            .accessibilityHidden(true)
     }
 }
 
-private struct SaveDocumentForm: View {
+/// Naming a document as it comes in, and renaming one later.
+private struct DocumentEditor: View {
     let vehicle: Vehicle
-    let data: Data
+    var imported: ImportedDocument?
+    var document: VehicleDocument?
+
+    @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @State private var kind = DocumentKind.registration
+    @State private var title = ""
+    @State private var record: VehicleRecord?
+    @State private var loaded = false
 
     var body: some View {
         NavigationStack {
             Form {
-                Picker("Type", selection: $kind) {
-                    ForEach(DocumentKind.allCases, id: \.self) { Text($0.title).tag($0) }
+                Section {
+                    Picker("Type", selection: $kind) {
+                        ForEach(DocumentKind.allCases, id: \.self) { Text($0.title).tag($0) }
+                    }
+                    TextField("Name", text: $title, prompt: Text(kind.title))
                 }
-                .pickerStyle(.inline)
-                .labelsHidden()
+                Section {
+                    Picker("Belongs to", selection: $record) {
+                        Text("The vehicle").tag(VehicleRecord?.none)
+                        ForEach(vehicle.sortedRecords.prefix(20)) { candidate in
+                            Text("\(candidate.title) · \(candidate.date.short)").tag(Optional(candidate))
+                        }
+                    }
+                } footer: {
+                    Text("A document can be filed with one of the vehicle's records, such as the invoice for a service.")
+                }
             }
-            .navigationTitle("Save Document")
+            .navigationTitle(document == nil ? "Save Document" : "Document")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
-                        _ = VehicleDocument(kind: kind, data: data, vehicle: vehicle)
-                        dismiss()
-                    }
-                }
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button("Save", action: save) }
             }
+            .onAppear(perform: load)
         }
+    }
+
+    private func load() {
+        guard !loaded else { return }
+        loaded = true
+        guard let document else { return }
+        kind = document.kind
+        title = document.title ?? ""
+        record = document.record
+    }
+
+    private func save() {
+        let target: VehicleDocument
+        if let document {
+            target = document
+        } else if let imported {
+            target = VehicleDocument(kindRaw: kind.rawValue, data: imported.data, vehicle: vehicle)
+            target.contentTypeRaw = imported.isPDF ? "pdf" : "jpeg"
+            context.insert(target)
+        } else {
+            return dismiss()
+        }
+        target.kind = kind
+        target.title = title.trimmed.nilIfEmpty
+        target.record = record
+        dismiss()
     }
 }
 
-extension VehicleDocument {
-    func previewURL() -> URL? {
-        PDF.file(data, named: String(localized: kind.title))
+/// Shown on the tabs that need a vehicle before they can show anything.
+struct NoVehicle: View {
+    var body: some View {
+        ContentUnavailableView("No vehicle yet", systemImage: "car",
+                               description: Text("Add your vehicle in the Garage first."))
     }
 }
