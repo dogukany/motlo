@@ -3,9 +3,9 @@
 //  motlo
 //
 //  What the vehicle costs: the total for a period, what it averages a month,
-//  one chart of how it is spread, and where the money actually went. Reached
-//  from the Garage's figure and from the History tab — spending is a view of
-//  the same records, not a place of its own.
+//  one chart of how it is spread, and where the money actually went. It is a
+//  tab of its own, and the Garage's figure pushes the same screen — spending is
+//  a reading of the records, not a second set of them.
 //
 
 import Charts
@@ -48,6 +48,30 @@ enum SpendingCategory: Hashable {
         switch self {
         case let .kind(kind): kind.symbol
         case let .expense(category): category.symbol
+        }
+    }
+}
+
+/// The tab: which car, then what it costs.
+struct ExpensesView: View {
+    @Query(sort: \Vehicle.createdAt) private var vehicles: [Vehicle]
+    @AppStorage("selectedVehicleID") private var selectedVehicleID = ""
+
+    var body: some View {
+        NavigationStack {
+            if let vehicle = vehicles.selected(selectedVehicleID) {
+                SpendingView(vehicle: vehicle)
+                    .id(vehicle.id)
+                    .toolbar {
+                        ToolbarItem(placement: .topBarLeading) {
+                            VehicleMenuButton(vehicles: vehicles, current: vehicle,
+                                              selectedVehicleID: $selectedVehicleID)
+                        }
+                    }
+            } else {
+                NoVehicle()
+                    .navigationTitle("Expenses")
+            }
         }
     }
 }

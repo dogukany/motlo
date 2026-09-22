@@ -31,7 +31,11 @@ struct VehicleEditor: View {
     @State private var confirmingDelete = false
     @FocusState private var focus: Field?
 
-    private enum Field { case plate, model, nickname, mileage }
+    private enum Field { case plate, nickname, mileage }
+
+    /// Open, the year turns into a wheel in place — the way a DatePicker does
+    /// it, rather than pushing a screen for one number.
+    @State private var pickingYear = false
 
     /// Model years, newest first; a year or two ahead is normal for a new car.
     private static let years: [Int] = {
@@ -45,38 +49,40 @@ struct VehicleEditor: View {
                 Section("Plate") {
                     // The example is translated, not the field: plates are stored
                     // as typed and motlo does not know a country's format.
-                    TextField("Plate", text: $plate, prompt: Text("ABC 1234"))
+                    TextField("Plate", text: plateField, prompt: Text("ABC 1234"))
                         .textInputAutocapitalization(.characters)
                         .autocorrectionDisabled()
+                        // Latin letters whatever language the keyboard is in: a
+                        // Turkish layout otherwise hands back İ for I.
+                        .keyboardType(.asciiCapable)
+                        .textContentType(.none)
                         .focused($focus, equals: .plate)
                 }
 
                 Section("Vehicle") {
                     NavigationLink {
-                        MakePicker(selection: $make)
+                        CataloguePicker(title: "Make", searchPrompt: "Search makes",
+                                        options: VehicleCatalogue.makes, selection: chosenMake)
                     } label: {
-                        LabeledContent("Make") {
-                            Text(make.isEmpty ? String(localized: "Choose") : make)
-                                .foregroundStyle(make.isEmpty ? .secondary : .primary)
-                        }
+                        chosen("Make", value: make)
                     }
-                    FieldRow(title: "Model") {
-                        TextField("Optional", text: $model)
-                            .autocorrectionDisabled()
-                            .focused($focus, equals: .model)
+
+                    NavigationLink {
+                        CataloguePicker(title: "Model", searchPrompt: "Search models",
+                                        options: VehicleCatalogue.models(for: make), selection: $model)
+                    } label: {
+                        chosen("Model", value: model)
                     }
-                    Picker("Year", selection: $modelYear) {
-                        Text("Not set").tag(Int?.none)
-                        ForEach(Self.years, id: \.self) { year in
-                            Text(verbatim: String(year)).tag(Int?.some(year))
-                        }
-                    }
-                    .pickerStyle(.navigationLink)
+                    // Models belong to a make, so there is nothing to choose from yet.
+                    .disabled(make.trimmed.isEmpty)
+
+                    yearRow
+
                     Picker("Fuel", selection: $fuel) {
                         Text("Not set").tag(FuelType?.none)
                         ForEach(FuelType.allCases, id: \.self) { Text($0.title).tag(Optional($0)) }
                     }
-                    .pickerStyle(.navigationLink)
+                    .pickerStyle(.menu)
                 }
 
                 Section {
@@ -127,6 +133,72 @@ struct VehicleEditor: View {
         }
     }
 
+    /// Upper case as it is typed rather than on the way out, so what is on screen
+    /// is what gets stored — including the İ a Turkish keyboard can still paste in.
+    private var plateField: Binding<String> {
+        Binding(get: { plate }, set: { typed in
+            plate = typed.replacingOccurrences(of: "İ", with: "I").uppercased()
+        })
+    }
+
+    /// A Golf is not a Ford, so picking a different make drops the model with it.
+    /// The clearing lives here rather than in an `onChange`, which would also
+    /// fire when `load()` fills the form in and would wipe a saved model.
+    private var chosenMake: Binding<String> {
+        Binding(get: { make }, set: { picked in
+            if picked != make { model = "" }
+            make = picked
+        })
+    }
+
+    /// A row that reads as a choice: the value, or a grey prompt to make one.
+    private func chosen(_ title: LocalizedStringKey, value: String) -> some View {
+        LabeledContent(title) {
+            Text(value.isEmpty ? String(localized: "Choose") : value)
+                .foregroundStyle(value.isEmpty ? .secondary : .primary)
+        }
+    }
+
+    private var yearStyle: AnyShapeStyle {
+        if pickingYear { return AnyShapeStyle(.tint) }
+        return modelYear == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary)
+    }
+
+    private var yearBackground: Color {
+        pickingYear ? Color.accentColor.opacity(0.14) : Color(.tertiarySystemFill)
+    }
+
+    @ViewBuilder
+    private var yearRow: some View {
+        Button {
+            focus = nil
+            withAnimation(.snappy(duration: 0.25)) { pickingYear.toggle() }
+        } label: {
+            LabeledContent("Year") {
+                // The same capsule a compact DatePicker puts its value in, so the
+                // row reads as something to tap rather than a line of text.
+                Text(modelYear.map(String.init) ?? String(localized: "Not set"))
+                    .foregroundStyle(yearStyle)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(yearBackground, in: .rect(cornerRadius: 7, style: .continuous))
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+
+        if pickingYear {
+            Picker("Year", selection: $modelYear) {
+                Text("Not set").tag(Int?.none)
+                ForEach(Self.years, id: \.self) { year in
+                    Text(verbatim: String(year)).tag(Int?.some(year))
+                }
+            }
+            .pickerStyle(.wheel)
+            .frame(maxHeight: 160)
+        }
+    }
+
     private var canSave: Bool {
         !plate.trimmed.isEmpty && !make.trimmed.isEmpty && (vehicle != nil || (mileage ?? 0) > 0)
     }
@@ -146,11 +218,9 @@ struct VehicleEditor: View {
     private func save() {
         let target = vehicle ?? Vehicle()
         if vehicle == nil { context.insert(target) }
-        // Plates are Latin capitals; a Turkish keyboard can still produce İ.
-        target.plate = plate.trimmed.uppercased()
-            .replacingOccurrences(of: "İ", with: "I")
-            .split(whereSeparator: \.isWhitespace)
-            .joined(separator: " ")
+        // Already upper case and Latin by the time it gets here; this is only
+        // about the spacing someone typed.
+        target.plate = plate.split(whereSeparator: \.isWhitespace).joined(separator: " ")
         target.make = make.trimmed
         target.model = model.trimmed.nilIfEmpty
         target.modelYear = modelYear

@@ -1,6 +1,22 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
     "%@ / month" : {
       "localizations" : {
         "tr" : {
@@ -139,22 +155,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ servis geçmişi"
-          }
-        }
-      }
-    },
-    "%@ · %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ · %2$@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ · %2$@"
           }
         }
       }
@@ -355,6 +355,28 @@
         }
       }
     },
+    "~%@ a day" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "günde ~%@"
+          }
+        }
+      }
+    },
+    "~%@ a month" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ayda ~%@"
+          }
+        }
+      }
+    },
     "12 months" : {
       "localizations" : {
         "tr" : {
@@ -466,6 +488,17 @@
         }
       }
     },
+    "Add reminder" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hatırlatma ekle"
+          }
+        }
+      }
+    },
     "Add Reminder" : {
       "localizations" : {
         "tr" : {
@@ -482,17 +515,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Araç ekle"
-          }
-        }
-      }
-    },
-    "Add reminder" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hatırlatma ekle"
           }
         }
       }
@@ -578,6 +600,17 @@
         }
       }
     },
+    "at %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@'de"
+          }
+        }
+      }
+    },
     "At a mileage" : {
       "localizations" : {
         "tr" : {
@@ -647,16 +680,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mavi"
-          }
-        }
-      }
-    },
-    "CSV export" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "CSV dışa aktarma"
           }
         }
       }
@@ -772,6 +795,16 @@
         }
       }
     },
+    "CSV export" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CSV dışa aktarma"
+          }
+        }
+      }
+    },
     "Currency" : {
       "localizations" : {
         "tr" : {
@@ -822,16 +855,6 @@
         }
       }
     },
-    "Delete Vehicle" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aracı sil"
-          }
-        }
-      }
-    },
     "Delete this record?" : {
       "localizations" : {
         "tr" : {
@@ -858,6 +881,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu araç silinsin mi?"
+          }
+        }
+      }
+    },
+    "Delete Vehicle" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aracı sil"
           }
         }
       }
@@ -1403,22 +1436,22 @@
         }
       }
     },
+    "kWh" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kWh"
+          }
+        }
+      }
+    },
     "L" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "L"
-          }
-        }
-      }
-    },
-    "LPG" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "LPG"
           }
         }
       }
@@ -1539,6 +1572,17 @@
         }
       }
     },
+    "Log service" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bakımı kaydet"
+          }
+        }
+      }
+    },
     "Log Service" : {
       "localizations" : {
         "tr" : {
@@ -1559,23 +1603,22 @@
         }
       }
     },
-    "Log service" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bakımı kaydet"
-          }
-        }
-      }
-    },
     "Lower than the last entry, %@." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Son girişten düşük: %@."
+          }
+        }
+      }
+    },
+    "LPG" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LPG"
           }
         }
       }
@@ -1657,6 +1700,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aylık"
+          }
+        }
+      }
+    },
+    "motlo reminds you 30, 7 and 1 days before a date, and on the day itself." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "motlo, tarihten 30, 7 ve 1 gün önce, bir de günü geldiğinde hatırlatır."
+          }
+        }
+      }
+    },
+    "motlo reminds you 30, 7 and 1 days before a date, and warns you as a mileage comes close." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "motlo tarihten 30, 7 ve 1 gün önce hatırlatır, kilometre yaklaştığında uyarır."
+          }
+        }
+      }
+    },
+    "motlo uses the language chosen for it in iOS Settings." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "motlo, iOS Ayarlar'da kendisi için seçilen dili kullanır."
           }
         }
       }
@@ -1851,6 +1924,9 @@
           }
         }
       }
+    },
+    "Nothing to choose from" : {
+
     },
     "Notifications are off, so motlo can't remind you." : {
       "localizations" : {
@@ -2275,6 +2351,9 @@
         }
       }
     },
+    "Search models" : {
+
+    },
     "See All" : {
       "localizations" : {
         "tr" : {
@@ -2305,16 +2384,6 @@
         }
       }
     },
-    "Service History PDF" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Servis geçmişi (PDF)"
-          }
-        }
-      }
-    },
     "Service history" : {
       "localizations" : {
         "tr" : {
@@ -2331,6 +2400,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Servis geçmişi PDF'i"
+          }
+        }
+      }
+    },
+    "Service History PDF" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servis geçmişi (PDF)"
           }
         }
       }
@@ -2596,6 +2675,9 @@
         }
       }
     },
+    "Type the name and motlo will keep it." : {
+
+    },
     "Unlimited vehicles" : {
       "localizations" : {
         "tr" : {
@@ -2782,79 +2864,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Garajın boş"
-          }
-        }
-      }
-    },
-    "at %@" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@'de"
-          }
-        }
-      }
-    },
-    "kWh" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "kWh"
-          }
-        }
-      }
-    },
-    "motlo reminds you 30, 7 and 1 days before a date, and on the day itself." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "motlo, tarihten 30, 7 ve 1 gün önce, bir de günü geldiğinde hatırlatır."
-          }
-        }
-      }
-    },
-    "motlo reminds you 30, 7 and 1 days before a date, and warns you as a mileage comes close." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "motlo tarihten 30, 7 ve 1 gün önce hatırlatır, kilometre yaklaştığında uyarır."
-          }
-        }
-      }
-    },
-    "motlo uses the language chosen for it in iOS Settings." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "motlo, iOS Ayarlar'da kendisi için seçilen dili kullanır."
-          }
-        }
-      }
-    },
-    "~%@ a day" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "günde ~%@"
-          }
-        }
-      }
-    },
-    "~%@ a month" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ayda ~%@"
           }
         }
       }
