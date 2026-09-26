@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>motlo MVP ekranları</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css">
+<style>
+body{margin:0;background:#F4F5F7;font-family:-apple-system,system-ui,sans-serif;color:#1F2630;padding:32px 24px}
+h1{font-size:22px;font-weight:600;margin:0 0 6px}
+h2{font-size:16px;font-weight:600;margin:36px 0 12px}
+.intro{color:#6B7280;font-size:14px;margin:0;max-width:760px;line-height:1.55}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:22px;max-width:1120px}
+.lb{font-size:14px;font-weight:600;margin:0 2px 8px}
+.cap{font-size:13px;color:#6B7280;margin:10px 2px 0;line-height:1.5}
+.ph{position:relative;height:500px;border-radius:32px;border:1px solid #C9CED6;overflow:hidden;background:#fff;font-family:-apple-system,"SF Pro Text",system-ui,sans-serif;color:#1F2630;box-sizing:border-box}
+.pad{padding:12px 14px 0}
+.sb{font-size:11px;font-weight:600;margin:0 4px 10px}
+.sbp{font-size:11px;font-weight:600;padding:12px 18px 0}
+.tb{position:absolute;left:12px;right:12px;bottom:10px;height:42px;border-radius:21px;background:#fff;border:0.5px solid #D9DDE3;display:flex;justify-content:space-around;align-items:center;font-size:18px;color:#8A919C}
+.on{color:#1E6DE9}
+.mono{font-family:ui-monospace,Menlo,"SF Mono",monospace}
+.num{font-variant-numeric:tabular-nums}
+.sec{color:#6B7280}
+.p2{color:#A0A6B0}
+.od{width:21px;height:29px;background:#1F2630;color:#fff;border-radius:3px;display:flex;align-items:center;justify-content:center;font:600 17px ui-monospace,Menlo,monospace}
+.odl{width:26px;height:36px;background:#1F2630;color:#fff;border-radius:4px;display:flex;align-items:center;justify-content:center;font:600 20px ui-monospace,Menlo,monospace}
+.plus{width:28px;height:28px;border-radius:14px;background:#1E6DE9;color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px}
+.t{font-size:22px;font-weight:700;letter-spacing:-0.3px}
+.vs{font-size:11px;color:#6B7280;margin-top:1px}
+.sr{height:28px;border-radius:9px;background:#F1F3F5;color:#8A919C;font-size:12px;display:flex;align-items:center;gap:5px;padding:0 8px;margin:10px 0 4px}
+.mh{font-size:11px;color:#6B7280;border-bottom:0.5px solid #E3E6EA;padding:12px 0 4px}
+.mhf{display:flex;justify-content:space-between;font-size:11px;color:#6B7280;border-bottom:0.5px solid #E3E6EA;padding:10px 0 4px}
+.rw{display:flex;gap:8px;padding:6px 0;border-bottom:0.5px solid #EEF0F2;font-size:13px}
+.rk{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:0.5px solid #EEF0F2;font-size:13px}
+.rk i{font-size:16px;width:18px;text-align:center}
+.f{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:0.5px solid #EEF0F2;font-size:13px}
+.d{width:20px;font-size:12px;color:#6B7280;padding-top:1px}
+.s{font-size:11px;color:#6B7280;margin-top:1px}
+.bar{height:3px;background:#EEF0F2;border-radius:2px;margin-top:5px}
+.bar div{height:3px;background:#1F2630;border-radius:2px}
+.th{width:26px;height:34px;border:0.5px solid #C9CED6;border-radius:3px;background:#fff;padding:5px 4px;box-sizing:border-box;display:flex;flex-direction:column;gap:3px;flex-shrink:0}
+.th i{display:block;height:2px;background:#D9DDE3;font-style:normal}
+.nav{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:14px 14px 6px}
+.chip{border-radius:999px;padding:4px 10px;font-size:12px;border:0.5px solid #C9CED6}
+.chip.sel{background:#1F2630;color:#fff;border-color:#1F2630}
+.key{background:#F1F3F5;border-radius:6px;text-align:center;padding:7px 0;font-size:15px}
+.btn{background:#1E6DE9;color:#fff;border-radius:999px;text-align:center;padding:10px 0;font-size:13px;font-weight:600}
+.seg{display:flex;background:#F1F3F5;border-radius:8px;padding:2px;font-size:11px;text-align:center}
+.seg span{flex:1;padding:4px 0}
+.seg .x{background:#fff;border-radius:6px;font-weight:600}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:22px 22px 0 0}
+.grab{width:34px;height:4px;border-radius:2px;background:#D9DDE3;margin:0 auto 10px}
+</style>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs><symbol id="m" viewBox="0 0 1024 1024"><rect width="1024" height="1024" rx="230" fill="#2F7DFB"/><rect x="168" y="660" width="156" height="152" rx="40" fill="#212B3B"/><rect x="706" y="660" width="156" height="152" rx="40" fill="#212B3B"/><rect x="125" y="372" width="101" height="81" rx="34" fill="#FFFFFF"/><rect x="804" y="372" width="101" height="81" rx="34" fill="#FFFFFF"/><path fill="#FFFFFF" d="M 515 219 C 495 219.3 474.6 219.1 455 220 C 436.2 220.8 418.2 221.7 400 224 C 381.9 226.3 361.9 228.9 346 234 C 332.9 238.2 322.5 244.7 313 252 C 304.2 258.7 297.4 267.7 291 276 C 285 283.7 281.4 290.6 276 300 C 269.1 311.9 260.6 326.5 254 340 C 247.6 353.2 243.9 366.9 237 380 C 229.9 393.6 220.3 406.7 212 420 C 203.7 433.3 195.6 446.7 187 460 C 178.3 473.4 167.1 486.2 160 500 C 153.4 512.9 149.1 527.3 146 540 C 143.4 550.7 143.4 556.8 143 570 C 142.4 590.1 141.7 619.2 143 640 C 144 655.9 145.6 668.3 150 680 C 153.9 690.3 160.5 698.5 168 706 C 175.8 713.8 186.2 721 196 726 C 205.2 730.7 205 734.1 225 735 L 805 735 C 825 734.1 824.8 730.7 834 726 C 843.8 721 854.2 713.8 862 706 C 869.5 698.5 876.1 690.3 880 680 C 884.4 668.3 886 655.9 887 640 C 888.3 619.2 887.6 590.1 887 570 C 886.6 556.8 886.6 550.7 884 540 C 880.9 527.3 876.6 512.9 870 500 C 862.9 486.2 851.7 473.4 843 460 C 834.4 446.7 826.3 433.3 818 420 C 809.7 406.7 800.1 393.6 793 380 C 786.1 366.9 782.4 353.2 776 340 C 769.4 326.5 760.9 311.9 754 300 C 748.6 290.6 745 283.7 739 276 C 732.6 267.7 725.8 258.7 717 252 C 707.5 244.7 697.1 238.2 684 234 C 668.1 228.9 648.1 226.3 630 224 C 611.8 221.7 593.8 220.8 575 220 C 555.4 219.1 535 219.3 515 219 Z"/><path fill="#3B4861" d="M 515 265 C 456.9 265 412.1 267.1 389.8 271.3 C 358.5 275.5 338.4 286 330.5 302.9 C 309.3 336.6 284.7 376.6 278 401.9 C 272.4 414.5 278 423 293.6 423 L 736.4 423 C 752 423 757.6 414.5 752 401.9 C 745.3 376.6 720.7 336.6 699.5 302.9 C 691.6 286 671.5 275.5 640.2 271.3 C 617.9 267.1 573.1 265 515 265 Z"/><path fill="#6F7A91" d="M 380.8 298.7 C 401 294.4 430 294.4 427.8 302.9 C 418.8 328.2 389.8 365 354 387.1 C 342.8 394.5 322.7 395.6 316 389.2 C 318.2 359.8 333.9 323.9 356.2 307.1 C 364.1 301.8 371.9 299.7 380.8 298.7 Z"/><g fill="none" stroke="#222D3D" stroke-width="37" stroke-linecap="round"><path d="M 228.7 566.5 A 56 56 0 0 1 325.7 566.5"/><path d="M 704.3 566.5 A 56 56 0 0 1 801.3 566.5"/></g><path fill="#222D3D" d="M 419.5 588 L 610.5 588 Q 637.1 588 636 612 C 636 648 599.4 666 515 666 C 430.6 666 394 648 394 612 Q 392.9 588 419.5 588 Z"/><rect x="441.7" y="627" width="146.5" height="14" rx="7" fill="#3A4457"/></symbol></defs></svg>
+
+<h1>motlo MVP — Gösterge ekranları</h1>
+<p class="intro">2026-09-26 tasarım görüşmesinde onaylanan maketler. Kaynak: <code>docs/superpowers/specs/2026-09-26-motlo-mvp-design.md</code>. Yazı tipleri yaklaşık; uygulamada SF Pro ve SF Mono. Yalnızca açık mod çizildi; koyu mod token'ları spec'in 7. bölümünde.</p>
+
+<h2>Garaj</h2>
+<div class="g">
+<div>
+<p class="lb">Garaj · seçili araç</p>
+<div class="ph pad">
+<div class="sb">9:41</div>
+<div style="display:flex;justify-content:space-between;align-items:flex-start">
+<div><div class="t">Golf <i class="ti ti-chevron-down" style="font-size:15px"></i></div><div class="mono" style="font-size:11px;color:#6B7280;margin-top:2px">34 ABC 123 · 2019</div></div>
+<div class="plus"><i class="ti ti-plus"></i></div>
+</div>
+<div style="display:flex;align-items:flex-end;gap:6px;margin:16px 0 4px"><div style="display:flex;gap:2px"><span class="od">0</span><span class="od">4</span><span class="od">8</span><span class="od">2</span><span class="od">1</span><span class="od">3</span></div><span style="font-size:11px;color:#6B7280">km</span></div>
+<div style="font-size:11px;color:#6B7280">3 Eylül'de girildi</div>
+<div class="mono mh" style="margin-top:2px">Sıradaki</div>
+<div style="padding:6px 0;border-bottom:0.5px solid #EEF0F2"><div style="display:flex;justify-content:space-between;font-size:13px"><span>Trafik sigortası</span><span class="num" style="color:#B45309;font-weight:600">12 gün</span></div><div class="bar"><div style="width:96%;background:#D97706"></div></div></div>
+<div style="padding:6px 0;border-bottom:0.5px solid #EEF0F2"><div style="display:flex;justify-content:space-between;font-size:13px"><span>Vergi</span><span class="num" style="font-weight:600">2 ay</span></div><div class="bar"><div style="width:64%"></div></div></div>
+<div style="padding:6px 0;border-bottom:0.5px solid #EEF0F2"><div style="display:flex;justify-content:space-between;font-size:13px"><span>Muayene</span><span class="num" style="font-weight:600">14 ay</span></div><div class="bar"><div style="width:40%"></div></div></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;margin-top:12px;border-top:0.5px solid #E3E6EA;border-bottom:0.5px solid #E3E6EA"><div style="padding:7px 0;border-right:0.5px solid #E3E6EA"><div class="mono" style="font-size:11px;color:#6B7280">Bu yıl</div><div class="num" style="font-size:15px;font-weight:600">18.450 ₺</div></div><div style="padding:7px 0 7px 10px"><div class="mono" style="font-size:11px;color:#6B7280">Bu ay</div><div class="num" style="font-size:15px;font-weight:600">1.850 ₺</div></div></div>
+<div class="mono" style="font-size:11px;color:#6B7280;margin:12px 0 2px">Son kayıtlar</div>
+<div style="display:flex;font-size:12px;padding:4px 0"><span class="mono" style="color:#6B7280;width:42px">03.09</span><span style="flex:1">Yakıt</span><span class="num">1.850 ₺</span></div>
+<div style="display:flex;font-size:12px;padding:4px 0"><span class="mono" style="color:#6B7280;width:42px">21.08</span><span style="flex:1">Lastik</span><span class="num">480 ₺</span></div>
+<div style="display:flex;font-size:12px;padding:4px 0"><span class="mono" style="color:#6B7280;width:42px">12.08</span><span style="flex:1">Bakım</span><span class="num">6.200 ₺</span></div>
+<div class="tb"><i class="ti ti-car on"></i><i class="ti ti-history"></i><i class="ti ti-chart-pie"></i><i class="ti ti-file-text"></i><i class="ti ti-settings"></i></div>
+</div>
+<p class="cap">Tek araçlı kullanıcı doğrudan buradan başlar. Sayaca dokununca kilometre geçmişi; yükümlülüğe dokununca detay ve "Yenile".</p>
+</div>
+
+<div>
+<p class="lb">Araç menüsü (Pro)</p>
+<div class="ph">
+<div class="sbp">9:41</div>
+<div style="padding:8px 14px 0">
+<div class="t">Golf <i class="ti ti-chevron-down" style="font-size:15px"></i></div>
+<div class="mono" style="font-size:11px;color:#6B7280">34 ABC 123 · 2019</div>
+<div style="margin-top:8px;border:0.5px solid #C9CED6;border-radius:12px;background:#fff;font-size:13px;width:88%">
+<div style="display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:0.5px solid #EEF0F2"><i class="ti ti-check"></i><div style="flex:1">Golf<div class="mono" style="font-size:11px;color:#6B7280">34 ABC 123</div></div></div>
+<div style="display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:4px solid #F1F3F5"><span style="width:14px"></span><div style="flex:1">Clio<div class="mono" style="font-size:11px;color:#6B7280">06 XYZ 45</div></div></div>
+<div style="display:flex;justify-content:space-between;padding:9px 12px;border-bottom:0.5px solid #EEF0F2"><span>Araç ekle</span><i class="ti ti-plus"></i></div>
+<div style="display:flex;justify-content:space-between;padding:9px 12px"><span>Aracı düzenle</span><i class="ti ti-pencil"></i></div>
+</div>
+<div style="opacity:.35;margin-top:10px;display:flex;gap:2px"><span class="od">0</span><span class="od">4</span><span class="od">8</span><span class="od">2</span><span class="od">1</span><span class="od">3</span></div>
+</div>
+<div class="tb"><i class="ti ti-car on"></i><i class="ti ti-history"></i><i class="ti ti-chart-pie"></i><i class="ti ti-file-text"></i><i class="ti ti-settings"></i></div>
+</div>
+<p class="cap">Standart menü. Tek araçta yalnızca "Araç ekle" (ücretsizde Pro ekranı) ve "Aracı düzenle". Seçim tüm sekmelerde geçerli.</p>
+</div>
+
+<div>
+<p class="lb">İlk açılış</p>
+<div class="ph">
+<div class="sbp">9:41</div>
+<div style="padding:70px 22px 0;text-align:center">
+<svg width="84" height="84"><use href="#m"/></svg>
+<div style="font-size:20px;font-weight:700;margin-top:16px">İlk aracını ekle</div>
+<div style="font-size:13px;color:#6B7280;line-height:1.45;margin-top:6px">Muayene, sigorta ve vergi tarihlerini tutar, zamanı gelince hatırlatır.</div>
+<div class="btn" style="margin:20px 18px 0">Araç ekle</div>
+</div>
+<div class="tb"><i class="ti ti-car on"></i><i class="ti ti-history"></i><i class="ti ti-chart-pie"></i><i class="ti ti-file-text"></i><i class="ti ti-settings"></i></div>
+</div>
+<p class="cap">Maskot boş durumlarda, Ayarlar'daki Pro satırında ve Pro ekranında.</p>
+</div>
+</div>
+
+<h2>Ekleme</h2>
+<div class="g">
+<div>
+<p class="lb">+ · tür seçimi (alt sayfa)</p>
+<div class="ph" style="background:#5B6068">
+<div style="padding:14px 16px;color:#C9CED6;font-size:20px;font-weight:700">Golf</div>
+<div class="sheet" style="top:76px;padding:8px 14px 0">
+<div class="grab"></div>
+<div style="font-size:15px;font-weight:700">Ekle</div>
+<div class="mh mono">Yenile</div>
+<div class="rk"><i class="ti ti-shield-check"></i><span style="flex:1">Trafik sigortası</span><span class="num" style="color:#B45309;font-weight:600">12 gün</span></div>
+<div class="rk"><i class="ti ti-building-bank"></i><span style="flex:1">Vergi</span><span class="num sec">2 ay</span></div>
+<div class="rk"><i class="ti ti-clipboard-check"></i><span style="flex:1">Muayene</span><span class="num sec">14 ay</span></div>
+<div class="rk"><i class="ti ti-shield-plus"></i><span style="flex:1">Sigorta ekle</span></div>
+<div class="mh mono">Kaydet</div>
+<div class="rk"><i class="ti ti-tool"></i><span style="flex:1">Bakım</span></div>
+<div class="rk"><i class="ti ti-hammer"></i><span style="flex:1">Tamir</span></div>
+<div class="rk"><i class="ti ti-gas-station"></i><span style="flex:1">Yakıt</span></div>
+<div class="rk"><i class="ti ti-receipt"></i><span style="flex:1">Masraf</span></div>
+<div class="rk"><i class="ti ti-gauge"></i><span style="flex:1">Kilometre</span><span class="num mono sec" style="font-size:12px">48.213</span></div>
+</div>
+</div>
+<p class="cap">Üstte yenilenecekler kalan süreleriyle, altta günlük kayıtlar. Tek renkli ikonlar.</p>
+</div>
+
+<div>
+<p class="lb">Yakıt</p>
+<div class="ph">
+<div class="nav"><span class="sec">Vazgeç</span><span style="font-weight:700">Yakıt</span><span style="color:#1E6DE9;font-weight:600">Kaydet</span></div>
+<div style="padding:0 14px">
+<div style="text-align:center;padding:18px 0 12px;border-bottom:0.5px solid #E3E6EA"><div class="num" style="font-size:40px;font-weight:700;letter-spacing:-0.8px;line-height:1"><span style="color:#8A919C;font-size:24px;font-weight:600">₺</span> 1.850</div><div class="mono" style="font-size:11px;color:#6B7280;margin-top:6px">Tutar</div></div>
+<div style="display:flex;gap:6px;padding:12px 0;border-bottom:0.5px solid #EEF0F2"><span class="chip sel">Bugün</span><span class="chip">Dün</span><span class="chip">Tarih seç</span></div>
+<div class="f"><span>Kilometre</span><span class="num mono">48.213 km</span></div>
+<div class="f"><span>İstasyon</span><span>Shell</span></div>
+<div class="f"><span>Not</span><span class="p2">İsteğe bağlı</span></div>
+<div class="mh mono">Belgeler</div>
+<div class="f" style="color:#1E6DE9"><span><i class="ti ti-plus"></i> Fiş ya da fatura ekle</span></div>
+</div>
+</div>
+<p class="cap">Önce tutar; klavye onunla açılır. Günlük kayıt çoğunlukla bugün ya da dün.</p>
+</div>
+
+<div>
+<p class="lb">Sigorta · yenileme</p>
+<div class="ph">
+<div class="nav"><span class="sec">Vazgeç</span><span style="font-weight:700">Sigorta</span><span style="color:#1E6DE9;font-weight:600">Kaydet</span></div>
+<div style="padding:0 14px">
+<div class="seg" style="margin:8px 0 6px"><span class="x">Trafik</span><span>Kasko</span><span>Diğer</span></div>
+<div class="f"><span>Başlangıç</span><span class="num mono">08.10.2026</span></div>
+<div class="f" style="border-bottom:none"><span>Bitiş</span><span class="num mono">08.10.2027</span></div>
+<div style="padding:0 0 10px;border-bottom:0.5px solid #EEF0F2"><div class="bar" style="margin-top:0"><div style="width:0%"></div></div><div class="mono" style="font-size:11px;color:#6B7280;margin-top:5px">1 yıl · öncekiyle aynı</div></div>
+<div class="f"><span>Prim</span><span class="p2">İsteğe bağlı</span></div>
+<div class="f"><span>Sigorta şirketi</span><span class="p2">İsteğe bağlı</span></div>
+<div class="mh mono">Belgeler</div>
+<div class="f" style="color:#1E6DE9"><span><i class="ti ti-plus"></i> Poliçeyi ekle</span></div>
+<div class="mono" style="font-size:11px;color:#6B7280;line-height:1.5;margin-top:10px">Bitişten 30, 7 ve 1 gün önce ve bitiş günü 09:00'da hatırlatır.</div>
+</div>
+</div>
+<p class="cap">Bitiş öncekinin süresiyle önerilir (ilk seferde 1 yıl). Sigortada başlangıç eski bitiş.</p>
+</div>
+
+<div>
+<p class="lb">Kilometre girişi</p>
+<div class="ph" style="background:#5B6068">
+<div class="sheet" style="top:70px">
+<div class="nav"><span class="sec">Vazgeç</span><span style="font-weight:700">Kilometre</span><span style="color:#1E6DE9;font-weight:600">Kaydet</span></div>
+<div style="padding:0 14px">
+<div style="display:flex;justify-content:center;align-items:flex-end;gap:5px;margin:14px 0 6px"><div style="display:flex;gap:3px"><span class="odl">0</span><span class="odl">4</span><span class="odl">8</span><span class="odl">5</span><span class="odl">6</span><span class="odl" style="background:#fff;color:#1F2630;border:1.5px solid #1E6DE9">0</span></div><span style="font-size:12px;color:#6B7280">km</span></div>
+<div class="mono" style="font-size:11px;color:#6B7280;text-align:center">Son: 48.213 km · 3 Eylül</div>
+<div style="display:flex;gap:6px;justify-content:center;padding:12px 0"><span class="chip sel">Bugün</span><span class="chip">Dün</span><span class="chip">Tarih seç</span></div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:6px"><span class="key">1</span><span class="key">2</span><span class="key">3</span><span class="key">4</span><span class="key">5</span><span class="key">6</span><span class="key">7</span><span class="key">8</span><span class="key">9</span><span class="key" style="background:none"></span><span class="key">0</span><span class="key"><i class="ti ti-backspace"></i></span></div>
+</div>
+</div>
+</div>
+<p class="cap">Sayacın kendisi giriş alanı.</p>
+</div>
+</div>
+
+<h2>Sekmeler</h2>
+<div class="g">
+<div>
+<p class="lb">Geçmiş</p>
+<div class="ph pad">
+<div class="sb">9:41</div>
+<div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="t">Geçmiş</div><div class="vs mono">Golf · 34 ABC 123</div></div><i class="ti ti-share-2" style="font-size:19px;margin-top:4px"></i></div>
+<div class="sr"><i class="ti ti-search"></i>Geçmişte ara</div>
+<div class="mhf mono"><span>Eylül 2026</span><span class="num">1.850 ₺</span></div>
+<div class="rw"><span class="d mono">03</span><div style="flex:1"><div>Yakıt</div><div class="s">Shell · 48.213 km</div></div><span class="num">1.850 ₺</span></div>
+<div class="mhf mono"><span>Ağustos 2026</span><span class="num">6.680 ₺</span></div>
+<div class="rw"><span class="d mono">21</span><div style="flex:1"><div>Lastik</div><div class="s">Masraf</div></div><span class="num">480 ₺</span></div>
+<div class="rw"><span class="d mono">12</span><div style="flex:1"><div>Bakım</div><div class="s">Yetkili servis · 47.900 km</div></div><span class="num">6.200 ₺</span></div>
+<div class="mhf mono"><span>Mart 2026</span><span class="num">9.400 ₺</span></div>
+<div class="rw"><span class="d mono">02</span><div style="flex:1"><div>Kasko</div><div class="s">02.03.2027'ye kadar</div></div><span class="num">9.400 ₺</span></div>
+<div class="tb"><i class="ti ti-car"></i><i class="ti ti-history on"></i><i class="ti ti-chart-pie"></i><i class="ti ti-file-text"></i><i class="ti ti-settings"></i></div>
+</div>
+<p class="cap">Aylara göre, ay toplamı başlıkta. Paylaş: PDF/CSV (Pro).</p>
+</div>
+
+<div>
+<p class="lb">Masraflar</p>
+<div class="ph pad">
+<div class="sb">9:41</div>
+<div class="t">Masraflar</div><div class="vs mono">Golf · 34 ABC 123</div>
+<div class="seg" style="margin:10px 0 12px"><span class="x">Bu yıl</span><span>12 ay</span><span>Tümü</span></div>
+<div class="num" style="font-size:32px;font-weight:700;letter-spacing:-0.5px;line-height:1">18.450 ₺</div>
+<div style="font-size:12px;color:#6B7280;margin-top:4px">Aylık ortalama 2.050 ₺</div>
+<div class="mono" style="font-size:11px;color:#6B7280;margin-top:3px">↘ %16 · geçen yıl bu zamana göre</div>
+<div style="position:relative;display:flex;align-items:flex-end;gap:5px;height:70px;margin:12px 0 2px;border-bottom:0.5px solid #E3E6EA"><div style="position:absolute;left:0;right:0;bottom:16px;border-top:1px dashed #C9CED6"></div><span style="flex:1;height:10px;background:#D9DDE3;border-radius:2px"></span><span style="flex:1;height:8px;background:#D9DDE3;border-radius:2px"></span><span style="flex:1;height:66px;background:#D9DDE3;border-radius:2px"></span><span style="flex:1;height:7px;background:#D9DDE3;border-radius:2px"></span><span style="flex:1;height:9px;background:#D9DDE3;border-radius:2px"></span><span style="flex:1;height:8px;background:#D9DDE3;border-radius:2px"></span><span style="flex:1;height:12px;background:#D9DDE3;border-radius:2px"></span><span style="flex:1;height:44px;background:#D9DDE3;border-radius:2px"></span><span style="flex:1;height:14px;background:#1F2630;border-radius:2px"></span></div>
+<div class="mono" style="display:flex;justify-content:space-between;font-size:11px;color:#8A919C"><span>O</span><span>Ş</span><span>M</span><span>N</span><span>M</span><span>H</span><span>T</span><span>A</span><span>E</span></div>
+<div class="mhf mono" style="padding-top:12px"><span>Nereye gitti</span></div>
+<div style="padding:5px 0;font-size:13px"><div style="display:flex;justify-content:space-between"><span>Kasko</span><span class="num">9.400 ₺</span></div><div class="bar"><div style="width:51%"></div></div></div>
+<div style="padding:5px 0;font-size:13px"><div style="display:flex;justify-content:space-between"><span>Bakım</span><span class="num">6.200 ₺</span></div><div class="bar"><div style="width:34%"></div></div></div>
+<div style="padding:5px 0;font-size:13px"><div style="display:flex;justify-content:space-between"><span>Yakıt</span><span class="num">1.850 ₺</span></div><div class="bar"><div style="width:10%"></div></div></div>
+<div class="tb"><i class="ti ti-car"></i><i class="ti ti-history"></i><i class="ti ti-chart-pie on"></i><i class="ti ti-file-text"></i><i class="ti ti-settings"></i></div>
+</div>
+<p class="cap">Tek büyük rakam, tek renkli grafik; kırılım Garaj'daki çubuklarla aynı dilde.</p>
+</div>
+
+<div>
+<p class="lb">Belgeler</p>
+<div class="ph pad">
+<div class="sb">9:41</div>
+<div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="t">Belgeler</div><div class="vs mono">Golf · 34 ABC 123</div></div><div class="plus"><i class="ti ti-plus"></i></div></div>
+<div class="sr"><i class="ti ti-search"></i>Belgelerde ara</div>
+<div class="mhf mono"><span>Ruhsat</span></div>
+<div class="rw" style="align-items:center"><span class="th"><i></i><i></i><i style="width:60%"></i></span><div style="flex:1"><div>Ruhsat</div><div class="s mono">Fotoğraf · 12.01.2024</div></div></div>
+<div class="mhf mono"><span>Poliçeler</span></div>
+<div class="rw" style="align-items:center"><span class="th"><i></i><i></i><i style="width:60%"></i></span><div style="flex:1"><div>Kasko 2026</div><div class="s mono">PDF · 3 sf · 02.03.2027'ye kadar</div></div></div>
+<div class="rw" style="align-items:center"><span class="th"><i></i><i></i><i style="width:60%"></i></span><div style="flex:1"><div>Trafik sigortası</div><div class="s mono">PDF · 2 sf · <span style="color:#B45309">08.10.2026'ya kadar</span></div></div></div>
+<div class="mhf mono"><span>Faturalar</span></div>
+<div class="rw" style="align-items:center"><span class="th"><i></i><i></i><i style="width:60%"></i></span><div style="flex:1"><div>Bakım faturası</div><div class="s mono">PDF · 1 sf · 12.08.2026</div></div></div>
+<div class="tb"><i class="ti ti-car"></i><i class="ti ti-history"></i><i class="ti ti-chart-pie"></i><i class="ti ti-file-text on"></i><i class="ti ti-settings"></i></div>
+</div>
+<p class="cap">Türe göre gruplu; bir kayda bağlı poliçe bitiş tarihini taşır, yaklaşıyorsa uyarı renginde.</p>
+</div>
+</div>
+
+<h2>Diğer</h2>
+<div class="g">
+<div>
+<p class="lb">Yeni araç</p>
+<div class="ph">
+<div class="nav"><span class="sec">Vazgeç</span><span style="font-weight:700">Yeni araç</span><span style="color:#1E6DE9;font-weight:600">Kaydet</span></div>
+<div style="padding:0 14px">
+<div class="mono" style="font-size:11px;color:#6B7280;margin-top:10px">Plaka</div>
+<div class="mono" style="border:1px solid #1F2630;border-radius:6px;text-align:center;font-size:21px;font-weight:700;letter-spacing:1px;padding:8px 0;margin:5px 0 4px">34 ABC 123</div>
+<div class="mh mono">Araç</div>
+<div class="f"><span>Marka</span><span>Volkswagen <i class="ti ti-chevron-right p2"></i></span></div>
+<div class="f"><span>Model</span><span>Golf <i class="ti ti-chevron-right p2"></i></span></div>
+<div class="f"><span>Yıl</span><span class="num mono">2019</span></div>
+<div class="f"><span>Ad</span><span class="p2">İsteğe bağlı</span></div>
+<div class="f"><span>Kilometre</span><span class="num mono">48.213 km</span></div>
+<div class="mono" style="font-size:11px;color:#6B7280;margin-top:10px;line-height:1.5">Yalnızca plaka ve marka gerekli. Marka ve model aranabilir listeden ya da elle.</div>
+</div>
+</div>
+<p class="cap">Plaka yazıldığı gibi saklanır. Para birimi cihazın bölgesinden gelir.</p>
+</div>
+
+<div>
+<p class="lb">Ayarlar</p>
+<div class="ph">
+<div class="sbp">9:41</div>
+<div style="padding:8px 14px 0">
+<div class="t">Ayarlar</div>
+<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:0.5px solid #E3E6EA;margin-top:6px"><svg width="34" height="34"><use href="#m"/></svg><div style="flex:1"><div style="font-size:13px;font-weight:700">motlo Pro</div><div style="font-size:11px;color:#6B7280">Tüm araçların tek yerde</div></div><i class="ti ti-chevron-right p2"></i></div>
+<div class="mh mono">Hatırlatmalar</div>
+<div class="f"><span>Saat</span><span class="num mono">09:00</span></div>
+<div class="mono" style="font-size:11px;color:#6B7280;padding:5px 0 0">30, 7, 1 gün önce ve günü.</div>
+<div class="mh mono">Birimler ve dil</div>
+<div class="f"><span>Mesafe</span><span class="sec">Otomatik · km</span></div>
+<div class="f"><span>Dil</span><span class="sec">Türkçe <i class="ti ti-arrow-up-right"></i></span></div>
+<div class="mh mono">Diğer</div>
+<div class="f" style="color:#1E6DE9"><span>Satın alımları geri yükle</span></div>
+<div class="f"><span>Destek · Gizlilik · Koşullar</span><i class="ti ti-arrow-up-right p2"></i></div>
+<div class="mono" style="font-size:11px;color:#A0A6B0;text-align:center;padding-top:8px">motlo 1.0 (1)</div>
+</div>
+<div class="tb"><i class="ti ti-car"></i><i class="ti ti-history"></i><i class="ti ti-chart-pie"></i><i class="ti ti-file-text"></i><i class="ti ti-settings on"></i></div>
+</div>
+<p class="cap">Dil, iOS Ayarlar'ındaki motlo sayfasını açar.</p>
+</div>
+
+<div>
+<p class="lb">motlo Pro</p>
+<div class="ph">
+<div style="padding:14px 14px 0"><i class="ti ti-x sec" style="font-size:17px"></i></div>
+<div style="padding:0 14px;text-align:center">
+<svg width="58" height="58"><use href="#m"/></svg>
+<div style="font-size:22px;font-weight:700;margin-top:6px">motlo Pro</div>
+<div style="font-size:12px;color:#6B7280;margin-top:3px;line-height:1.4">Hatırlatmalar, kayıtlar ve belgeler her zaman ücretsiz.</div>
+</div>
+<div style="padding:10px 14px 0;font-size:12px">
+<div style="display:flex;gap:8px;padding:4px 0"><i class="ti ti-cars"></i>Sınırsız araç</div>
+<div style="display:flex;gap:8px;padding:4px 0"><i class="ti ti-file-type-pdf"></i>Servis geçmişi PDF'i</div>
+<div style="display:flex;gap:8px;padding:4px 0"><i class="ti ti-table-export"></i>CSV dışa aktarma</div>
+<div style="border:1.5px solid #1F2630;border-radius:10px;padding:7px 10px;margin-top:8px;display:flex;justify-content:space-between"><span><b style="font-weight:600">Yıllık</b><br><span style="color:#6B7280;font-size:11px">1 hafta ücretsiz</span></span><span class="num" style="align-self:center">$14.99</span></div>
+<div style="border:0.5px solid #D9DDE3;border-radius:10px;padding:7px 10px;margin-top:5px;display:flex;justify-content:space-between"><span>Aylık</span><span class="num">$2.99</span></div>
+<div style="border:0.5px solid #D9DDE3;border-radius:10px;padding:7px 10px;margin-top:5px;display:flex;justify-content:space-between"><span>Ömür boyu</span><span class="num">$39.99</span></div>
+<div class="btn" style="margin-top:10px">Ücretsiz denemeyi başlat</div>
+<div class="mono" style="font-size:11px;color:#6B7280;text-align:center;margin-top:5px">Sonra $14.99/yıl · Geri yükle</div>
+</div>
+</div>
+<p class="cap">Fiyatlar ABD taban fiyatı; uygulamada StoreKit'in yerel fiyatı gösterilir.</p>
+</div>
+</div>
+</body>
+</html>
