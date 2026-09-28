@@ -2,7 +2,7 @@
 
 - **Tarih:** 2026-09-26
 - **Dal:** `mvp`
-- **Durum:** Tasarım görüşmesinde onaylandı; uygulama planı bekleniyor
+- **Durum:** Yerini `2026-09-28-motlo-mvp-design.md` aldı (kapsamı daraltılmış MVP). Görsel dil ve kurallar için başvuru olarak duruyor.
 - **Görsel referans:** `design/mvp/screens.html` (onaylanan ekranların maketleri)
 
 ## 1. Amaç
