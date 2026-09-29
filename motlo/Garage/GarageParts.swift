@@ -114,8 +114,8 @@ struct AddButtonLabel: View {
     }
 }
 
-/// One of the hero's two dials: what it measures, where it stands, and the
-/// line under it that says since when.
+/// The hero's dial: what it measures, where it stands, and the line under it
+/// that says since when.
 struct Dial: View {
     let symbol: String
     let title: LocalizedStringKey

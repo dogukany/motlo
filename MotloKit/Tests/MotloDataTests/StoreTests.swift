@@ -91,45 +91,6 @@ struct MileageTests {
 }
 
 @MainActor
-@Suite("Spending")
-struct SpendingTests {
-    let store: Store
-
-    init() throws {
-        store = try Store()
-    }
-
-    @Test func amountsAreCountedOnceEach() {
-        let vehicle = store.vehicle()
-        let fuel = store.record(.fuel, mileage: 48_000, of: vehicle)
-        fuel.amountMinor = 150_000
-        let service = store.record(.maintenance, mileage: 48_000, of: vehicle)
-        service.amountMinor = 420_000
-        let start = Calendar.current.date(byAdding: .day, value: -1, to: .now)!
-        #expect(vehicle.spending(from: start) == 570_000)
-    }
-
-    @Test func recordsOutsideThePeriodAreLeftOut() {
-        let vehicle = store.vehicle()
-        let lastYear = Calendar.current.date(byAdding: .year, value: -1, to: .now)!
-        let old = store.record(.expense, on: lastYear, of: vehicle)
-        old.amountMinor = 100_000
-        let recent = store.record(.expense, of: vehicle)
-        recent.amountMinor = 25_000
-        let start = Calendar.current.date(byAdding: .month, value: -1, to: .now)!
-        #expect(vehicle.spending(from: start) == 25_000)
-    }
-
-    @Test func anotherCurrencyDoesNotJoinTheTotal() {
-        let vehicle = store.vehicle()
-        let record = store.record(.expense, of: vehicle)
-        record.amountMinor = 5_000
-        record.currencyCode = "EUR"
-        #expect(vehicle.spending(from: .distantPast) == 0)
-    }
-}
-
-@MainActor
 @Suite("Reminder lifecycle")
 struct ReminderLifecycleTests {
     let store: Store

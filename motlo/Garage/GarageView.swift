@@ -2,10 +2,9 @@
 //  GarageView.swift
 //  motlo
 //
-//  Home: the selected vehicle on motlo's blue, what it has cost this year,
-//  what is coming up and what was last logged. The blue runs from the top edge
-//  down; as it scrolls away the bar keeps the vehicle's name, so you always
-//  know which car you are looking at.
+//  Home: the selected vehicle on motlo's blue, what is coming up and what was
+//  last logged. The blue runs from the top edge down; as it scrolls away the
+//  bar keeps the vehicle's name, so you always know which car you are looking at.
 //
 
 import MotloData
@@ -68,7 +67,7 @@ enum GarageSheet: Identifiable {
 
 /// Pushed from the Garage.
 private enum GarageRoute: Hashable {
-    case mileage, reminders, spending
+    case mileage, reminders
 }
 
 private struct VehicleHome: View {
@@ -116,7 +115,6 @@ private struct VehicleHome: View {
             switch route {
             case .mileage: MileageHistoryView(vehicle: vehicle)
             case .reminders: RemindersView(vehicle: vehicle)
-            case .spending: SpendingView(vehicle: vehicle)
             }
         }
         .navigationDestination(for: VehicleRecord.self) { RecordDetailView(record: $0) }
@@ -157,8 +155,7 @@ private struct VehicleHome: View {
     // MARK: - The hero
 
     /// The vehicle itself: what it is on the left, its plate centred against it
-    /// on the right, and under them the two figures that matter — how far it
-    /// has gone and what it has cost.
+    /// on the right, and under them how far it has gone.
     private var hero: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .center, spacing: 14) {
@@ -190,12 +187,6 @@ private struct VehicleHome: View {
                     Dial(symbol: "gauge.with.dots.needle.33percent", title: "Mileage",
                          value: vehicle.latestMileage.map(unit.format) ?? String(localized: "Not set"),
                          caption: mileageCaption)
-                }
-                .buttonStyle(.plain)
-
-                NavigationLink(value: GarageRoute.spending) {
-                    Dial(symbol: "chart.bar", title: "This year",
-                         value: spentThisYear, caption: monthlyAverage)
                 }
                 .buttonStyle(.plain)
             }
@@ -253,20 +244,6 @@ private struct VehicleHome: View {
     private var mileageCaption: String {
         guard let latest = vehicle.odometerHistory.latest else { return String(localized: "Tap to enter") }
         return latest.date.short
-    }
-
-    private var spentThisYear: String {
-        Money.format(vehicle.spending(from: yearStart), currency: vehicle.currencyCode)
-    }
-
-    private var monthlyAverage: String {
-        let months = Calendar.current.component(.month, from: .now)
-        let average = vehicle.spending(from: yearStart) / max(1, months)
-        return String(localized: "\(Money.format(average, currency: vehicle.currencyCode)) a month")
-    }
-
-    private var yearStart: Date {
-        Calendar.current.dateInterval(of: .year, for: .now)?.start ?? .now
     }
 
     // MARK: - Upcoming

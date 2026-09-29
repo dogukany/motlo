@@ -2,8 +2,8 @@
 //  Vehicle.swift
 //  MotloData
 //
-//  The car itself, and what can be read off it: what to call it, what it has
-//  cost, where its odometer stands and what is coming up.
+//  The car itself, and what can be read off it: what to call it, where its
+//  odometer stands and what is coming up.
 //
 
 import Foundation
@@ -116,16 +116,6 @@ extension Vehicle {
             days > 0
         else { return nil }
         return days
-    }
-
-    /// Total spent in the vehicle's currency between two dates, in minor units.
-    public func spending(from start: Date, to end: Date = .distantFuture) -> Int {
-        (records ?? []).reduce(0) { total, record in
-            guard record.date >= start, record.date < end,
-                  record.currencyCode == currencyCode, let amount = record.amountMinor
-            else { return total }
-            return total + amount
-        }
     }
 }
 

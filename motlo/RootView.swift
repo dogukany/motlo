@@ -11,7 +11,7 @@ import SwiftData
 import SwiftUI
 
 enum RootTab: String {
-    case garage, history, expenses, documents, settings
+    case garage, history, documents, settings
 }
 
 struct RootView: View {
@@ -28,9 +28,6 @@ struct RootView: View {
             HistoryView()
                 .tabItem { Label("History", systemImage: "clock.fill") }
                 .tag(RootTab.history)
-            ExpensesView()
-                .tabItem { Label("Expenses", systemImage: "chart.pie.fill") }
-                .tag(RootTab.expenses)
             DocumentsView()
                 .tabItem { Label("Documents", systemImage: "doc.text.fill") }
                 .tag(RootTab.documents)
