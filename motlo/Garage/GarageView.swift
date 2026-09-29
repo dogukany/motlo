@@ -17,6 +17,8 @@ struct GarageView: View {
     @AppStorage("selectedVehicleID") private var selectedVehicleID = ""
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var sheet: GarageSheet?
+    /// What the add sheet picked, opened once the add sheet has gone.
+    @State private var nextSheet: GarageSheet?
 
     var body: some View {
         NavigationStack {
@@ -32,8 +34,13 @@ struct GarageView: View {
             }
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: selectedVehicleID)
         }
-        .sheet(item: $sheet) { sheet in
+        .sheet(item: $sheet, onDismiss: showNextSheet) { sheet in
             switch sheet {
+            case let .add(vehicle):
+                AddSheet(vehicle: vehicle) { action in
+                    nextSheet = Self.sheet(for: action, on: vehicle)
+                    self.sheet = nil
+                }
             case let .vehicle(vehicle):
                 VehicleEditor(vehicle: vehicle) { selectedVehicleID = $0.id.uuidString }
             case let .mileage(vehicle): MileageEditor(vehicle: vehicle)
@@ -47,9 +54,28 @@ struct GarageView: View {
     }
 }
 
+extension GarageView {
+    private func showNextSheet() {
+        guard let next = nextSheet else { return }
+        nextSheet = nil
+        sheet = next
+    }
+
+    private static func sheet(for action: AddAction, on vehicle: Vehicle) -> GarageSheet {
+        switch action {
+        case let .renew(obligation): .renewal(obligation)
+        case let .editObligation(obligation): .editObligation(obligation)
+        case let .record(kind): .record(kind, vehicle)
+        case .mileage: .mileage(vehicle)
+        case .track: .newTracking(vehicle)
+        }
+    }
+}
+
 /// Where the Garage's own sheets come from. The editors themselves are shared
 /// with the other tabs.
 enum GarageSheet: Identifiable {
+    case add(Vehicle)
     case vehicle(Vehicle?)
     case mileage(Vehicle)
     case record(RecordKind, Vehicle)
@@ -60,6 +86,7 @@ enum GarageSheet: Identifiable {
 
     var id: String {
         switch self {
+        case let .add(vehicle): "add-\(vehicle.id)"
         case let .vehicle(vehicle): "vehicle-\(vehicle?.id.uuidString ?? "new")"
         case let .mileage(vehicle): "mileage-\(vehicle.id)"
         case let .record(kind, vehicle): "record-\(kind.rawValue)-\(vehicle.id)"
@@ -318,31 +345,11 @@ private struct VehicleHome: View {
     }
 
     private var addButton: some View {
-        Menu {
-            Section {
-                ForEach(vehicle.trackedObligations) { obligation in
-                    Button(obligation.name, systemImage: obligation.category.symbol) {
-                        sheet = .renewal(obligation)
-                    }
-                }
-            }
-            Section {
-                ForEach([RecordKind.maintenance, .repair, .expense], id: \.self) { kind in
-                    Button(String(localized: kind.addTitle), systemImage: kind.symbol) {
-                        sheet = .record(kind, vehicle)
-                    }
-                }
-            }
-            Section {
-                Button("Update Mileage", systemImage: "gauge.with.dots.needle.33percent") { sheet = .mileage(vehicle) }
-            }
-            Section {
-                Button("Track Something New", systemImage: "plus") { sheet = .newTracking(vehicle) }
-            }
-        } label: {
+        Button { sheet = .add(vehicle) } label: {
             AddButtonLabel()
-                .accessibilityLabel(Text("Add"))
         }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("Add"))
         .padding(.trailing, 20)
         .padding(.bottom, 12)
     }

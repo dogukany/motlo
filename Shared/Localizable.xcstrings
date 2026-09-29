@@ -2236,7 +2236,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Onarım"
+            "value" : "Tamir"
           }
         }
       }
@@ -3212,6 +3212,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "geçmişiyle"
+          }
+        }
+      }
+    },
+    "Log" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydet"
           }
         }
       }
