@@ -14,19 +14,22 @@ import Foundation
 public struct PlannedNotification: Identifiable, Hashable, Sendable {
     public let id: String
     public let vehicleID: UUID
-    /// The reminders it speaks for, in the order they should be listed.
-    public let reminderIDs: [UUID]
+    /// The obligations it speaks for, nearest and oldest first.
+    public let obligationIDs: [UUID]
     /// 30, 7, 1 or 0 — 0 being the day itself.
     public let daysBefore: Int
     public let date: Date
 
-    public init(id: String, vehicleID: UUID, reminderIDs: [UUID], daysBefore: Int, date: Date) {
+    public init(id: String, vehicleID: UUID, obligationIDs: [UUID], daysBefore: Int, date: Date) {
         self.id = id
         self.vehicleID = vehicleID
-        self.reminderIDs = reminderIDs
+        self.obligationIDs = obligationIDs
         self.daysBefore = daysBefore
         self.date = date
     }
+
+    /// Until the reminders are gone.
+    public var reminderIDs: [UUID] { obligationIDs }
 }
 
 public enum NotificationPlan {
@@ -55,7 +58,35 @@ public enum NotificationPlan {
         return groups
             .map { key, ids in
                 PlannedNotification(id: key.identifier, vehicleID: key.vehicleID,
-                                    reminderIDs: ids, daysBefore: key.daysBefore, date: key.date)
+                                    obligationIDs: ids, daysBefore: key.daysBefore, date: key.date)
+            }
+            .sorted { ($0.date, $0.id) < ($1.date, $1.id) }
+            .prefix(limit)
+            .map { $0 }
+    }
+
+    /// Every alert for the vehicles' due items, nearest first. `minutes` is the
+    /// time of day, counted from midnight. Moments that have passed are skipped,
+    /// so an obligation due tomorrow only gets its remaining alerts.
+    public static func plan(for vehicles: [VehicleDueSnapshot], at minutes: Int = 9 * 60, now: Date,
+                            calendar: Calendar = .current, limit: Int = limit) -> [PlannedNotification] {
+        var groups: [Key: [UUID]] = [:]
+        for vehicle in vehicles {
+            for item in vehicle.items {
+                for days in daysBefore {
+                    guard let day = calendar.date(byAdding: .day, value: -days, to: calendar.startOfDay(for: item.date)),
+                          let fire = calendar.date(bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: day),
+                          fire > now
+                    else { continue }
+                    groups[Key(vehicleID: vehicle.vehicleID, daysBefore: days, date: fire), default: []]
+                        .append(item.obligationID)
+                }
+            }
+        }
+        return groups
+            .map { key, ids in
+                PlannedNotification(id: key.identifier, vehicleID: key.vehicleID,
+                                    obligationIDs: ids, daysBefore: key.daysBefore, date: key.date)
             }
             .sorted { ($0.date, $0.id) < ($1.date, $1.id) }
             .prefix(limit)
