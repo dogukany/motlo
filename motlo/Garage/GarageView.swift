@@ -85,7 +85,6 @@ private struct VehicleHome: View {
     /// the name over so you always know which car you are looking at.
     @State private var barShowsName = false
     @State private var completed: UUID?
-    @State private var racing = false
     @Distance private var unit
 
     private static let scrollSpace = "garage"
@@ -122,7 +121,6 @@ private struct VehicleHome: View {
         }
         .navigationDestination(for: VehicleRecord.self) { RecordDetailView(record: $0) }
         .sensoryFeedback(.success, trigger: completed)
-        .fullScreenCover(isPresented: $racing) { RaceGame() }
     }
 
     // MARK: - The bar
@@ -184,10 +182,7 @@ private struct VehicleHome: View {
                 }
 
                 Spacer(minLength: 8)
-                // Outside the menu, so the long press is ours alone: hold the
-                // plate and the car goes for a drive.
                 PlateView(text: vehicle.plate, height: 38)
-                    .onLongPressGesture(minimumDuration: 1.1) { racing = true }
             }
 
             HStack(spacing: 10) {
