@@ -39,6 +39,8 @@ struct GarageView: View {
             case let .mileage(vehicle): MileageEditor(vehicle: vehicle)
             case let .record(kind, vehicle): RecordEditor(vehicle: vehicle, kind: kind)
             case let .renewal(obligation): RenewalEditor(obligation: obligation)
+            case let .newTracking(vehicle): NewTrackingView(vehicle: vehicle)
+            case let .editObligation(obligation): ObligationEditor(obligation: obligation)
             case .paywall: PaywallView()
             }
         }
@@ -52,6 +54,8 @@ enum GarageSheet: Identifiable {
     case mileage(Vehicle)
     case record(RecordKind, Vehicle)
     case renewal(Obligation)
+    case newTracking(Vehicle)
+    case editObligation(Obligation)
     case paywall
 
     var id: String {
@@ -60,6 +64,8 @@ enum GarageSheet: Identifiable {
         case let .mileage(vehicle): "mileage-\(vehicle.id)"
         case let .record(kind, vehicle): "record-\(kind.rawValue)-\(vehicle.id)"
         case let .renewal(obligation): "renewal-\(obligation.id)"
+        case let .newTracking(vehicle): "track-\(vehicle.id)"
+        case let .editObligation(obligation): "obligation-\(obligation.id)"
         case .paywall: "paywall"
         }
     }
@@ -251,23 +257,29 @@ private struct VehicleHome: View {
         CardSection(title: "Upcoming") {
             if tracked.isEmpty {
                 EmptyRow(title: "Nothing tracked yet",
-                         detail: "motlo reminds you 30, 7 and 1 days before a date, and on the day itself.")
+                         detail: "motlo reminds you 30, 7 and 1 days before a date, and on the day itself.",
+                         action: "Track Something") { sheet = .newTracking(vehicle) }
             } else {
                 Rows(due) { item in
                     if let obligation = tracked.first(where: { $0.id == item.obligationID }) {
-                        obligationButton(obligation) { DueRow(name: obligation.name, item: item) }
+                        obligationButton(obligation, opens: .renewal(obligation)) {
+                            DueRow(name: obligation.name, item: item)
+                        }
                     }
                 }
                 if !due.isEmpty && !undated.isEmpty { Divider().padding(.leading, 16) }
                 Rows(undated) { obligation in
-                    obligationButton(obligation) { UndatedRow(name: obligation.name) }
+                    obligationButton(obligation, opens: .editObligation(obligation)) {
+                        UndatedRow(name: obligation.name)
+                    }
                 }
             }
         }
     }
 
-    private func obligationButton(_ obligation: Obligation, @ViewBuilder label: () -> some View) -> some View {
-        Button { sheet = .renewal(obligation) } label: {
+    private func obligationButton(_ obligation: Obligation, opens target: GarageSheet,
+                                  @ViewBuilder label: () -> some View) -> some View {
+        Button { sheet = target } label: {
             label()
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
@@ -325,6 +337,9 @@ private struct VehicleHome: View {
             }
             Section {
                 Button("Update Mileage", systemImage: "gauge.with.dots.needle.33percent") { sheet = .mileage(vehicle) }
+            }
+            Section {
+                Button("Track Something New", systemImage: "plus") { sheet = .newTracking(vehicle) }
             }
         } label: {
             AddButtonLabel()

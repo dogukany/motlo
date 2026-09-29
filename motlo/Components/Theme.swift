@@ -58,3 +58,54 @@ struct FieldRow<Field: View>: View {
         }
     }
 }
+
+/// A section's label: small, monospaced and as written, not shouted in capitals.
+struct MonoLabel: View {
+    let title: LocalizedStringKey
+
+    init(_ title: LocalizedStringKey) {
+        self.title = title
+    }
+
+    var body: some View {
+        Text(title)
+            .font(.caption.monospaced())
+            .foregroundStyle(.secondary)
+            .textCase(nil)
+    }
+}
+
+/// A date that may not be known yet: "Choose date" until one is picked, then a
+/// date picker with a way back to none.
+struct OptionalDateRow: View {
+    let title: LocalizedStringResource
+    @Binding var date: Date?
+    /// Where the picker starts when a date is first chosen.
+    var suggestion: Date = Calendar.current.date(byAdding: .year, value: 1, to: .now) ?? .now
+
+    var body: some View {
+        if let chosen = date {
+            HStack(spacing: 8) {
+                DatePicker(selection: Binding(get: { chosen }, set: { date = $0 }), displayedComponents: .date) {
+                    Text(title)
+                }
+                Button { date = nil } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundStyle(.tertiary)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("No date"))
+            }
+        } else {
+            Button { date = suggestion } label: {
+                HStack {
+                    Text(title).foregroundStyle(Color.primary)
+                    Spacer()
+                    Text("Choose date").foregroundStyle(Color.accentColor)
+                }
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+        }
+    }
+}

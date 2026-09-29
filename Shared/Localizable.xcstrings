@@ -3035,6 +3035,146 @@
           }
         }
       }
+    },
+    "Templates" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şablonlar"
+          }
+        }
+      }
+    },
+    "tracking" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "takipte"
+          }
+        }
+      }
+    },
+    "Other…" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diğer…"
+          }
+        }
+      }
+    },
+    "New Tracking" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni takip"
+          }
+        }
+      }
+    },
+    "Choose date" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarih seç"
+          }
+        }
+      }
+    },
+    "No date" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarih yok"
+          }
+        }
+      }
+    },
+    "Stop Tracking" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takibi bırak"
+          }
+        }
+      }
+    },
+    "Stop tracking %@?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ takibi bırakılsın mı?"
+          }
+        }
+      }
+    },
+    "Its records stay in History. You won't be reminded about it." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kayıtları Geçmiş'te kalır. Artık hatırlatılmaz."
+          }
+        }
+      }
+    },
+    "Track Something" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takip ekle"
+          }
+        }
+      }
+    },
+    "Track Something New" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni takip ekle"
+          }
+        }
+      }
+    },
+    "Motorway vignette, personal accident…" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otoyol vinyeti, ferdi kaza…"
+          }
+        }
+      }
+    },
+    "The category only decides the icon and what the fields are called." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kategori yalnızca simgeyi ve alanların adını belirler."
+          }
+        }
+      }
+    },
+    "Leave it empty to use the usual name." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boş bırakırsan olağan adı kullanılır."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
