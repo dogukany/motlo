@@ -3175,6 +3175,46 @@
           }
         }
       }
+    },
+    "Waiting for a date" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarih bekleniyor"
+          }
+        }
+      }
+    },
+    "Renewals you log appear here." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eklediğin yenilemeler burada görünür."
+          }
+        }
+      }
+    },
+    "Reminds you 30, 7 and 1 days before it ends, and on the day, at %@." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitişten 30, 7 ve 1 gün önce ve bitiş günü %@'da hatırlatır."
+          }
+        }
+      }
+    },
+    "with its history" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "geçmişiyle"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

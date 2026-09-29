@@ -122,6 +122,7 @@ private struct VehicleHome: View {
             }
         }
         .navigationDestination(for: VehicleRecord.self) { RecordDetailView(record: $0) }
+        .navigationDestination(for: Obligation.self) { ObligationDetailView(obligation: $0) }
     }
 
     // MARK: - The bar
@@ -262,30 +263,27 @@ private struct VehicleHome: View {
             } else {
                 Rows(due) { item in
                     if let obligation = tracked.first(where: { $0.id == item.obligationID }) {
-                        obligationButton(obligation, opens: .renewal(obligation)) {
+                        NavigationLink(value: obligation) {
                             DueRow(name: obligation.name, item: item)
+                                .padding(.horizontal, 16)
+                                .padding(.vertical, 12)
+                                .contentShape(.rect)
                         }
+                        .buttonStyle(.plain)
                     }
                 }
                 if !due.isEmpty && !undated.isEmpty { Divider().padding(.leading, 16) }
                 Rows(undated) { obligation in
-                    obligationButton(obligation, opens: .editObligation(obligation)) {
+                    Button { sheet = .editObligation(obligation) } label: {
                         UndatedRow(name: obligation.name)
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 12)
+                            .contentShape(.rect)
                     }
+                    .buttonStyle(.plain)
                 }
             }
         }
-    }
-
-    private func obligationButton(_ obligation: Obligation, opens target: GarageSheet,
-                                  @ViewBuilder label: () -> some View) -> some View {
-        Button { sheet = target } label: {
-            label()
-                .padding(.horizontal, 16)
-                .padding(.vertical, 12)
-                .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
     }
 
     // MARK: - Recent

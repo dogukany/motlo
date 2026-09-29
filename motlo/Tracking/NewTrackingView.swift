@@ -80,8 +80,16 @@ struct NewTrackingView: View {
                 vehicle.track(template, in: context)
                 dismiss()
             } label: {
-                label.foregroundStyle(.primary)
+                HStack {
+                    label
+                    Spacer()
+                    Text("with its history")
+                        .font(.caption.monospaced())
+                        .foregroundStyle(.secondary)
+                }
+                .contentShape(.rect)
             }
+            .buttonStyle(.plain)
         } else {
             NavigationLink(value: Step.date(template)) { label }
         }

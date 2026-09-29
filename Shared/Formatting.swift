@@ -70,4 +70,7 @@ extension Date {
 
     /// "7 Ekim 2026"
     var long: String { formatted(date: .long, time: .omitted) }
+
+    /// "07.10.2026", in the owner's order and separators; set in mono.
+    var numeric: String { formatted(.dateTime.day(.twoDigits).month(.twoDigits).year()) }
 }
