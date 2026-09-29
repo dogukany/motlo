@@ -2,13 +2,12 @@
 //  MotloStore.swift
 //  MotloData
 //
-//  The app's single store, kept in the App Group, and the five models in it:
+//  The app's single store, kept in the App Group, and the four models in it:
 //
 //    Vehicle           the car, and what can be read off it
 //    VehicleRecord     something that happened and was paid for
 //    VehicleReminder   something still to come, by date or by mileage
 //    OdometerReading   one mileage entry — the only place a mileage is stored
-//    VehicleDocument   a PDF or photo, kept with the vehicle or with a record
 //
 //  The schema is not versioned: motlo has never shipped, so the models change
 //  freely. From the first App Store release on, this becomes a `VersionedSchema`
@@ -29,7 +28,7 @@ public enum MotloStore {
     public static let appGroup = "group.com.motlo.app"
 
     public static var schema: Schema {
-        Schema([Vehicle.self, VehicleRecord.self, VehicleReminder.self, OdometerReading.self, VehicleDocument.self])
+        Schema([Vehicle.self, VehicleRecord.self, VehicleReminder.self, OdometerReading.self])
     }
 
     /// `inMemory` is for tests and previews.

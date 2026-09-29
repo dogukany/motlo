@@ -120,7 +120,7 @@ struct VehicleEditor: View {
             .confirmationDialog("Delete this vehicle?", isPresented: $confirmingDelete, titleVisibility: .visible) {
                 Button("Delete Vehicle", role: .destructive, action: delete)
             } message: {
-                Text("Its records, reminders and documents are deleted with it.")
+                Text("Its records and reminders are deleted with it.")
             }
             .onAppear(perform: load)
         }

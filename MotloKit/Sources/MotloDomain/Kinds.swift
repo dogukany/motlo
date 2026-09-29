@@ -86,7 +86,3 @@ public enum DistanceUnit: String, CaseIterable, Sendable {
         self == .miles ? Int((Double(value) * Self.kilometersPerMile).rounded()) : value
     }
 }
-
-public enum DocumentKind: String, CaseIterable, Sendable {
-    case registration, insurancePolicy, inspectionReport, invoice, salesContract, warranty, other
-}

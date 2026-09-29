@@ -207,12 +207,9 @@ struct DeletionTests {
 
     @Test func deletingAVehicleTakesEverythingItOwns() throws {
         let vehicle = store.vehicle(mileage: 40_000)
-        let service = store.record(.maintenance, mileage: 48_000, of: vehicle)
+        store.record(.maintenance, mileage: 48_000, of: vehicle)
         let reminder = VehicleReminder(kindRaw: ReminderKind.inspection.rawValue, vehicle: vehicle)
         store.context.insert(reminder)
-        let document = VehicleDocument(kindRaw: DocumentKind.invoice.rawValue, data: Data("pdf".utf8),
-                                       vehicle: vehicle, record: service)
-        store.context.insert(document)
         try store.context.save()
 
         store.context.delete(vehicle)
@@ -222,24 +219,6 @@ struct DeletionTests {
         #expect(try store.count(VehicleRecord.self) == 0)
         #expect(try store.count(VehicleReminder.self) == 0)
         #expect(try store.count(OdometerReading.self) == 0)
-        #expect(try store.count(VehicleDocument.self) == 0)
-    }
-
-    @Test func deletingARecordKeepsItsDocumentInTheLibrary() throws {
-        let vehicle = store.vehicle()
-        let service = store.record(.maintenance, of: vehicle)
-        let document = VehicleDocument(kindRaw: DocumentKind.invoice.rawValue, data: Data("pdf".utf8),
-                                       vehicle: vehicle, record: service)
-        store.context.insert(document)
-        try store.context.save()
-
-        store.context.delete(service)
-        try store.context.save()
-
-        #expect(try store.count(VehicleRecord.self) == 0)
-        #expect(try store.count(VehicleDocument.self) == 1)
-        #expect(document.record == nil)
-        #expect(document.vehicle?.id == vehicle.id)
     }
 }
 
@@ -273,7 +252,6 @@ struct StoredValueTests {
         // The models spell their defaults as literals; these are the strings they mean.
         #expect(RecordKind.other.rawValue == "other")
         #expect(ReminderKind.other.rawValue == "other")
-        #expect(DocumentKind.other.rawValue == "other")
         #expect(VehicleRecord(kindRaw: "nonsense").kind == .other)
     }
 

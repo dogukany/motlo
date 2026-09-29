@@ -46,7 +46,7 @@ struct PaywallView: View {
         VStack(spacing: 8) {
             Text(verbatim: "motlo Pro")
                 .font(.largeTitle.weight(.bold))
-            Text("Reminders, records and documents are always free. Pro is for more cars and more detail.")
+            Text("Reminders and records are always free. Pro is for more cars and more detail.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)

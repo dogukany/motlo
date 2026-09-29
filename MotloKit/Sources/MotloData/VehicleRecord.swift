@@ -35,10 +35,6 @@ public final class VehicleRecord {
     /// vehicle's mileage lives in exactly one place.
     @Relationship(deleteRule: .cascade, inverse: \OdometerReading.record)
     public var odometerReading: OdometerReading?
-    /// Invoices and policies. They outlive the record: deleting a service keeps
-    /// its invoice in the vehicle's document library.
-    @Relationship(deleteRule: .nullify, inverse: \VehicleDocument.record)
-    public var documents: [VehicleDocument]? = []
 
     public init(kindRaw: String, date: Date = .now, vehicle: Vehicle? = nil) {
         self.id = UUID()

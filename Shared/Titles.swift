@@ -104,32 +104,6 @@ extension ExpenseCategory {
     }
 }
 
-extension DocumentKind {
-    var title: LocalizedStringResource {
-        switch self {
-        case .registration: "Registration"
-        case .insurancePolicy: "Insurance policy"
-        case .inspectionReport: "Inspection report"
-        case .invoice: "Invoice"
-        case .salesContract: "Sales contract"
-        case .warranty: "Warranty"
-        case .other: "Other"
-        }
-    }
-
-    var symbol: String {
-        switch self {
-        case .registration: "doc.text"
-        case .insurancePolicy: "shield.lefthalf.filled"
-        case .inspectionReport: "checkmark.seal"
-        case .invoice: "receipt"
-        case .salesContract: "signature"
-        case .warranty: "checkmark.shield"
-        case .other: "doc"
-        }
-    }
-}
-
 extension DueStatus {
     /// Red when it has passed, amber when it is close, otherwise the app's blue.
     var color: Color {

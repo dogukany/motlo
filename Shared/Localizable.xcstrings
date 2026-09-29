@@ -2887,6 +2887,26 @@
           }
         }
       }
+    },
+    "Reminders and records are always free. Pro is for more cars and more detail." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hatırlatmalar ve kayıtlar hep ücretsiz. Pro, daha çok araç ve daha fazla ayrıntı için."
+          }
+        }
+      }
+    },
+    "Its records and reminders are deleted with it." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kayıtları ve hatırlatmaları da silinir."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

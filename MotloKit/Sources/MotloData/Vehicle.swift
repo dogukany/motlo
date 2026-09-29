@@ -31,8 +31,6 @@ public final class Vehicle {
     public var reminders: [VehicleReminder]? = []
     @Relationship(deleteRule: .cascade, inverse: \OdometerReading.vehicle)
     public var odometerReadings: [OdometerReading]? = []
-    @Relationship(deleteRule: .cascade, inverse: \VehicleDocument.vehicle)
-    public var documents: [VehicleDocument]? = []
 
     public init(plate: String = "", make: String = "",
                 currencyCode: String = Vehicle.localCurrencyCode) {

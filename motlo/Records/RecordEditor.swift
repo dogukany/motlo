@@ -12,7 +12,6 @@
 
 import MotloData
 import MotloDomain
-import QuickLook
 import SwiftData
 import SwiftUI
 
@@ -38,13 +37,10 @@ struct RecordEditor: View {
     @State private var provider = ""
     @State private var notes = ""
 
-    // Paperwork, and the obligation's reminder.
+    // The obligation's reminder.
     @State private var remindMe = true
-    @State private var newDocuments: [ImportedDocument] = []
 
     // The sheet itself, not part of the record.
-    @State private var source: DocumentSource?
-    @State private var preview: URL?
     @State private var loaded = false
     @State private var confirmingDelete = false
     @FocusState private var focus: Field?
@@ -63,7 +59,6 @@ struct RecordEditor: View {
                 whenSection
                 detailsSection
                 if kind.isObligation { reminderSection }
-                documentsSection
                 notesSection
                 if record != nil { deleteSection }
             }
@@ -83,8 +78,6 @@ struct RecordEditor: View {
             .confirmationDialog("Delete this record?", isPresented: $confirmingDelete, titleVisibility: .visible) {
                 Button("Delete Record", role: .destructive, action: delete)
             }
-            .documentImporter($source) { newDocuments.append($0) }
-            .quickLookPreview($preview)
             .onAppear(perform: load)
         }
     }
@@ -206,37 +199,6 @@ struct RecordEditor: View {
         return String(localized: "\(title) on \(validUntil.short)")
     }
 
-    // MARK: - Documents
-
-    private var documentsSection: some View {
-        Section("Documents") {
-            ForEach((record?.documents ?? []).sorted { $0.createdAt < $1.createdAt }) { document in
-                Button { preview = document.previewURL() } label: {
-                    DocumentRow(title: document.displayTitle, data: document.data, isPDF: document.isPDF)
-                }
-                .foregroundStyle(.primary)
-            }
-            ForEach(newDocuments) { document in
-                Button { preview = previewFile(for: document) } label: {
-                    DocumentRow(title: newDocumentTitle, data: document.data, isPDF: document.isPDF)
-                }
-                .foregroundStyle(.primary)
-            }
-            .onDelete { newDocuments.remove(atOffsets: $0) }
-            AddDocumentMenu(source: $source) {
-                Label("Add Document", systemImage: "plus")
-            }
-        }
-    }
-
-    /// A document added here is named after the kind of record it belongs to:
-    /// what you attach to a policy is a policy.
-    private var newDocumentTitle: String { String(localized: kind.documentKind.title) }
-
-    private func previewFile(for document: ImportedDocument) -> URL? {
-        Documents.file(document.data, named: newDocumentTitle, extension: document.isPDF ? "pdf" : "jpg")
-    }
-
     // MARK: - Notes and deleting
 
     private var notesSection: some View {
@@ -299,18 +261,8 @@ struct RecordEditor: View {
         target.providerName = provider.trimmed.nilIfEmpty
         target.notes = notes.trimmed.nilIfEmpty
         target.setMileage(showsMileage ? mileage.map { unit.kilometers(from: $0) } : nil, in: context)
-        saveDocuments(to: target)
         if kind.isObligation, remindMe { updateReminder() }
         dismiss()
-    }
-
-    private func saveDocuments(to target: VehicleRecord) {
-        for document in newDocuments {
-            let stored = VehicleDocument(kindRaw: kind.documentKind.rawValue, data: document.data,
-                                         vehicle: vehicle, record: target)
-            stored.contentTypeRaw = document.isPDF ? "pdf" : "jpeg"
-            context.insert(stored)
-        }
     }
 
     /// One reminder per obligation: the one already there moves to the new date
@@ -331,17 +283,5 @@ struct RecordEditor: View {
     private func delete() {
         if let record { context.delete(record) }
         dismiss()
-    }
-}
-
-extension RecordKind {
-    /// What a document added to this kind of record usually is.
-    var documentKind: DocumentKind {
-        switch self {
-        case .insurance: .insurancePolicy
-        case .inspection: .inspectionReport
-        case .maintenance, .repair, .expense: .invoice
-        case .tax, .other: .other
-        }
     }
 }

@@ -2,13 +2,11 @@
 //  RecordDetailView.swift
 //  motlo
 //
-//  One record in full: what it was, when, at what mileage, what it cost and
-//  whatever was scanned with it.
+//  One record in full: what it was, when, at what mileage and what it cost.
 //
 
 import MotloData
 import MotloDomain
-import QuickLook
 import SwiftData
 import SwiftUI
 
@@ -18,7 +16,6 @@ struct RecordDetailView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @State private var editing = false
-    @State private var preview: URL?
     @State private var confirmingDelete = false
 
     @Distance private var unit
@@ -67,18 +64,6 @@ struct RecordDetailView: View {
                 }
             }
 
-            let documents = (record.documents ?? []).sorted { $0.createdAt < $1.createdAt }
-            if !documents.isEmpty {
-                Section("Documents") {
-                    ForEach(documents) { document in
-                        Button { preview = document.previewURL() } label: {
-                            DocumentRow(title: document.displayTitle, data: document.data, isPDF: document.isPDF)
-                        }
-                        .foregroundStyle(.primary)
-                    }
-                }
-            }
-
             Section {
                 Button("Delete Record", role: .destructive) { confirmingDelete = true }
             }
@@ -101,7 +86,6 @@ struct RecordDetailView: View {
                 dismiss()
             }
         }
-        .quickLookPreview($preview)
     }
 
     private var dateLabel: LocalizedStringKey {

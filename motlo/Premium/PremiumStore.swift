@@ -3,9 +3,9 @@
 //  motlo
 //
 //  motlo Pro with StoreKit 2: yearly and monthly subscriptions in one group and a
-//  one-time lifetime unlock; any of them unlocks Pro. Reminders, records and
-//  documents never need it. The last known state is kept so gating is right on
-//  the first frame, before the App Store answers.
+//  one-time lifetime unlock; any of them unlocks Pro. Reminders and records never
+//  need it. The last known state is kept so gating is right on the first frame,
+//  before the App Store answers.
 //
 
 import Observation

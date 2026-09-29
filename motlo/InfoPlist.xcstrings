@@ -26,24 +26,6 @@
         }
       },
       "shouldTranslate" : false
-    },
-    "NSCameraUsageDescription" : {
-      "comment" : "Privacy - Camera Usage Description",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "motlo uses the camera to scan your vehicle's documents."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "motlo, aracının belgelerini taramak için kamerayı kullanır."
-          }
-        }
-      }
     }
   },
   "version" : "1.0"
