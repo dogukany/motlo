@@ -79,9 +79,18 @@ public struct ObligationSnapshot: Identifiable, Hashable, Sendable {
         renewals.max { $0.validUntil < $1.validUntil }
     }
 
-    /// When it runs out: the furthest renewal, or the date given when tracking
-    /// started. nil means it is waiting for a date.
-    public var dueDate: Date? { currentRenewal?.validUntil ?? setupDueDate }
+    /// When it runs out: the furthest of its renewals and the date given when
+    /// tracking started, so a past period logged for its history never pulls
+    /// the date back. nil means it is waiting for a date.
+    public var dueDate: Date? {
+        [currentRenewal?.validUntil, setupDueDate].compactMap { $0 }.max()
+    }
+
+    /// The renewal the date comes from; nil when the setup date decides it.
+    public var datingRenewal: RenewalSnapshot? {
+        guard let current = currentRenewal, let setupDueDate else { return currentRenewal }
+        return current.validUntil >= setupDueDate ? current : nil
+    }
 }
 
 /// A vehicle's due items: everything the notification plan needs to know.
@@ -92,5 +101,14 @@ public struct VehicleDueSnapshot: Hashable, Sendable {
     public init(vehicleID: UUID, items: [DueItem]) {
         self.vehicleID = vehicleID
         self.items = items
+    }
+}
+
+extension Calendar {
+    /// A day as motlo stores it: its noon. Midnight would read as the day before
+    /// once the phone is in a time zone further west; noon stays the same day
+    /// wherever it is read.
+    public func noon(of date: Date) -> Date {
+        self.date(bySettingHour: 12, minute: 0, second: 0, of: startOfDay(for: date)) ?? date
     }
 }

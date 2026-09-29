@@ -89,4 +89,15 @@ struct RenewalSuggestionTests {
             #expect(next.end > next.start)
         }
     }
+
+    @Test func theDraftsDaysSurviveATimeZoneChange() {
+        // Drafted in Istanbul, read after flying to London: still the same days.
+        let london = Fixture.calendar(in: "Europe/London")
+        let policy = Fixture.obligation(.insurance, renewals: [Fixture.renewal("2025-10-10", "2026-10-10")])
+        let next = draft(policy)
+        #expect(Fixture.day(next.start, in: london) == "2026-10-10")
+        #expect(Fixture.day(next.end, in: london) == "2027-10-10")
+        let moved = RenewalSuggestion.end(from: Fixture.date("2026-12-01"), for: policy, calendar: Fixture.calendar)
+        #expect(Fixture.day(moved, in: london) == "2027-12-01")
+    }
 }

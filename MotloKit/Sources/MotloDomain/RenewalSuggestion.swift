@@ -59,14 +59,14 @@ public enum RenewalSuggestion {
     }
 
     /// A policy starts where the old one ends; anything else starts today. The
-    /// amount is left for the owner.
+    /// amount is left for the owner. Days are at noon, as they are stored.
     public static func draft(for obligation: ObligationSnapshot, now: Date,
                              calendar: Calendar = .current) -> RenewalDraft {
         let repeated = period(for: obligation, calendar: calendar)
         let period = repeated ?? defaultPeriod
-        let today = calendar.startOfDay(for: now)
+        let today = calendar.noon(of: now)
         let start = obligation.category.renewsFromPreviousEnd
-            ? obligation.dueDate.map { calendar.startOfDay(for: $0) } ?? today
+            ? obligation.dueDate.map { calendar.noon(of: $0) } ?? today
             : today
         return RenewalDraft(start: start, end: period.end(from: start, calendar: calendar),
                             providerName: obligation.currentRenewal?.providerName,
@@ -77,6 +77,6 @@ public enum RenewalSuggestion {
     public static func end(from start: Date, for obligation: ObligationSnapshot,
                            calendar: Calendar = .current) -> Date {
         (period(for: obligation, calendar: calendar) ?? defaultPeriod)
-            .end(from: calendar.startOfDay(for: start), calendar: calendar)
+            .end(from: calendar.noon(of: start), calendar: calendar)
     }
 }

@@ -190,8 +190,7 @@ struct RenewalEditor: View {
 
     private func save() {
         let target = record ?? obligation.renew(from: start, until: end, in: context)
-        target.date = start
-        target.validUntil = end
+        target.setPeriod(from: start, until: end)
         target.currencyCode = currency
         target.amountMinor = amount.map { Money.minor($0, currency: currency) }
         target.providerName = category.providerLabel == nil ? nil : provider.trimmed.nilIfEmpty

@@ -64,7 +64,7 @@ Yükümlülük sabit bir tür değil, **aracın kendi kalemidir**. "Vergi"nin ha
 - **Kategori (`ObligationCategory`):** `inspection`, `insurance`, `tax`, `other`. Yalnızca ikonu, alan etiketlerini ve yenileme taslağının başlangıcını belirler.
 - **Şablon (`ObligationTemplate`):** `inspection` (Muayene), `liabilityInsurance` (Trafik sigortası), `comprehensiveInsurance` (Kasko), `vehicleTax` (Vergi). Her şablonun bir kategorisi var. Adları çeviriden gelir; hiçbiri ülkeye özel değil.
 - **Ad:** `customName ?? şablonun adı`. Şablonlu bir kalem yeniden adlandırılırsa (ör. "Vergi" → "MTV") `customName` yazılır; boşaltılırsa şablonun adına döner. "Diğer…" kalemlerinde ad zorunlu.
-- **Bitiş:** Kalemin kayıtlarındaki en geç `validUntil`; hiç kaydı yoksa kurulumda girilen `setupDueDate`. İkisi de yoksa kalem "tarih bekliyor" durumundadır (Garaj'da soluk "Tarih ekle" satırı, hatırlatma yok).
+- **Bitiş:** Kalemin kayıtlarındaki en geç `validUntil` ile kurulumda girilen `setupDueDate`'in geç olanı; geçmişi için sonradan girilen eski bir dönem kurulum tarihini ezmez. Kurulum tarihine ulaşan ilk yenileme o tarihi siler. İkisi de yoksa kalem "tarih bekliyor" durumundadır (Garaj'da soluk "Tarih ekle" satırı, hatırlatma yok).
 - **Takibi bırakma:** `isTracked = false`. Kalem Garaj'dan, + sayfasından ve hatırlatmalardan çıkar; kayıtları Geçmiş'te kalır. Aynı şablon yeniden eklenirse bırakılmış kalem geçmişiyle geri gelir. Kalem silinmez (yalnızca araçla birlikte).
 
 ### Akışlar
@@ -84,7 +84,7 @@ Yükümlülük sabit bir tür değil, **aracın kendi kalemidir**. "Vergi"nin ha
 | Dönemin başlangıcı | Bitişi veren kaydın `date`'i; bitiş `setupDueDate`'ten geliyorsa bitiş − 1 yıl (yalnızca çubuk için). |
 | Bitiş önerisi | Yeni yenilemede bitiş, kalemin bir önceki kaydının süresi kadar sonrası önerilir. Süre takvim bileşenleri (yıl, ay, gün) olarak tekrarlanır; artık yılda kayma olmaz. Önceki kayıt yoksa **1 yıl**. |
 | Yenileme taslağı | Sigorta kategorisinde başlangıç eski bitiştir; diğerlerinde bugündür. Bitiş = başlangıç + önerilen süre. Yer (şirket, istasyon) bir önceki kayıttan kopyalanır; tutar boş gelir. |
-| Durum | Gecikmiş: kalan gün < 0. Yakında: 0–30 gün. İleride: 30 günden fazla. Gün sayımı yerel takvimde gece yarısından gece yarısına. |
+| Durum | Gecikmiş: kalan gün < 0. Yakında: 0–30 gün. İleride: 30 günden fazla. Gün sayımı yerel takvimde gece yarısından gece yarısına. Gün olarak girilen tarihler (başlangıç, bitiş, kurulum tarihi) günün öğlesi olarak saklanır; telefon başka saat dilimine geçince aynı gün okunur. |
 | Kalan süre metni | Gecikmiş: "N gün geçti". 0: "Bugün". 1: "Yarın". 2–30: "N gün". 31 ve üstü: "N ay" (tam takvim ayı, en az 1). |
 | Geçen süre çubuğu | (bugün − dönem başlangıcı) / (bitiş − dönem başlangıcı), 0…1 arasında kırpılır. Yakında amber, gecikmiş kırmızı ve dolu, ileride mürekkep rengi. |
 | Kaydın adı | Yenilemede kalemin adı; masrafta kategorinin adı (Otopark, Lastik…); bakım ve tamirde türün adı. Her listede, bildirimde ve CSV'de aynı. |

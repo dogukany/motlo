@@ -52,7 +52,7 @@ public enum DueCalculator {
         guard obligation.isTracked, let due = obligation.dueDate else { return nil }
         let today = calendar.startOfDay(for: now)
         let end = calendar.startOfDay(for: due)
-        let start = calendar.startOfDay(for: obligation.currentRenewal?.date
+        let start = calendar.startOfDay(for: obligation.datingRenewal?.date
             ?? calendar.date(byAdding: .year, value: -1, to: due) ?? due)
         let daysLeft = calendar.dateComponents([.day], from: today, to: end).day ?? 0
         return DueItem(obligationID: obligation.id, vehicleID: obligation.vehicleID, date: due,

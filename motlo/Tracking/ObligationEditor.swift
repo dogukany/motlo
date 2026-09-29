@@ -24,8 +24,8 @@ struct ObligationEditor: View {
 
     /// A ready-made item keeps its template's name when the field is left empty.
     private var templateName: String? { obligation.template.map { String(localized: $0.title) } }
-    /// Once renewed, the renewals decide the date.
-    private var hasRenewals: Bool { !obligation.renewals.isEmpty }
+    /// The setup date can be changed until a renewal has taken over from it.
+    private var asksForDate: Bool { obligation.renewals.isEmpty || obligation.setupDueDate != nil }
 
     var body: some View {
         NavigationStack {
@@ -44,7 +44,7 @@ struct ObligationEditor: View {
                         Text("Leave it empty to use the usual name.")
                     }
                 }
-                if !hasRenewals {
+                if asksForDate {
                     Section {
                         OptionalDateRow(title: category.endLabel, date: $dueDate)
                     }
@@ -84,7 +84,7 @@ struct ObligationEditor: View {
     private func save() {
         obligation.rename(name)
         if obligation.template == nil { obligation.category = category }
-        if !hasRenewals { obligation.setupDueDate = dueDate }
+        if asksForDate { obligation.setDueDate(dueDate) }
         dismiss()
     }
 

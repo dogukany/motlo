@@ -106,4 +106,14 @@ struct DueItemTests {
         let items = DueCalculator.items(for: [later, nearest, sameDayOlder], now: now, calendar: Fixture.calendar)
         #expect(items.map(\.obligationID) == [nearest.id, sameDayOlder.id, later.id])
     }
+
+    @Test func aBackfilledOlderPeriodDoesNotOverrideTheSetupDate() throws {
+        // Set up to end in March 2027, then last year's policy logged for its history.
+        let policy = Fixture.obligation(.insurance, setup: "2027-03-01",
+                                        renewals: [Fixture.renewal("2025-03-01", "2026-03-01")])
+        let due = try #require(item(policy))
+        #expect(Fixture.day(due.date) == "2027-03-01")
+        #expect(Fixture.day(due.periodStart) == "2026-03-01")
+        #expect(due.status == .upcoming)
+    }
 }

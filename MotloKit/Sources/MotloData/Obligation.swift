@@ -74,16 +74,27 @@ extension Obligation {
             })
     }
 
+    /// The date given before any renewal, stored as its day's noon.
+    public func setDueDate(_ date: Date?, calendar: Calendar = .current) {
+        setupDueDate = date.map { calendar.noon(of: $0) }
+    }
+
+    /// A renewal that reaches the setup date has taken over from it.
+    func retireSetupDate(reachedBy end: Date) {
+        if let setupDueDate, end >= setupDueDate { self.setupDueDate = nil }
+    }
+
     /// When it runs out; nil while it waits for a date.
     public var dueDate: Date? { snapshot.dueDate }
 
     /// Logs one period. The record takes the vehicle's currency like any other.
     @discardableResult
-    public func renew(from start: Date, until end: Date, in context: ModelContext) -> VehicleRecord {
+    public func renew(from start: Date, until end: Date, in context: ModelContext,
+                      calendar: Calendar = .current) -> VehicleRecord {
         let record = VehicleRecord(kindRaw: RecordKind.renewal.rawValue, date: start, vehicle: vehicle)
         context.insert(record)
-        record.validUntil = end
         record.obligation = self
+        record.setPeriod(from: start, until: end, calendar: calendar)
         return record
     }
 }

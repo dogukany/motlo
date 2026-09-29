@@ -56,6 +56,14 @@ extension VehicleRecord {
         set { expenseCategoryRaw = newValue?.rawValue }
     }
 
+    /// A renewal's period, as the days' noons so they read the same in any time
+    /// zone. Reaching its obligation's setup date retires that date.
+    public func setPeriod(from start: Date, until end: Date, calendar: Calendar = .current) {
+        date = calendar.noon(of: start)
+        validUntil = calendar.noon(of: end)
+        if let validUntil { obligation?.retireSetupDate(reachedBy: validUntil) }
+    }
+
     /// Clears what this kind does not carry: only a renewal belongs to an
     /// obligation and covers a period, and only an expense has a category.
     public func enforceKindRules() {

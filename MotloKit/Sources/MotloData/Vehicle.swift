@@ -90,14 +90,14 @@ extension Vehicle {
     /// Starts tracking a template, or takes up one that was let go, with its history.
     @discardableResult
     public func track(_ template: ObligationTemplate, until dueDate: Date? = nil,
-                      in context: ModelContext) -> Obligation {
+                      in context: ModelContext, calendar: Calendar = .current) -> Obligation {
         if let existing = obligation(for: template) {
             existing.isTracked = true
-            if existing.renewals.isEmpty, let dueDate { existing.setupDueDate = dueDate }
+            if existing.renewals.isEmpty, let dueDate { existing.setDueDate(dueDate, calendar: calendar) }
             return existing
         }
         let obligation = Obligation(category: template.category, template: template, vehicle: self)
-        obligation.setupDueDate = dueDate
+        obligation.setDueDate(dueDate, calendar: calendar)
         context.insert(obligation)
         return obligation
     }
@@ -105,10 +105,10 @@ extension Vehicle {
     /// Starts tracking something the owner names themselves.
     @discardableResult
     public func track(named name: String, category: ObligationCategory, until dueDate: Date?,
-                      in context: ModelContext) -> Obligation {
+                      in context: ModelContext, calendar: Calendar = .current) -> Obligation {
         let obligation = Obligation(category: category, vehicle: self)
         obligation.rename(name)
-        obligation.setupDueDate = dueDate
+        obligation.setDueDate(dueDate, calendar: calendar)
         context.insert(obligation)
         return obligation
     }

@@ -11,6 +11,8 @@ struct Store {
     var context: ModelContext { container.mainContext }
 
     init() throws {
+        // The models read days through the current calendar; pin it to the fixtures'.
+        NSTimeZone.default = Fixture.calendar.timeZone
         container = try MotloStore.container(inMemory: true)
     }
 
@@ -221,10 +223,16 @@ enum Fixture {
         return calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))!
     }
 
-    static func day(_ date: Date?) -> String? {
+    static func day(_ date: Date?, in calendar: Calendar = Fixture.calendar) -> String? {
         date.map { calendar.dateComponents([.year, .month, .day], from: $0) }
             .map { String(format: "%04d-%02d-%02d", $0.year!, $0.month!, $0.day!) }
     }
+
+    static let london: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/London")!
+        return calendar
+    }()
 }
 
 @MainActor
@@ -311,5 +319,28 @@ struct ObligationTests {
         dropped.isTracked = false
         #expect(vehicle.dueItems().map(\.obligationID) == [dated.id])
         #expect(vehicle.dueSnapshot().vehicleID == vehicle.id)
+    }
+
+    @Test func renewingPastTheSetupDateRetiresIt() {
+        let vehicle = store.vehicle()
+        let policy = vehicle.track(.liabilityInsurance, until: Fixture.date("2027-03-01"), in: store.context)
+        store.renewal(of: policy, from: "2025-03-01", until: "2026-03-01")
+        #expect(policy.setupDueDate != nil)
+        #expect(Fixture.day(policy.dueDate) == "2027-03-01")
+
+        store.renewal(of: policy, from: "2027-03-01", until: "2028-03-01")
+        #expect(policy.setupDueDate == nil)
+        #expect(Fixture.day(policy.dueDate) == "2028-03-01")
+    }
+
+    @Test func storedDaysSurviveATimeZoneChange() {
+        let vehicle = store.vehicle()
+        let inspection = vehicle.track(.inspection, until: Fixture.date("2027-10-10"), in: store.context)
+        #expect(Fixture.day(inspection.setupDueDate, in: Fixture.london) == "2027-10-10")
+        let renewal = store.renewal(of: inspection, from: "2026-10-10", until: "2028-10-10")
+        #expect(Fixture.day(renewal.date, in: Fixture.london) == "2026-10-10")
+        #expect(Fixture.day(renewal.validUntil, in: Fixture.london) == "2028-10-10")
+        inspection.setDueDate(Fixture.date("2029-01-05"))
+        #expect(Fixture.day(inspection.setupDueDate, in: Fixture.london) == "2029-01-05")
     }
 }
