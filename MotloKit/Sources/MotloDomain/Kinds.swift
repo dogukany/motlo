@@ -16,7 +16,6 @@ public enum RecordKind: String, CaseIterable, Sendable {
     case inspection      // periodic roadworthiness test (TR: muayene)
     case insurance       // see InsuranceCoverage
     case tax             // annual vehicle tax (TR: MTV)
-    case fuel            // a fill-up or a charge
     case expense         // see ExpenseCategory
     case other
 
@@ -32,7 +31,7 @@ public enum RecordKind: String, CaseIterable, Sendable {
     /// Kinds whose amount is the point of the record, not an optional detail.
     public var needsAmount: Bool {
         switch self {
-        case .fuel, .expense, .tax: true
+        case .expense, .tax: true
         default: false
         }
     }
@@ -64,13 +63,6 @@ public enum InsuranceCoverage: String, CaseIterable, Sendable {
 
 public enum ExpenseCategory: String, CaseIterable, Sendable {
     case parking, tolls, fine, wash, tyres, accessories, cleaning, other
-}
-
-public enum FuelType: String, CaseIterable, Sendable {
-    case petrol, diesel, lpg, hybrid, electric, other
-
-    /// What a fill-up is measured in.
-    public var isElectric: Bool { self == .electric }
 }
 
 /// What the owner reads distances in. Everything motlo stores is kilometres;

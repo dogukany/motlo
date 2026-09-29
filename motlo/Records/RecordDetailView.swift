@@ -56,12 +56,6 @@ struct RecordDetailView: View {
                 if let mileage = record.mileage {
                     LabeledContent("Mileage", value: unit.format(mileage))
                 }
-                if let quantity = record.quantity, record.kind == .fuel {
-                    let fuelUnit = String(localized: (record.vehicle?.fuel ?? .petrol).quantityUnit)
-                    LabeledContent("Quantity",
-                                   value: "\(quantity.formatted(.number.precision(.fractionLength(0...2)))) \(fuelUnit)")
-                    LabeledContent("Filled the tank", value: record.isFullTank ? String(localized: "Yes") : String(localized: "No"))
-                }
                 if let provider = record.providerName, !provider.isEmpty {
                     LabeledContent(providerLabel, value: provider)
                 }
@@ -130,7 +124,7 @@ struct RecordDetailView: View {
     private var providerLabel: LocalizedStringKey {
         switch record.kind {
         case .insurance: "Insurer"
-        case .inspection, .fuel: "Station"
+        case .inspection: "Station"
         case .maintenance, .repair: "Workshop"
         default: "Place"
         }

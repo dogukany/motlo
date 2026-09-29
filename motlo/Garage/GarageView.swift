@@ -213,7 +213,7 @@ private struct VehicleHome: View {
         }
     }
 
-    /// What the car is: its name, and under it the year and what it runs on.
+    /// What the car is: its name, and under it the make, model and year.
     private var identity: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 6) {
@@ -232,9 +232,6 @@ private struct VehicleHome: View {
                         .font(.subheadline)
                         .foregroundStyle(.white.opacity(0.8))
                         .lineLimit(1)
-                }
-                if let fuel = vehicle.fuel {
-                    Chip(symbol: fuel.isElectric ? "bolt.fill" : "fuelpump.fill", title: fuel.title)
                 }
             }
         }
@@ -301,7 +298,7 @@ private struct VehicleHome: View {
         CardSection(title: "Recent") {
             if records.isEmpty {
                 EmptyRow(title: "Nothing logged yet",
-                         detail: "Services, fuel and expenses you log appear here, newest first.",
+                         detail: "Services, repairs and expenses you log appear here, newest first.",
                          action: "Log Service") { sheet = .record(.maintenance, vehicle) }
             } else {
                 Rows(records) { record in
@@ -328,7 +325,7 @@ private struct VehicleHome: View {
     private var addButton: some View {
         Menu {
             Section {
-                ForEach([RecordKind.maintenance, .fuel, .expense, .repair], id: \.self) { kind in
+                ForEach([RecordKind.maintenance, .expense, .repair], id: \.self) { kind in
                     Button(String(localized: kind.addTitle), systemImage: kind.symbol) {
                         sheet = .record(kind, vehicle)
                     }

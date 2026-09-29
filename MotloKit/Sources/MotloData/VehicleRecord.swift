@@ -3,8 +3,7 @@
 //  MotloData
 //
 //  Something that happened and was paid for: a service, a repair, a policy, a
-//  tax payment, a fill-up, an expense. The kind decides which of its fields
-//  carry meaning.
+//  tax payment, an expense. The kind decides which of its fields carry meaning.
 //
 
 import Foundation
@@ -30,10 +29,6 @@ public final class VehicleRecord {
     /// The workshop, station, insurer or shop.
     public var providerName: String?
     public var notes: String?
-    /// Fuel only: litres or kWh in thousandths, so 43.62 L is 43_620.
-    public var quantityMilli: Int?
-    /// Fuel only: whether the tank was filled, which is what makes consumption comparable.
-    public var isFullTank: Bool = false
 
     public var vehicle: Vehicle?
     /// The mileage at the time, if the owner gave one. Kept as a reading so a
@@ -72,12 +67,6 @@ extension VehicleRecord {
 
     /// The mileage the record was logged at, which is stored as a reading.
     public var mileage: Int? { odometerReading?.value }
-
-    /// Litres or kWh, as the owner typed them.
-    public var quantity: Decimal? {
-        get { quantityMilli.map { Decimal($0) / 1_000 } }
-        set { quantityMilli = newValue.map { NSDecimalNumber(decimal: $0 * 1_000).intValue } }
-    }
 
     /// Adds, updates or removes this record's mileage entry, so the same mileage
     /// is never stored twice.

@@ -64,11 +64,7 @@ struct RecordRow: View {
     }
 
     private var symbol: String {
-        switch record.kind {
-        case .expense: (record.expenseCategory ?? .other).symbol
-        case .fuel: record.vehicle?.fuel?.isElectric == true ? "bolt.car" : "fuelpump"
-        default: record.kind.symbol
-        }
+        record.kind == .expense ? (record.expenseCategory ?? .other).symbol : record.kind.symbol
     }
 
     /// The day, then whatever else this kind actually knows.
@@ -78,10 +74,6 @@ struct RecordRow: View {
             parts[0] += " – " + end.short
         }
         if let mileage = record.mileage { parts.append(unit.format(mileage)) }
-        if let quantity = record.quantity, record.kind == .fuel {
-            let fuelUnit = record.vehicle?.fuel ?? .petrol
-            parts.append("\(quantity.formatted(.number.precision(.fractionLength(0...2)))) \(String(localized: fuelUnit.quantityUnit))")
-        }
         if let provider = record.providerName, !provider.isEmpty { parts.append(provider) }
         return parts.joined(separator: " · ")
     }

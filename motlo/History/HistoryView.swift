@@ -42,7 +42,7 @@ struct HistoryView: View {
 
 /// What the history is narrowed down to.
 enum RecordFilter: String, CaseIterable, Identifiable {
-    case all, service, fuel, spending, obligations
+    case all, service, spending, obligations
 
     var id: String { rawValue }
 
@@ -50,7 +50,6 @@ enum RecordFilter: String, CaseIterable, Identifiable {
         switch self {
         case .all: "All"
         case .service: "Service & repairs"
-        case .fuel: "Fuel"
         case .spending: "Expenses"
         case .obligations: "Inspection, insurance & tax"
         }
@@ -60,7 +59,6 @@ enum RecordFilter: String, CaseIterable, Identifiable {
         switch self {
         case .all: "line.3.horizontal.decrease"
         case .service: "wrench.and.screwdriver"
-        case .fuel: "fuelpump"
         case .spending: "creditcard"
         case .obligations: "checkmark.seal"
         }
@@ -70,7 +68,6 @@ enum RecordFilter: String, CaseIterable, Identifiable {
         switch self {
         case .all: true
         case .service: kind == .maintenance || kind == .repair || kind == .other
-        case .fuel: kind == .fuel
         case .spending: kind == .expense
         case .obligations: kind.isObligation
         }
@@ -102,7 +99,7 @@ private struct RecordHistory: View {
                 ContentUnavailableView {
                     Label("Nothing logged yet", systemImage: "list.bullet.rectangle")
                 } description: {
-                    Text("Services, fuel, expenses and renewals you log appear here.")
+                    Text("Services, repairs, expenses and renewals you log appear here.")
                 }
             } else {
                 list

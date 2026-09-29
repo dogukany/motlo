@@ -2867,6 +2867,26 @@
           }
         }
       }
+    },
+    "Services, repairs, expenses and renewals you log appear here." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eklediğin bakım, tamir, masraf ve yenilemeler burada görünür."
+          }
+        }
+      }
+    },
+    "Services, repairs and expenses you log appear here, newest first." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eklediğin bakım, tamir ve masraflar en yenisi üstte olacak şekilde burada görünür."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -152,22 +152,3 @@ struct Dial: View {
         .accessibilityElement(children: .combine)
     }
 }
-
-/// A small fact about the car, such as what it runs on.
-struct Chip: View {
-    let symbol: String
-    let title: LocalizedStringResource
-
-    var body: some View {
-        HStack(spacing: 4) {
-            Image(systemName: symbol)
-                .font(.system(size: 10, weight: .semibold))
-            Text(title)
-                .font(.caption.weight(.medium))
-        }
-        .foregroundStyle(.white.opacity(0.9))
-        .padding(.horizontal, 8)
-        .padding(.vertical, 3)
-        .background(.white.opacity(0.16), in: .capsule)
-    }
-}

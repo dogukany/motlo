@@ -85,7 +85,7 @@ struct MileageTests {
     @Test func theLatestReadingWinsRegardlessOfEntryOrder() {
         let vehicle = store.vehicle(mileage: 48_000)
         let older = Calendar.current.date(byAdding: .month, value: -2, to: .now)!
-        store.record(.fuel, on: older, mileage: 44_000, of: vehicle)
+        store.record(.maintenance, on: older, mileage: 44_000, of: vehicle)
         #expect(vehicle.latestMileage == 48_000)
     }
 }
@@ -254,18 +254,13 @@ struct StoredValueTests {
 
     @Test func rawStringsSurviveAReload() throws {
         let vehicle = store.vehicle()
-        vehicle.fuel = .diesel
         let record = store.record(.insurance, of: vehicle)
         record.coverage = .comprehensive
-        record.quantity = 43.62
         try store.context.save()
 
         let reloaded = try #require(try store.context.fetch(FetchDescriptor<VehicleRecord>()).first)
         #expect(reloaded.kind == .insurance)
         #expect(reloaded.coverage == .comprehensive)
-        #expect(reloaded.quantityMilli == 43_620)
-        #expect(reloaded.quantity == 43.62)
-        #expect(reloaded.vehicle?.fuel == .diesel)
     }
 
     @Test func aNewRecordInheritsTheVehiclesCurrency() {
@@ -280,6 +275,11 @@ struct StoredValueTests {
         #expect(ReminderKind.other.rawValue == "other")
         #expect(DocumentKind.other.rawValue == "other")
         #expect(VehicleRecord(kindRaw: "nonsense").kind == .other)
+    }
+
+    @Test func aKindThatNoLongerExistsReadsAsOther() {
+        // Fuel records logged before fuel was cut must still open.
+        #expect(VehicleRecord(kindRaw: "fuel").kind == .other)
     }
 
     @Test func aVehicleReadsAsItsNickname() {

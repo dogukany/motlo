@@ -24,7 +24,6 @@ struct VehicleEditor: View {
     @State private var make = ""
     @State private var model = ""
     @State private var modelYear: Int?
-    @State private var fuel: FuelType?
     @State private var nickname = ""
     @State private var mileage: Int?
     @Distance private var unit
@@ -77,12 +76,6 @@ struct VehicleEditor: View {
                     .disabled(make.trimmed.isEmpty)
 
                     yearRow
-
-                    Picker("Fuel", selection: $fuel) {
-                        Text("Not set").tag(FuelType?.none)
-                        ForEach(FuelType.allCases, id: \.self) { Text($0.title).tag(Optional($0)) }
-                    }
-                    .pickerStyle(.menu)
                 }
 
                 Section {
@@ -211,7 +204,6 @@ struct VehicleEditor: View {
         make = vehicle.make
         model = vehicle.model ?? ""
         modelYear = vehicle.modelYear
-        fuel = vehicle.fuel
         nickname = vehicle.nickname ?? ""
     }
 
@@ -224,7 +216,6 @@ struct VehicleEditor: View {
         target.make = make.trimmed
         target.model = model.trimmed.nilIfEmpty
         target.modelYear = modelYear
-        target.fuel = fuel
         target.nickname = nickname.trimmed.nilIfEmpty
         if vehicle == nil, let mileage {
             context.insert(OdometerReading(value: unit.kilometers(from: mileage), date: .now, vehicle: target))

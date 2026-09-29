@@ -16,7 +16,7 @@ enum Export {
     static func csv(of vehicle: Vehicle) -> URL? {
         let header = [
             String(localized: "Date"), String(localized: "Type"), String(localized: "Details"),
-            String(localized: "Mileage"), String(localized: "Quantity"), String(localized: "Amount"),
+            String(localized: "Mileage"), String(localized: "Amount"),
             String(localized: "Currency"), String(localized: "Valid until"), String(localized: "Place"),
             String(localized: "Notes"),
         ]
@@ -25,7 +25,6 @@ enum Export {
             return [
                 iso(record.date), type, record.title == type ? "" : record.title,
                 record.mileage.map { String($0) } ?? "",
-                record.quantity.map { NSDecimalNumber(decimal: $0).stringValue } ?? "",
                 amount(record), record.currencyCode ?? "",
                 record.validUntil.map(iso) ?? "", record.providerName ?? "", record.notes ?? "",
             ]

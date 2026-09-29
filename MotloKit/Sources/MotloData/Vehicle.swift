@@ -19,7 +19,6 @@ public final class Vehicle {
     public var make: String = ""
     public var model: String?
     public var modelYear: Int?
-    public var fuelRaw: String?
     /// Every amount on this vehicle's records is in this currency. A car kept
     /// abroad keeps the currency it was bought in, so it belongs to the vehicle
     /// and not to the app.
@@ -49,11 +48,6 @@ extension Vehicle {
     /// What a new vehicle starts in: whatever the owner's region spends.
     public static var localCurrencyCode: String {
         Locale.current.currency?.identifier ?? "USD"
-    }
-
-    public var fuel: FuelType? {
-        get { fuelRaw.flatMap(FuelType.init) }
-        set { fuelRaw = newValue?.rawValue }
     }
 
     /// The nickname if there is one, otherwise the make and model.

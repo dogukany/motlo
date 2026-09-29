@@ -19,7 +19,6 @@ extension RecordKind {
         case .inspection: "Inspection"
         case .insurance: "Insurance"
         case .tax: "Vehicle tax"
-        case .fuel: "Fuel"
         case .expense: "Expense"
         case .other: "Other"
         }
@@ -32,7 +31,6 @@ extension RecordKind {
         case .inspection: "checkmark.seal"
         case .insurance: "shield.lefthalf.filled"
         case .tax: "building.columns"
-        case .fuel: "fuelpump"
         case .expense: "creditcard"
         case .other: "ellipsis.circle"
         }
@@ -46,7 +44,6 @@ extension RecordKind {
         case .inspection: "Log Inspection"
         case .insurance: "Log Insurance"
         case .tax: "Log Vehicle Tax"
-        case .fuel: "Log Fuel"
         case .expense: "Log Expense"
         case .other: "Log Other"
         }
@@ -105,22 +102,6 @@ extension ExpenseCategory {
         case .other: "ellipsis"
         }
     }
-}
-
-extension FuelType {
-    var title: LocalizedStringResource {
-        switch self {
-        case .petrol: "Gasoline"
-        case .diesel: "Diesel"
-        case .lpg: "LPG"
-        case .hybrid: "Hybrid"
-        case .electric: "Electric"
-        case .other: "Other"
-        }
-    }
-
-    /// What a fill-up is measured in: litres, or kilowatt-hours for an electric car.
-    var quantityUnit: LocalizedStringResource { isElectric ? "kWh" : "L" }
 }
 
 extension DocumentKind {

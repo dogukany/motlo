@@ -3,11 +3,11 @@
 //  motlo
 //
 //  Logging what happened. One form for every kind of record, because they are
-//  one kind of thing: a fill-up, a service and a policy are all VehicleRecords.
-//  What differs is only what each one asks for — litres, a workshop, a period —
-//  and those differences are gathered under "What each kind asks for" rather
-//  than scattered through the form. Obligations offer to move their reminder to
-//  the new date, which is how a renewal is normally entered.
+//  one kind of thing: a service, an expense and a policy are all VehicleRecords.
+//  What differs is only what each one asks for — a workshop, a period — and
+//  those differences are gathered under "What each kind asks for" rather than
+//  scattered through the form. Obligations offer to move their reminder to the
+//  new date, which is how a renewal is normally entered.
 //
 
 import MotloData
@@ -35,8 +35,6 @@ struct RecordEditor: View {
     // What it involved.
     @State private var mileage: Int?
     @State private var amount: Decimal?
-    @State private var quantity: Decimal?
-    @State private var isFullTank = true
     @State private var provider = ""
     @State private var notes = ""
 
@@ -51,7 +49,7 @@ struct RecordEditor: View {
     @State private var confirmingDelete = false
     @FocusState private var focus: Field?
 
-    private enum Field { case mileage, amount, quantity, provider, notes }
+    private enum Field { case mileage, amount, provider, notes }
 
     /// Amounts are entered in the currency the record already has, or the one
     /// the vehicle spends in.
@@ -94,12 +92,12 @@ struct RecordEditor: View {
     // MARK: - What each kind asks for
     //
     // Four short answers, kept side by side: reading them together tells you the
-    // whole shape of a fill-up or a policy without hunting through the form.
+    // whole shape of a service or a policy without hunting through the form.
 
     /// Mileage belongs to whatever was read off the car, not off a piece of paper.
     private var showsMileage: Bool {
         switch kind {
-        case .maintenance, .repair, .inspection, .fuel, .other: true
+        case .maintenance, .repair, .inspection, .other: true
         case .insurance, .tax, .expense: false
         }
     }
@@ -117,7 +115,7 @@ struct RecordEditor: View {
     private var providerPrompt: LocalizedStringResource? {
         switch kind {
         case .insurance: "Insurer"
-        case .inspection, .fuel: "Station"
+        case .inspection: "Station"
         case .maintenance, .repair: "Workshop"
         case .expense: "Place"
         case .tax, .other: nil
@@ -129,7 +127,7 @@ struct RecordEditor: View {
     private var canSave: Bool {
         switch kind {
         case .insurance, .inspection, .tax: validUntil > date && (!kind.needsAmount || (amount ?? 0) > 0)
-        case .fuel, .expense: (amount ?? 0) > 0
+        case .expense: (amount ?? 0) > 0
         case .maintenance, .repair, .other: true
         }
     }
@@ -157,7 +155,7 @@ struct RecordEditor: View {
                     ForEach(ExpenseCategory.allCases, id: \.self) { Text($0.title).tag($0) }
                 }
                 DatePicker("Date", selection: $date, in: ...Date.now, displayedComponents: .date)
-            case .maintenance, .repair, .fuel, .other:
+            case .maintenance, .repair, .other:
                 DatePicker("Date", selection: $date, in: ...Date.now, displayedComponents: .date)
             }
         }
@@ -174,42 +172,17 @@ struct RecordEditor: View {
                         .focused($focus, equals: .mileage)
                 }
             }
-            if kind == .fuel {
-                FieldRow(title: vehicle.fuel?.isElectric == true ? "Energy" : "Quantity", suffix: quantityUnit) {
-                    TextField("Optional", value: $quantity, format: .number.precision(.fractionLength(0...2)))
-                        .keyboardType(.decimalPad)
-                        .focused($focus, equals: .quantity)
-                }
-            }
             FieldRow(title: amountLabel, suffix: Money.symbol(currency)) {
                 TextField(kind.needsAmount ? "Required" : "Optional", value: $amount,
                           format: .number.precision(.fractionLength(0...2)))
                     .keyboardType(.decimalPad)
                     .focused($focus, equals: .amount)
             }
-            if kind == .fuel {
-                Toggle("Filled the tank", isOn: $isFullTank)
-            }
             if let providerPrompt {
                 TextField(String(localized: providerPrompt), text: $provider)
                     .focused($focus, equals: .provider)
             }
-        } footer: {
-            if let unitPrice {
-                Text("\(unitPrice) per \(quantityUnit)")
-            }
         }
-    }
-
-    /// Litres, or kilowatt-hours for an electric car.
-    private var quantityUnit: String {
-        String(localized: (vehicle.fuel ?? .petrol).quantityUnit)
-    }
-
-    /// What a litre cost, once both numbers are there.
-    private var unitPrice: String? {
-        guard kind == .fuel, let amount, let quantity, quantity > 0 else { return nil }
-        return Money.format(Money.minor(amount / quantity, currency: currency), currency: currency, showsFraction: true)
     }
 
     // MARK: - Reminder
@@ -292,8 +265,6 @@ struct RecordEditor: View {
         category = record.expenseCategory ?? .parking
         mileage = record.mileage.map { unit.value(kilometers: $0) }
         amount = record.amountMinor.map { Money.decimal($0, currency: currency) }
-        quantity = record.quantity
-        isFullTank = record.isFullTank
         provider = record.providerName ?? ""
         notes = record.notes ?? ""
         // Editing an old record must not silently move a reminder that is already
@@ -325,8 +296,6 @@ struct RecordEditor: View {
         target.coverage = kind == .insurance ? coverage : nil
         target.expenseCategory = kind == .expense ? category : nil
         target.amountMinor = amount.map { Money.minor($0, currency: currency) }
-        target.quantity = kind == .fuel ? quantity : nil
-        target.isFullTank = kind == .fuel && isFullTank
         target.providerName = provider.trimmed.nilIfEmpty
         target.notes = notes.trimmed.nilIfEmpty
         target.setMileage(showsMileage ? mileage.map { unit.kilometers(from: $0) } : nil, in: context)
@@ -371,7 +340,7 @@ extension RecordKind {
         switch self {
         case .insurance: .insurancePolicy
         case .inspection: .inspectionReport
-        case .maintenance, .repair, .expense, .fuel: .invoice
+        case .maintenance, .repair, .expense: .invoice
         case .tax, .other: .other
         }
     }
