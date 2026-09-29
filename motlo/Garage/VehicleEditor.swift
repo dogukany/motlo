@@ -4,7 +4,7 @@
 //
 //  Adding and editing a vehicle. Only the plate and the make are required; a
 //  new vehicle also asks for today's mileage, which is what every later
-//  estimate is built on.
+//  estimate is built on, and then goes straight on to what to track.
 //
 
 import MotloData
@@ -28,6 +28,8 @@ struct VehicleEditor: View {
     @State private var mileage: Int?
     @Distance private var unit
     @State private var confirmingDelete = false
+    /// Set once a new vehicle is saved, which moves the sheet on to its setup step.
+    @State private var created: Vehicle?
     @FocusState private var focus: Field?
 
     private enum Field { case plate, nickname, mileage }
@@ -123,6 +125,7 @@ struct VehicleEditor: View {
                 Text("Its records and reminders are deleted with it.")
             }
             .onAppear(perform: load)
+            .navigationDestination(item: $created) { TrackingSetupView(vehicle: $0) { dismiss() } }
         }
     }
 
@@ -217,11 +220,12 @@ struct VehicleEditor: View {
         target.model = model.trimmed.nilIfEmpty
         target.modelYear = modelYear
         target.nickname = nickname.trimmed.nilIfEmpty
-        if vehicle == nil, let mileage {
+        guard vehicle == nil else { return dismiss() }
+        if let mileage {
             context.insert(OdometerReading(value: unit.kilometers(from: mileage), date: .now, vehicle: target))
-            onCreate(target)
         }
-        dismiss()
+        onCreate(target)
+        created = target
     }
 
     private func delete() {

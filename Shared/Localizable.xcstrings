@@ -3126,16 +3126,6 @@
         }
       }
     },
-    "Track Something" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Takip ekle"
-          }
-        }
-      }
-    },
     "Track Something New" : {
       "localizations" : {
         "tr" : {
@@ -3222,6 +3212,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kaydet"
+          }
+        }
+      }
+    },
+    "Skip for now" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şimdilik geç"
+          }
+        }
+      }
+    },
+    "What should we track?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neleri takip edelim?"
+          }
+        }
+      }
+    },
+    "Enter the end dates and we'll remind you in time. You can add more later." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitiş tarihlerini gir, zamanı gelince hatırlatalım. Sonra da ekleyebilirsin."
+          }
+        }
+      }
+    },
+    "Add another" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başka ekle"
+          }
+        }
+      }
+    },
+    "Each item only asks for its end date. The amount, the company and the start come later, when you renew." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her kalem yalnızca bitiş tarihini sorar. Tutar, şirket ve başlangıç sonra, yenilerken girilir."
           }
         }
       }

@@ -48,6 +48,7 @@ struct GarageView: View {
             case let .renewal(obligation): RenewalEditor(obligation: obligation)
             case let .newTracking(vehicle): NewTrackingView(vehicle: vehicle)
             case let .editObligation(obligation): ObligationEditor(obligation: obligation)
+            case let .setup(vehicle): NavigationStack { TrackingSetupView(vehicle: vehicle) }
             case .paywall: PaywallView()
             }
         }
@@ -82,6 +83,7 @@ enum GarageSheet: Identifiable {
     case renewal(Obligation)
     case newTracking(Vehicle)
     case editObligation(Obligation)
+    case setup(Vehicle)
     case paywall
 
     var id: String {
@@ -93,6 +95,7 @@ enum GarageSheet: Identifiable {
         case let .renewal(obligation): "renewal-\(obligation.id)"
         case let .newTracking(vehicle): "track-\(vehicle.id)"
         case let .editObligation(obligation): "obligation-\(obligation.id)"
+        case let .setup(vehicle): "setup-\(vehicle.id)"
         case .paywall: "paywall"
         }
     }
@@ -286,7 +289,7 @@ private struct VehicleHome: View {
             if tracked.isEmpty {
                 EmptyRow(title: "Nothing tracked yet",
                          detail: "motlo reminds you 30, 7 and 1 days before a date, and on the day itself.",
-                         action: "Track Something") { sheet = .newTracking(vehicle) }
+                         action: "What should we track?") { sheet = .setup(vehicle) }
             } else {
                 Rows(due) { item in
                     if let obligation = tracked.first(where: { $0.id == item.obligationID }) {
