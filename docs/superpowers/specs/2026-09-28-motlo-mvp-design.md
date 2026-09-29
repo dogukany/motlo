@@ -344,6 +344,8 @@ Her aşama derlenen ve çalışan bir uygulama, yeşil testler ve temiz `swiftli
 | 5 | Pro | Fiyatlar ve StoreKit dosyası, Pro ekranı, `ProGate`, CSV'nin `MotloDomain`'e taşınması | StoreKit testiyle satın alma, deneme, geri yükleme ve kapılar çalışıyor |
 | 6 | Son rötuşlar | Türkçe çeviri turu ve anahtar temizliği, Dynamic Type, VoiceOver, gizlilik manifesti, demo veri, CLAUDE.md, cihazda son deneme | §1'in başarı ölçütleri |
 
+Aşama 2 ve 3 tek planla yapıldı (`docs/superpowers/plans/2026-09-29-motlo-mvp-stage2-3-tracking.md`): model tek başına kullanılamıyordu; ayrı yapılsa arada atılacak bir köprü arayüz gerekirdi.
+
 ## 16. CLAUDE.md'de değişecekler (Aşama 6)
 
 - **Kapsam:** Takip edilenler (kalem, kategori, şablon, "Diğer…"); belgeler, masraf analizi ve yakıt sonraki sürümde; Pro = sınırsız araç + CSV.
