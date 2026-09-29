@@ -3,7 +3,7 @@
 //  motlo
 //
 //  The one upgrade screen, shown where a Pro feature is reached: a second vehicle,
-//  the service history PDF, CSV export, and Settings.
+//  CSV export, and Settings.
 //
 
 import StoreKit

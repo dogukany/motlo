@@ -2907,6 +2907,16 @@
           }
         }
       }
+    },
+    "Unlimited vehicles and CSV export." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sınırsız araç ve CSV dışa aktarma."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
