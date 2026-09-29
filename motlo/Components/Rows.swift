@@ -2,35 +2,51 @@
 //  Rows.swift
 //  motlo
 //
-//  The two rows motlo shows most: a reminder and a record. A reminder's icon
-//  carries its status colour because that is the signal; a record's is plain,
-//  so a long history stays calm and the amounts are what stand out.
+//  The rows motlo shows most: a tracked obligation and a record. An obligation
+//  carries its status colour because that is the signal; a record is plain, so
+//  a long history stays calm and the amounts are what stand out.
 //
 
 import MotloData
 import MotloDomain
 import SwiftUI
 
-struct ReminderRow: View {
-    let due: DueEvaluation
-    let unit: DistanceUnit
+/// A tracked obligation: its name, how long is left, and under them how much of
+/// the period has gone by. Colour only when it is close or has passed.
+struct DueRow: View {
+    let name: String
+    let item: DueItem
 
     var body: some View {
-        HStack(spacing: 12) {
-            RowIcon(systemName: due.reminder.kind.symbol, tint: due.status.color)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(due.title)
-                    .font(.body)
+        VStack(alignment: .leading, spacing: 7) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(name)
                     .foregroundStyle(.primary)
-                Text(due.detail(unit: unit))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                Spacer(minLength: 8)
+                Text(item.remaining.text)
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(item.status.color)
+                    .figure()
             }
+            GaugeBar(progress: item.elapsed, status: item.status)
+        }
+        .lineLimit(1)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: "\(name), \(item.remaining.text)"))
+    }
+}
+
+/// A tracked obligation still waiting for its date.
+struct UndatedRow: View {
+    let name: String
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text(name)
+                .foregroundStyle(.secondary)
             Spacer(minLength: 8)
-            Text(due.value(unit: unit))
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(due.status == .upcoming ? .secondary : due.status.color)
-                .figure()
+            Text("Add date")
+                .foregroundStyle(.tint)
         }
         .lineLimit(1)
         .accessibilityElement(children: .combine)
@@ -63,14 +79,12 @@ struct RecordRow: View {
         .accessibilityElement(children: .combine)
     }
 
-    private var symbol: String {
-        record.kind == .expense ? (record.expenseCategory ?? .other).symbol : record.kind.symbol
-    }
+    private var symbol: String { record.symbol }
 
     /// The day, then whatever else this kind actually knows.
     private var detail: String {
         var parts: [String] = [record.date.short]
-        if record.kind.isObligation, let end = record.validUntil {
+        if record.kind == .renewal, let end = record.validUntil {
             parts[0] += " – " + end.short
         }
         if let mileage = record.mileage { parts.append(unit.format(mileage)) }
@@ -83,9 +97,18 @@ extension VehicleRecord {
     /// What the record is, in the owner's words.
     var title: String {
         switch kind {
-        case .insurance: String(localized: (coverage ?? .other).title)
+        case .renewal: obligation?.name ?? String(localized: kind.title)
         case .expense: String(localized: (expenseCategory ?? .other).title)
-        default: String(localized: kind.title)
+        case .maintenance, .repair: String(localized: kind.title)
+        }
+    }
+
+    /// An expense looks like its category, a renewal like its obligation.
+    var symbol: String {
+        switch kind {
+        case .renewal: obligation?.category.symbol ?? kind.symbol
+        case .expense: (expenseCategory ?? .other).symbol
+        case .maintenance, .repair: kind.symbol
         }
     }
 }

@@ -27,7 +27,7 @@ struct RecordDetailView: View {
                     Label {
                         Text(record.title)
                     } icon: {
-                        Image(systemName: record.kind.symbol)
+                        Image(systemName: record.symbol)
                     }
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
@@ -46,15 +46,15 @@ struct RecordDetailView: View {
             }
 
             Section {
-                LabeledContent(dateLabel, value: record.date.long)
-                if record.kind.isObligation, let end = record.validUntil {
-                    LabeledContent(endLabel, value: end.long)
+                LabeledContent { Text(record.date.long) } label: { Text(dateLabel) }
+                if record.kind == .renewal, let end = record.validUntil {
+                    LabeledContent { Text(end.long) } label: { Text(endLabel) }
                 }
                 if let mileage = record.mileage {
                     LabeledContent("Mileage", value: unit.format(mileage))
                 }
                 if let provider = record.providerName, !provider.isEmpty {
-                    LabeledContent(providerLabel, value: provider)
+                    LabeledContent { Text(provider) } label: { Text(providerLabel) }
                 }
             }
 
@@ -76,7 +76,9 @@ struct RecordDetailView: View {
             }
         }
         .sheet(isPresented: $editing) {
-            if let vehicle = record.vehicle {
+            if record.kind == .renewal, let obligation = record.obligation {
+                RenewalEditor(obligation: obligation, record: record)
+            } else if let vehicle = record.vehicle {
                 RecordEditor(vehicle: vehicle, kind: record.kind, record: record)
             }
         }
@@ -88,29 +90,18 @@ struct RecordDetailView: View {
         }
     }
 
-    private var dateLabel: LocalizedStringKey {
-        switch record.kind {
-        case .insurance: "Starts"
-        case .inspection: "Inspected on"
-        case .tax: "Paid on"
-        default: "Date"
-        }
+    /// A renewal's labels come from its obligation; everything else has a date
+    /// and, for a service, a workshop.
+    private var category: ObligationCategory? {
+        record.kind == .renewal ? record.obligation?.category ?? .other : nil
     }
 
-    private var endLabel: LocalizedStringKey {
-        switch record.kind {
-        case .insurance: "Ends"
-        case .inspection: "Valid until"
-        default: "Next payment"
-        }
-    }
+    private var dateLabel: LocalizedStringResource { category?.startLabel ?? "Date" }
 
-    private var providerLabel: LocalizedStringKey {
-        switch record.kind {
-        case .insurance: "Insurer"
-        case .inspection: "Station"
-        case .maintenance, .repair: "Workshop"
-        default: "Place"
-        }
+    private var endLabel: LocalizedStringResource { category?.endLabel ?? "Ends" }
+
+    private var providerLabel: LocalizedStringResource {
+        if let category { return category.providerLabel ?? "Place" }
+        return record.kind == .expense ? "Place" : "Workshop"
     }
 }

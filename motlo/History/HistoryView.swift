@@ -51,7 +51,7 @@ enum RecordFilter: String, CaseIterable, Identifiable {
         case .all: "All"
         case .service: "Service & repairs"
         case .spending: "Expenses"
-        case .obligations: "Inspection, insurance & tax"
+        case .obligations: "Renewals"
         }
     }
 
@@ -60,16 +60,16 @@ enum RecordFilter: String, CaseIterable, Identifiable {
         case .all: "line.3.horizontal.decrease"
         case .service: "wrench.and.screwdriver"
         case .spending: "creditcard"
-        case .obligations: "checkmark.seal"
+        case .obligations: "arrow.triangle.2.circlepath"
         }
     }
 
     func matches(_ kind: RecordKind) -> Bool {
         switch self {
         case .all: true
-        case .service: kind == .maintenance || kind == .repair || kind == .other
+        case .service: kind == .maintenance || kind == .repair
         case .spending: kind == .expense
-        case .obligations: kind.isObligation
+        case .obligations: kind == .renewal
         }
     }
 }

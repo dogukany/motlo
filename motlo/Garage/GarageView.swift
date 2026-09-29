@@ -38,7 +38,7 @@ struct GarageView: View {
                 VehicleEditor(vehicle: vehicle) { selectedVehicleID = $0.id.uuidString }
             case let .mileage(vehicle): MileageEditor(vehicle: vehicle)
             case let .record(kind, vehicle): RecordEditor(vehicle: vehicle, kind: kind)
-            case let .reminder(reminder, vehicle): ReminderEditor(vehicle: vehicle, reminder: reminder)
+            case let .renewal(obligation): RenewalEditor(obligation: obligation)
             case .paywall: PaywallView()
             }
         }
@@ -51,7 +51,7 @@ enum GarageSheet: Identifiable {
     case vehicle(Vehicle?)
     case mileage(Vehicle)
     case record(RecordKind, Vehicle)
-    case reminder(VehicleReminder?, Vehicle)
+    case renewal(Obligation)
     case paywall
 
     var id: String {
@@ -59,7 +59,7 @@ enum GarageSheet: Identifiable {
         case let .vehicle(vehicle): "vehicle-\(vehicle?.id.uuidString ?? "new")"
         case let .mileage(vehicle): "mileage-\(vehicle.id)"
         case let .record(kind, vehicle): "record-\(kind.rawValue)-\(vehicle.id)"
-        case let .reminder(reminder, vehicle): "reminder-\(reminder?.id.uuidString ?? "new")-\(vehicle.id)"
+        case let .renewal(obligation): "renewal-\(obligation.id)"
         case .paywall: "paywall"
         }
     }
@@ -67,7 +67,7 @@ enum GarageSheet: Identifiable {
 
 /// Pushed from the Garage.
 private enum GarageRoute: Hashable {
-    case mileage, reminders
+    case mileage
 }
 
 private struct VehicleHome: View {
@@ -83,20 +83,19 @@ private struct VehicleHome: View {
     /// True once the vehicle's name has tucked under the bar, which then takes
     /// the name over so you always know which car you are looking at.
     @State private var barShowsName = false
-    @State private var completed: UUID?
     @Distance private var unit
 
     private static let scrollSpace = "garage"
 
     var body: some View {
-        let due = vehicle.upcoming()
+        let due = vehicle.dueItems()
         let recent = Array(vehicle.sortedRecords.prefix(5))
 
         ScrollView {
             VStack(spacing: 0) {
                 hero
                 VStack(spacing: 22) {
-                    remindersSection(due)
+                    upcomingSection(due)
                     recentSection(recent)
                 }
                 .padding(.top, 22)
@@ -114,11 +113,9 @@ private struct VehicleHome: View {
         .navigationDestination(for: GarageRoute.self) { route in
             switch route {
             case .mileage: MileageHistoryView(vehicle: vehicle)
-            case .reminders: RemindersView(vehicle: vehicle)
             }
         }
         .navigationDestination(for: VehicleRecord.self) { RecordDetailView(record: $0) }
-        .sensoryFeedback(.success, trigger: completed)
     }
 
     // MARK: - The bar
@@ -245,50 +242,38 @@ private struct VehicleHome: View {
 
     // MARK: - Upcoming
 
+    /// Every tracked obligation: the dated ones nearest first, then those still
+    /// waiting for a date.
     @ViewBuilder
-    private func remindersSection(_ due: [Upcoming]) -> some View {
+    private func upcomingSection(_ due: [DueItem]) -> some View {
+        let tracked = vehicle.trackedObligations
+        let undated = tracked.filter { $0.dueDate == nil }
         CardSection(title: "Upcoming") {
-            if due.isEmpty {
-                EmptyRow(title: "Nothing coming up",
-                         detail: "motlo reminds you 30, 7 and 1 days before a date, and warns you as a mileage comes close.",
-                         action: "Add Reminder") { sheet = .reminder(nil, vehicle) }
+            if tracked.isEmpty {
+                EmptyRow(title: "Nothing tracked yet",
+                         detail: "motlo reminds you 30, 7 and 1 days before a date, and on the day itself.")
             } else {
-                Rows(Array(due.prefix(4)), row: reminderRow)
-                if due.count > 4 {
-                    Divider().padding(.leading, 16)
-                    NavigationLink(value: GarageRoute.reminders) { MoreLabel(title: "All Reminders") }
-                        .buttonStyle(.plain)
+                Rows(due) { item in
+                    if let obligation = tracked.first(where: { $0.id == item.obligationID }) {
+                        obligationButton(obligation) { DueRow(name: obligation.name, item: item) }
+                    }
+                }
+                if !due.isEmpty && !undated.isEmpty { Divider().padding(.leading, 16) }
+                Rows(undated) { obligation in
+                    obligationButton(obligation) { UndatedRow(name: obligation.name) }
                 }
             }
         }
     }
 
-    /// The whole row opens the reminder; everything you can do to it is behind a
-    /// long press. There was a tick button here too, but it was a 25pt target
-    /// beside a full-width one, so taps meant for it opened the editor instead.
-    private func reminderRow(_ upcoming: Upcoming) -> some View {
-        Button { sheet = .reminder(upcoming.reminder, vehicle) } label: {
-            ReminderRow(due: upcoming.due, unit: unit)
+    private func obligationButton(_ obligation: Obligation, @ViewBuilder label: () -> some View) -> some View {
+        Button { sheet = .renewal(obligation) } label: {
+            label()
                 .padding(.horizontal, 16)
-                .padding(.vertical, 11)
+                .padding(.vertical, 12)
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .contextMenu {
-            Button(String(localized: upcoming.reminder.kind.recordKind.addTitle),
-                   systemImage: upcoming.reminder.kind.symbol) {
-                sheet = .record(upcoming.reminder.kind.recordKind, vehicle)
-            }
-            Button("Mark as Done", systemImage: "checkmark") { complete(upcoming.reminder) }
-            Button("Delete", systemImage: "trash", role: .destructive) {
-                context.delete(upcoming.reminder)
-            }
-        }
-    }
-
-    private func complete(_ reminder: VehicleReminder) {
-        reminder.complete(mileage: vehicle.latestMileage)
-        completed = reminder.id
     }
 
     // MARK: - Recent
@@ -325,21 +310,20 @@ private struct VehicleHome: View {
     private var addButton: some View {
         Menu {
             Section {
-                ForEach([RecordKind.maintenance, .expense, .repair], id: \.self) { kind in
+                ForEach(vehicle.trackedObligations) { obligation in
+                    Button(obligation.name, systemImage: obligation.category.symbol) {
+                        sheet = .renewal(obligation)
+                    }
+                }
+            }
+            Section {
+                ForEach([RecordKind.maintenance, .repair, .expense], id: \.self) { kind in
                     Button(String(localized: kind.addTitle), systemImage: kind.symbol) {
                         sheet = .record(kind, vehicle)
                     }
                 }
             }
             Section {
-                ForEach([RecordKind.insurance, .inspection, .tax], id: \.self) { kind in
-                    Button(String(localized: kind.addTitle), systemImage: kind.symbol) {
-                        sheet = .record(kind, vehicle)
-                    }
-                }
-            }
-            Section {
-                Button("Add Reminder", systemImage: "bell.badge") { sheet = .reminder(nil, vehicle) }
                 Button("Update Mileage", systemImage: "gauge.with.dots.needle.33percent") { sheet = .mileage(vehicle) }
             }
         } label: {

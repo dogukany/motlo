@@ -2917,6 +2917,124 @@
           }
         }
       }
+    },
+    "Renewal" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yenileme"
+          }
+        }
+      }
+    },
+    "Tax" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vergi"
+          }
+        }
+      }
+    },
+    "Fee" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ücret"
+          }
+        }
+      }
+    },
+    "Policy ends" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poliçe bitişi"
+          }
+        }
+      }
+    },
+    "Renewals" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yenilemeler"
+          }
+        }
+      }
+    },
+    "Add date" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarih ekle"
+          }
+        }
+      }
+    },
+    "Nothing tracked yet" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takip edilen bir şey yok"
+          }
+        }
+      }
+    },
+    "same as before" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "öncekiyle aynı"
+          }
+        }
+      }
+    },
+    "Reminds you 30, 7 and 1 days before it ends, and on the day." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitişten 30, 7 ve 1 gün önce ve bitiş günü hatırlatır."
+          }
+        }
+      }
+    },
+    "%lld years" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld year"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld years"
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld yıl"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

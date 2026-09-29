@@ -61,8 +61,8 @@ struct Rows<Element: Identifiable, Row: View>: View {
 struct EmptyRow: View {
     let title: LocalizedStringKey
     let detail: LocalizedStringKey
-    let action: LocalizedStringKey
-    let perform: () -> Void
+    var action: LocalizedStringKey?
+    var perform: () -> Void = {}
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -72,9 +72,11 @@ struct EmptyRow: View {
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
-            Button(action, action: perform)
-                .font(.subheadline.weight(.medium))
-                .padding(.top, 4)
+            if let action {
+                Button(action, action: perform)
+                    .font(.subheadline.weight(.medium))
+                    .padding(.top, 4)
+            }
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)

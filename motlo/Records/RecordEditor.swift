@@ -2,12 +2,10 @@
 //  RecordEditor.swift
 //  motlo
 //
-//  Logging what happened. One form for every kind of record, because they are
-//  one kind of thing: a service, an expense and a policy are all VehicleRecords.
-//  What differs is only what each one asks for — a workshop, a period — and
-//  those differences are gathered under "What each kind asks for" rather than
-//  scattered through the form. Obligations offer to move their reminder to the
-//  new date, which is how a renewal is normally entered.
+//  Logging a service, a repair or an expense. They are one kind of thing — a
+//  VehicleRecord — and differ only in what each asks for, gathered under "What
+//  each kind asks for" rather than scattered through the form. Renewals have a
+//  form of their own, RenewalEditor.
 //
 
 import MotloData
@@ -27,8 +25,6 @@ struct RecordEditor: View {
 
     // What happened, and when.
     @State private var date = Date.now
-    @State private var validUntil = Date.now
-    @State private var coverage = InsuranceCoverage.liability
     @State private var category = ExpenseCategory.parking
 
     // What it involved.
@@ -36,9 +32,6 @@ struct RecordEditor: View {
     @State private var amount: Decimal?
     @State private var provider = ""
     @State private var notes = ""
-
-    // The obligation's reminder.
-    @State private var remindMe = true
 
     // The sheet itself, not part of the record.
     @State private var loaded = false
@@ -58,7 +51,6 @@ struct RecordEditor: View {
             Form {
                 whenSection
                 detailsSection
-                if kind.isObligation { reminderSection }
                 notesSection
                 if record != nil { deleteSection }
             }
@@ -85,72 +77,43 @@ struct RecordEditor: View {
     // MARK: - What each kind asks for
     //
     // Four short answers, kept side by side: reading them together tells you the
-    // whole shape of a service or a policy without hunting through the form.
+    // whole shape of each kind without hunting through the form.
 
     /// Mileage belongs to whatever was read off the car, not off a piece of paper.
     private var showsMileage: Bool {
-        switch kind {
-        case .maintenance, .repair, .inspection, .other: true
-        case .insurance, .tax, .expense: false
-        }
+        kind == .maintenance || kind == .repair
     }
 
     /// What the money is called for this kind.
     private var amountLabel: LocalizedStringKey {
-        switch kind {
-        case .insurance: "Premium"
-        case .maintenance, .repair: "Cost"
-        default: "Amount"
-        }
+        kind == .expense ? "Amount" : "Cost"
     }
 
     /// Who was paid, when there is someone worth naming.
     private var providerPrompt: LocalizedStringResource? {
         switch kind {
-        case .insurance: "Insurer"
-        case .inspection: "Station"
         case .maintenance, .repair: "Workshop"
         case .expense: "Place"
-        case .tax, .other: nil
+        case .renewal: nil
         }
     }
 
-    /// An obligation needs a period that runs forwards; anything whose only point
-    /// is the money needs the money.
+    /// An expense is only its money, so it needs the money.
     private var canSave: Bool {
-        switch kind {
-        case .insurance, .inspection, .tax: validUntil > date && (!kind.needsAmount || (amount ?? 0) > 0)
-        case .expense: (amount ?? 0) > 0
-        case .maintenance, .repair, .other: true
-        }
+        !kind.needsAmount || (amount ?? 0) > 0
     }
 
     // MARK: - When
 
-    /// The dates, and the one choice that decides what the dates mean.
+    /// When it happened, and for an expense what it was.
     private var whenSection: some View {
         Section {
-            switch kind {
-            case .insurance:
-                Picker("Type", selection: $coverage) {
-                    ForEach(InsuranceCoverage.allCases, id: \.self) { Text($0.title).tag($0) }
-                }
-                DatePicker("Starts", selection: $date, displayedComponents: .date)
-                DatePicker("Ends", selection: $validUntil, in: date..., displayedComponents: .date)
-            case .inspection:
-                DatePicker("Inspected on", selection: $date, in: ...Date.now, displayedComponents: .date)
-                DatePicker("Valid until", selection: $validUntil, in: date..., displayedComponents: .date)
-            case .tax:
-                DatePicker("Paid on", selection: $date, in: ...Date.now, displayedComponents: .date)
-                DatePicker("Next payment", selection: $validUntil, in: date..., displayedComponents: .date)
-            case .expense:
+            if kind == .expense {
                 Picker("Category", selection: $category) {
                     ForEach(ExpenseCategory.allCases, id: \.self) { Text($0.title).tag($0) }
                 }
-                DatePicker("Date", selection: $date, in: ...Date.now, displayedComponents: .date)
-            case .maintenance, .repair, .other:
-                DatePicker("Date", selection: $date, in: ...Date.now, displayedComponents: .date)
             }
+            DatePicker("Date", selection: $date, in: ...Date.now, displayedComponents: .date)
         }
     }
 
@@ -178,27 +141,6 @@ struct RecordEditor: View {
         }
     }
 
-    // MARK: - Reminder
-
-    /// Only obligations reach here, and only they can be renewed.
-    private var reminderSection: some View {
-        Section {
-            Toggle(isOn: $remindMe) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Remind me")
-                    Text(reminderCaption)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-            }
-        }
-    }
-
-    private var reminderCaption: String {
-        let title = String(localized: kind == .insurance ? coverage.title : kind.title)
-        return String(localized: "\(title) on \(validUntil.short)")
-    }
-
     // MARK: - Notes and deleting
 
     private var notesSection: some View {
@@ -222,26 +164,16 @@ struct RecordEditor: View {
         loaded = true
         guard let record else { return prefill() }
         date = record.date
-        validUntil = record.validUntil ?? record.date
-        coverage = record.coverage ?? .liability
         category = record.expenseCategory ?? .parking
         mileage = record.mileage.map { unit.value(kilometers: $0) }
         amount = record.amountMinor.map { Money.decimal($0, currency: currency) }
         provider = record.providerName ?? ""
         notes = record.notes ?? ""
-        // Editing an old record must not silently move a reminder that is already
-        // where the owner wants it.
-        remindMe = false
     }
 
     /// Sensible starting values; the owner corrects them.
     private func prefill() {
-        let period = vehicle.lastValidityPeriod(for: kind) ?? 365
-        validUntil = Calendar.current.date(byAdding: .day, value: period, to: date) ?? date
         if showsMileage { mileage = vehicle.odometerHistory.projected(now: .now).map { unit.value(kilometers: $0) } }
-        if kind == .insurance, let open = vehicle.openReminders.first(where: { $0.kind == .insurance }) {
-            coverage = open.coverage ?? .liability
-        }
     }
 
     // MARK: - Saving
@@ -252,32 +184,15 @@ struct RecordEditor: View {
         target.date = date
         target.kind = kind
         target.currencyCode = currency
-        // Whatever this kind does not ask for is cleared, so a record never keeps
-        // a value from a kind it is not.
-        target.validUntil = kind.isObligation ? validUntil : nil
-        target.coverage = kind == .insurance ? coverage : nil
-        target.expenseCategory = kind == .expense ? category : nil
+        target.expenseCategory = category
         target.amountMinor = amount.map { Money.minor($0, currency: currency) }
         target.providerName = provider.trimmed.nilIfEmpty
         target.notes = notes.trimmed.nilIfEmpty
         target.setMileage(showsMileage ? mileage.map { unit.kilometers(from: $0) } : nil, in: context)
-        if kind.isObligation, remindMe { updateReminder() }
+        // Whatever this kind does not carry is cleared, so a record never keeps a
+        // value from a kind it is not.
+        target.enforceKindRules()
         dismiss()
-    }
-
-    /// One reminder per obligation: the one already there moves to the new date
-    /// instead of a second one appearing beside it.
-    private func updateReminder() {
-        let subject = kind == .insurance ? coverage : nil
-        if let existing = (vehicle.reminders ?? []).first(where: { $0.matches(kind: kind, coverage: subject) }) {
-            existing.renew(until: validUntil)
-            return
-        }
-        guard let reminderKind = ReminderKind(rawValue: kind.rawValue) else { return }
-        let reminder = VehicleReminder(kindRaw: reminderKind.rawValue, vehicle: vehicle)
-        reminder.coverage = subject
-        reminder.dueDate = validUntil
-        context.insert(reminder)
     }
 
     private func delete() {

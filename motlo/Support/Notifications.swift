@@ -2,10 +2,9 @@
 //  Notifications.swift
 //  motlo
 //
-//  Local notifications for dated reminders. They are built from what is stored
-//  and rescheduled whenever that changes, so a reminder that was edited, met or
-//  deleted never fires. Mileage-only reminders have no date to fire on; the
-//  Garage warns about those instead.
+//  Local notifications for tracked obligations. They are built from what is
+//  stored and rescheduled whenever that changes, so an obligation that was
+//  renewed, let go or deleted never fires.
 //
 
 import MotloData
@@ -14,7 +13,7 @@ import UserNotifications
 
 /// A planned notification with its text resolved, so comparing two plans is
 /// enough to know whether anything needs rescheduling.
-struct ReminderNotification: Hashable {
+struct ObligationNotification: Hashable {
     let id: String
     let vehicleID: UUID
     let title: String
@@ -23,18 +22,17 @@ struct ReminderNotification: Hashable {
 }
 
 enum Notifications {
-    static func plan(for vehicles: [Vehicle], at minutes: Int, now: Date = .now) -> [ReminderNotification] {
-        let snapshots = vehicles.flatMap { $0.openReminders.map(\.snapshot) }
+    static func plan(for vehicles: [Vehicle], at minutes: Int, now: Date = .now) -> [ObligationNotification] {
         let names = Dictionary(vehicles.map { ($0.id, $0.displayName) }, uniquingKeysWith: { first, _ in first })
-        let titles = Dictionary(vehicles.flatMap { $0.openReminders }.map { ($0.id, $0.snapshot.displayTitle) },
-                                uniquingKeysWith: { first, _ in first })
+        let obligations = Dictionary(vehicles.flatMap { $0.obligations ?? [] }.map { ($0.id, $0.name) },
+                                     uniquingKeysWith: { first, _ in first })
+        let due = vehicles.map { $0.dueSnapshot(now: now) }
 
-        return NotificationPlan.plan(for: snapshots, now: now, minutes: minutes).map { planned in
-            let subjects = planned.reminderIDs.compactMap { titles[$0] }.sorted()
-            return ReminderNotification(
+        return NotificationPlan.plan(for: due, at: minutes, now: now).map { planned in
+            ObligationNotification(
                 id: planned.id,
                 vehicleID: planned.vehicleID,
-                title: ListFormatter.localizedString(byJoining: subjects),
+                title: ListFormatter.localizedString(byJoining: planned.obligationIDs.compactMap { obligations[$0] }),
                 body: body(daysBefore: planned.daysBefore, vehicle: names[planned.vehicleID] ?? ""),
                 date: planned.date)
         }
@@ -48,7 +46,7 @@ enum Notifications {
         }
     }
 
-    static func schedule(_ notifications: [ReminderNotification]) async {
+    static func schedule(_ notifications: [ObligationNotification]) async {
         let center = UNUserNotificationCenter.current()
         center.removeAllPendingNotificationRequests()
         guard !notifications.isEmpty else { return }

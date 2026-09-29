@@ -7,6 +7,7 @@
 //
 
 import MotloData
+import MotloDomain
 import SwiftUI
 
 /// The vehicles, the current one checked, each with what is next on it.
@@ -14,7 +15,6 @@ struct VehicleSwitcher: View {
     let vehicles: [Vehicle]
     let current: Vehicle
     @Binding var selectedVehicleID: String
-    @Distance private var unit
 
     var body: some View {
         // Buttons rather than a Picker: a menu shows a Button's second Text as a subtitle.
@@ -31,7 +31,9 @@ struct VehicleSwitcher: View {
     }
 
     private func summary(of vehicle: Vehicle) -> String {
-        guard let next = vehicle.upcoming().first?.due else { return vehicle.plate }
-        return "\(vehicle.plate) · \(next.title) · \(next.value(unit: unit))"
+        guard let next = vehicle.dueItems().first,
+              let obligation = vehicle.obligations?.first(where: { $0.id == next.obligationID })
+        else { return vehicle.plate }
+        return "\(vehicle.plate) · \(obligation.name) · \(next.remaining.text)"
     }
 }
