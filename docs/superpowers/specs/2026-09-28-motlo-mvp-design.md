@@ -326,7 +326,7 @@ Arayüz testi yok. Ekranlar her adımda simülatörde (iPhone 18 Pro, iOS 27, `1
 | PDF | `Export.serviceHistory`, `A4Renderer` |
 | Oyun | `motlo/Garage/RaceGame.swift` ve plakadaki uzun basma |
 | Ayrı hatırlatmalar | `VehicleReminder`, `ReminderKind`, `ReminderSnapshot`, `motlo/Reminders/`, kilometre hedefli hatırlatmalar, "Tamamlandı" (Aşama 2'de `Obligation` ile değiştirilir) |
-| "Diğer" kayıt türü | `RecordKind.other` |
+| "Diğer" kayıt türü | `RecordKind.other` (Aşama 2'de, `ReminderKind.other` ile birlikte) |
 | Sekmeler | `RootView`'daki 5 sekmeli `TabView` (Aşama 4'te tek yığın) |
 
 String Catalog'daki kullanılmayan anahtarlar son aşamada temizlenir; çeviriler korunur.
@@ -337,8 +337,8 @@ Her aşama derlenen ve çalışan bir uygulama, yeşil testler ve temiz `swiftli
 
 | # | Aşama | İçerik | Bitti sayılır |
 |---|---|---|---|
-| 1 | Kırp | §14'teki belgeler, masraflar sekmesi, yakıt, PDF, oyun, "diğer" türü. Hatırlatmalar ve sekmeler Aşama 2 ve 4'e kadar kalır. | Build, test ve lint temiz; uygulama kırpılmış haliyle çalışıyor |
-| 2 | Takip modeli | `Obligation`, kategoriler ve şablonlar; `VehicleReminder` ve `coverageRaw` kalkar; `DueCalculator`, `RenewalSuggestion`, `NotificationPlan` yeni sözleşmelere; önce test | §13'ün kalem, vade, öneri ve plan testleri yeşil; Garaj ve bildirimler yeni modelden okuyor |
+| 1 | Kırp | §14'teki belgeler, masraflar sekmesi, yakıt, PDF, oyun. Hatırlatmalar, "diğer" türü ve sekmeler Aşama 2 ve 4'e kadar kalır. | Build, test ve lint temiz; uygulama kırpılmış haliyle çalışıyor |
+| 2 | Takip modeli | `Obligation`, kategoriler ve şablonlar; `VehicleReminder`, `coverageRaw` ve `RecordKind.other` kalkar; `DueCalculator`, `RenewalSuggestion`, `NotificationPlan` yeni sözleşmelere; önce test | §13'ün kalem, vade, öneri ve plan testleri yeşil; Garaj ve bildirimler yeni modelden okuyor |
 | 3 | Takip akışları | Kurulum, + sayfası, yeni takip ("Diğer…" dahil), kalem detayı, yenileme formu, düzenle ve takibi bırak; Gösterge diliyle | Maketin 1, 3–6. ekranları simülatörde eşleşiyor; kurulumdan bildirime kadar akış telefonda çalışıyor |
 | 4 | Gösterge ve gezinme | Renk token'ları, ortak parçalar, tek yığın (sekmeler kalkar), Garaj, servis formu, kayıt detayı, kilometre, araç formu, Geçmiş, Ayarlar | `screens.html` ve maketin 2. ekranıyla eşleşiyor (tr/en, açık/koyu) |
 | 5 | Pro | Fiyatlar ve StoreKit dosyası, Pro ekranı, `ProGate`, CSV'nin `MotloDomain`'e taşınması | StoreKit testiyle satın alma, deneme, geri yükleme ve kapılar çalışıyor |
