@@ -6,7 +6,7 @@
 //
 //    Vehicle           the car, and what can be read off it
 //    VehicleRecord     something that happened and was paid for
-//    VehicleReminder   something still to come, by date or by mileage
+//    Obligation        something the vehicle is kept up to date on
 //    OdometerReading   one mileage entry — the only place a mileage is stored
 //
 //  The schema is not versioned: motlo has never shipped, so the models change
@@ -28,7 +28,7 @@ public enum MotloStore {
     public static let appGroup = "group.com.motlo.app"
 
     public static var schema: Schema {
-        Schema([Vehicle.self, VehicleRecord.self, VehicleReminder.self, OdometerReading.self])
+        Schema([Vehicle.self, VehicleRecord.self, Obligation.self, OdometerReading.self])
     }
 
     /// `inMemory` is for tests and previews.

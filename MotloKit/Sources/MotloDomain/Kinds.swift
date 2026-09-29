@@ -8,57 +8,16 @@
 
 import Foundation
 
-/// What happened. One record type covers services, obligations and spending;
-/// the kind decides which of its fields carry meaning.
+/// What happened. One record type covers services, expenses and the periods of
+/// obligations; the kind decides which of its fields carry meaning.
 public enum RecordKind: String, CaseIterable, Sendable {
     case maintenance     // a logged service, no catalogue behind it
     case repair
-    case inspection      // periodic roadworthiness test (TR: muayene)
-    case insurance       // see InsuranceCoverage
-    case tax             // annual vehicle tax (TR: MTV)
     case expense         // see ExpenseCategory
-    case other
-
-    /// Kinds that cover a period and so can renew: they carry a `validUntil`
-    /// and can stand behind a reminder.
-    public var isObligation: Bool {
-        switch self {
-        case .inspection, .insurance, .tax: true
-        default: false
-        }
-    }
+    case renewal         // one period of an obligation: a policy, an inspection, a tax payment
 
     /// Kinds whose amount is the point of the record, not an optional detail.
-    public var needsAmount: Bool {
-        switch self {
-        case .expense, .tax: true
-        default: false
-        }
-    }
-}
-
-/// What a reminder is for. Every kind maps onto the record the owner logs when
-/// the obligation is met, which is how a reminder rolls forward.
-public enum ReminderKind: String, CaseIterable, Sendable {
-    case inspection, insurance, tax, maintenance, other
-
-    public var recordKind: RecordKind {
-        switch self {
-        case .inspection: .inspection
-        case .insurance: .insurance
-        case .tax: .tax
-        case .maintenance: .maintenance
-        case .other: .other
-        }
-    }
-
-    public var isObligation: Bool { recordKind.isObligation }
-}
-
-public enum InsuranceCoverage: String, CaseIterable, Sendable {
-    case liability       // mandatory third party (TR: trafik sigortası)
-    case comprehensive   // optional (TR: kasko)
-    case other
+    public var needsAmount: Bool { self == .expense }
 }
 
 public enum ExpenseCategory: String, CaseIterable, Sendable {

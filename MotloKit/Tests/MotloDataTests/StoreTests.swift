@@ -36,6 +36,10 @@ struct Store {
     func count<T: PersistentModel>(_ type: T.Type) throws -> Int {
         try context.fetchCount(FetchDescriptor<T>())
     }
+
+    func renewal(of obligation: Obligation, from start: String, until end: String) -> VehicleRecord {
+        obligation.renew(from: Fixture.date(start), until: Fixture.date(end), in: context)
+    }
 }
 
 @MainActor
@@ -91,112 +95,6 @@ struct MileageTests {
 }
 
 @MainActor
-@Suite("Reminder lifecycle")
-struct ReminderLifecycleTests {
-    let store: Store
-
-    init() throws {
-        store = try Store()
-    }
-    let calendar = Calendar.current
-
-    func reminder(_ kind: ReminderKind, of vehicle: Vehicle) -> VehicleReminder {
-        let reminder = VehicleReminder(kindRaw: kind.rawValue, vehicle: vehicle)
-        store.context.insert(reminder)
-        return reminder
-    }
-
-    @Test func aDatedReminderShowsUpAsDue() throws {
-        let vehicle = store.vehicle()
-        let insurance = reminder(.insurance, of: vehicle)
-        insurance.coverage = .liability
-        insurance.dueDate = calendar.date(byAdding: .day, value: 10, to: .now)
-        let next = try #require(vehicle.upcoming().first)
-        #expect(next.due.status == .soon)
-        #expect(next.reminder.kind == .insurance)
-        #expect(next.due.vehicleID == vehicle.id)
-    }
-
-    @Test func aMileageReminderComparesAgainstTheLatestReading() throws {
-        let vehicle = store.vehicle(mileage: 59_600)
-        let service = reminder(.maintenance, of: vehicle)
-        service.targetMileage = 60_000
-        let next = try #require(vehicle.upcoming().first)
-        #expect(next.due.status == .soon)
-        #expect(next.due.distanceLeft == 400)
-    }
-
-    @Test func completingAOneOffReminderPutsItAway() {
-        let vehicle = store.vehicle()
-        let once = reminder(.other, of: vehicle)
-        once.customTitle = "Change the wipers"
-        once.dueDate = .now
-        once.complete()
-        #expect(once.isDone)
-        #expect(vehicle.openReminders.isEmpty)
-        #expect(vehicle.upcoming().isEmpty)
-    }
-
-    @Test func aRepeatingReminderRollsForwardInsteadOfClosing() throws {
-        let vehicle = store.vehicle()
-        let tax = reminder(.tax, of: vehicle)
-        tax.dueDate = Fixture.date("2026-01-31")
-        tax.repeatMonths = 6
-        tax.complete(on: Fixture.date("2026-01-20"), calendar: Fixture.calendar)
-        #expect(!tax.isDone)
-        #expect(Fixture.day(tax.dueDate) == "2026-07-20")
-        #expect(vehicle.openReminders.count == 1)
-    }
-
-    @Test func aRepeatingMileageReminderMovesItsTarget() {
-        let vehicle = store.vehicle(mileage: 60_200)
-        let service = reminder(.maintenance, of: vehicle)
-        service.targetMileage = 60_000
-        service.repeatDistance = 15_000
-        service.complete(mileage: 60_200)
-        #expect(!service.isDone)
-        #expect(service.targetMileage == 75_200)
-    }
-
-    @Test func renewingMovesTheSameReminderForward() {
-        let vehicle = store.vehicle()
-        let insurance = reminder(.insurance, of: vehicle)
-        insurance.coverage = .liability
-        insurance.dueDate = Fixture.date("2026-10-01")
-        insurance.renew(until: Fixture.date("2027-10-01"))
-        #expect(Fixture.day(insurance.dueDate) == "2027-10-01")
-        #expect(vehicle.openReminders.count == 1)
-    }
-
-    @Test func anOlderPolicyEnteredLaterDoesNotDragTheDateBack() {
-        let vehicle = store.vehicle()
-        let insurance = reminder(.insurance, of: vehicle)
-        insurance.dueDate = Fixture.date("2027-10-01")
-        insurance.renew(until: Fixture.date("2026-10-01"))
-        #expect(Fixture.day(insurance.dueDate) == "2027-10-01")
-    }
-
-    @Test func renewingReopensAReminderThatWasDone() {
-        let vehicle = store.vehicle()
-        let inspection = reminder(.inspection, of: vehicle)
-        inspection.dueDate = Fixture.date("2026-01-01")
-        inspection.complete()
-        inspection.renew(until: Fixture.date("2028-01-01"))
-        #expect(!inspection.isDone)
-        #expect(Fixture.day(inspection.dueDate) == "2028-01-01")
-    }
-
-    @Test func remindersMatchTheRecordThatRenewsThem() {
-        let vehicle = store.vehicle()
-        let liability = reminder(.insurance, of: vehicle)
-        liability.coverage = .liability
-        #expect(liability.matches(kind: .insurance, coverage: .liability))
-        #expect(!liability.matches(kind: .insurance, coverage: .comprehensive))
-        #expect(!liability.matches(kind: .tax, coverage: nil))
-    }
-}
-
-@MainActor
 @Suite("Deletion")
 struct DeletionTests {
     let store: Store
@@ -208,8 +106,8 @@ struct DeletionTests {
     @Test func deletingAVehicleTakesEverythingItOwns() throws {
         let vehicle = store.vehicle(mileage: 40_000)
         store.record(.maintenance, mileage: 48_000, of: vehicle)
-        let reminder = VehicleReminder(kindRaw: ReminderKind.inspection.rawValue, vehicle: vehicle)
-        store.context.insert(reminder)
+        let policy = vehicle.track(.liabilityInsurance, until: Fixture.date("2027-01-01"), in: store.context)
+        store.renewal(of: policy, from: "2026-01-01", until: "2027-01-01")
         try store.context.save()
 
         store.context.delete(vehicle)
@@ -217,8 +115,23 @@ struct DeletionTests {
 
         #expect(try store.count(Vehicle.self) == 0)
         #expect(try store.count(VehicleRecord.self) == 0)
-        #expect(try store.count(VehicleReminder.self) == 0)
+        #expect(try store.count(Obligation.self) == 0)
         #expect(try store.count(OdometerReading.self) == 0)
+    }
+
+    @Test func deletingARenewalKeepsItsObligation() throws {
+        let vehicle = store.vehicle()
+        let inspection = vehicle.track(.inspection, in: store.context)
+        let renewal = store.renewal(of: inspection, from: "2026-01-01", until: "2028-01-01")
+        renewal.setMileage(52_000, in: store.context)
+        try store.context.save()
+
+        store.context.delete(renewal)
+        try store.context.save()
+
+        #expect(try store.count(Obligation.self) == 1)
+        #expect(try store.count(OdometerReading.self) == 0)
+        #expect(inspection.renewals.isEmpty)
     }
 }
 
@@ -233,13 +146,14 @@ struct StoredValueTests {
 
     @Test func rawStringsSurviveAReload() throws {
         let vehicle = store.vehicle()
-        let record = store.record(.insurance, of: vehicle)
-        record.coverage = .comprehensive
+        let policy = vehicle.track(.comprehensiveInsurance, in: store.context)
+        store.renewal(of: policy, from: "2026-01-01", until: "2027-01-01")
         try store.context.save()
 
         let reloaded = try #require(try store.context.fetch(FetchDescriptor<VehicleRecord>()).first)
-        #expect(reloaded.kind == .insurance)
-        #expect(reloaded.coverage == .comprehensive)
+        #expect(reloaded.kind == .renewal)
+        #expect(reloaded.obligation?.template == .comprehensiveInsurance)
+        #expect(reloaded.obligation?.category == .insurance)
     }
 
     @Test func aNewRecordInheritsTheVehiclesCurrency() {
@@ -250,14 +164,39 @@ struct StoredValueTests {
 
     @Test func theDefaultsMatchTheDomainEnums() {
         // The models spell their defaults as literals; these are the strings they mean.
-        #expect(RecordKind.other.rawValue == "other")
-        #expect(ReminderKind.other.rawValue == "other")
-        #expect(VehicleRecord(kindRaw: "nonsense").kind == .other)
+        #expect(RecordKind.expense.rawValue == "expense")
+        #expect(ObligationCategory.other.rawValue == "other")
+        #expect(VehicleRecord(kindRaw: "nonsense").kind == .expense)
+        let unknown = Obligation(category: .tax)
+        unknown.categoryRaw = "nonsense"
+        unknown.templateRaw = "nonsense"
+        #expect(unknown.category == .other)
+        #expect(unknown.template == nil)
     }
 
-    @Test func aKindThatNoLongerExistsReadsAsOther() {
-        // Fuel records logged before fuel was cut must still open.
-        #expect(VehicleRecord(kindRaw: "fuel").kind == .other)
+    @Test func kindsThatNoLongerExistReadAsExpense() {
+        // Records logged before obligations had names must still open.
+        for raw in ["fuel", "inspection", "insurance", "tax", "other"] {
+            #expect(VehicleRecord(kindRaw: raw).kind == .expense)
+        }
+    }
+
+    @Test func onlyARenewalBelongsToAnObligation() {
+        let vehicle = store.vehicle()
+        let tax = vehicle.track(.vehicleTax, in: store.context)
+        let expense = store.record(.expense, of: vehicle)
+        expense.obligation = tax
+        expense.validUntil = Fixture.date("2027-01-01")
+        expense.expenseCategory = .parking
+        expense.enforceKindRules()
+        #expect(expense.obligation == nil)
+        #expect(expense.validUntil == nil)
+        #expect(expense.expenseCategory == .parking)
+
+        let renewal = store.renewal(of: tax, from: "2026-01-01", until: "2027-01-01")
+        renewal.enforceKindRules()
+        #expect(renewal.obligation?.id == tax.id)
+        #expect(renewal.validUntil != nil)
     }
 
     @Test func aVehicleReadsAsItsNickname() {
@@ -289,53 +228,88 @@ enum Fixture {
 }
 
 @MainActor
-@Suite("Validity period")
-struct ValidityPeriodTests {
+@Suite("Obligations")
+struct ObligationTests {
     let store: Store
 
     init() throws {
         store = try Store()
     }
 
-    private func day(_ offset: Int) -> Date {
-        Calendar.current.date(byAdding: .day, value: offset, to: .now) ?? .now
+    @Test func trackingATemplateStartsFromItsSetupDate() throws {
+        let vehicle = store.vehicle()
+        let inspection = vehicle.track(.inspection, until: Fixture.date("2027-11-19"), in: store.context)
+        #expect(vehicle.trackedObligations.map(\.id) == [inspection.id])
+        #expect(inspection.category == .inspection)
+        #expect(inspection.nameSource == .template(.inspection))
+        #expect(Fixture.day(inspection.dueDate) == "2027-11-19")
     }
 
-    @Test func noPreviousRecordMeansNoPeriod() throws {
+    @Test func aTemplateIsTrackedOnce() {
         let vehicle = store.vehicle()
-        #expect(vehicle.lastValidityPeriod(for: .inspection) == nil)
+        let first = vehicle.track(.vehicleTax, in: store.context)
+        let second = vehicle.track(.vehicleTax, until: Fixture.date("2027-01-31"), in: store.context)
+        #expect(first.id == second.id)
+        #expect((vehicle.obligations ?? []).count == 1)
+        #expect(Fixture.day(first.setupDueDate) == "2027-01-31")
     }
 
-    @Test func aRecordWithoutAnEndDateIsIgnored() throws {
+    @Test func lettingGoKeepsHistoryAndTakingUpBringsItBack() throws {
         let vehicle = store.vehicle()
-        store.record(.inspection, on: day(-400), of: vehicle)
-        #expect(vehicle.lastValidityPeriod(for: .inspection) == nil)
+        let policy = vehicle.track(.liabilityInsurance, in: store.context)
+        store.renewal(of: policy, from: "2026-03-15", until: "2027-03-15")
+        policy.isTracked = false
+
+        #expect(vehicle.trackedObligations.isEmpty)
+        #expect(vehicle.dueItems().isEmpty)
+        #expect((vehicle.records ?? []).count == 1)
+
+        let back = vehicle.track(.liabilityInsurance, until: Fixture.date("2030-01-01"), in: store.context)
+        #expect(back.id == policy.id)
+        #expect(back.isTracked)
+        #expect(back.renewals.count == 1)
+        // Its history decides the date, not the one offered when taking it up.
+        #expect(Fixture.day(back.dueDate) == "2027-03-15")
     }
 
-    @Test func thePeriodIsTheLastRecordsOwnLength() throws {
+    @Test func renamingAndClearingTheName() {
         let vehicle = store.vehicle()
-        let record = store.record(.inspection, on: day(-400), of: vehicle)
-        record.validUntil = day(-400 + 730)
-        #expect(vehicle.lastValidityPeriod(for: .inspection) == 730)
+        let tax = vehicle.track(.vehicleTax, in: store.context)
+        tax.rename("  MTV ")
+        #expect(tax.nameSource == .custom("MTV"))
+        tax.rename("   ")
+        #expect(tax.nameSource == .template(.vehicleTax))
     }
 
-    @Test func theMostRecentRecordWins() throws {
+    @Test func somethingTheOwnerNames() {
         let vehicle = store.vehicle()
-        let old = store.record(.inspection, on: day(-800), of: vehicle)
-        old.validUntil = day(-800 + 730)
-        let recent = store.record(.inspection, on: day(-100), of: vehicle)
-        recent.validUntil = day(-100 + 365)
-        #expect(vehicle.lastValidityPeriod(for: .inspection) == 365)
+        let vignette = vehicle.track(named: "Otoyol vinyeti", category: .other,
+                                     until: Fixture.date("2027-01-31"), in: store.context)
+        #expect(vignette.nameSource == .custom("Otoyol vinyeti"))
+        #expect(vignette.template == nil)
+        #expect(vehicle.obligation(for: .vehicleTax) == nil)
+        let unnamed = Obligation(category: .insurance)
+        #expect(unnamed.nameSource == .category(.insurance))
     }
 
-    @Test func eachKindKeepsItsOwnPeriod() throws {
+    @Test func aRenewalIsAPeriodOfItsObligation() {
         let vehicle = store.vehicle()
-        let inspection = store.record(.inspection, on: day(-100), of: vehicle)
-        inspection.validUntil = day(-100 + 730)
-        let tax = store.record(.tax, on: day(-100), of: vehicle)
-        tax.validUntil = day(-100 + 182)
-        #expect(vehicle.lastValidityPeriod(for: .inspection) == 730)
-        #expect(vehicle.lastValidityPeriod(for: .tax) == 182)
-        #expect(vehicle.lastValidityPeriod(for: .insurance) == nil)
+        let inspection = vehicle.track(.inspection, until: Fixture.date("2026-10-01"), in: store.context)
+        let renewal = store.renewal(of: inspection, from: "2026-09-20", until: "2028-09-20")
+        #expect(renewal.kind == .renewal)
+        #expect(renewal.vehicle?.id == vehicle.id)
+        #expect(renewal.currencyCode == vehicle.currencyCode)
+        #expect(Fixture.day(inspection.dueDate) == "2028-09-20")
+        #expect(inspection.renewals.map(\.id) == [renewal.id])
+    }
+
+    @Test func dueItemsCoverOnlyTrackedAndDated() {
+        let vehicle = store.vehicle()
+        let dated = vehicle.track(.inspection, until: Fixture.date("2027-01-01"), in: store.context)
+        vehicle.track(.vehicleTax, in: store.context)
+        let dropped = vehicle.track(.liabilityInsurance, until: Fixture.date("2027-02-01"), in: store.context)
+        dropped.isTracked = false
+        #expect(vehicle.dueItems().map(\.obligationID) == [dated.id])
+        #expect(vehicle.dueSnapshot().vehicleID == vehicle.id)
     }
 }

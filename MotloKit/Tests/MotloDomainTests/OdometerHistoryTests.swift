@@ -10,7 +10,7 @@ struct OdometerHistoryTests {
         OdometerSnapshot(date: Fixture.date("2026-09-16"), value: 48_250),
     ], calendar: Fixture.calendar)
 
-    @Test func theLatestEntryIsWhatRemindersUse() {
+    @Test func theLatestEntryWins() {
         #expect(history.latest?.value == 48_250)
     }
 

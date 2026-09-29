@@ -23,12 +23,6 @@ enum Fixture {
 
     static let vehicleID = UUID()
 
-    static func reminder(_ kind: ReminderKind = .inspection, coverage: InsuranceCoverage? = nil,
-                         due: String? = nil, target: Int? = nil, done: Bool = false) -> ReminderSnapshot {
-        ReminderSnapshot(id: UUID(), vehicleID: vehicleID, kind: kind, coverage: coverage,
-                         dueDate: due.map { date($0) }, targetMileage: target, isDone: done)
-    }
-
     static func renewal(_ start: String, _ end: String, provider: String? = nil) -> RenewalSnapshot {
         RenewalSnapshot(date: date(start), validUntil: date(end), providerName: provider)
     }

@@ -13,7 +13,7 @@ let package = Package(
         .library(name: "MotloData", targets: ["MotloData"]),
     ],
     targets: [
-        // Pure Swift: concepts, countries, due dates and reminders. No UI, no persistence.
+        // Pure Swift: concepts, due dates, renewals and the notification plan. No UI, no persistence.
         .target(name: "MotloDomain"),
         // SwiftData models and the store.
         .target(

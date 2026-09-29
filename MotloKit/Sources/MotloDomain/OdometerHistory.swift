@@ -19,7 +19,7 @@ public struct OdometerHistory: Sendable {
         self.calendar = calendar
     }
 
-    /// The most recent entry. Reminders compare against this, never against an estimate.
+    /// The most recent entry: what the Garage shows, never an estimate.
     public var latest: OdometerSnapshot? { readings.last }
 
     public var isEmpty: Bool { readings.isEmpty }

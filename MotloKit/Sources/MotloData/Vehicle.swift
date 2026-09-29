@@ -27,8 +27,8 @@ public final class Vehicle {
 
     @Relationship(deleteRule: .cascade, inverse: \VehicleRecord.vehicle)
     public var records: [VehicleRecord]? = []
-    @Relationship(deleteRule: .cascade, inverse: \VehicleReminder.vehicle)
-    public var reminders: [VehicleReminder]? = []
+    @Relationship(deleteRule: .cascade, inverse: \Obligation.vehicle)
+    public var obligations: [Obligation]? = []
     @Relationship(deleteRule: .cascade, inverse: \OdometerReading.vehicle)
     public var odometerReadings: [OdometerReading]? = []
 
@@ -70,56 +70,55 @@ extension Vehicle {
         (records ?? []).sorted { ($0.date, $0.id.uuidString) > ($1.date, $1.id.uuidString) }
     }
 
-    public var openReminders: [VehicleReminder] {
-        (reminders ?? []).filter { $0.completedAt == nil }
-    }
-
     public var odometerHistory: OdometerHistory {
         OdometerHistory((odometerReadings ?? []).map { OdometerSnapshot(date: $0.date, value: $0.value) })
     }
 
-    /// The most recent mileage the owner entered. Reminders are measured against
-    /// this, never against an estimate.
+    /// The most recent mileage the owner entered.
     public var latestMileage: Int? { odometerHistory.latest?.value }
 
-    /// Open reminders with how due each one is, most urgent first.
-    public func upcoming(now: Date = .now, calculator: DueCalculator = DueCalculator()) -> [Upcoming] {
-        let open = openReminders
-        let evaluations = calculator.evaluate(open.map(\.snapshot), mileage: latestMileage, now: now)
-        var upcoming: [Upcoming] = []
-        for evaluation in evaluations {
-            guard let reminder = open.first(where: { $0.id == evaluation.id }) else { continue }
-            upcoming.append(Upcoming(reminder: reminder, due: evaluation))
+    /// What the vehicle is kept up to date on, in the order it was added.
+    public var trackedObligations: [Obligation] {
+        (obligations ?? []).filter(\.isTracked).sorted { $0.createdAt < $1.createdAt }
+    }
+
+    /// The template's item, tracked or not. A template is never tracked twice.
+    public func obligation(for template: ObligationTemplate) -> Obligation? {
+        (obligations ?? []).first { $0.template == template }
+    }
+
+    /// Starts tracking a template, or takes up one that was let go, with its history.
+    @discardableResult
+    public func track(_ template: ObligationTemplate, until dueDate: Date? = nil,
+                      in context: ModelContext) -> Obligation {
+        if let existing = obligation(for: template) {
+            existing.isTracked = true
+            if existing.renewals.isEmpty, let dueDate { existing.setupDueDate = dueDate }
+            return existing
         }
-        return upcoming
+        let obligation = Obligation(category: template.category, template: template, vehicle: self)
+        obligation.setupDueDate = dueDate
+        context.insert(obligation)
+        return obligation
     }
 
-    /// How long the last record of this kind stayed valid, in days. An inspection
-    /// is good for a year in one country and two in another, and tax is paid once
-    /// or twice a year, so motlo repeats what the owner entered last time instead
-    /// of keeping a table of countries. nil the first time, and the form starts
-    /// from a year.
-    public func lastValidityPeriod(for kind: RecordKind, calendar: Calendar = .current) -> Int? {
-        guard let previous = (records ?? [])
-            .filter({ $0.kind == kind && $0.validUntil != nil })
-            .max(by: { $0.date < $1.date }),
-            let until = previous.validUntil,
-            let days = calendar.dateComponents([.day], from: previous.date, to: until).day,
-            days > 0
-        else { return nil }
-        return days
-    }
-}
-
-/// A reminder and how close it is, which is how every screen shows one.
-nonisolated public struct Upcoming: Identifiable {
-    public let reminder: VehicleReminder
-    public let due: DueEvaluation
-
-    public init(reminder: VehicleReminder, due: DueEvaluation) {
-        self.reminder = reminder
-        self.due = due
+    /// Starts tracking something the owner names themselves.
+    @discardableResult
+    public func track(named name: String, category: ObligationCategory, until dueDate: Date?,
+                      in context: ModelContext) -> Obligation {
+        let obligation = Obligation(category: category, vehicle: self)
+        obligation.rename(name)
+        obligation.setupDueDate = dueDate
+        context.insert(obligation)
+        return obligation
     }
 
-    public var id: UUID { due.id }
+    /// Tracked obligations with a date, nearest first.
+    public func dueItems(now: Date = .now, calendar: Calendar = .current) -> [DueItem] {
+        DueCalculator.items(for: (obligations ?? []).map(\.snapshot), now: now, calendar: calendar)
+    }
+
+    public func dueSnapshot(now: Date = .now, calendar: Calendar = .current) -> VehicleDueSnapshot {
+        VehicleDueSnapshot(vehicleID: id, items: dueItems(now: now, calendar: calendar))
+    }
 }

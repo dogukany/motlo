@@ -2,8 +2,8 @@
 //  VehicleRecord.swift
 //  MotloData
 //
-//  Something that happened and was paid for: a service, a repair, a policy, a
-//  tax payment, an expense. The kind decides which of its fields carry meaning.
+//  Something that happened and was paid for: a service, a repair, an expense,
+//  or one period of an obligation. The kind decides which fields carry meaning.
 //
 
 import Foundation
@@ -13,15 +13,13 @@ import SwiftData
 @Model
 public final class VehicleRecord {
     public var id: UUID = UUID()
-    public var kindRaw: String = "other"
-    /// Insurance only.
-    public var coverageRaw: String?
+    public var kindRaw: String = "expense"
     /// Expenses only.
     public var expenseCategoryRaw: String?
     /// The day it happened: the service, the payment, the start of the policy.
     public var date: Date = Date.now
-    /// Obligations only: how long this record covers — the policy's end, the
-    /// inspection's validity, the period the tax was paid for.
+    /// Renewals only: how far this period reaches — the policy's end, the
+    /// inspection's validity, the next tax payment.
     public var validUntil: Date?
     /// In the currency's minor unit (kuruş, cent).
     public var amountMinor: Int?
@@ -31,6 +29,8 @@ public final class VehicleRecord {
     public var notes: String?
 
     public var vehicle: Vehicle?
+    /// Renewals only: the obligation this period belongs to.
+    public var obligation: Obligation?
     /// The mileage at the time, if the owner gave one. Kept as a reading so a
     /// vehicle's mileage lives in exactly one place.
     @Relationship(deleteRule: .cascade, inverse: \OdometerReading.record)
@@ -47,18 +47,23 @@ public final class VehicleRecord {
 
 extension VehicleRecord {
     public var kind: RecordKind {
-        get { RecordKind(rawValue: kindRaw) ?? .other }
+        get { RecordKind(rawValue: kindRaw) ?? .expense }
         set { kindRaw = newValue.rawValue }
-    }
-
-    public var coverage: InsuranceCoverage? {
-        get { coverageRaw.flatMap(InsuranceCoverage.init) }
-        set { coverageRaw = newValue?.rawValue }
     }
 
     public var expenseCategory: ExpenseCategory? {
         get { expenseCategoryRaw.flatMap(ExpenseCategory.init) }
         set { expenseCategoryRaw = newValue?.rawValue }
+    }
+
+    /// Clears what this kind does not carry: only a renewal belongs to an
+    /// obligation and covers a period, and only an expense has a category.
+    public func enforceKindRules() {
+        if kind != .renewal {
+            obligation = nil
+            validUntil = nil
+        }
+        if kind != .expense { expenseCategory = nil }
     }
 
     /// The mileage the record was logged at, which is stored as a reading.
