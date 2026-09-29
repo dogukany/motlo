@@ -58,8 +58,6 @@ struct PaywallView: View {
         VStack(alignment: .leading, spacing: 18) {
             Feature(systemImage: "car.2.fill", title: "Unlimited vehicles",
                     detail: "Keep every car in the household in one place.")
-            Feature(systemImage: "doc.richtext.fill", title: "Service history PDF",
-                    detail: "Show a buyer everything that was done, with dates and mileage.")
             Feature(systemImage: "tablecells.fill", title: "CSV export",
                     detail: "Every record and expense in a spreadsheet.")
         }
