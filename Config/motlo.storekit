@@ -3,17 +3,17 @@
   "nonRenewingSubscriptions": [],
   "products": [
     {
-      "displayPrice": "999.99",
+      "displayPrice": "49.99",
       "familyShareable": false,
       "internalID": "6D6F544C-0000-4000-8000-000000000010",
       "localizations": [
         {
-          "description": "Every Pro feature, once.",
+          "description": "Unlimited vehicles, once.",
           "displayName": "motlo Pro Lifetime",
           "locale": "en_US"
         },
         {
-          "description": "Tüm Pro özellikleri, tek seferlik.",
+          "description": "Sınırsız araç, tek seferlik.",
           "displayName": "motlo Pro Ömür Boyu",
           "locale": "tr"
         }
@@ -28,8 +28,8 @@
     "_developerTeamID": "NKULW643BF",
     "_failTransactionsEnabled": false,
     "_lastSynchronizedDate": 0,
-    "_locale": "tr_TR",
-    "_storefront": "TUR",
+    "_locale": "en_US",
+    "_storefront": "USA",
     "_storeKitErrors": []
   },
   "subscriptionGroups": [
@@ -41,7 +41,7 @@
         {
           "adHocOffers": [],
           "codeOffers": [],
-          "displayPrice": "499.99",
+          "displayPrice": "19.99",
           "familyShareable": false,
           "groupNumber": 1,
           "internalID": "6D6F544C-0000-4000-8000-000000000020",
@@ -52,12 +52,12 @@
           },
           "localizations": [
             {
-              "description": "Every Pro feature, billed yearly.",
+              "description": "Unlimited vehicles, billed yearly.",
               "displayName": "motlo Pro Yearly",
               "locale": "en_US"
             },
             {
-              "description": "Tüm Pro özellikleri, yıllık.",
+              "description": "Sınırsız araç, yıllık.",
               "displayName": "motlo Pro Yıllık",
               "locale": "tr"
             }
@@ -65,33 +65,6 @@
           "productID": "com.motlo.app.pro.yearly",
           "recurringSubscriptionPeriod": "P1Y",
           "referenceName": "Pro Yearly",
-          "subscriptionGroupID": "21000001",
-          "type": "RecurringSubscription",
-          "winbackOffers": []
-        },
-        {
-          "adHocOffers": [],
-          "codeOffers": [],
-          "displayPrice": "59.99",
-          "familyShareable": false,
-          "groupNumber": 1,
-          "internalID": "6D6F544C-0000-4000-8000-000000000030",
-          "introductoryOffer": null,
-          "localizations": [
-            {
-              "description": "Every Pro feature, billed monthly.",
-              "displayName": "motlo Pro Monthly",
-              "locale": "en_US"
-            },
-            {
-              "description": "Tüm Pro özellikleri, aylık.",
-              "displayName": "motlo Pro Aylık",
-              "locale": "tr"
-            }
-          ],
-          "productID": "com.motlo.app.pro.monthly",
-          "recurringSubscriptionPeriod": "P1M",
-          "referenceName": "Pro Monthly",
           "subscriptionGroupID": "21000001",
           "type": "RecurringSubscription",
           "winbackOffers": []

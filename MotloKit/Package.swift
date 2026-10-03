@@ -10,22 +10,10 @@ let package = Package(
     platforms: [.iOS(.v17), .macOS(.v14)],
     products: [
         .library(name: "MotloDomain", targets: ["MotloDomain"]),
-        .library(name: "MotloData", targets: ["MotloData"]),
     ],
     targets: [
-        // Pure Swift: concepts, due dates, renewals and the notification plan. No UI, no persistence.
+        // Pure Swift: categories, money, spending summaries and plan rules. No UI, no persistence.
         .target(name: "MotloDomain"),
-        // SwiftData models and the store.
-        .target(
-            name: "MotloData",
-            dependencies: ["MotloDomain"],
-            swiftSettings: [.defaultIsolation(MainActor.self)]
-        ),
         .testTarget(name: "MotloDomainTests", dependencies: ["MotloDomain"]),
-        .testTarget(
-            name: "MotloDataTests",
-            dependencies: ["MotloData"],
-            swiftSettings: [.defaultIsolation(MainActor.self)]
-        ),
     ]
 )

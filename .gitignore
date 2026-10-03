@@ -60,3 +60,5 @@ AuthKey_*.p8
 .vscode/
 .idea/
 *.swp
+
+.superpowers/

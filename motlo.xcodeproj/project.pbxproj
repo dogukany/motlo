@@ -12,7 +12,6 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		4D6F0B010000000000000001 /* motloWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = motloWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		F3EF7CE130587BED00A9656F /* motlo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = motlo.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -55,7 +54,6 @@
 			isa = PBXGroup;
 			children = (
 				F3EF7CE130587BED00A9656F /* motlo.app */,
-				4D6F0B010000000000000001 /* motloWidgetExtension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -282,6 +280,7 @@
 				DEVELOPMENT_TEAM = NKULW643BF;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Config/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = motlo;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
@@ -315,6 +314,7 @@
 				DEVELOPMENT_TEAM = NKULW643BF;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Config/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = motlo;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
