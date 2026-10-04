@@ -6,7 +6,6 @@
 //  the String Catalog: "Tax" → "Vergi".
 //
 
-import MotloDomain
 import SwiftUI
 
 extension ExpenseCategory {

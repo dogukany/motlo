@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import MotloDomain
 
 enum Money {
     /// An amount stored in minor units: "₺4.200" when whole, "₺4.200,50" when not.

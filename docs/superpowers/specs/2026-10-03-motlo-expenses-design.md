@@ -22,16 +22,17 @@ motlo, araç sahibinin aracına ne harcadığını tuttuğu sade bir iPhone uygu
 
 ```
 motlo/            Uygulama: giriş noktası, ekranlar, Pro (StoreKit 2), ikon, asset'ler
+  Model/          Kurallar ve veri: kategori, tutar aritmetiği, harcama özetleri, ücretsiz plan,
+                  eşitleme kuralı, SwiftData modelleri, depo, fiş görseli
 Shared/           Biçimlendirme, renkler, kategori görünümü, String Catalog
 Config/           Entitlement, Info.plist, StoreKit test dosyası
-MotloKit/
-  MotloDomain     Saf Swift, Sendable: kategori, tutar aritmetiği, harcama özetleri, ücretsiz plan, eşitleme kuralı
-  MotloData       SwiftData modelleri ve depo (MotloStore)
 ```
 
-Proje `PBXFileSystemSynchronizedRootGroup` kullanır; klasöre eklenen dosya hedefe kendiliğinden girer. Swift 6, tam eşzamanlılık denetimi; uygulama ve `MotloData` varsayılan `MainActor`, `MotloDomain` nonisolated.
+İlk taslakta kurallar ve veri ayrı bir yerel paketteydi (`MotloKit`: `MotloDomain`, `MotloData`). 2026-10-04'te kullanıcı kararıyla şimdilik uygulama hedefine (`motlo/Model/`) alındı; paket yapısı ve testler sonra geri gelecek. Saf kural tipleri `nonisolated` kalır, modeller ve depo varsayılan `MainActor`.
 
-## 3. MotloDomain
+Proje `PBXFileSystemSynchronizedRootGroup` kullanır; klasöre eklenen dosya hedefe kendiliğinden girer. Swift 6, tam eşzamanlılık denetimi.
+
+## 3. Kurallar (`motlo/Model/`, nonisolated)
 
 - **`ExpenseCategory`**: `fuel, maintenance, repair, insurance, tax, parking, other`. Ham değerler veritabanında saklanır ve eşitlenir; değişmez (testle sabitlenir).
 - **`MinorUnits`**: `from(_ amount: Decimal, fractionDigits:) -> Int` (yarım yukarı yuvarlama), `decimal(_ minor:, fractionDigits:) -> Decimal`.
@@ -45,7 +46,7 @@ Proje `PBXFileSystemSynchronizedRootGroup` kullanır; klasöre eklenen dosya hed
 - **`Odometer.raised(current: Int?, by reading: Int?) -> Int?`**: aracın kilometresi masrafla yalnızca ileri gider.
 - **`SyncPolicy.isCloudEnabled(isPro:) -> Bool`**: Pro ise CloudKit, değilse yerel.
 
-## 4. MotloData
+## 4. Veri (`motlo/Model/`)
 
 CloudKit kuralları: her alanın varsayılanı var ya da opsiyonel; ilişkiler opsiyonel ve `inverse` tanımlı; `unique` yok; enum'lar ham `String`. Şema sürümlenmez (ilk yayına kadar serbest).
 
@@ -105,7 +106,7 @@ Pro'nun açtıkları: **sınırsız araç** ve **iCloud eşitleme**. Masraf girm
 ## 7. Ekranlar
 
 Görsel dil a4aa0b7'den alınır:
-- `Color.brand` (#2E6FE8, asset'teki accent ile aynı), `canvas` ve `surface`.
+- `Color.brand` (#2E6FE8; asset'teki accent buna yakın, koyu modda açılır), `canvas` ve `surface`.
 - `PlateView`: DIN Alternate Bold, 520×110 oran.
 - `Dial`: beyaz %16 zemin.
 - Başlıklar `CardSection` ile; satırlar arasında `Rows` ince çizgisi.
@@ -211,35 +212,17 @@ Dil seçimi uygulamada yok (iOS Ayarlar › motlo › Dil). Mesafe birimi `Local
 | Satın alma beklemede / başarısız / App Store yok | `outcome` mesajı, kırmızı değil ikincil renkte |
 | Doğrulanmamış işlem | Bitirilir, Pro açılmaz, "başarısız" mesajı |
 | Fiş görseli okunamadı | Sessizce eklenmez; form açık kalır |
-| Kaydetme hatası (`context.save`) | Form kapanmaz; alt kısımda "Kaydedilemedi, tekrar dene" |
+| Kaydetme hatası (`context.save`) | Değişiklik geri alınır, form açık kalır; "Kaydedilemedi" uyarısı |
 
-## 10. Testler
+## 10. Doğrulama
 
-`MotloKit/Tests` altında Swift Testing; yalnızca public API.
+Birim testleri şimdilik yok (2026-10-04 kullanıcı kararı; paketle birlikte geri gelecek). İlk taslakta yazılan ve geçen testler git geçmişinde: `c993eb1..d2078b7` arası `MotloKit/Tests` (tutar aritmetiği, harcama özetleri, plan kuralları, modeller, fiş görseli).
 
-- **MotloDomainTests**
-  - `MinorUnits` yuvarlama ve gidiş-dönüş.
-  - Kategori ham değerleri.
-  - `FreePlan`.
-  - `Spending.months`: ay sınırı, yeniden eskiye sıra, karışık para birimi toplamı.
-  - `Spending.breakdown`: ilk 3 + Diğer, eşit tutarlarda kararlı sıra, boş girdi.
-  - `Spending.period` (ay, yıl, yıl dönümü).
-  - `Odometer.raised`.
-  - `SyncPolicy`.
-- **MotloDataTests** (bellek içi depo)
-  - `displayName` ve `subtitle`.
-  - Masraf sırası ve toplamı.
-  - Para biriminin kilitlenmesi.
-  - Araç silinince masraflarının silinmesi.
-  - Bilinmeyen kategorinin `.other` okunması.
-  - Fiş verisinin saklanıp geri okunması.
-  - Masrafla kilometrenin ilerlemesi.
-- **Elle doğrulama**
-  - `swiftlint` temiz.
-  - Simülatör build'i (iPhone 18 Pro, iOS 27) Türkçe açılır; dört ekranın ekran görüntüsü maketle karşılaştırılır.
-  - `-motloPro` ile ikinci araç eklenir.
-  - StoreKit test dosyasıyla yıllık satın alma ⌘R'de denenir.
-  - iCloud eşitlemesi gerçek cihazda doğrulanır (simülatörde CloudKit güvenilir değil).
+- `swiftlint` temiz.
+- Simülatör build'i (iPhone 18 Pro, iOS 27) Türkçe açılır; Garaj, Masraflar, Masraf ekle, Paywall ve Ayarlar maketle karşılaştırılır.
+- `-motloPro` ile ikinci araç eklenir.
+- StoreKit test dosyasıyla yıllık satın alma Xcode'da ⌘R ile denenir.
+- iCloud eşitlemesi gerçek cihazda doğrulanır (simülatörde CloudKit güvenilir değil).
 
 ## 11. Belgeler
 
