@@ -37,7 +37,7 @@ nonisolated struct CategoryShare: Hashable, Sendable {
 
 nonisolated enum Spending {
     static func totals(_ entries: [SpendingEntry]) -> CurrencyTotals {
-        entries.reduce(into: [:]) { $0[$1.currencyCode, default: 0] += $1.amountMinor }
+        entries.reduce(into: [:]) { $0[$1.currencyCode] = MinorUnits.add($0[$1.currencyCode] ?? 0, $1.amountMinor) }
     }
 
     /// Items grouped by calendar month, newest month first; inside a month newest
@@ -78,7 +78,7 @@ nonisolated enum Spending {
     static func breakdown(_ entries: [SpendingEntry], currency: String, top: Int = 3) -> [CategoryShare] {
         var sums: [ExpenseCategory: Int] = [:]
         for entry in entries where entry.currencyCode == currency {
-            sums[entry.category, default: 0] += entry.amountMinor
+            sums[entry.category] = MinorUnits.add(sums[entry.category] ?? 0, entry.amountMinor)
         }
         let order = ExpenseCategory.allCases
         let ranked = sums
@@ -89,7 +89,7 @@ nonisolated enum Spending {
                     : (order.firstIndex(of: $0.key) ?? 0) < (order.firstIndex(of: $1.key) ?? 0)
             }
         let shown = ranked.prefix(top).map { CategoryShare(category: $0.key, amountMinor: $0.value) }
-        let rest = ranked.dropFirst(top).reduce(sums[.other] ?? 0) { $0 + $1.value }
+        let rest = ranked.dropFirst(top).reduce(sums[.other] ?? 0) { MinorUnits.add($0, $1.value) }
         return rest > 0 ? shown + [CategoryShare(category: .other, amountMinor: rest)] : shown
     }
 }

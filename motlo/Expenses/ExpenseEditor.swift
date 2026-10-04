@@ -24,6 +24,7 @@ struct ExpenseEditor: View {
     @State private var odometer: Int?
     @State private var notes = ""
     @State private var receipt: Data?
+    @State private var receiptPreparing = false
     @State private var saveFailed = false
     @FocusState private var amountFocused: Bool
 
@@ -60,7 +61,7 @@ struct ExpenseEditor: View {
                 }
 
                 Section {
-                    ReceiptField(data: $receipt)
+                    ReceiptField(data: $receipt, isPreparing: $receiptPreparing)
                 }
 
                 if let expense {
@@ -80,7 +81,7 @@ struct ExpenseEditor: View {
                     Button("Cancel", role: .cancel) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save", action: save).disabled(minorAmount <= 0)
+                    Button("Save", action: save).disabled(minorAmount <= 0 || receiptPreparing)
                 }
             }
             .alert("Couldn't save", isPresented: $saveFailed) {

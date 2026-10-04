@@ -10,12 +10,25 @@
 import Foundation
 
 nonisolated enum MinorUnits {
-    /// An entered amount in minor units, rounded half away from zero.
+    /// The largest amount an expense can hold, in minor units: ten trillion of
+    /// any two-digit currency. Far beyond any real expense, and small enough that
+    /// thousands of them still sum inside `Int`.
+    static let limit = 1_000_000_000_000_000
+
+    /// An entered amount in minor units, rounded half away from zero; 0 when it
+    /// is beyond `limit`, so a pasted or mistyped figure can't be saved.
     static func from(_ amount: Decimal, fractionDigits: Int) -> Int {
         var scaled = amount * pow(10, fractionDigits)
         var rounded = Decimal()
         NSDecimalRound(&rounded, &scaled, 0, .plain)
+        guard abs(rounded) <= Decimal(limit) else { return 0 }
         return NSDecimalNumber(decimal: rounded).intValue
+    }
+
+    /// A sum that stops at the largest `Int` instead of trapping.
+    static func add(_ lhs: Int, _ rhs: Int) -> Int {
+        let (sum, overflow) = lhs.addingReportingOverflow(rhs)
+        return overflow ? (rhs > 0 ? .max : .min) : sum
     }
 
     /// A stored amount back as the number the owner typed.

@@ -42,7 +42,7 @@ struct YearCard: View {
     let shares: [CategoryShare]
     let currency: String
 
-    private var total: Int { shares.reduce(0) { $0 + $1.amountMinor } }
+    private var total: Int { shares.reduce(0) { MinorUnits.add($0, $1.amountMinor) } }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {

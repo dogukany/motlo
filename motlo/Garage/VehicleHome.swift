@@ -25,6 +25,7 @@ struct VehicleHome: View {
     @AppStorage("selectedTab") private var tab = RootTab.garage
     @AppStorage("expensesVehicleID") private var expensesVehicleID = ""
     @State private var barShowsName = false
+    @State private var confirmingDeletion = false
 
     private static let scrollSpace = "garage"
 
@@ -57,6 +58,14 @@ struct VehicleHome: View {
         .background(Color.canvas)
         .safeAreaInset(edge: .top, spacing: 0) { bar }
         .toolbar(.hidden, for: .navigationBar)
+        .confirmationDialog("Delete this vehicle?", isPresented: $confirmingDeletion, titleVisibility: .visible) {
+            Button("Delete Vehicle and Expenses", role: .destructive) {
+                context.delete(vehicle)
+                try? context.save()
+            }
+        } message: {
+            Text("Its expenses are deleted too, on every device that syncs with it.")
+        }
         .toolbarColorScheme(.dark, for: .navigationBar)
         .animation(reduceMotion ? nil : .default, value: recent.map(\.id))
     }
@@ -101,6 +110,10 @@ struct VehicleHome: View {
                     Divider()
                     Button("Edit Vehicle", systemImage: "pencil") { change { sheet = .vehicle(vehicle) } }
                     Button("Add Vehicle", systemImage: "plus", action: addVehicle)
+                    if isLocked {
+                        // Its editor is behind the paywall, but removing your own data never is.
+                        Button("Delete Vehicle", systemImage: "trash", role: .destructive) { confirmingDeletion = true }
+                    }
                 } label: {
                     identity
                 }
