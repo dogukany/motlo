@@ -1,6 +1,6 @@
 //
 //  MinorUnits.swift
-//  MotloDomain
+//  motlo
 //
 //  Amounts are stored as whole numbers in the currency's smallest unit (kuruş,
 //  cent), so sums never drift. How many digits a currency has comes from the
@@ -9,9 +9,9 @@
 
 import Foundation
 
-public enum MinorUnits {
+nonisolated enum MinorUnits {
     /// An entered amount in minor units, rounded half away from zero.
-    public static func from(_ amount: Decimal, fractionDigits: Int) -> Int {
+    static func from(_ amount: Decimal, fractionDigits: Int) -> Int {
         var scaled = amount * pow(10, fractionDigits)
         var rounded = Decimal()
         NSDecimalRound(&rounded, &scaled, 0, .plain)
@@ -19,12 +19,12 @@ public enum MinorUnits {
     }
 
     /// A stored amount back as the number the owner typed.
-    public static func decimal(_ minor: Int, fractionDigits: Int) -> Decimal {
+    static func decimal(_ minor: Int, fractionDigits: Int) -> Decimal {
         Decimal(minor) / pow(10, fractionDigits)
     }
 
     /// Digits after the decimal point in the currency's own notation.
-    public static func fractionDigits(currency: String) -> Int {
+    static func fractionDigits(currency: String) -> Int {
         let formatter = NumberFormatter()
         formatter.numberStyle = .currency
         formatter.currencyCode = currency
@@ -32,7 +32,7 @@ public enum MinorUnits {
     }
 
     /// True when the amount has nothing after the decimal point: ₺4.200 rather than ₺4.200,50.
-    public static func isWhole(_ minor: Int, fractionDigits: Int) -> Bool {
+    static func isWhole(_ minor: Int, fractionDigits: Int) -> Bool {
         var scale = 1
         for _ in 0..<max(fractionDigits, 0) { scale *= 10 }
         return minor % scale == 0

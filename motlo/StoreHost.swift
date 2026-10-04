@@ -7,8 +7,6 @@
 //  before the new container opens, so the file is never open twice.
 //
 
-import MotloData
-import MotloDomain
 import SwiftData
 import SwiftUI
 

@@ -7,8 +7,6 @@
 //  last spent on. A reading entered here moves the vehicle's odometer forward.
 //
 
-import MotloData
-import MotloDomain
 import SwiftData
 import SwiftUI
 

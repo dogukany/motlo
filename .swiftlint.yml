@@ -2,11 +2,6 @@
 included:
   - motlo
   - Shared
-  - MotloKit/Sources
-  - MotloKit/Tests
-excluded:
-  - MotloKit/.build
-
 opt_in_rules:
   - closure_spacing
   - empty_count

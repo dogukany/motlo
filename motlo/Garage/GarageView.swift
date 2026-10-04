@@ -6,8 +6,6 @@
 //  year, and what was last paid. Without a vehicle, the way to add one.
 //
 
-import MotloData
-import MotloDomain
 import SwiftData
 import SwiftUI
 

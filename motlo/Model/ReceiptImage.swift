@@ -1,6 +1,6 @@
 //
 //  ReceiptImage.swift
-//  MotloData
+//  motlo
 //
 //  A receipt photo as it is kept: no longer than 2048 pixels on its longest
 //  side, as a JPEG. Enough to read the smallest print, small enough to sync.
@@ -10,9 +10,9 @@ import Foundation
 import ImageIO
 import UniformTypeIdentifiers
 
-nonisolated public enum ReceiptImage {
+nonisolated enum ReceiptImage {
     /// The prepared JPEG, or nil when the data isn't an image.
-    public static func prepare(_ data: Data, maxPixelSize: Int = 2048, quality: Double = 0.7) -> Data? {
+    static func prepare(_ data: Data, maxPixelSize: Int = 2048, quality: Double = 0.7) -> Data? {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,

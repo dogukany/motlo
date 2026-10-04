@@ -7,7 +7,6 @@
 //  full screen. An image that can't be read is quietly not added.
 //
 
-import MotloData
 import PhotosUI
 import SwiftUI
 

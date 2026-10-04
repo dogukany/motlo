@@ -3,7 +3,7 @@
 //  motlo
 //
 //  Entry point: Pro first, because whether the store syncs depends on it, then
-//  the store, then the tabs. Everything that isn't a screen lives in MotloKit.
+//  the store, then the tabs. Rules and data live in Model/.
 //
 
 import SwiftUI

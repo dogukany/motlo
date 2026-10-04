@@ -1,16 +1,16 @@
 //
 //  Text.swift
-//  MotloDomain
+//  motlo
 //
 //  Typed text as it is stored: trimmed, and nil rather than empty.
 //
 
 import Foundation
 
-extension String {
-    public var trimmed: String { trimmingCharacters(in: .whitespacesAndNewlines) }
+nonisolated extension String {
+    var trimmed: String { trimmingCharacters(in: .whitespacesAndNewlines) }
 
-    public var nonEmpty: String? {
+    var nonEmpty: String? {
         let value = trimmed
         return value.isEmpty ? nil : value
     }

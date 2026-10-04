@@ -9,8 +9,6 @@
 //  readable; changing it opens the paywall. Deleting is always allowed.
 //
 
-import MotloData
-import MotloDomain
 import SwiftData
 import SwiftUI
 
@@ -39,30 +37,25 @@ struct VehicleHome: View {
         let year = Spending.within(entries, same: .year, as: now)
         let recent = Array(vehicle.sortedExpenses.prefix(5))
 
-        // The bar sits above the scroll view rather than over it, so nothing light
-        // ever passes under the status bar and it stays white on the blue.
-        VStack(spacing: 0) {
-            bar
-            ScrollView {
-                VStack(spacing: 0) {
-                    hero(thisMonth: thisMonth, lastMonth: lastMonth, now: now, lastMonthDate: lastMonthDate)
-                    VStack(spacing: 22) {
-                        if !year.isEmpty {
-                            CardSection(title: "This Year") {
-                                YearCard(shares: Spending.breakdown(year, currency: vehicle.currencyCode),
-                                         currency: vehicle.currencyCode)
-                            }
+        ScrollView {
+            VStack(spacing: 0) {
+                hero(thisMonth: thisMonth, lastMonth: lastMonth, now: now, lastMonthDate: lastMonthDate)
+                VStack(spacing: 22) {
+                    if !year.isEmpty {
+                        CardSection(title: "This Year") {
+                            YearCard(shares: Spending.breakdown(year, currency: vehicle.currencyCode),
+                                     currency: vehicle.currencyCode)
                         }
-                        recentSection(recent)
                     }
-                    .padding(.top, 22)
-                    .padding(.bottom, 32)
+                    recentSection(recent)
                 }
+                .padding(.top, 22)
+                .padding(.bottom, 32)
             }
-            .coordinateSpace(name: Self.scrollSpace)
-            .modifier(PlainTopEdge())
-            .background(Color.canvas)
         }
+        .coordinateSpace(name: Self.scrollSpace)
+        .background(Color.canvas)
+        .safeAreaInset(edge: .top, spacing: 0) { bar }
         .toolbar(.hidden, for: .navigationBar)
         .toolbarColorScheme(.dark, for: .navigationBar)
         .animation(reduceMotion ? nil : .default, value: recent.map(\.id))

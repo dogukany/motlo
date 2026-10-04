@@ -6,8 +6,6 @@
 //  so a long list stays calm and the amounts are what stand out.
 //
 
-import MotloData
-import MotloDomain
 import SwiftUI
 
 struct ExpenseRow: View {

@@ -7,8 +7,6 @@
 //  Deleting asks first: the expenses go with it, on every synced device.
 //
 
-import MotloData
-import MotloDomain
 import SwiftData
 import SwiftUI
 

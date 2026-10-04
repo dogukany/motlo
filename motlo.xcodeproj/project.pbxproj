@@ -6,10 +6,6 @@
 	objectVersion = 77;
 	objects = {
 
-/* Begin PBXBuildFile section */
-		4D6F0A012E90000100A10001 /* MotloData in Frameworks */ = {isa = PBXBuildFile; productRef = 4D6F0A112E90000100A10001 /* MotloData */; };
-		4D6F0A022E90000100A10001 /* MotloDomain in Frameworks */ = {isa = PBXBuildFile; productRef = 4D6F0A122E90000100A10001 /* MotloDomain */; };
-/* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		F3EF7CE130587BED00A9656F /* motlo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = motlo.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -33,8 +29,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				4D6F0A012E90000100A10001 /* MotloData in Frameworks */,
-				4D6F0A022E90000100A10001 /* MotloDomain in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -78,10 +72,6 @@
 				F3EF7CE330587BED00A9656F /* motlo */,
 			);
 			name = motlo;
-			packageProductDependencies = (
-				4D6F0A112E90000100A10001 /* MotloData */,
-				4D6F0A122E90000100A10001 /* MotloDomain */,
-			);
 			productName = motlo;
 			productReference = F3EF7CE130587BED00A9656F /* motlo.app */;
 			productType = "com.apple.product-type.application";
@@ -111,9 +101,6 @@
 			);
 			mainGroup = F3EF7CD830587BED00A9656F;
 			minimizedProjectReferenceProxies = 1;
-			packageReferences = (
-				4D6F0A212E90000100A10001 /* XCLocalSwiftPackageReference "MotloKit" */,
-			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = F3EF7CE230587BED00A9656F /* Products */;
 			projectDirPath = "";
@@ -361,23 +348,7 @@
 		};
 /* End XCConfigurationList section */
 
-/* Begin XCLocalSwiftPackageReference section */
-		4D6F0A212E90000100A10001 /* XCLocalSwiftPackageReference "MotloKit" */ = {
-			isa = XCLocalSwiftPackageReference;
-			relativePath = MotloKit;
-		};
-/* End XCLocalSwiftPackageReference section */
 
-/* Begin XCSwiftPackageProductDependency section */
-		4D6F0A112E90000100A10001 /* MotloData */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = MotloData;
-		};
-		4D6F0A122E90000100A10001 /* MotloDomain */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = MotloDomain;
-		};
-/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = F3EF7CD930587BED00A9656F /* Project object */;
 }

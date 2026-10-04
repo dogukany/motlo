@@ -7,7 +7,6 @@
 //  breakdown card.
 //
 
-import MotloDomain
 import SwiftUI
 
 /// True once the hero's name has scrolled under the bar.
@@ -16,18 +15,6 @@ struct NameHiddenKey: PreferenceKey {
 
     static func reduce(value: inout Bool, nextValue: () -> Bool) {
         value = value || nextValue()
-    }
-}
-
-/// The bar is solid blue, so the content passing under it needs no edge effect;
-/// iOS 26's would also turn the status bar dark over the blue.
-struct PlainTopEdge: ViewModifier {
-    func body(content: Content) -> some View {
-        if #available(iOS 26, *) {
-            content.scrollEdgeEffectHidden(true, for: .top)
-        } else {
-            content
-        }
     }
 }
 

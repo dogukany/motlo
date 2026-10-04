@@ -5,8 +5,6 @@
 //  Every currency, the region's own first, searchable by name or code.
 //
 
-import MotloData
-import MotloDomain
 import SwiftUI
 
 struct CurrencyPicker: View {

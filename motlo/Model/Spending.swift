@@ -1,6 +1,6 @@
 //
 //  Spending.swift
-//  MotloDomain
+//  motlo
 //
 //  What was spent, summed the ways the screens show it: by month, by currency
 //  and by category. Amounts in different currencies are never added together;
@@ -10,52 +10,40 @@
 import Foundation
 
 /// One expense as the sums see it.
-public struct SpendingEntry: Hashable, Sendable {
-    public var date: Date
-    public var amountMinor: Int
-    public var currencyCode: String
-    public var category: ExpenseCategory
-
-    public init(date: Date, amountMinor: Int, currencyCode: String, category: ExpenseCategory) {
-        self.date = date
-        self.amountMinor = amountMinor
-        self.currencyCode = currencyCode
-        self.category = category
-    }
+nonisolated struct SpendingEntry: Hashable, Sendable {
+    var date: Date
+    var amountMinor: Int
+    var currencyCode: String
+    var category: ExpenseCategory
 }
 
 /// A sum per currency code, each in that currency's minor units.
-public typealias CurrencyTotals = [String: Int]
+typealias CurrencyTotals = [String: Int]
 
 /// A calendar month of items, newest first, and what they add up to.
-public struct SpendingMonth<Item> {
-    public let start: Date
-    public let items: [Item]
-    public let totals: CurrencyTotals
+nonisolated struct SpendingMonth<Item> {
+    let start: Date
+    let items: [Item]
+    let totals: CurrencyTotals
 }
 
-extension SpendingMonth: Sendable where Item: Sendable {}
+nonisolated extension SpendingMonth: Sendable where Item: Sendable {}
 
 /// A category's part of a period. `.other` also holds everything outside the top few.
-public struct CategoryShare: Hashable, Sendable {
-    public let category: ExpenseCategory
-    public let amountMinor: Int
-
-    public init(category: ExpenseCategory, amountMinor: Int) {
-        self.category = category
-        self.amountMinor = amountMinor
-    }
+nonisolated struct CategoryShare: Hashable, Sendable {
+    let category: ExpenseCategory
+    let amountMinor: Int
 }
 
-public enum Spending {
-    public static func totals(_ entries: [SpendingEntry]) -> CurrencyTotals {
+nonisolated enum Spending {
+    static func totals(_ entries: [SpendingEntry]) -> CurrencyTotals {
         entries.reduce(into: [:]) { $0[$1.currencyCode, default: 0] += $1.amountMinor }
     }
 
     /// Items grouped by calendar month, newest month first; inside a month newest
     /// first, and items on the same date keep the order they were given in.
-    public static func months<Item>(_ items: [Item], calendar: Calendar = .current,
-                                    entry: (Item) -> SpendingEntry) -> [SpendingMonth<Item>] {
+    static func months<Item>(_ items: [Item], calendar: Calendar = .current,
+                             entry: (Item) -> SpendingEntry) -> [SpendingMonth<Item>] {
         let dated = items.enumerated()
             .map { (offset: $0.offset, item: $0.element, entry: entry($0.element)) }
             .sorted { $0.entry.date != $1.entry.date ? $0.entry.date > $1.entry.date : $0.offset < $1.offset }
@@ -80,14 +68,14 @@ public enum Spending {
     }
 
     /// The entries in the same month or year as `date`.
-    public static func within(_ entries: [SpendingEntry], same component: Calendar.Component, as date: Date,
-                              calendar: Calendar = .current) -> [SpendingEntry] {
+    static func within(_ entries: [SpendingEntry], same component: Calendar.Component, as date: Date,
+                       calendar: Calendar = .current) -> [SpendingEntry] {
         entries.filter { calendar.isDate($0.date, equalTo: date, toGranularity: component) }
     }
 
     /// Where the money in one currency went: the `top` largest categories, largest
     /// first, then everything else — `.other` included — as one `.other` share.
-    public static func breakdown(_ entries: [SpendingEntry], currency: String, top: Int = 3) -> [CategoryShare] {
+    static func breakdown(_ entries: [SpendingEntry], currency: String, top: Int = 3) -> [CategoryShare] {
         var sums: [ExpenseCategory: Int] = [:]
         for entry in entries where entry.currencyCode == currency {
             sums[entry.category, default: 0] += entry.amountMinor

@@ -1,6 +1,6 @@
 //
 //  MotloStore.swift
-//  MotloData
+//  motlo
 //
 //  The app's single store, kept in the App Group:
 //
@@ -24,16 +24,16 @@
 import Foundation
 import SwiftData
 
-public enum MotloStore {
-    public static let appGroup = "group.com.motlo.app"
-    public static let cloudKitContainer = "iCloud.com.motlo.app"
+enum MotloStore {
+    static let appGroup = "group.com.motlo.app"
+    static let cloudKitContainer = "iCloud.com.motlo.app"
 
-    public static var schema: Schema {
+    static var schema: Schema {
         Schema([Vehicle.self, Expense.self])
     }
 
     /// `cloud` mirrors to iCloud; `inMemory` is for tests and previews and never syncs.
-    public static func container(cloud: Bool, inMemory: Bool = false) throws -> ModelContainer {
+    static func container(cloud: Bool, inMemory: Bool = false) throws -> ModelContainer {
         let schema = schema
         let configuration = inMemory
             ? ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
