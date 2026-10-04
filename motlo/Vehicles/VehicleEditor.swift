@@ -32,20 +32,31 @@ struct VehicleEditor: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("Make", text: $make, prompt: Text(verbatim: "Toyota"))
-                    TextField("Model", text: $model, prompt: Text(verbatim: "Corolla"))
-                    TextField("Year", value: $modelYear, format: .number.grouping(.never))
-                        .keyboardType(.numberPad)
+                    FieldRow(title: "Make") {
+                        TextField("Make", text: $make, prompt: Text(verbatim: "Toyota"))
+                    }
+                    FieldRow(title: "Model") {
+                        TextField("Model", text: $model, prompt: Text(verbatim: "Corolla"))
+                    }
+                    FieldRow(title: "Year") {
+                        TextField("Year", value: $modelYear, format: .number.grouping(.never),
+                                  prompt: Text(verbatim: "2020"))
+                            .keyboardType(.numberPad)
+                    }
                 }
                 Section {
-                    TextField("Nickname", text: $nickname, prompt: Text("Optional"))
-                    TextField("Plate", text: $plate, prompt: Text("Optional"))
-                        .textInputAutocapitalization(.characters)
-                        .autocorrectionDisabled()
+                    FieldRow(title: "Plate") {
+                        TextField("Plate", text: $plate, prompt: Text("Optional"))
+                            .textInputAutocapitalization(.characters)
+                            .autocorrectionDisabled()
+                    }
+                    FieldRow(title: "Nickname") {
+                        TextField("Nickname", text: $nickname, prompt: Text("Optional"))
+                    }
                 }
                 Section {
                     FieldRow(title: "Odometer", suffix: Distance.symbol) {
-                        TextField("Odometer", value: $odometer, format: .number, prompt: Text(verbatim: "0"))
+                        TextField("Odometer", value: $odometer, format: .number.grouping(.never), prompt: Text(verbatim: "0"))
                             .keyboardType(.numberPad)
                     }
                     NavigationLink {

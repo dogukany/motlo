@@ -53,7 +53,7 @@ struct ExpenseEditor: View {
                 Section {
                     DatePicker("Date", selection: $date, in: ...Date.now, displayedComponents: .date)
                     FieldRow(title: "Odometer", suffix: Distance.symbol) {
-                        TextField("Odometer", value: $odometer, format: .number,
+                        TextField("Odometer", value: $odometer, format: .number.grouping(.never),
                                   prompt: Text(vehicle.odometer.map { $0.formatted() } ?? "0"))
                             .keyboardType(.numberPad)
                     }
@@ -101,9 +101,8 @@ struct ExpenseEditor: View {
             Text(verbatim: Money.symbol(vehicle.currencyCode))
                 .font(.system(size: 30, weight: .semibold, design: .rounded))
                 .foregroundStyle(.tertiary)
-            TextField("Amount", value: $amount,
-                      format: .number.precision(.fractionLength(0...MinorUnits.fractionDigits(currency: vehicle.currencyCode))),
-                      prompt: Text(verbatim: "0"))
+            // No grouping: "1.640" would read back as 1,64 in locales that group with a dot.
+            TextField("Amount", value: $amount, format: amountFormat, prompt: Text(verbatim: "0"))
                 .font(.system(size: 44, weight: .bold, design: .rounded))
                 .monospacedDigit()
                 .keyboardType(.decimalPad)
@@ -112,6 +111,10 @@ struct ExpenseEditor: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 8)
+    }
+
+    private var amountFormat: Decimal.FormatStyle {
+        .number.grouping(.never).precision(.fractionLength(0...MinorUnits.fractionDigits(currency: vehicle.currencyCode)))
     }
 
     private var vehiclePicker: some View {
@@ -127,7 +130,9 @@ struct ExpenseEditor: View {
             ForEach(ExpenseCategory.allCases, id: \.self) { option in
                 Button { category = option } label: {
                     VStack(spacing: 5) {
-                        Image(systemName: option.systemImage).font(.system(size: 17, weight: .medium))
+                        Image(systemName: option.systemImage)
+                            .font(.system(size: 17, weight: .medium))
+                            .frame(height: 22)
                         Text(option.title).font(.caption2.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
                     }
                     .frame(maxWidth: .infinity)
