@@ -21,12 +21,42 @@
         }
       }
     },
+    "Add your car in the Garage first." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önce aracını Garaj'a ekle."
+          }
+        }
+      }
+    },
     "Add your car to keep track of what it costs." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aracını ekle, sana neye mal olduğunu takip et."
+          }
+        }
+      }
+    },
+    "All Categories" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tüm kategoriler"
+          }
+        }
+      }
+    },
+    "All Vehicles" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tüm araçlar"
           }
         }
       }
@@ -47,6 +77,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vazgeç"
+          }
+        }
+      }
+    },
+    "Category" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kategori"
           }
         }
       }
@@ -181,6 +221,36 @@
         }
       }
     },
+    "Fuel, service, insurance — everything you pay for your car." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yakıt, servis, sigorta: aracın için ödediğin her şey."
+          }
+        }
+      }
+    },
+    "Garage" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garaj"
+          }
+        }
+      }
+    },
+    "Go to Garage" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garaja git"
+          }
+        }
+      }
+    },
     "Insurance" : {
       "localizations" : {
         "tr" : {
@@ -267,6 +337,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Henüz masraf yok"
+          }
+        }
+      }
+    },
+    "No matching expenses" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eşleşen masraf yok"
           }
         }
       }
@@ -437,6 +517,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Araçta masraf varken para birimi değişmez."
+          }
+        }
+      }
+    },
+    "Try another vehicle or category." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başka bir araç ya da kategori dene."
           }
         }
       }

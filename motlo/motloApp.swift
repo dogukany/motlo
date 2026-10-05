@@ -2,7 +2,7 @@
 //  MotloApp.swift
 //  motlo
 //
-//  Entry point: opens the store on this device and shows the garage.
+//  Entry point: opens the store on this device and shows the two tabs.
 //
 
 import SwiftData
@@ -23,7 +23,7 @@ struct MotloApp: App {
 
     var body: some Scene {
         WindowGroup {
-            GarageView()
+            RootView()
         }
         .modelContainer(container)
     }

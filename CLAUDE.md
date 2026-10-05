@@ -1,22 +1,23 @@
 # motlo
 
-Araç sahiplerinin araçlarına ne harcadığını tuttuğu iOS uygulaması. **Her ülkede çalışır, hiçbir ülkeyi tanımadan:** ülke seçimi, plaka formatı ya da ülkeye özel kural yoktur. Ülkeye göre değişen üç şey dallanma olmadan çözülür: mesafe birimi cihazın ölçü sisteminden (km/mi; değer olduğu gibi saklanır, dönüştürülmez), para birimi araçta (varsayılanı `Locale.current.currency`), adlandırma String Catalog'da ("Tax" → "Vergi"). Marka adı her yerde küçük harfle yazılır: **motlo**. Marka mavisi `#2E6FE8` (ikon degradesi `#4B9DFD → #1E6DE9`), ikon gülen beyaz araba (`motlo/AppIcon.icon`, kaynakları `design/app-icon/araba/`; maskot `Mascot` asset'i, `design/expenses/car.svg`'den).
+Araç sahiplerinin araçlarına ne harcadığını tuttuğu iOS uygulaması. **Her ülkede çalışır, hiçbir ülkeyi tanımadan:** ülke seçimi, plaka formatı ya da ülkeye özel kural yoktur. Ülkeye göre değişen üç şey dallanma olmadan çözülür: mesafe birimi cihazın ölçü sisteminden (km/mi; değer olduğu gibi saklanır, dönüştürülmez), para birimi araçta (varsayılanı `Locale.current.currency`), adlandırma String Catalog'da ("Tax" → "Vergi"). Marka adı her yerde küçük harfle yazılır: **motlo**. Marka mavisi `#2E6FE8` (ikon degradesi `#4B9DFD → #1E6DE9`), ikon gülen beyaz araba (`motlo/AppIcon.icon`; maskot `Mascot` asset'i. İkon kaynakları ve maketler `design/` klasöründeydi, `0a6d58c`'de git geçmişinde).
 
 ## Mimari
 
 ```
-motlo/            Uygulama: giriş noktası, ekranlar, ikon ve asset'ler
-  Model/          Vehicle, Expense (SwiftData), MotloStore, ExpenseCategory, MinorUnits, Odometer, metin yardımcıları
-  Garage/         Tek ekran: seçili araç ve masrafları; boş garaj
+motlo/            Uygulama: giriş noktası, sekmeler (RootView), ekranlar, ikon ve asset'ler
+  Model/          Vehicle, Expense (SwiftData), MotloStore, ExpenseCategory, MinorUnits, Odometer, ExpenseMonth, metin yardımcıları
+  Garage/         Seçili araç ve masrafları; boş garaj
   Vehicles/       Araç ekle/düzenle, para birimi seçici
-  Expenses/       Masraf ekle/düzenle
+  Expenses/       Masraflar listesi (süzgeçli), masraf ekle/düzenle
   Components/     Plaka, gösterge, kart, satır
 Shared/           Biçimlendirme, renkler, kategori görünümü, String Catalog
 Config/           Entitlement'lar
 ```
 
-- **MVP, adım adım büyür.** Şu an yalnızca araç ve masraf ekleme akışı var: tek ekran (Garaj), araç ekle/düzenle, masraf ekle/düzenle, cihazda yerel depo. Kullanıcı projeyi parça parça büyütüp her adımı anlamak istiyor; yeni bir özelliği istenmeden eklemeyin. Daha önce yazılıp kaldırılanlar git geçmişinde (`0a6d58c` ve öncesi): motlo Pro (StoreKit, paywall), Pro'ya bağlı iCloud eşitleme, Ayarlar, Masraflar sekmesi (aylara göre, süzgeçli), fiş fotoğrafı, yıl dökümü, ücretsiz plan sınırı, `MotloKit` paketi ve birim testleri.
-- **Garaj:** mavi başlıkta araç adı (dokununca araç menüsü: araçlar, düzenle, ekle), plaka, kilometre ve bu ayın toplamı; altında aracın tüm masrafları, yeniden eskiye. Kaydırınca ad ve plaka mavi çubuğa çıkar. Görsel dil: `design/expenses/screens.html`.
+- **MVP, adım adım büyür.** Şu an iki sekme (Garaj, Masraflar), araç ekle/düzenle, masraf ekle/düzenle, cihazda yerel depo. Kullanıcı projeyi parça parça büyütüp her adımı anlamak istiyor; yeni bir özelliği istenmeden eklemeyin. Daha önce yazılıp kaldırılanlar git geçmişinde (`0a6d58c` ve öncesi): motlo Pro (StoreKit, paywall), Pro'ya bağlı iCloud eşitleme, Ayarlar, fiş fotoğrafı, yıl dökümü, ücretsiz plan sınırı, `MotloKit` paketi ve birim testleri.
+- **Garaj:** mavi başlıkta araç adı (dokununca araç menüsü: araçlar, düzenle, ekle), plaka, kilometre ve bu ayın toplamı; altında aracın tüm masrafları, yeniden eskiye. Kaydırınca ad ve plaka mavi çubuğa çıkar. Görsel dil, son yayınlanan uygulamanınki (a4aa0b7): mavi başlık, gerçek plaka, beyaz yarı saydam göstergeler, gri zemin üstünde kartlar.
+- **Masraflar:** tüm masraflar aylara göre, yeniden eskiye; ay başlığında o ayın toplamı (`ExpenseMonth`, para birimi başına ayrı: `₺3.110 + €120`). Kategoriye göre, birden çok araç varsa araca göre de süzülür; süzgeç kalıcı değildir. Satıra dokununca düzenlenir, kaydırınca silinir.
 - **Kavramlar İngilizce, arayüz Türkçe/İngilizce.** Veritabanında yerel ad yok: `ExpenseCategory.tax`, `.insurance`; "Vergi", "Sigorta" String Catalog çevirisi.
 - **Tutarlar** para biriminin en küçük biriminde `Int` (`MinorUnits`; sınır 10^15, toplamlar taşmaz); para birimi araçta, araçta masraf varken değişmez. Sayı alanları gruplamasız (`.grouping(.never)`): noktayla gruplayan dillerde "48.500" geri okunurken bozulur.
 - **Kilometre** araçta (`Vehicle.odometer`); masrafa girilen okuma aracı yalnızca ileri götürür (`Odometer.raised`).
