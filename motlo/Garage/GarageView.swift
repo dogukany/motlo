@@ -2,28 +2,24 @@
 //  GarageView.swift
 //  motlo
 //
-//  Home: the selected vehicle on motlo's blue, what it cost this month and this
-//  year, and what was last paid. Without a vehicle, the way to add one.
+//  Home: the selected vehicle on motlo's blue and what was paid for it.
+//  Without a vehicle, the way to add one.
 //
 
 import SwiftData
 import SwiftUI
 
-/// Every sheet the Garage opens. The editors themselves are shared with the Expenses tab.
+/// Every sheet the Garage opens.
 enum GarageSheet: Identifiable {
     case vehicle(Vehicle?)
     case expense(Vehicle)
     case editExpense(Expense)
-    case settings
-    case paywall
 
     var id: String {
         switch self {
         case let .vehicle(vehicle): "vehicle-\(vehicle?.id.uuidString ?? "new")"
         case let .expense(vehicle): "expense-\(vehicle.id)"
         case let .editExpense(expense): "edit-\(expense.id)"
-        case .settings: "settings"
-        case .paywall: "paywall"
         }
     }
 }
@@ -31,7 +27,6 @@ enum GarageSheet: Identifiable {
 struct GarageView: View {
     @Query(sort: \Vehicle.createdAt) private var vehicles: [Vehicle]
     @AppStorage("selectedVehicleID") private var selectedVehicleID = ""
-    @Environment(PremiumStore.self) private var premium
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var sheet: GarageSheet?
 
@@ -40,12 +35,11 @@ struct GarageView: View {
             Group {
                 if let vehicle = vehicles.selected(selectedVehicleID) {
                     VehicleHome(vehicle: vehicle, vehicles: vehicles,
-                                isLocked: vehicles.isLocked(vehicle, isPro: premium.isPro),
                                 selectedVehicleID: $selectedVehicleID, sheet: $sheet)
                         .id(vehicle.id)
                         .transition(.opacity)
                 } else {
-                    EmptyGarage { sheet = .vehicle(nil) } settings: { sheet = .settings }
+                    EmptyGarage { sheet = .vehicle(nil) }
                 }
             }
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: selectedVehicleID)
@@ -58,10 +52,6 @@ struct GarageView: View {
                 ExpenseEditor(vehicle: vehicle, expense: nil)
             case let .editExpense(expense):
                 if let vehicle = expense.vehicle { ExpenseEditor(vehicle: vehicle, expense: expense) }
-            case .settings:
-                SettingsView()
-            case .paywall:
-                PaywallView()
             }
         }
     }

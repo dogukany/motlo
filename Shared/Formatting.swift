@@ -16,15 +16,6 @@ enum Money {
             .formatted(.currency(code: currency).precision(.fractionLength(shown)))
     }
 
-    /// Sums in several currencies, largest first: "₺3.110 + €120". Never added together.
-    static func format(_ totals: CurrencyTotals, fallback currency: String) -> String {
-        guard !totals.isEmpty else { return format(0, currency: currency) }
-        return totals
-            .sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }
-            .map { format($0.value, currency: $0.key) }
-            .joined(separator: " + ")
-    }
-
     /// A stored amount back as the number the owner typed.
     static func decimal(_ minor: Int, currency: String) -> Decimal {
         MinorUnits.decimal(minor, fractionDigits: MinorUnits.fractionDigits(currency: currency))

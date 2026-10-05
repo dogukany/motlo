@@ -3,10 +3,9 @@
 //  motlo
 //
 //  One vehicle on motlo's blue: its name and plate, how far it has gone and
-//  what it cost this month, then the year's breakdown and the latest expenses
-//  on the canvas. As the name scrolls away the bar takes it over, so you always
-//  know which car you are looking at. A vehicle the free plan doesn't cover is
-//  readable; changing it opens the paywall. Deleting is always allowed.
+//  what it cost this month, then every expense on the canvas, newest first.
+//  As the name scrolls away the bar takes it over, so you always know which
+//  car you are looking at.
 //
 
 import SwiftData
@@ -15,59 +14,31 @@ import SwiftUI
 struct VehicleHome: View {
     let vehicle: Vehicle
     let vehicles: [Vehicle]
-    let isLocked: Bool
     @Binding var selectedVehicleID: String
     @Binding var sheet: GarageSheet?
 
     @Environment(\.modelContext) private var context
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(PremiumStore.self) private var premium
-    @AppStorage("selectedTab") private var tab = RootTab.garage
-    @AppStorage("expensesVehicleID") private var expensesVehicleID = ""
     @State private var barShowsName = false
-    @State private var confirmingDeletion = false
 
     private static let scrollSpace = "garage"
 
     var body: some View {
-        let entries = vehicle.spending
-        let now = Date.now
-        let lastMonthDate = Calendar.current.date(byAdding: .month, value: -1, to: now) ?? now
-        let thisMonth = Spending.totals(Spending.within(entries, same: .month, as: now))[vehicle.currencyCode] ?? 0
-        let lastMonth = Spending.totals(Spending.within(entries, same: .month, as: lastMonthDate))[vehicle.currencyCode] ?? 0
-        let year = Spending.within(entries, same: .year, as: now)
-        let recent = Array(vehicle.sortedExpenses.prefix(5))
+        let expenses = vehicle.sortedExpenses
 
         ScrollView {
             VStack(spacing: 0) {
-                hero(thisMonth: thisMonth, lastMonth: lastMonth, now: now, lastMonthDate: lastMonthDate)
-                VStack(spacing: 22) {
-                    if !year.isEmpty {
-                        CardSection(title: "This Year") {
-                            YearCard(shares: Spending.breakdown(year, currency: vehicle.currencyCode),
-                                     currency: vehicle.currencyCode)
-                        }
-                    }
-                    recentSection(recent)
-                }
-                .padding(.top, 22)
-                .padding(.bottom, 32)
+                hero
+                expensesSection(expenses)
+                    .padding(.top, 22)
+                    .padding(.bottom, 32)
             }
         }
         .coordinateSpace(name: Self.scrollSpace)
         .background(Color.canvas)
         .safeAreaInset(edge: .top, spacing: 0) { bar }
         .toolbar(.hidden, for: .navigationBar)
-        .confirmationDialog("Delete this vehicle?", isPresented: $confirmingDeletion, titleVisibility: .visible) {
-            Button("Delete Vehicle and Expenses", role: .destructive) {
-                context.delete(vehicle)
-                try? context.save()
-            }
-        } message: {
-            Text("Its expenses are deleted too, on every device that syncs with it.")
-        }
-        .toolbarColorScheme(.dark, for: .navigationBar)
-        .animation(reduceMotion ? nil : .default, value: recent.map(\.id))
+        .animation(reduceMotion ? nil : .default, value: expenses.map(\.id))
     }
 
     // MARK: - The bar
@@ -89,10 +60,7 @@ struct VehicleHome: View {
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             }
             Spacer(minLength: 8)
-            BarButton(systemImage: "gearshape", label: "Settings") { sheet = .settings }
-            BarButton(systemImage: "plus", label: "Add Expense", prominent: true) {
-                change { sheet = .expense(vehicle) }
-            }
+            BarButton(systemImage: "plus", label: "Add Expense") { sheet = .expense(vehicle) }
         }
         .padding(.horizontal, 16)
         .frame(height: 52)
@@ -102,18 +70,14 @@ struct VehicleHome: View {
 
     // MARK: - The hero
 
-    private func hero(thisMonth: Int, lastMonth: Int, now: Date, lastMonthDate: Date) -> some View {
+    private var hero: some View {
         VStack(alignment: .leading, spacing: 20) {
             HStack(alignment: .center, spacing: 14) {
                 Menu {
                     VehicleSwitcher(vehicles: vehicles, current: vehicle, selectedVehicleID: $selectedVehicleID)
                     Divider()
-                    Button("Edit Vehicle", systemImage: "pencil") { change { sheet = .vehicle(vehicle) } }
-                    Button("Add Vehicle", systemImage: "plus", action: addVehicle)
-                    if isLocked {
-                        // Its editor is behind the paywall, but removing your own data never is.
-                        Button("Delete Vehicle", systemImage: "trash", role: .destructive) { confirmingDeletion = true }
-                    }
+                    Button("Edit Vehicle", systemImage: "pencil") { sheet = .vehicle(vehicle) }
+                    Button("Add Vehicle", systemImage: "plus") { sheet = .vehicle(nil) }
                 } label: {
                     identity
                 }
@@ -129,8 +93,7 @@ struct VehicleHome: View {
                 Spacer(minLength: 8)
                 if let plate = vehicle.plate { PlateView(text: plate, height: 36) }
             }
-
-            dials(thisMonth: thisMonth, lastMonth: lastMonth, now: now, lastMonthDate: lastMonthDate)
+            dials
         }
         .padding(.horizontal, 20)
         .padding(.top, 4)
@@ -153,27 +116,7 @@ struct VehicleHome: View {
         }
     }
 
-    /// How far it has gone, and this month against the last.
-    private func dials(thisMonth: Int, lastMonth: Int, now: Date, lastMonthDate: Date) -> some View {
-        let currency = vehicle.currencyCode
-        let previous = "\(lastMonthDate.formatted(.dateTime.month(.wide))) \(Money.format(lastMonth, currency: currency))"
-        return HStack(spacing: 10) {
-            Button { change { sheet = .vehicle(vehicle) } } label: {
-                Dial(symbol: "gauge.with.dots.needle.33percent",
-                     title: String(localized: "Odometer"),
-                     value: vehicle.odometer.map(Distance.format) ?? String(localized: "Not set"),
-                     caption: vehicle.lastReadingDate?.short)
-            }
-            .buttonStyle(.plain)
-            Dial(symbol: "creditcard",
-                 title: now.formatted(.dateTime.month(.wide)),
-                 value: Money.format(thisMonth, currency: currency),
-                 caption: previous)
-        }
-    }
-
-    /// The name with the switcher's chevrons, a lock when the plan doesn't cover
-    /// it, and under it the make, model and year.
+    /// The name with the switcher's chevrons, and under it the make, model and year.
     private var identity: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 6) {
@@ -182,12 +125,6 @@ struct VehicleHome: View {
                     .foregroundStyle(.white)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                if isLocked {
-                    Image(systemName: "lock.fill")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(.white.opacity(0.8))
-                        .accessibilityLabel(Text("Locked"))
-                }
                 Image(systemName: "chevron.up.chevron.down")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.white.opacity(0.7))
@@ -202,18 +139,40 @@ struct VehicleHome: View {
         .contentShape(.rect)
     }
 
-    // MARK: - Recent
+    /// How far it has gone, and this month against the last.
+    private var dials: some View {
+        let now = Date.now
+        let lastMonth = Calendar.current.date(byAdding: .month, value: -1, to: now) ?? now
+        let currency = vehicle.currencyCode
+        let previous = "\(lastMonth.formatted(.dateTime.month(.wide))) "
+            + Money.format(vehicle.spent(inMonthOf: lastMonth), currency: currency)
+        return HStack(spacing: 10) {
+            Button { sheet = .vehicle(vehicle) } label: {
+                Dial(symbol: "gauge.with.dots.needle.33percent",
+                     title: String(localized: "Odometer"),
+                     value: vehicle.odometer.map(Distance.format) ?? String(localized: "Not set"),
+                     caption: vehicle.lastReadingDate?.short)
+            }
+            .buttonStyle(.plain)
+            Dial(symbol: "creditcard",
+                 title: now.formatted(.dateTime.month(.wide)),
+                 value: Money.format(vehicle.spent(inMonthOf: now), currency: currency),
+                 caption: previous)
+        }
+    }
+
+    // MARK: - Expenses
 
     @ViewBuilder
-    private func recentSection(_ expenses: [Expense]) -> some View {
-        CardSection(title: "Recent Expenses") {
+    private func expensesSection(_ expenses: [Expense]) -> some View {
+        CardSection(title: "Expenses") {
             if expenses.isEmpty {
                 EmptyRow(title: "No expenses yet",
                          detail: "Fuel, service, insurance — everything you pay for this car.",
-                         action: "Add Expense") { change { sheet = .expense(vehicle) } }
+                         action: "Add Expense") { sheet = .expense(vehicle) }
             } else {
                 Rows(expenses) { expense in
-                    Button { change { sheet = .editExpense(expense) } } label: {
+                    Button { sheet = .editExpense(expense) } label: {
                         ExpenseRow(expense: expense)
                             .padding(.horizontal, 16)
                             .padding(.vertical, 11)
@@ -227,27 +186,7 @@ struct VehicleHome: View {
                         }
                     }
                 }
-                Divider().padding(.leading, 16)
-                Button {
-                    expensesVehicleID = vehicle.id.uuidString
-                    tab = .expenses
-                } label: {
-                    MoreLabel(title: "See All")
-                }
-                .buttonStyle(.plain)
             }
         }
-    }
-
-    // MARK: - Actions
-
-    /// Runs a change, or offers Pro when the plan doesn't cover this vehicle.
-    private func change(_ action: () -> Void) {
-        if isLocked { sheet = .paywall } else { action() }
-    }
-
-    /// The free plan keeps one vehicle; a second one is what Pro is for.
-    private func addVehicle() {
-        sheet = FreePlan.canAddVehicle(toExisting: vehicles.count, isPro: premium.isPro) ? .vehicle(nil) : .paywall
     }
 }

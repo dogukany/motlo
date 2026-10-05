@@ -26,24 +26,6 @@
         }
       },
       "shouldTranslate" : false
-    },
-    "NSCameraUsageDescription" : {
-      "comment" : "Privacy - Camera Usage Description",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Take a photo of a receipt to keep it with the expense."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fişin fotoğrafını çekip masrafla birlikte saklamak için."
-          }
-        }
-      }
     }
   },
   "version" : "1.0"

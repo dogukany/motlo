@@ -3,7 +3,7 @@
 //  motlo
 //
 //  Something paid for a vehicle: when, how much, what for, and optionally the
-//  odometer at the time and a photo of the receipt.
+//  odometer at the time and a note.
 //
 
 import Foundation
@@ -18,8 +18,6 @@ final class Expense {
     var categoryRaw: String = "other"
     var notes: String?
     var odometer: Int?
-    /// A JPEG, kept beside the store rather than in it; synced as a CloudKit asset.
-    @Attribute(.externalStorage) var receipt: Data?
     var createdAt: Date = Date.now
 
     var vehicle: Vehicle?
@@ -39,10 +37,5 @@ extension Expense {
     var category: ExpenseCategory {
         get { ExpenseCategory(rawValue: categoryRaw) ?? .other }
         set { categoryRaw = newValue.rawValue }
-    }
-
-    var entry: SpendingEntry {
-        SpendingEntry(date: date, amountMinor: amountMinor,
-                      currencyCode: vehicle?.currencyCode ?? "", category: category)
     }
 }
