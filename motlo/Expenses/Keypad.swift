@@ -4,7 +4,8 @@
 //
 //  The number pad an expense is typed on. It lives on the screen rather than in
 //  the system keyboard, so nothing slides over the rest of the form and there is
-//  no keyboard to dismiss. Holding delete clears the whole number.
+//  no keyboard to dismiss. Its digits are white keys on the canvas; holding
+//  delete clears the whole number.
 //
 
 import SwiftUI
@@ -12,7 +13,7 @@ import SwiftUI
 struct Keypad: View {
     @Binding var entry: KeypadEntry
 
-    private let rows: [[KeypadEntry.Key?]] = [
+    private let rows: [[KeypadEntry.Key]] = [
         [.digit(1), .digit(2), .digit(3)],
         [.digit(4), .digit(5), .digit(6)],
         [.digit(7), .digit(8), .digit(9)],
@@ -20,12 +21,10 @@ struct Keypad: View {
     ]
 
     var body: some View {
-        Grid(horizontalSpacing: 6, verticalSpacing: 4) {
+        VStack(spacing: 8) {
             ForEach(rows.indices, id: \.self) { row in
-                GridRow {
-                    ForEach(rows[row].indices, id: \.self) { column in
-                        if let key = rows[row][column] { button(for: key) }
-                    }
+                HStack(spacing: 8) {
+                    ForEach(rows[row], id: \.self) { button(for: $0) }
                 }
             }
         }
@@ -39,53 +38,61 @@ struct Keypad: View {
             Button { entry.press(key) } label: {
                 Text(verbatim: digit.formatted())
             }
-            .buttonStyle(KeyStyle())
+            .buttonStyle(KeyStyle(isKey: true))
         case .separator:
             Button { entry.press(key) } label: {
                 Text(verbatim: Locale.current.decimalSeparator ?? ".")
             }
-            .buttonStyle(KeyStyle())
+            .buttonStyle(KeyStyle(isKey: false))
             .opacity(entry.fractionDigits > 0 ? 1 : 0)
             .disabled(entry.fractionDigits == 0)
             .accessibilityLabel(Text("Decimal separator"))
         case .delete:
             Button { entry.press(key) } label: {
-                Image(systemName: "delete.backward")
-                    .font(.system(size: 22, weight: .regular))
+                Image(systemName: "delete.backward").font(.system(size: 21, weight: .medium))
             }
-            .buttonStyle(KeyStyle())
+            .buttonStyle(KeyStyle(isKey: false))
             .simultaneousGesture(LongPressGesture(minimumDuration: 0.5).onEnded { _ in entry.clear() })
             .accessibilityLabel(Text("Delete"))
         }
     }
 }
 
-/// A key: the figure alone, with a soft fill only while it is pressed.
+/// A digit is a white key on the canvas; the separator and delete are bare,
+/// so the digits read as the pad.
 private struct KeyStyle: ButtonStyle {
+    let isKey: Bool
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 28, weight: .regular, design: .rounded))
+            .font(.system(size: 26, weight: .medium))
             .foregroundStyle(.primary)
-            .frame(maxWidth: .infinity, minHeight: 54)
-            .background(configuration.isPressed ? Color(.tertiarySystemFill) : .clear,
-                        in: .rect(cornerRadius: 16, style: .continuous))
+            .frame(maxWidth: .infinity, minHeight: 46, maxHeight: 58)
+            .background(isKey ? Color.surface : .clear, in: .rect(cornerRadius: 14, style: .continuous))
+            .overlay {
+                if configuration.isPressed {
+                    RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.primary.opacity(0.08))
+                }
+            }
             .contentShape(.rect)
     }
 }
 
-/// A small capsule in the editor: a category to pick, or a detail to open.
+/// A capsule in the editor: a category to pick or a detail to open, white on
+/// the canvas like the ledger's cards.
 struct EntryChip: View {
     let title: Text
     var systemImage: String?
+    /// After the title, such as the chevron of a menu.
+    var trailingImage: String?
     var style = Style.plain
+    /// Nothing entered yet: the title is a prompt.
+    var isPrompt = false
 
     enum Style {
-        /// Not chosen: a soft fill.
         case plain
         /// The chosen category: inverted.
         case selected
-        /// A detail: outlined, quieter than the categories.
-        case outlined
         /// The detail the keypad is typing into: outlined in the brand blue.
         case focused
     }
@@ -96,28 +103,25 @@ struct EntryChip: View {
                 Image(systemName: systemImage).font(.system(size: 13, weight: .semibold))
             }
             title.lineLimit(1)
+            if let trailingImage {
+                Image(systemName: trailingImage).font(.caption2.weight(.bold)).foregroundStyle(.secondary)
+            }
             if style == .focused { Caret(height: 16) }
         }
         .font(.subheadline.weight(.medium))
-        .foregroundStyle(style == .selected ? Color(.systemBackground) : .primary)
+        .foregroundStyle(foreground)
         .padding(.horizontal, 13)
         .frame(height: 36)
-        .background(background, in: .capsule)
+        .background(style == .selected ? Color.primary : Color.surface, in: .capsule)
         .overlay {
-            if style == .outlined || style == .focused {
-                Capsule().strokeBorder(style == .focused ? Color.brand : Color(.separator),
-                                       lineWidth: style == .focused ? 1.5 : 1)
-            }
+            if style == .focused { Capsule().strokeBorder(Color.brand, lineWidth: 1.5) }
         }
         .contentShape(.capsule)
     }
 
-    private var background: Color {
-        switch style {
-        case .plain: Color(.tertiarySystemFill)
-        case .selected: .primary
-        case .outlined, .focused: .clear
-        }
+    private var foreground: AnyShapeStyle {
+        if style == .selected { return AnyShapeStyle(Color(.systemBackground)) }
+        return isPrompt ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary)
     }
 }
 

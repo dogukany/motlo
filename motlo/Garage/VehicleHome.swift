@@ -3,9 +3,9 @@
 //  motlo
 //
 //  One vehicle on motlo's blue: its name and plate, how far it has gone and
-//  what it cost this month, then every expense on the canvas, newest first.
-//  As the name scrolls away the bar takes it over, so you always know which
-//  car you are looking at.
+//  what it cost this month, then its latest expenses on the canvas and the way
+//  to all of them. As the name scrolls away the bar takes it over, so you
+//  always know which car you are looking at. Adding is the button in the corner.
 //
 
 import SwiftData
@@ -19,26 +19,30 @@ struct VehicleHome: View {
 
     @Environment(\.modelContext) private var context
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage("selectedTab") private var tab = RootTab.garage
     @State private var barShowsName = false
 
     private static let scrollSpace = "garage"
 
     var body: some View {
-        let expenses = vehicle.sortedExpenses
+        let recent = Array(vehicle.sortedExpenses.prefix(5))
 
         ScrollView {
             VStack(spacing: 0) {
                 hero
-                expensesSection(expenses)
+                recentSection(recent)
                     .padding(.top, 22)
-                    .padding(.bottom, 32)
+                    // Room to scroll the last card clear of the add button.
+                    .padding(.bottom, 92)
             }
         }
         .coordinateSpace(name: Self.scrollSpace)
         .background(Color.canvas)
         .safeAreaInset(edge: .top, spacing: 0) { bar }
+        .overlay(alignment: .bottomTrailing) { addButton }
         .toolbar(.hidden, for: .navigationBar)
-        .animation(reduceMotion ? nil : .default, value: expenses.map(\.id))
+        .navigationDestination(for: Expense.self) { ExpenseDetail(expense: $0) }
+        .animation(reduceMotion ? nil : .default, value: recent.map(\.id))
     }
 
     // MARK: - The bar
@@ -60,7 +64,6 @@ struct VehicleHome: View {
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             }
             Spacer(minLength: 8)
-            BarButton(systemImage: "plus", label: "Add Expense") { sheet = .expense(vehicle) }
         }
         .padding(.horizontal, 16)
         .frame(height: 52)
@@ -161,18 +164,18 @@ struct VehicleHome: View {
         }
     }
 
-    // MARK: - Expenses
+    // MARK: - Recent
 
     @ViewBuilder
-    private func expensesSection(_ expenses: [Expense]) -> some View {
-        CardSection(title: "Expenses") {
+    private func recentSection(_ expenses: [Expense]) -> some View {
+        CardSection(title: "Recent") {
             if expenses.isEmpty {
                 EmptyRow(title: "No expenses yet",
                          detail: "Fuel, service, insurance — everything you pay for this car.",
                          action: "Add Expense") { sheet = .expense(vehicle) }
             } else {
                 Rows(expenses) { expense in
-                    Button { sheet = .editExpense(expense) } label: {
+                    NavigationLink(value: expense) {
                         ExpenseRow(expense: expense)
                             .padding(.horizontal, 16)
                             .padding(.vertical, 11)
@@ -186,7 +189,22 @@ struct VehicleHome: View {
                         }
                     }
                 }
+                Divider().padding(.leading, 16)
+                Button { tab = .expenses } label: {
+                    MoreLabel(title: "See All")
+                }
+                .buttonStyle(.plain)
             }
         }
+    }
+
+    private var addButton: some View {
+        Button { sheet = .expense(vehicle) } label: {
+            AddButtonLabel()
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("Add Expense"))
+        .padding(.trailing, 20)
+        .padding(.bottom, 12)
     }
 }

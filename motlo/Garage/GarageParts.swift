@@ -2,8 +2,8 @@
 //  GarageParts.swift
 //  motlo
 //
-//  The pieces the Garage is drawn from: the buttons in its blue bar and the
-//  measurement that hands the vehicle's name over to the bar.
+//  The pieces the Garage is drawn from: the measurement that hands the
+//  vehicle's name over to the bar, the way to all expenses, and the add button.
 //
 
 import SwiftUI
@@ -17,20 +17,36 @@ struct NameHiddenKey: PreferenceKey {
     }
 }
 
-/// The bar's one round button: solid white with the brand blue, for the main action.
-struct BarButton: View {
-    let systemImage: String
-    let label: LocalizedStringKey
-    let action: () -> Void
+/// The way from a card to the whole list behind it.
+struct MoreLabel: View {
+    let title: LocalizedStringKey
 
     var body: some View {
-        Button(action: action) {
-            Image(systemName: systemImage)
-                .font(.system(size: 15, weight: .bold))
-                .foregroundStyle(Color.brand)
-                .frame(width: 36, height: 36)
-                .background(.white, in: .circle)
+        HStack {
+            Text(title)
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(.tint)
+            Spacer()
+            Image(systemName: "chevron.right")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.tertiary)
         }
-        .accessibilityLabel(Text(label))
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .contentShape(.rect)
+    }
+}
+
+/// The Garage's one action, floating clear of the content in the corner the
+/// thumb already rests in. Solid brand blue so it reads as motlo's own button
+/// against both the canvas and the cards it passes over.
+struct AddButtonLabel: View {
+    var body: some View {
+        Image(systemName: "plus")
+            .font(.system(size: 22, weight: .semibold))
+            .foregroundStyle(.white)
+            .frame(width: 56, height: 56)
+            .background(Color.brand, in: .circle)
+            .shadow(color: .black.opacity(0.18), radius: 10, y: 4)
     }
 }

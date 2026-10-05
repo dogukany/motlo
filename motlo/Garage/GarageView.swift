@@ -13,13 +13,11 @@ import SwiftUI
 enum GarageSheet: Identifiable {
     case vehicle(Vehicle?)
     case expense(Vehicle)
-    case editExpense(Expense)
 
     var id: String {
         switch self {
         case let .vehicle(vehicle): "vehicle-\(vehicle?.id.uuidString ?? "new")"
         case let .expense(vehicle): "expense-\(vehicle.id)"
-        case let .editExpense(expense): "edit-\(expense.id)"
         }
     }
 }
@@ -50,8 +48,6 @@ struct GarageView: View {
                 VehicleEditor(vehicle: vehicle) { selectedVehicleID = $0.id.uuidString }
             case let .expense(vehicle):
                 ExpenseEditor(vehicle: vehicle, expense: nil)
-            case let .editExpense(expense):
-                if let vehicle = expense.vehicle { ExpenseEditor(vehicle: vehicle, expense: expense) }
             }
         }
     }
