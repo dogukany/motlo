@@ -68,18 +68,3 @@ struct EmptyRow: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
-
-struct MoreLabel: View {
-    let title: LocalizedStringKey
-
-    var body: some View {
-        HStack {
-            Text(title).font(.subheadline.weight(.medium)).foregroundStyle(.tint)
-            Spacer()
-            Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary)
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-        .contentShape(.rect)
-    }
-}

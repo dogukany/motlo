@@ -15,7 +15,6 @@ struct ExpenseEditor: View {
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
-    @Environment(PremiumStore.self) private var premium
     @Query(sort: \Vehicle.createdAt) private var vehicles: [Vehicle]
     @State private var vehicle: Vehicle
     @State private var amount: Decimal?
@@ -23,8 +22,6 @@ struct ExpenseEditor: View {
     @State private var date = Date.now
     @State private var odometer: Int?
     @State private var notes = ""
-    @State private var receipt: Data?
-    @State private var receiptPreparing = false
     @State private var saveFailed = false
     @FocusState private var amountFocused: Bool
 
@@ -39,7 +36,7 @@ struct ExpenseEditor: View {
             Form {
                 Section {
                     amountField
-                    if expense == nil && choices.count > 1 { vehiclePicker }
+                    if expense == nil && vehicles.count > 1 { vehiclePicker }
                 }
                 .listRowBackground(Color.clear)
 
@@ -60,10 +57,6 @@ struct ExpenseEditor: View {
                         .lineLimit(1...4)
                 }
 
-                Section {
-                    ReceiptField(data: $receipt, isPreparing: $receiptPreparing)
-                }
-
                 if let expense {
                     Section {
                         Button("Delete Expense", role: .destructive) {
@@ -81,7 +74,7 @@ struct ExpenseEditor: View {
                     Button("Cancel", role: .cancel) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save", action: save).disabled(minorAmount <= 0 || receiptPreparing)
+                    Button("Save", action: save).disabled(minorAmount <= 0)
                 }
             }
             .alert("Couldn't save", isPresented: $saveFailed) {
@@ -118,7 +111,7 @@ struct ExpenseEditor: View {
 
     private var vehiclePicker: some View {
         Picker("Vehicle", selection: $vehicle) {
-            ForEach(choices) { Text($0.displayName).tag($0) }
+            ForEach(vehicles) { Text($0.displayName).tag($0) }
         }
         .pickerStyle(.menu)
         .frame(maxWidth: .infinity)
@@ -146,11 +139,6 @@ struct ExpenseEditor: View {
         }
     }
 
-    /// Vehicles an expense can go on: those the plan lets change.
-    private var choices: [Vehicle] {
-        vehicles.filter { !vehicles.isLocked($0, isPro: premium.isPro) }
-    }
-
     private var minorAmount: Int {
         amount.map { Money.minor($0, currency: vehicle.currencyCode) } ?? 0
     }
@@ -166,7 +154,6 @@ struct ExpenseEditor: View {
         date = expense.date
         odometer = expense.odometer
         notes = expense.notes ?? ""
-        receipt = expense.receipt
     }
 
     private func save() {
@@ -177,7 +164,6 @@ struct ExpenseEditor: View {
         target.date = date
         target.odometer = odometer.flatMap { $0 > 0 ? $0 : nil }
         target.notes = notes.nonEmpty
-        if target.receipt != receipt { target.receipt = receipt }
         vehicle.noteReading(target.odometer)
         do {
             try context.save()

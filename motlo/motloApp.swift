@@ -2,21 +2,29 @@
 //  MotloApp.swift
 //  motlo
 //
-//  Entry point: Pro first, because whether the store syncs depends on it, then
-//  the store, then the tabs. Rules and data live in Model/.
+//  Entry point: opens the store on this device and shows the garage.
 //
 
+import SwiftData
 import SwiftUI
 
 @main
 struct MotloApp: App {
-    @State private var premium = PremiumStore()
+    private let container: ModelContainer
+
+    init() {
+        do {
+            container = try MotloStore.container()
+        } catch {
+            // Without the store there is nothing meaningful to show.
+            fatalError("motlo: data store could not be opened: \(error)")
+        }
+    }
 
     var body: some Scene {
         WindowGroup {
-            StoreHost { RootView() }
-                .environment(premium)
-                .task { await premium.start() }
+            GarageView()
         }
+        .modelContainer(container)
     }
 }

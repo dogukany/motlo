@@ -67,8 +67,12 @@ extension Vehicle {
     /// The currency can change only while there is nothing to convert.
     var canChangeCurrency: Bool { (expenses ?? []).isEmpty }
 
-    /// Every expense as the sums see it.
-    var spending: [SpendingEntry] { (expenses ?? []).map(\.entry) }
+    /// What the vehicle cost in the calendar month of `date`, in its currency's minor units.
+    func spent(inMonthOf date: Date) -> Int {
+        (expenses ?? [])
+            .filter { Calendar.current.isDate($0.date, equalTo: date, toGranularity: .month) }
+            .reduce(0) { MinorUnits.add($0, $1.amountMinor) }
+    }
 
     /// When an expense last carried a reading.
     var lastReadingDate: Date? {

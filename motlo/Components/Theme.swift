@@ -8,22 +8,16 @@
 
 import SwiftUI
 
-/// A row's leading symbol, at a consistent size. Tinted when it carries a signal,
-/// plain and secondary when it only says what kind of thing a row is.
+/// A row's leading symbol, at a consistent size: plain and secondary, since it
+/// only says what kind of thing a row is.
 struct RowIcon: View {
     let systemName: String
-    var tint: Color?
 
     var body: some View {
         Image(systemName: systemName)
             .font(.system(size: 15, weight: .semibold))
-            .foregroundStyle(tint ?? .secondary)
+            .foregroundStyle(.secondary)
             .frame(width: 29, height: 29)
-            .background {
-                if let tint {
-                    RoundedRectangle(cornerRadius: 8, style: .continuous).fill(tint.opacity(0.14))
-                }
-            }
             .accessibilityHidden(true)
     }
 }
