@@ -2,9 +2,11 @@
 //  ExpenseEditor.swift
 //  motlo
 //
-//  Adds an expense or edits one. The amount comes first and the keyboard opens
-//  with it; the category is one tap, defaulting to whatever this vehicle was
-//  last spent on. A reading entered here moves the vehicle's odometer forward.
+//  Adds an expense or edits one, like a calculator: the amount large in the
+//  middle, motlo's own keypad under it and Save under the thumb. The category
+//  is one tap, defaulting to whatever this vehicle was last spent on; the date,
+//  a reading and a note wait as chips above the keys. The odometer chip turns
+//  the keypad to the reading, which moves the vehicle's odometer forward.
 //
 
 import SwiftData
@@ -17,152 +19,268 @@ struct ExpenseEditor: View {
     @Environment(\.dismiss) private var dismiss
     @Query(sort: \Vehicle.createdAt) private var vehicles: [Vehicle]
     @State private var vehicle: Vehicle
-    @State private var amount: Decimal?
+    @State private var amount: KeypadEntry
+    @State private var reading: KeypadEntry
+    @State private var target = Target.amount
     @State private var category: ExpenseCategory
-    @State private var date = Date.now
-    @State private var odometer: Int?
-    @State private var notes = ""
+    @State private var date: Date
+    @State private var notes: String
+    @State private var notesDraft = ""
+    @State private var editingNotes = false
+    @State private var pickingDate = false
     @State private var saveFailed = false
-    @FocusState private var amountFocused: Bool
+
+    /// What the keypad is typing into.
+    private enum Target {
+        case amount
+        case odometer
+    }
+
+    /// Up to hundreds of billions: room for any real expense, inside `MinorUnits.limit`.
+    private static let amountDigits = 12
+    private static let readingDigits = 7
 
     init(vehicle: Vehicle, expense: Expense?) {
+        let owner = expense?.vehicle ?? vehicle
+        let fractionDigits = MinorUnits.fractionDigits(currency: owner.currencyCode)
         self.expense = expense
-        _vehicle = State(initialValue: expense?.vehicle ?? vehicle)
-        _category = State(initialValue: expense?.category ?? vehicle.sortedExpenses.first?.category ?? .fuel)
+        _vehicle = State(initialValue: owner)
+        _category = State(initialValue: expense?.category ?? owner.sortedExpenses.first?.category ?? .fuel)
+        _amount = State(initialValue: KeypadEntry(
+            expense.map { Money.decimal($0.amountMinor, currency: owner.currencyCode) } ?? 0,
+            fractionDigits: fractionDigits, maxWholeDigits: Self.amountDigits))
+        _reading = State(initialValue: KeypadEntry(
+            Decimal(expense?.odometer ?? 0), fractionDigits: 0, maxWholeDigits: Self.readingDigits))
+        _date = State(initialValue: expense?.date ?? .now)
+        _notes = State(initialValue: expense?.notes ?? "")
     }
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section {
-                    amountField
-                    if expense == nil && vehicles.count > 1 { vehiclePicker }
+            VStack(spacing: 0) {
+                amountDisplay
+                    .frame(maxHeight: .infinity)
+                VStack(spacing: 10) {
+                    categories
+                    details
                 }
-                .listRowBackground(Color.clear)
-
-                Section {
-                    categoryGrid
-                }
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
-
-                Section {
-                    DatePicker("Date", selection: $date, in: ...Date.now, displayedComponents: .date)
-                    FieldRow(title: "Odometer", suffix: Distance.symbol) {
-                        TextField("Odometer", value: $odometer, format: .number.grouping(.never),
-                                  prompt: Text(vehicle.odometer.map { $0.formatted() } ?? "0"))
-                            .keyboardType(.numberPad)
-                    }
-                    TextField("Note", text: $notes, prompt: Text("Station, workshop, anything"), axis: .vertical)
-                        .lineLimit(1...4)
-                }
-
-                if let expense {
-                    Section {
-                        Button("Delete Expense", role: .destructive) {
-                            context.delete(expense)
-                            try? context.save()
-                            dismiss()
-                        }
-                    }
-                }
+                Keypad(entry: target == .amount ? $amount : $reading)
+                    .padding(.horizontal, 16)
+                    .padding(.top, 14)
+                saveButton
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 8)
             }
-            .navigationTitle(expense == nil ? "New Expense" : "Edit Expense")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel", role: .cancel) { dismiss() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Save", action: save).disabled(minorAmount <= 0)
-                }
+            .toolbar { toolbar }
+            .alert("Note", isPresented: $editingNotes) {
+                TextField("Station, workshop, anything", text: $notesDraft)
+                Button("Cancel", role: .cancel) {}
+                Button("Done") { notes = notesDraft.trimmed }
             }
+            .sheet(isPresented: $pickingDate) { datePicker }
             .alert("Couldn't save", isPresented: $saveFailed) {
                 Button("OK", role: .cancel) {}
             } message: {
                 Text("Please try again.")
             }
-            .onAppear(perform: load)
+            .onChange(of: vehicle.id) { changeCurrency() }
         }
     }
 
-    // MARK: - Fields
-
-    private var amountField: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 4) {
-            Text(verbatim: Money.symbol(vehicle.currencyCode))
-                .font(.system(size: 30, weight: .semibold, design: .rounded))
-                .foregroundStyle(.tertiary)
-            // No grouping: "1.640" would read back as 1,64 in locales that group with a dot.
-            TextField("Amount", value: $amount, format: amountFormat, prompt: Text(verbatim: "0"))
-                .font(.system(size: 44, weight: .bold, design: .rounded))
-                .monospacedDigit()
-                .keyboardType(.decimalPad)
-                .focused($amountFocused)
-                .fixedSize()
+    @ToolbarContentBuilder
+    private var toolbar: some ToolbarContent {
+        ToolbarItem(placement: .cancellationAction) {
+            Button("Cancel", systemImage: "xmark", role: .cancel) { dismiss() }
         }
-        .frame(maxWidth: .infinity)
-        .padding(.top, 8)
-    }
-
-    private var amountFormat: Decimal.FormatStyle {
-        .number.grouping(.never).precision(.fractionLength(0...MinorUnits.fractionDigits(currency: vehicle.currencyCode)))
-    }
-
-    private var vehiclePicker: some View {
-        Picker("Vehicle", selection: $vehicle) {
-            ForEach(vehicles) { Text($0.displayName).tag($0) }
+        ToolbarItem(placement: .principal) {
+            vehicleTitle
         }
-        .pickerStyle(.menu)
-        .frame(maxWidth: .infinity)
-    }
-
-    private var categoryGrid: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
-            ForEach(ExpenseCategory.allCases, id: \.self) { option in
-                Button { category = option } label: {
-                    VStack(spacing: 5) {
-                        Image(systemName: option.systemImage)
-                            .font(.system(size: 17, weight: .medium))
-                            .frame(height: 22)
-                        Text(option.title).font(.caption2.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 10)
-                    .foregroundStyle(category == option ? Color(.systemBackground) : .primary)
-                    .background(category == option ? Color.primary : Color(.secondarySystemGroupedBackground),
-                                in: .rect(cornerRadius: 14, style: .continuous))
+        if let expense {
+            ToolbarItem(placement: .primaryAction) {
+                Menu("More", systemImage: "ellipsis") {
+                    Button("Delete Expense", systemImage: "trash", role: .destructive) { delete(expense) }
                 }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(category == option ? .isSelected : [])
             }
         }
     }
 
-    private var minorAmount: Int {
-        amount.map { Money.minor($0, currency: vehicle.currencyCode) } ?? 0
+    // MARK: - The amount
+
+    private var amountDisplay: some View {
+        VStack(spacing: 10) {
+            Button { target = .amount } label: {
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    Text(verbatim: Money.symbol(vehicle.currencyCode))
+                        .font(.system(size: 30, weight: .semibold, design: .rounded))
+                        .foregroundStyle(.tertiary)
+                    Text(verbatim: amount.formatted())
+                        .font(.system(size: 66, weight: .semibold, design: .rounded))
+                        .foregroundStyle(amount.isEmpty ? .tertiary : .primary)
+                        .contentTransition(.numericText())
+                    if target == .amount {
+                        Caret(height: 50)
+                            .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 4 }
+                    }
+                }
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.4)
+                .padding(.horizontal, 24)
+                .opacity(target == .amount ? 1 : 0.4)
+                .animation(.snappy(duration: 0.2), value: amount)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("Amount"))
+            .accessibilityValue(Text(Money.format(minorAmount, currency: vehicle.currencyCode)))
+
+            // Where the last reading was, while one is being typed.
+            Group {
+                if target == .odometer, let odometer = vehicle.odometer {
+                    Text("Last reading \(Distance.format(odometer))")
+                }
+            }
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+            .frame(height: 18)
+        }
     }
 
-    // MARK: - Load and save
+    private var minorAmount: Int {
+        Money.minor(amount.value, currency: vehicle.currencyCode)
+    }
 
-    private func load() {
-        guard let expense else {
-            amountFocused = true
-            return
+    // MARK: - Chips
+
+    private var categories: some View {
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal) {
+                HStack(spacing: 6) {
+                    ForEach(ExpenseCategory.allCases, id: \.self) { option in
+                        Button { category = option } label: {
+                            EntryChip(title: Text(option.title), systemImage: option.systemImage,
+                                      style: category == option ? .selected : .plain)
+                        }
+                        .buttonStyle(.plain)
+                        .id(option)
+                        .accessibilityAddTraits(category == option ? .isSelected : [])
+                    }
+                }
+                .padding(.horizontal, 20)
+            }
+            .scrollIndicators(.hidden)
+            .onAppear { proxy.scrollTo(category, anchor: .center) }
         }
-        amount = Money.decimal(expense.amountMinor, currency: vehicle.currencyCode)
-        date = expense.date
-        odometer = expense.odometer
-        notes = expense.notes ?? ""
+    }
+
+    private var details: some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: 6) {
+                Menu {
+                    Button("Today") { date = .now }
+                    Button("Yesterday") { date = Calendar.current.date(byAdding: .day, value: -1, to: .now) ?? .now }
+                    Button("Another Day…", systemImage: "calendar") { pickingDate = true }
+                } label: {
+                    EntryChip(title: Text(dateTitle), systemImage: "calendar", style: .outlined)
+                }
+                Button { target = target == .odometer ? .amount : .odometer } label: {
+                    EntryChip(title: readingTitle, systemImage: "gauge.with.dots.needle.33percent",
+                              style: target == .odometer ? .focused : .outlined)
+                }
+                .buttonStyle(.plain)
+                Button {
+                    notesDraft = notes
+                    editingNotes = true
+                } label: {
+                    EntryChip(title: notes.isEmpty ? Text("Note") : Text(verbatim: notes),
+                              systemImage: "text.alignleft", style: .outlined)
+                        .frame(maxWidth: 180)
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(.horizontal, 20)
+        }
+        .scrollIndicators(.hidden)
+    }
+
+    private var dateTitle: String {
+        let calendar = Calendar.current
+        if calendar.isDateInToday(date) { return String(localized: "Today") }
+        if calendar.isDateInYesterday(date) { return String(localized: "Yesterday") }
+        return date.short
+    }
+
+    private var readingTitle: Text {
+        reading.isEmpty ? Text("Odometer") : Text(verbatim: "\(reading.formatted()) \(Distance.symbol)")
+    }
+
+    private var datePicker: some View {
+        DatePicker("Date", selection: $date, in: ...Date.now, displayedComponents: .date)
+            .datePickerStyle(.graphical)
+            .padding(.horizontal)
+            .onChange(of: date) { pickingDate = false }
+            .presentationDetents([.medium])
+    }
+
+    // MARK: - The vehicle
+
+    /// Which car this is for; a new expense can be moved to another one.
+    @ViewBuilder
+    private var vehicleTitle: some View {
+        if expense == nil && vehicles.count > 1 {
+            Menu {
+                Picker("Vehicle", selection: $vehicle) {
+                    ForEach(vehicles) { Text($0.displayName).tag($0) }
+                }
+            } label: {
+                vehicleLabel(switchable: true)
+            }
+        } else {
+            vehicleLabel(switchable: false)
+        }
+    }
+
+    private func vehicleLabel(switchable: Bool) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: "car.fill").font(.footnote)
+            Text(verbatim: vehicle.displayName).lineLimit(1)
+            if switchable {
+                Image(systemName: "chevron.down").font(.caption2.weight(.bold)).foregroundStyle(.secondary)
+            }
+        }
+        .font(.subheadline.weight(.semibold))
+        .foregroundStyle(.primary)
+    }
+
+    /// Another vehicle may count in another currency, with its own decimals.
+    private func changeCurrency() {
+        amount = KeypadEntry(amount.value, fractionDigits: MinorUnits.fractionDigits(currency: vehicle.currencyCode),
+                             maxWholeDigits: Self.amountDigits)
+    }
+
+    // MARK: - Save and delete
+
+    private var saveButton: some View {
+        Button(action: save) {
+            Text("Save")
+                .font(.headline)
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.borderedProminent)
+        .buttonBorderShape(.capsule)
+        .controlSize(.extraLarge)
+        .tint(Color.brand)
+        .disabled(minorAmount <= 0)
     }
 
     private func save() {
         let target = expense ?? Expense(vehicle: vehicle)
         if expense == nil { context.insert(target) }
+        let odometer = NSDecimalNumber(decimal: reading.value).intValue
         target.category = category
         target.amountMinor = minorAmount
         target.date = date
-        target.odometer = odometer.flatMap { $0 > 0 ? $0 : nil }
+        target.odometer = odometer > 0 ? odometer : nil
         target.notes = notes.nonEmpty
         vehicle.noteReading(target.odometer)
         do {
@@ -172,5 +290,11 @@ struct ExpenseEditor: View {
             context.rollback()
             saveFailed = true
         }
+    }
+
+    private func delete(_ expense: Expense) {
+        context.delete(expense)
+        try? context.save()
+        dismiss()
     }
 }

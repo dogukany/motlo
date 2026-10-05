@@ -71,6 +71,16 @@
         }
       }
     },
+    "Another Day…" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başka bir gün…"
+          }
+        }
+      }
+    },
     "Cancel" : {
       "localizations" : {
         "tr" : {
@@ -117,6 +127,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tarih"
+          }
+        }
+      }
+    },
+    "Decimal separator" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ondalık ayırıcı"
           }
         }
       }
@@ -171,12 +191,12 @@
         }
       }
     },
-    "Edit Expense" : {
+    "Done" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Masrafı düzenle"
+            "value" : "Bitti"
           }
         }
       }
@@ -271,6 +291,16 @@
         }
       }
     },
+    "Last reading %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son okuma %@"
+          }
+        }
+      }
+    },
     "Maintenance" : {
       "localizations" : {
         "tr" : {
@@ -301,12 +331,12 @@
         }
       }
     },
-    "New Expense" : {
+    "More" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yeni masraf"
+            "value" : "Diğer"
           }
         }
       }
@@ -521,6 +551,16 @@
         }
       }
     },
+    "Today" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün"
+          }
+        }
+      }
+    },
     "Try another vehicle or category." : {
       "localizations" : {
         "tr" : {
@@ -557,6 +597,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yıl"
+          }
+        }
+      }
+    },
+    "Yesterday" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dün"
           }
         }
       }
