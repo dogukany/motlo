@@ -7,7 +7,7 @@
 //  has gone and what last month cost. Below, on the canvas, its latest expenses
 //  and the way to all of them. Once the strip scrolls away a slim bar slides in
 //  with the plate, the name and the month, so you always know which car you are
-//  looking at. Adding is the button in the corner.
+//  looking at. The button in the corner adds an expense or a reading.
 //
 
 import SwiftData
@@ -226,12 +226,15 @@ struct VehicleHome: View {
         }
     }
 
+    /// What there is to write down for the car: an expense, or just the odometer.
     private var addButton: some View {
-        Button { sheet = .expense(vehicle) } label: {
+        Menu {
+            Button("Expense", systemImage: "creditcard") { sheet = .expense(vehicle) }
+            Button("Odometer", systemImage: "gauge.with.dots.needle.33percent") { sheet = .odometer(vehicle) }
+        } label: {
             AddButtonLabel()
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text("Add Expense"))
+        .accessibilityLabel(Text("Add"))
         .padding(.trailing, 20)
         .padding(.bottom, 12)
     }

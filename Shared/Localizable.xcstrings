@@ -22,6 +22,16 @@
         }
       }
     },
+    "Add" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ekle"
+          }
+        }
+      }
+    },
     "Add Expense" : {
       "localizations" : {
         "tr" : {
@@ -252,6 +262,16 @@
         }
       }
     },
+    "Expense" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masraf"
+          }
+        }
+      }
+    },
     "Expenses" : {
       "localizations" : {
         "tr" : {
@@ -448,6 +468,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Henüz araç yok"
+          }
+        }
+      }
+    },
+    "Not past the last reading, %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son okuma %@, bunu geçmeli"
           }
         }
       }

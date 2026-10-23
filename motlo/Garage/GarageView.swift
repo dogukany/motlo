@@ -13,11 +13,13 @@ import SwiftUI
 enum GarageSheet: Identifiable {
     case vehicle(Vehicle?)
     case expense(Vehicle)
+    case odometer(Vehicle)
 
     var id: String {
         switch self {
         case let .vehicle(vehicle): "vehicle-\(vehicle?.id.uuidString ?? "new")"
         case let .expense(vehicle): "expense-\(vehicle.id)"
+        case let .odometer(vehicle): "odometer-\(vehicle.id)"
         }
     }
 }
@@ -48,6 +50,8 @@ struct GarageView: View {
                 VehicleEditor(vehicle: vehicle) { selectedVehicleID = $0.id.uuidString }
             case let .expense(vehicle):
                 ExpenseEditor(vehicle: vehicle, expense: nil)
+            case let .odometer(vehicle):
+                OdometerEditor(vehicle: vehicle)
             }
         }
     }
