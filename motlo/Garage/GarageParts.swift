@@ -2,14 +2,14 @@
 //  GarageParts.swift
 //  motlo
 //
-//  The pieces the Garage is drawn from: the measurement that hands the
-//  vehicle's name over to the bar, the way to all expenses, and the add button.
+//  The pieces the Garage is drawn from: the measurement that brings in the
+//  slim bar, the way to all expenses, and the add button.
 //
 
 import SwiftUI
 
-/// True once the hero's name has scrolled under the bar.
-struct NameHiddenKey: PreferenceKey {
+/// True once the header has scrolled under where the slim bar goes.
+struct HeaderHiddenKey: PreferenceKey {
     static let defaultValue = false
 
     static func reduce(value: inout Bool, nextValue: () -> Bool) {

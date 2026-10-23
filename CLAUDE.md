@@ -6,19 +6,19 @@ Araç sahiplerinin araçlarına ne harcadığını tuttuğu iOS uygulaması. **H
 
 ```
 motlo/            Uygulama: giriş noktası, sekmeler (RootView), ekranlar, ikon ve asset'ler
-  Model/          Vehicle, Expense (SwiftData), MotloStore, ExpenseCategory, MinorUnits, Odometer, ExpenseMonth, metin yardımcıları
+  Model/          Vehicle, Expense (SwiftData), MotloStore, ExpenseCategory, MinorUnits, Odometer, ExpenseGroups (aylara göre), metin yardımcıları
   Garage/         Seçili araç, son masrafları ve ekle düğmesi; boş garaj
   Vehicles/       Araç ekle/düzenle, para birimi seçici
   Expenses/       Masraflar listesi (arama, süzgeç), masraf ayrıntısı, masraf ekle/düzenle
-  Components/     Plaka, gösterge, kart, satır
+  Components/     Plaka, kart, satır
 Shared/           Biçimlendirme, renkler, kategori görünümü, String Catalog
 Config/           Entitlement'lar
 ```
 
 - **MVP, adım adım büyür.** Şu an iki sekme (Garaj, Masraflar), araç ekle/düzenle, masraf ekle/düzenle, cihazda yerel depo. Kullanıcı projeyi parça parça büyütüp her adımı anlamak istiyor; yeni bir özelliği istenmeden eklemeyin. Daha önce yazılıp kaldırılanlar git geçmişinde (`0a6d58c` ve öncesi): motlo Pro (StoreKit, paywall), Pro'ya bağlı iCloud eşitleme, Ayarlar, fiş fotoğrafı, yıl dökümü, ücretsiz plan sınırı, `MotloKit` paketi ve birim testleri.
 - **Ekranlar ayrı kavramlardır, ortak olan tasarım sistemidir** (gri zemin, beyaz kartlar, aynı satır ve kategori ikonları, renk yalnızca eylemde). Bir ekranın yerleşimi ötekine kopyalanmaz.
-- **Garaj (özet):** mavi başlıkta araç adı (dokununca araç menüsü: araçlar, düzenle, ekle), plaka, kilometre ve bu ayın toplamı; altında son 5 masraf ve "Tümünü gör" (Masraflar sekmesine geçer). Ekle, sağ alttaki yüzen mavi düğme. Kaydırınca ad ve plaka mavi çubuğa çıkar. Görsel dil, son yayınlanan uygulamanınki (a4aa0b7): mavi başlık, gerçek plaka, beyaz yarı saydam göstergeler, gri zemin üstünde kartlar.
-- **Masraflar (liste):** seçili aracın tüm masrafları, aylara göre, ay başlığında toplam; üstte arama çubuğu (kategori ve not), sağ üstte kategori süzgeci; birden çok araç varsa sol üstte araç düğmesi. Satır ayrıntıya gider (`ExpenseDetail`: tutar, tarih, kilometre, not; Düzenle ve Masrafı sil). Son yayınlanan uygulamadaki Geçmiş ekranının yapısı.
+- **Garaj (özet):** üstte kısa bir mavi şerit: solda plaka (yoksa "Plaka ekle"), sağda ayın adı ve toplamı; altında araç adı (dokununca araç menüsü: araçlar, düzenle, ekle) ve "48.900 km · Eylül ₺0". Şerit kartlarla kayar; kaybolunca üste plaka, ad ve ayın toplamıyla ince bir çubuk kayarak gelir. Altında son 5 masraf ve "Tümünü gör" (Masraflar sekmesine geçer). Ekle, sağ alttaki yüzen mavi düğme. Görsel dil, son yayınlanan uygulamanınki (a4aa0b7): düz mavi başlık, gerçek plaka, gri zemin üstünde kartlar.
+- **Masraflar (liste):** seçili aracın tüm masrafları, aylara göre, koyu ay başlığında toplam (bu yılın aylarında yıl yazmaz); üstte arama çubuğu (kategori ve not), altında kategori çipleri (Tümü ve aracın masrafı olan kategoriler; seçili olan koyu); birden çok araç varsa sol üstte araç düğmesi. Satır (`ExpenseRow`, Garaj'dakiyle aynı: gri kutuda kategori ikonu, başlık not ya da kategori, altında tarih ve km, sağda tutar; ok yok, tutarlar ve ay toplamı aynı sağ kenarda) ayrıntıya gider (`ExpenseDetail`: tutar, tarih, kilometre, not; Düzenle ve Masrafı sil). Son yayınlanan uygulamadaki Geçmiş ekranının yapısı.
 - **Masraf ekleme** hesap makinesi gibi: ortada büyük tutar, altında uygulamanın kendi tuş takımı (`Keypad`; girdi `KeypadEntry`'de rakam rakam tutulur, metinden geri okunmaz), en altta Kaydet. Kategori tek satır çip; tarih, kilometre ve not tuşların üstünde çip. Kilometre çipi tuş takımını okumaya çevirir. Sistem klavyesi yalnızca not için açılır.
 - **Kavramlar İngilizce, arayüz Türkçe/İngilizce.** Veritabanında yerel ad yok: `ExpenseCategory.tax`, `.insurance`; "Vergi", "Sigorta" String Catalog çevirisi.
 - **Tutarlar** para biriminin en küçük biriminde `Int` (`MinorUnits`; sınır 10^15, toplamlar taşmaz); para birimi araçta, araçta masraf varken değişmez. Sayı alanları gruplamasız (`.grouping(.never)`): noktayla gruplayan dillerde "48.500" geri okunurken bozulur.

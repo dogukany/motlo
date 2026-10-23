@@ -2,8 +2,10 @@
 //  ExpenseRow.swift
 //  motlo
 //
-//  An expense in a list of them: what for, when, and how much. Plain,
-//  so a long list stays calm and the amounts are what stand out.
+//  An expense in a list of them, the same on every screen: the category's
+//  tile, what it was (the note when there is one, otherwise the category),
+//  when and at what reading, and the amount on the right edge every amount and
+//  total in the list shares. No chevron: the whole row opens it.
 //
 
 import SwiftUI
@@ -19,26 +21,37 @@ struct ExpenseRow: View {
         HStack(spacing: 12) {
             RowIcon(systemName: expense.category.systemImage)
             VStack(alignment: .leading, spacing: 2) {
-                Text(expense.category.title)
+                title
                 if !detail.isEmpty {
                     Text(detail).font(.caption).foregroundStyle(.secondary)
                 }
             }
             Spacer(minLength: 8)
             Text(Money.format(expense.amountMinor, currency: expense.vehicle?.currencyCode ?? ""))
-                .font(.subheadline.weight(.medium))
+                .font(.body.weight(.semibold))
                 .figure()
+                // The amount is never the part that gets cut short.
+                .layoutPriority(1)
         }
         .lineLimit(1)
+        // Ink, not the tint, even as a button's label: a colour, since `.primary`
+        // would resolve to the button's tint.
+        .foregroundStyle(Color.primary)
         .accessibilityElement(children: .combine)
+    }
+
+    /// The note says more than the category the tile already shows.
+    private var title: Text {
+        if let notes = expense.notes { return Text(verbatim: notes) }
+        return Text(expense.category.title)
     }
 
     private var detail: String {
         var parts: [String] = []
+        if expense.notes != nil { parts.append(String(localized: expense.category.title)) }
         if showsDate { parts.append(expense.date.short) }
         if showsVehicle, let vehicle = expense.vehicle { parts.append(vehicle.displayName) }
         if let reading = expense.odometer { parts.append(Distance.format(reading)) }
-        if let notes = expense.notes { parts.append(notes) }
         return parts.joined(separator: " · ")
     }
 }

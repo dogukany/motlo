@@ -2,10 +2,12 @@
 //  VehicleHome.swift
 //  motlo
 //
-//  One vehicle on motlo's blue: its name and plate, how far it has gone and
-//  what it cost this month, then its latest expenses on the canvas and the way
-//  to all of them. As the name scrolls away the bar takes it over, so you
-//  always know which car you are looking at. Adding is the button in the corner.
+//  One vehicle under a compact strip of motlo's blue: its plate and what this
+//  month has cost, then its name (tap to switch, edit or add) and how far it
+//  has gone and what last month cost. Below, on the canvas, its latest expenses
+//  and the way to all of them. Once the strip scrolls away a slim bar slides in
+//  with the plate, the name and the month, so you always know which car you are
+//  looking at. Adding is the button in the corner.
 //
 
 import SwiftData
@@ -20,16 +22,17 @@ struct VehicleHome: View {
     @Environment(\.modelContext) private var context
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage("selectedTab") private var tab = RootTab.garage
-    @State private var barShowsName = false
+    @State private var barShows = false
 
     private static let scrollSpace = "garage"
+    private static let barHeight: CGFloat = 52
 
     var body: some View {
         let recent = Array(vehicle.sortedExpenses.prefix(5))
 
         ScrollView {
             VStack(spacing: 0) {
-                hero
+                header
                 recentSection(recent)
                     .padding(.top, 22)
                     // Room to scroll the last card clear of the add button.
@@ -38,130 +41,155 @@ struct VehicleHome: View {
         }
         .coordinateSpace(name: Self.scrollSpace)
         .background(Color.canvas)
-        .safeAreaInset(edge: .top, spacing: 0) { bar }
+        // Nothing but the blue under the status bar, whatever scrolls beneath it.
+        .safeAreaInset(edge: .top, spacing: 0) {
+            Color.clear.frame(height: 0).background(Color.brand.ignoresSafeArea(edges: .top))
+        }
+        .overlay(alignment: .top) {
+            if barShows {
+                bar.transition(.move(edge: .top).combined(with: .opacity))
+            }
+        }
         .overlay(alignment: .bottomTrailing) { addButton }
         .toolbar(.hidden, for: .navigationBar)
         .navigationDestination(for: Expense.self) { ExpenseDetail(expense: $0) }
         .animation(reduceMotion ? nil : .default, value: recent.map(\.id))
     }
 
-    // MARK: - The bar
+    // MARK: - The header
 
-    /// Blue throughout, carrying motlo's colour up through the status bar. The
-    /// name and plate arrive once the hero's name has tucked under it. Its
-    /// height is fixed, so nothing below moves when they do.
-    private var bar: some View {
-        HStack(spacing: 10) {
-            if barShowsName {
-                HStack(spacing: 10) {
-                    Text(vehicle.displayName)
-                        .font(.headline)
-                        .foregroundStyle(.white)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                    if let plate = vehicle.plate { PlateView(text: plate, height: 22) }
-                }
-                .transition(.move(edge: .bottom).combined(with: .opacity))
-            }
-            Spacer(minLength: 8)
-        }
-        .padding(.horizontal, 16)
-        .frame(height: 52)
-        .clipped()
-        .background(Color.brand.ignoresSafeArea(edges: .top))
-    }
-
-    // MARK: - The hero
-
-    private var hero: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            HStack(alignment: .center, spacing: 14) {
-                Menu {
-                    VehicleSwitcher(vehicles: vehicles, current: vehicle, selectedVehicleID: $selectedVehicleID)
-                    Divider()
-                    Button("Edit Vehicle", systemImage: "pencil") { sheet = .vehicle(vehicle) }
-                    Button("Add Vehicle", systemImage: "plus") { sheet = .vehicle(nil) }
-                } label: {
-                    identity
-                }
-                .accessibilityLabel(Text("Vehicle, \(vehicle.displayName)"))
-                .accessibilityHint(Text("Switches vehicles"))
-                .background {
-                    GeometryReader { proxy in
-                        Color.clear.preference(key: NameHiddenKey.self,
-                                               value: proxy.frame(in: .named(Self.scrollSpace)).maxY < 8)
-                    }
-                }
-
+    /// The plate and this month, then the name and the rest. It scrolls with the
+    /// cards; pulled down past the top, the blue grows with the pull.
+    private var header: some View {
+        VStack(spacing: 12) {
+            HStack(alignment: .center, spacing: 12) {
+                plate
                 Spacer(minLength: 8)
-                if let plate = vehicle.plate { PlateView(text: plate, height: 36) }
+                monthTotal
             }
-            dials
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                switcher
+                Spacer(minLength: 8)
+                Text(verbatim: facts)
+                    .font(.footnote)
+                    .foregroundStyle(.white.opacity(0.8))
+                    .figure()
+                    .lineLimit(1)
+                    .layoutPriority(1)
+            }
         }
         .padding(.horizontal, 20)
-        .padding(.top, 4)
-        .padding(.bottom, 24)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, 8)
+        .padding(.bottom, 16)
+        // Two short lines of chrome: past this size they would only cut each other short.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .background {
-            // Pulled down past the top, the blue grows with the pull rather than
-            // showing the canvas behind it.
             GeometryReader { proxy in
-                let pulled = max(0, proxy.frame(in: .named(Self.scrollSpace)).minY)
+                let frame = proxy.frame(in: .named(Self.scrollSpace))
+                let pulled = max(0, frame.minY)
                 Color.brand
                     .frame(height: proxy.size.height + pulled)
                     .offset(y: -pulled)
+                    .preference(key: HeaderHiddenKey.self, value: frame.maxY < Self.barHeight)
             }
         }
-        .onPreferenceChange(NameHiddenKey.self) { hidden in
-            guard hidden != barShowsName else { return }
-            guard !reduceMotion else { return barShowsName = hidden }
-            withAnimation(.snappy(duration: 0.24)) { barShowsName = hidden }
+        .onPreferenceChange(HeaderHiddenKey.self) { hidden in
+            guard hidden != barShows else { return }
+            guard !reduceMotion else { return barShows = hidden }
+            withAnimation(.snappy(duration: 0.25)) { barShows = hidden }
         }
     }
 
-    /// The name with the switcher's chevrons, and under it the make, model and year.
-    private var identity: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 6) {
-                Text(vehicle.displayName)
-                    .font(.title2.weight(.semibold))
-                    .foregroundStyle(.white)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                Image(systemName: "chevron.up.chevron.down")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.white.opacity(0.7))
-            }
-            if !vehicle.subtitle.isEmpty {
-                Text(vehicle.subtitle)
-                    .font(.subheadline)
-                    .foregroundStyle(.white.opacity(0.8))
-                    .lineLimit(1)
-            }
+    /// The header in one line, for once it has scrolled away.
+    private var bar: some View {
+        HStack(spacing: 10) {
+            if let plate = vehicle.plate { PlateView(text: plate, height: 24) }
+            Text(verbatim: vehicle.displayName)
+                .font(.subheadline.weight(.semibold))
+                .lineLimit(1)
+            Spacer(minLength: 8)
+            Text(verbatim: Money.format(vehicle.spent(inMonthOf: .now), currency: vehicle.currencyCode))
+                .font(.headline)
+                .figure()
+                .lineLimit(1)
         }
-        .contentShape(.rect)
+        .foregroundStyle(.white)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .padding(.horizontal, 20)
+        .frame(height: Self.barHeight)
+        .background(Color.brand)
+        .accessibilityElement(children: .combine)
     }
 
-    /// How far it has gone, and this month against the last.
-    private var dials: some View {
-        let now = Date.now
-        let lastMonth = Calendar.current.date(byAdding: .month, value: -1, to: now) ?? now
-        let currency = vehicle.currencyCode
-        let previous = "\(lastMonth.formatted(.dateTime.month(.wide))) "
-            + Money.format(vehicle.spent(inMonthOf: lastMonth), currency: currency)
-        return HStack(spacing: 10) {
+    /// The plate, or where it goes until one is typed in.
+    @ViewBuilder
+    private var plate: some View {
+        if let plate = vehicle.plate {
+            PlateView(text: plate, height: 32)
+        } else {
             Button { sheet = .vehicle(vehicle) } label: {
-                Dial(symbol: "gauge.with.dots.needle.33percent",
-                     title: String(localized: "Odometer"),
-                     value: vehicle.odometer.map(Distance.format) ?? String(localized: "Not set"),
-                     caption: vehicle.lastReadingDate?.short)
+                Label("Add Plate", systemImage: "plus")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 32 * PlateView.aspectRatio, height: 32)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 32 * 0.16)
+                            .strokeBorder(.white.opacity(0.6), style: StrokeStyle(lineWidth: 1.5, dash: [5, 3]))
+                    }
+                    .contentShape(.rect)
             }
             .buttonStyle(.plain)
-            Dial(symbol: "creditcard",
-                 title: now.formatted(.dateTime.month(.wide)),
-                 value: Money.format(vehicle.spent(inMonthOf: now), currency: currency),
-                 caption: previous)
         }
+    }
+
+    /// What this month has cost, under the month's name.
+    private var monthTotal: some View {
+        let now = Date.now
+        return VStack(alignment: .trailing, spacing: 1) {
+            Text(verbatim: now.formatted(.dateTime.month(.wide)))
+                .font(.caption2.weight(.semibold))
+                .textCase(.uppercase)
+                .kerning(0.6)
+                .foregroundStyle(.white.opacity(0.78))
+            Text(verbatim: Money.format(vehicle.spent(inMonthOf: now), currency: vehicle.currencyCode))
+                .font(.title2.weight(.bold))
+                .foregroundStyle(.white)
+                .figure()
+                .minimumScaleFactor(0.6)
+        }
+        .lineLimit(1)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// The name with the switcher's chevrons: the vehicles, edit and add.
+    private var switcher: some View {
+        Menu {
+            VehicleSwitcher(vehicles: vehicles, current: vehicle, selectedVehicleID: $selectedVehicleID)
+            Divider()
+            Button("Edit Vehicle", systemImage: "pencil") { sheet = .vehicle(vehicle) }
+            Button("Add Vehicle", systemImage: "plus") { sheet = .vehicle(nil) }
+        } label: {
+            HStack(spacing: 5) {
+                Text(verbatim: vehicle.displayName)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.white.opacity(0.7))
+            }
+            .contentShape(.rect)
+        }
+        .accessibilityLabel(Text("Vehicle, \(vehicle.displayName)"))
+        .accessibilityHint(Text("Switches vehicles"))
+    }
+
+    /// "48.900 km · Eylül ₺0": how far it has gone, and last month.
+    private var facts: String {
+        let lastMonth = Calendar.current.date(byAdding: .month, value: -1, to: .now) ?? .now
+        let previous = "\(lastMonth.formatted(.dateTime.month(.wide))) "
+            + Money.format(vehicle.spent(inMonthOf: lastMonth), currency: vehicle.currencyCode)
+        return [vehicle.odometer.map(Distance.format), previous].compactMap { $0 }.joined(separator: " · ")
     }
 
     // MARK: - Recent

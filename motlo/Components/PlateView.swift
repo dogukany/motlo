@@ -17,7 +17,7 @@ struct PlateView: View {
     /// Close to real plate lettering; ships with iOS.
     static let fontName = "DINAlternate-Bold"
     /// 520 × 110 mm.
-    private static let aspectRatio = 520.0 / 110
+    static let aspectRatio = 520.0 / 110
 
     private var corner: CGFloat { height * 0.16 }
 

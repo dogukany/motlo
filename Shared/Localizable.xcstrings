@@ -1,12 +1,43 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ %@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@ · %3$@"
+          }
+        }
+      },
+      "shouldTranslate" : false
+    },
+    "ABC 123" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "34 ABC 123"
+          }
+        }
+      }
+    },
     "Add Expense" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Masraf ekle"
+          }
+        }
+      }
+    },
+    "Add Plate" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plaka ekle"
           }
         }
       }
@@ -241,16 +272,6 @@
         }
       }
     },
-    "Filter" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Filtre"
-          }
-        }
-      }
-    },
     "Fuel" : {
       "localizations" : {
         "tr" : {
@@ -351,6 +372,16 @@
         }
       }
     },
+    "More Details" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diğer ayrıntılar"
+          }
+        }
+      }
+    },
     "New Expense" : {
       "localizations" : {
         "tr" : {
@@ -367,6 +398,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yeni araç"
+          }
+        }
+      }
+    },
+    "Next" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonraki"
           }
         }
       }
@@ -407,16 +448,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Henüz araç yok"
-          }
-        }
-      }
-    },
-    "Not set" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Girilmedi"
           }
         }
       }

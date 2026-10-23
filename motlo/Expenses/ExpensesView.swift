@@ -3,8 +3,10 @@
 //  motlo
 //
 //  Everything spent on the selected vehicle, newest first, by month with each
-//  month's total. Filtered by category, searchable by category or note; an
-//  expense opens in full. With more than one car, the car button switches.
+//  month's total on the same edge as the amounts. Searchable by category or
+//  note, and filtered by the category chips under the search bar, which show
+//  only the kinds this car has; an expense opens in full. With more than one
+//  car, the car button switches.
 //
 
 import SwiftData
@@ -13,11 +15,12 @@ import SwiftUI
 struct ExpensesView: View {
     @Query(sort: \Vehicle.createdAt) private var vehicles: [Vehicle]
     @AppStorage("selectedVehicleID") private var selectedVehicleID = ""
+    @State private var path: [Expense] = []
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             if let vehicle = vehicles.selected(selectedVehicleID) {
-                ExpenseHistory(vehicle: vehicle)
+                ExpenseHistory(vehicle: vehicle, path: $path)
                     .id(vehicle.id)
                     .navigationTitle("Expenses")
                     .navigationBarTitleDisplayMode(.large)
@@ -44,6 +47,7 @@ struct ExpensesView: View {
 
 private struct ExpenseHistory: View {
     let vehicle: Vehicle
+    @Binding var path: [Expense]
 
     @Environment(\.modelContext) private var context
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -51,8 +55,9 @@ private struct ExpenseHistory: View {
     @State private var category: ExpenseCategory?
     @State private var search = ""
 
-    init(vehicle: Vehicle) {
+    init(vehicle: Vehicle, path: Binding<[Expense]>) {
         self.vehicle = vehicle
+        _path = path
         let id = vehicle.id
         _expenses = Query(filter: #Predicate<Expense> { $0.vehicle?.id == id },
                           sort: [SortDescriptor(\.date, order: .reverse), SortDescriptor(\.createdAt, order: .reverse)])
@@ -70,11 +75,6 @@ private struct ExpenseHistory: View {
                 list
             }
         }
-        .toolbar {
-            if !expenses.isEmpty {
-                ToolbarItem(placement: .topBarTrailing) { filterMenu }
-            }
-        }
         .navigationDestination(for: Expense.self) { ExpenseDetail(expense: $0) }
     }
 
@@ -83,8 +83,9 @@ private struct ExpenseHistory: View {
             ForEach(filtered.grouped(by: .month), id: \.start) { month in
                 Section {
                     ForEach(month.expenses) { expense in
-                        NavigationLink(value: expense) { ExpenseRow(expense: expense) }
-                            .listRowInsets(EdgeInsets(top: 7, leading: 16, bottom: 7, trailing: 16))
+                        // A button rather than a link: no chevron pushing the amount off the edge.
+                        Button { path.append(expense) } label: { ExpenseRow(expense: expense) }
+                            .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
                             .swipeActions(edge: .trailing) {
                                 Button("Delete", systemImage: "trash", role: .destructive) {
                                     context.delete(expense)
@@ -93,12 +94,15 @@ private struct ExpenseHistory: View {
                             }
                     }
                 } header: {
-                    HStack {
-                        Text(month.start, format: .dateTime.month(.wide).year())
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(month.start, format: Calendar.current.isDate(month.start, equalTo: .now, toGranularity: .year)
+                             ? .dateTime.month(.wide) : .dateTime.month(.wide).year())
                         Spacer()
                         Text(verbatim: Money.format(month.totals, fallback: vehicle.currencyCode)).figure()
                     }
-                    .font(.subheadline.weight(.semibold))
+                    .font(.headline)
+                    .foregroundStyle(Color.primary)
+                    .textCase(nil)
                 }
             }
         }
@@ -106,6 +110,7 @@ private struct ExpenseHistory: View {
         .environment(\.defaultMinListRowHeight, 44)
         .animation(reduceMotion ? nil : .default, value: filtered.map(\.id))
         .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("Search expenses"))
+        .safeAreaInset(edge: .top, spacing: 0) { chips }
         .overlay {
             if filtered.isEmpty {
                 if search.isEmpty {
@@ -118,20 +123,32 @@ private struct ExpenseHistory: View {
         }
     }
 
-    private var filterMenu: some View {
-        Menu {
-            Picker("Filter", selection: $category) {
-                Label("All", systemImage: "line.3.horizontal.decrease").tag(ExpenseCategory?.none)
-                ForEach(ExpenseCategory.allCases, id: \.self) { option in
-                    Label { Text(option.title) } icon: { Image(systemName: option.systemImage) }
-                        .tag(ExpenseCategory?.some(option))
-                }
+    /// All, then each kind this car has, in the categories' own order. The
+    /// chosen one stays even once nothing of its kind is left, so it can be cleared.
+    private var chips: some View {
+        let present = Set(expenses.map(\.category))
+        let options = ExpenseCategory.allCases.filter { present.contains($0) || $0 == category }
+        return ScrollView(.horizontal) {
+            HStack(spacing: 6) {
+                chip(nil)
+                ForEach(options, id: \.self) { chip($0) }
             }
-        } label: {
-            Label("Filter", systemImage: category == nil
-                  ? "line.3.horizontal.decrease.circle"
-                  : "line.3.horizontal.decrease.circle.fill")
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
         }
+        .scrollIndicators(.hidden)
+        .background(Color(.systemGroupedBackground))
+    }
+
+    private func chip(_ option: ExpenseCategory?) -> some View {
+        Button {
+            withAnimation(reduceMotion ? nil : .snappy) { category = option }
+        } label: {
+            EntryChip(title: option.map { Text($0.title) } ?? Text("All"),
+                      style: category == option ? .selected : .plain)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(category == option ? .isSelected : [])
     }
 
     private var filtered: [Expense] {

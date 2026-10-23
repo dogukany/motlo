@@ -74,11 +74,6 @@ extension Vehicle {
             .reduce(0) { MinorUnits.add($0, $1.amountMinor) }
     }
 
-    /// When an expense last carried a reading.
-    var lastReadingDate: Date? {
-        sortedExpenses.first { $0.odometer != nil }?.date
-    }
-
     /// Takes a reading from an expense; the vehicle's own only moves forward.
     func noteReading(_ reading: Int?) {
         odometer = Odometer.raised(current: odometer, by: reading)
