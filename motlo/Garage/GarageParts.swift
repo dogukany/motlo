@@ -2,51 +2,41 @@
 //  GarageParts.swift
 //  motlo
 //
-//  The pieces the Garage is drawn from: the measurement that brings in the
-//  slim bar, the way to all expenses, and the add button.
+//  The add menu: what there is to write down for a car, under any label. The
+//  Garage puts it in its header's corner, Records in its navigation bar, the
+//  way iOS sets "new" at the top right.
 //
 
 import SwiftUI
 
-/// True once the header has scrolled under where the slim bar goes.
-struct HeaderHiddenKey: PreferenceKey {
-    static let defaultValue = false
+struct AddMenu<MenuLabel: View>: View {
+    let vehicle: Vehicle
+    @ViewBuilder let label: MenuLabel
 
-    static func reduce(value: inout Bool, nextValue: () -> Bool) {
-        value = value || nextValue()
-    }
-}
+    @AppStorage("selectedVehicleID") private var selectedVehicleID = ""
+    @State private var sheet: GarageSheet?
 
-/// The way from a card to the whole list behind it.
-struct MoreLabel: View {
-    let title: LocalizedStringKey
-
+    /// In the owner's words: what was paid, the reading, and what to be
+    /// reminded of, by what it is. A tax such as a road tax is a reminder of the
+    /// tax kind; paying it is an expense.
     var body: some View {
-        HStack {
-            Text(title)
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(.tint)
-            Spacer()
-            Image(systemName: "chevron.right")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.tertiary)
+        Menu {
+            Button("Expense", systemImage: "creditcard") { sheet = .expense(vehicle) }
+            Button("Odometer", systemImage: "gauge.with.dots.needle.33percent") { sheet = .odometer(vehicle) }
+            Section("Remind Me") {
+                Button("Insurance Policy", systemImage: "shield") { sheet = .policy(vehicle) }
+                ForEach(ReminderKind.allCases, id: \.self) { kind in
+                    Button { sheet = .reminder(vehicle, kind) } label: {
+                        Label { Text(kind.title) } icon: { Image(systemName: kind.systemImage) }
+                    }
+                }
+            }
+        } label: {
+            label
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-        .contentShape(.rect)
-    }
-}
-
-/// The Garage's one action, floating clear of the content in the corner the
-/// thumb already rests in. Solid brand blue so it reads as motlo's own button
-/// against both the canvas and the cards it passes over.
-struct AddButtonLabel: View {
-    var body: some View {
-        Image(systemName: "plus")
-            .font(.system(size: 22, weight: .semibold))
-            .foregroundStyle(.white)
-            .frame(width: 56, height: 56)
-            .background(Color.brand, in: .circle)
-            .shadow(color: .black.opacity(0.18), radius: 10, y: 4)
+        .accessibilityLabel(Text("Add"))
+        .sheet(item: $sheet) { sheet in
+            GarageSheetView(sheet: sheet) { selectedVehicleID = $0.id.uuidString }
+        }
     }
 }

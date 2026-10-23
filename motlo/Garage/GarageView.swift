@@ -15,7 +15,10 @@ enum GarageSheet: Identifiable {
     case expense(Vehicle)
     case odometer(Vehicle)
     case policy(Vehicle)
-    case reminder(Vehicle)
+    case reminder(Vehicle, ReminderKind)
+    /// Writing down what a reminder cost, which marks it done.
+    case completing(Reminder)
+    case renewing(Policy)
 
     var id: String {
         switch self {
@@ -23,7 +26,9 @@ enum GarageSheet: Identifiable {
         case let .expense(vehicle): "expense-\(vehicle.id)"
         case let .odometer(vehicle): "odometer-\(vehicle.id)"
         case let .policy(vehicle): "policy-\(vehicle.id)"
-        case let .reminder(vehicle): "reminder-\(vehicle.id)"
+        case let .reminder(vehicle, kind): "reminder-\(vehicle.id)-\(kind.rawValue)"
+        case let .completing(reminder): "completing-\(reminder.id)"
+        case let .renewing(policy): "renewing-\(policy.id)"
         }
     }
 }
@@ -49,18 +54,33 @@ struct GarageView: View {
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: selectedVehicleID)
         }
         .sheet(item: $sheet) { sheet in
-            switch sheet {
-            case let .vehicle(vehicle):
-                VehicleEditor(vehicle: vehicle) { selectedVehicleID = $0.id.uuidString }
-            case let .expense(vehicle):
-                ExpenseEditor(vehicle: vehicle, expense: nil)
-            case let .odometer(vehicle):
-                OdometerEditor(vehicle: vehicle)
-            case let .policy(vehicle):
-                PolicyEditor(vehicle: vehicle)
-            case let .reminder(vehicle):
-                ReminderEditor(vehicle: vehicle)
-            }
+            GarageSheetView(sheet: sheet) { selectedVehicleID = $0.id.uuidString }
+        }
+    }
+}
+
+/// What each sheet shows; the Garage and the add button open the same ones.
+struct GarageSheetView: View {
+    let sheet: GarageSheet
+    /// A vehicle just added or edited, to bring forward.
+    let onVehicleSave: (Vehicle) -> Void
+
+    var body: some View {
+        switch sheet {
+        case let .vehicle(vehicle):
+            VehicleEditor(vehicle: vehicle, onSave: onVehicleSave)
+        case let .expense(vehicle):
+            ExpenseEditor(vehicle: vehicle, expense: nil)
+        case let .odometer(vehicle):
+            OdometerEditor(vehicle: vehicle)
+        case let .policy(vehicle):
+            PolicyEditor(vehicle: vehicle)
+        case let .reminder(vehicle, kind):
+            ReminderEditor(vehicle: vehicle, kind: kind)
+        case let .completing(reminder):
+            if let vehicle = reminder.vehicle { ExpenseEditor(vehicle: vehicle, expense: nil, completing: reminder) }
+        case let .renewing(policy):
+            if let vehicle = policy.vehicle { PolicyEditor(vehicle: vehicle, policy: policy, mode: .renew) }
         }
     }
 }

@@ -3,9 +3,9 @@
 //  motlo
 //
 //  One reminder in full: how long is left, when and at what reading it is due,
-//  how often it comes back, its note and files. Marked done from here: a
-//  repeating one moves on to its next time, a one-off one is kept as done.
-//  Edited and deleted from here too.
+//  how often it comes back, and its note. Done from here by writing down what
+//  it cost: a repeating one then moves on to its next time, a one-off one is
+//  kept as done. Edited and deleted from here too.
 //
 
 import SwiftData
@@ -17,6 +17,7 @@ struct ReminderDetail: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @State private var editing = false
+    @State private var doing = false
     @State private var confirmingDelete = false
 
     var body: some View {
@@ -27,7 +28,6 @@ struct ReminderDetail: View {
             if let notes = reminder.notes {
                 Section("Note") { Text(notes) }
             }
-            AttachmentsSection(attachments: reminder.attachments) { $0.reminder = reminder }
             Section {
                 Button("Delete Reminder", role: .destructive) { confirmingDelete = true }
             }
@@ -42,14 +42,15 @@ struct ReminderDetail: View {
         .sheet(isPresented: $editing) {
             if let vehicle = reminder.vehicle { ReminderEditor(vehicle: vehicle, reminder: reminder) }
         }
+        .sheet(isPresented: $doing) {
+            if let vehicle = reminder.vehicle { ExpenseEditor(vehicle: vehicle, expense: nil, completing: reminder) }
+        }
         .confirmationDialog("Delete this reminder?", isPresented: $confirmingDelete, titleVisibility: .visible) {
             Button("Delete Reminder", role: .destructive) {
                 context.delete(reminder)
                 try? context.save()
                 dismiss()
             }
-        } message: {
-            Text("Its files are deleted too.")
         }
     }
 
@@ -120,13 +121,12 @@ struct ReminderDetail: View {
     private var doneSection: some View {
         if reminder.completedAt == nil {
             Section {
-                Button("Mark as Done", systemImage: "checkmark.circle") {
-                    reminder.complete(odometer: reminder.vehicle?.odometer)
-                    try? context.save()
-                }
+                Button("Mark as Done", systemImage: "checkmark.circle") { doing = true }
             } footer: {
                 if reminder.repeats {
-                    Text("The next one is set from today and the current reading.")
+                    Text("Write down what it cost, with its receipt; the next one is set from that day and reading.")
+                } else {
+                    Text("Write down what it cost, with its receipt.")
                 }
             }
         } else {

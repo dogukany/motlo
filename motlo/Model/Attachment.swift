@@ -2,9 +2,9 @@
 //  Attachment.swift
 //  motlo
 //
-//  A file kept with a record: a receipt with an expense, the policy document
-//  with a policy, the inspection report with a reminder. It belongs to exactly
-//  one of them and goes with it. The data is stored beside the database and
+//  A file kept with a record: a receipt or a report with an expense, the
+//  policy document with a policy. It belongs to exactly one of them and goes
+//  with it. The data is stored beside the database and
 //  synced as a file.
 //
 
@@ -22,7 +22,6 @@ final class Attachment {
 
     var expense: Expense?
     var policy: Policy?
-    var reminder: Reminder?
 
     init(name: String, typeIdentifier: String, data: Data) {
         self.id = UUID()

@@ -3,8 +3,10 @@
 //  motlo
 //
 //  Something to be done for the car by a date, by a reading, or by whichever
-//  comes first: its inspection, a tax, a service. A repeating reminder moves on
-//  by its interval when it is done; a one-off one is kept as done.
+//  comes first: its inspection, a tax, a service. It is a job, not a record:
+//  it is done by writing down what it cost, an expense that keeps the receipt
+//  or the report. A repeating reminder then moves on by its interval; a
+//  one-off one is kept as done.
 //
 
 import Foundation
@@ -27,8 +29,6 @@ final class Reminder {
     var createdAt: Date = Date.now
 
     var vehicle: Vehicle?
-    @Relationship(deleteRule: .cascade, inverse: \Attachment.reminder)
-    var attachments: [Attachment]? = []
 
     init(kind: ReminderKind, vehicle: Vehicle? = nil) {
         self.id = UUID()
@@ -45,6 +45,15 @@ extension Reminder {
     }
 
     var repeats: Bool { (repeatMonths ?? 0) > 0 || (repeatDistance ?? 0) > 0 }
+
+    /// What doing it is written down as.
+    var expenseCategory: ExpenseCategory {
+        switch kind {
+        case .service: .maintenance
+        case .tax: .tax
+        case .inspection, .other: .other
+        }
+    }
 
     /// Marks it done: a repeating one moves on from today and the current
     /// reading, and a limit with no interval to move on by is dropped; a one-off

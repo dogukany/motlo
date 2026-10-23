@@ -13,14 +13,14 @@ import SwiftUI
 struct RowIcon: View {
     let systemName: String
 
-    @ScaledMetric(relativeTo: .body) private var size = 34.0
+    @ScaledMetric(relativeTo: .body) private var size = 36.0
 
     var body: some View {
         Image(systemName: systemName)
-            .font(.system(size: size * 0.45, weight: .semibold))
-            .foregroundStyle(.primary.opacity(0.75))
+            .font(.system(size: size * 0.42, weight: .medium))
+            .foregroundStyle(Color.ink)
             .frame(width: size, height: size)
-            .background(Color(.tertiarySystemFill), in: .rect(cornerRadius: size * 0.27, style: .continuous))
+            .background(Color.tile, in: .rect(cornerRadius: size * 0.25, style: .continuous))
             .accessibilityHidden(true)
     }
 }

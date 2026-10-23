@@ -88,6 +88,16 @@
         }
       }
     },
+    "About" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hakkında"
+          }
+        }
+      }
+    },
     "Add" : {
       "localizations" : {
         "tr" : {
@@ -134,6 +144,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plaka ekle"
+          }
+        }
+      }
+    },
+    "Add Reading" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ekle"
           }
         }
       }
@@ -208,16 +228,6 @@
         }
       }
     },
-    "Another Day…" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Başka bir gün…"
-          }
-        }
-      }
-    },
     "At Reading" : {
       "localizations" : {
         "tr" : {
@@ -234,6 +244,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vazgeç"
+          }
+        }
+      }
+    },
+    "Category" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kategori"
+          }
+        }
+      }
+    },
+    "Coming Up" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yaklaşanlar"
           }
         }
       }
@@ -258,6 +288,16 @@
         }
       }
     },
+    "Coverage" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teminat"
+          }
+        }
+      }
+    },
     "Currency" : {
       "localizations" : {
         "tr" : {
@@ -274,16 +314,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tarih"
-          }
-        }
-      }
-    },
-    "Decimal separator" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ondalık ayırıcı"
           }
         }
       }
@@ -388,6 +418,16 @@
         }
       }
     },
+    "Documents" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belgeler"
+          }
+        }
+      }
+    },
     "Done" : {
       "localizations" : {
         "tr" : {
@@ -404,6 +444,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ tarihinde yapıldı"
+          }
+        }
+      }
+    },
+    "Due" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne zaman"
           }
         }
       }
@@ -508,6 +558,16 @@
         }
       }
     },
+    "Every" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her"
+          }
+        }
+      }
+    },
     "every %@" : {
       "localizations" : {
         "tr" : {
@@ -538,22 +598,12 @@
         }
       }
     },
-    "Expenses" : {
+    "Expenses and odometer readings you add appear here." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Masraflar"
-          }
-        }
-      }
-    },
-    "Expenses you add appear here." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eklediğin masraflar burada görünür."
+            "value" : "Eklediğin masraflar ve kilometre okumaları burada görünür."
           }
         }
       }
@@ -618,6 +668,16 @@
         }
       }
     },
+    "Insurance Policy" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sigorta poliçesi"
+          }
+        }
+      }
+    },
     "Insurer" : {
       "localizations" : {
         "tr" : {
@@ -638,22 +698,22 @@
         }
       }
     },
-    "Its files are deleted too." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dosyaları da silinir."
-          }
-        }
-      }
-    },
     "Its files are deleted too. Its premium stays in the expenses." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dosyaları da silinir. Primi masraflarda kalır."
+          }
+        }
+      }
+    },
+    "Language" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dil"
           }
         }
       }
@@ -718,6 +778,16 @@
         }
       }
     },
+    "Mark Done" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yapıldı"
+          }
+        }
+      }
+    },
     "Model" : {
       "localizations" : {
         "tr" : {
@@ -744,6 +814,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diğer ayrıntılar"
+          }
+        }
+      }
+    },
+    "motlo uses the language and the notifications you choose for it in the iPhone's Settings." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "motlo, iPhone Ayarları'nda kendisi için seçtiğin dili ve bildirimleri kullanır."
           }
         }
       }
@@ -818,12 +898,12 @@
         }
       }
     },
-    "No expenses of this kind yet." : {
+    "No documents yet" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu türde masraf yok."
+            "value" : "Henüz belge yok"
           }
         }
       }
@@ -838,22 +918,22 @@
         }
       }
     },
+    "No reminders yet" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz hatırlatıcı yok"
+          }
+        }
+      }
+    },
     "No vehicle yet" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Henüz araç yok"
-          }
-        }
-      }
-    },
-    "None" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yok"
           }
         }
       }
@@ -898,12 +978,42 @@
         }
       }
     },
+    "Nothing of this kind yet." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu türde henüz bir şey yok."
+          }
+        }
+      }
+    },
     "Nothing to remind you of yet" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Henüz hatırlatılacak bir şey yok"
+          }
+        }
+      }
+    },
+    "Nothing written down yet" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz kayıt yok"
+          }
+        }
+      }
+    },
+    "Notifications" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bildirimler"
           }
         }
       }
@@ -918,12 +1028,32 @@
         }
       }
     },
+    "Off" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kapalı"
+          }
+        }
+      }
+    },
     "OK" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tamam"
+          }
+        }
+      }
+    },
+    "On" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açık"
           }
         }
       }
@@ -1028,6 +1158,16 @@
         }
       }
     },
+    "Policies" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poliçeler"
+          }
+        }
+      }
+    },
     "Policy" : {
       "localizations" : {
         "tr" : {
@@ -1058,12 +1198,32 @@
         }
       }
     },
-    "Recent" : {
+    "Privacy Policy" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Son masraflar"
+            "value" : "Gizlilik Politikası"
+          }
+        }
+      }
+    },
+    "Recent Records" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son kayıtlar"
+          }
+        }
+      }
+    },
+    "Records" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kayıtlar"
           }
         }
       }
@@ -1078,32 +1238,12 @@
         }
       }
     },
-    "Reminder" : {
+    "Remove" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hatırlatıcı"
-          }
-        }
-      }
-    },
-    "Reminders" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hatırlatıcılar"
-          }
-        }
-      }
-    },
-    "Remove %@" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ kaldır"
+            "value" : "Kaldır"
           }
         }
       }
@@ -1158,16 +1298,6 @@
         }
       }
     },
-    "Repeats Every" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tekrar sıklığı"
-          }
-        }
-      }
-    },
     "Save" : {
       "localizations" : {
         "tr" : {
@@ -1198,32 +1328,22 @@
         }
       }
     },
-    "Search expenses" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Masraflarda ara"
-          }
-        }
-      }
-    },
-    "See All" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tümünü gör"
-          }
-        }
-      }
-    },
     "Service" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bakım"
+          }
+        }
+      }
+    },
+    "Settings" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayarlar"
           }
         }
       }
@@ -1248,6 +1368,16 @@
         }
       }
     },
+    "Support" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Destek"
+          }
+        }
+      }
+    },
     "Switches vehicles" : {
       "localizations" : {
         "tr" : {
@@ -1268,6 +1398,16 @@
         }
       }
     },
+    "Terms of Use" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kullanım Koşulları"
+          }
+        }
+      }
+    },
     "The currency can't change once the vehicle has expenses." : {
       "localizations" : {
         "tr" : {
@@ -1278,12 +1418,12 @@
         }
       }
     },
-    "The next one is set from today and the current reading." : {
+    "The premium is added to the expenses on the day it starts." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir sonraki, bugünden ve güncel kilometreden kurulur."
+            "value" : "Prim, poliçenin başladığı gün masraflara eklenir."
           }
         }
       }
@@ -1308,6 +1448,56 @@
         }
       }
     },
+    "Type" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tür"
+          }
+        }
+      }
+    },
+    "Until %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ tarihine kadar"
+          }
+        }
+      }
+    },
+    "Untitled" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adsız"
+          }
+        }
+      }
+    },
+    "Update" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Güncelle"
+          }
+        }
+      }
+    },
+    "Updates the reading" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilometreyi günceller"
+          }
+        }
+      }
+    },
     "Vehicle" : {
       "localizations" : {
         "tr" : {
@@ -1328,12 +1518,62 @@
         }
       }
     },
+    "Vehicles" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Araçlar"
+          }
+        }
+      }
+    },
+    "Version" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sürüm"
+          }
+        }
+      }
+    },
     "When it's done, the next one is set from that day and reading." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yapıldığında bir sonraki o günden ve o kilometreden kurulur."
+          }
+        }
+      }
+    },
+    "Whichever comes first." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hangisi önce gelirse."
+          }
+        }
+      }
+    },
+    "Write down what it cost, with its receipt; the next one is set from that day and reading." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne kadar tuttuğunu fişiyle kaydet; bir sonraki o günden ve o kilometreden kurulur."
+          }
+        }
+      }
+    },
+    "Write down what it cost, with its receipt." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne kadar tuttuğunu fişiyle kaydet."
           }
         }
       }
@@ -1348,22 +1588,22 @@
         }
       }
     },
-    "Yesterday" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dün"
-          }
-        }
-      }
-    },
     "Your garage is empty" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Garajın boş"
+          }
+        }
+      }
+    },
+    "Your policies, and the files you keep with them and with your expenses, appear here." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poliçelerin ve onlara ya da masraflarına eklediğin dosyalar burada görünür."
           }
         }
       }

@@ -2,11 +2,12 @@
 //  PolicyEditor.swift
 //  motlo
 //
-//  Adding a policy, editing it, or renewing it. The coverage is one tap and the
-//  name is the owner's own, so no country's insurance is built in. The end
-//  follows the start a year on until it is set by hand. The premium becomes an
-//  insurance expense on the start day. Renewing adds the next period, from the
-//  day this one ends, and leaves this one as it was.
+//  Adding a policy, editing it, or renewing it, as an iOS form: what it covers
+//  and its name, who it is with and its number, its period, its premium, the
+//  reminder before it ends, a note and its files. No country's insurance is
+//  built in. The end follows the start a year on until it is set by hand. The
+//  premium becomes an insurance expense on the start day. Renewing adds the
+//  next period, from the day this one ends, and leaves this one as it was.
 //
 
 import SwiftData
@@ -32,7 +33,7 @@ struct PolicyEditor: View {
     @State private var end: Date
     /// Once the end date is set by hand, a new start no longer moves it.
     @State private var endIsSet: Bool
-    @State private var premium: Decimal?
+    @State private var premium: String
     @State private var reminds: Bool
     @State private var notes: String
     @State private var files = PendingFiles()
@@ -57,34 +58,64 @@ struct PolicyEditor: View {
         _end = State(initialValue: setEnd ?? Self.yearAfter(start))
         _endIsSet = State(initialValue: setEnd != nil)
         let premium = mode == .edit ? policy?.premiumMinor : nil
-        _premium = State(initialValue: premium.map { Money.decimal($0, currency: vehicle.currencyCode) })
+        _premium = State(initialValue: premium.map {
+            NumberText.text(Money.decimal($0, currency: vehicle.currencyCode),
+                            fractionDigits: MinorUnits.fractionDigits(currency: vehicle.currencyCode))
+        } ?? "")
         _reminds = State(initialValue: policy?.remindsBeforeEnd ?? true)
         _notes = State(initialValue: renewing ? "" : policy?.notes ?? "")
     }
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(spacing: 18) {
+            Form {
+                Section {
                     if mode != .renew {
-                        ChoiceChips(options: PolicyCoverage.allCases, selection: $coverage,
-                                    title: \.title, systemImage: \.systemImage)
+                        Picker(selection: $coverage) {
+                            ForEach(PolicyCoverage.allCases, id: \.self) { option in
+                                Label { Text(option.title) } icon: { Image(systemName: option.systemImage) }
+                                    .tag(option)
+                            }
+                        } label: {
+                            Text("Coverage")
+                        }
                     }
-                    fields
-                    ToggleCard(title: "Remind Me",
-                               detail: "30, 7 and 1 days before it ends, and on the day.",
-                               isOn: $reminds)
-                    InputField(title: "Note", isFocused: focus == .notes) {
-                        TextField("Note", text: $notes, prompt: Text("Optional"), axis: .vertical)
-                            .focused($focus, equals: .notes)
-                            .padding(.vertical, 14)
-                    }
-                    FilesField(attachments: mode == .edit ? policy?.attachments : nil, pending: $files)
+                    TextField("Name", text: $name, prompt: Text(coverage.title))
+                        .focused($focus, equals: .name)
                 }
-                .padding(16)
+                Section {
+                    TextField("Insurer", text: $insurer, prompt: Text("Insurer"))
+                        .focused($focus, equals: .insurer)
+                    TextField("Policy Number", text: $policyNumber, prompt: Text("Policy Number"))
+                        .textInputAutocapitalization(.characters)
+                        .autocorrectionDisabled()
+                        .focused($focus, equals: .number)
+                }
+                Section {
+                    DatePicker("Starts", selection: $start, displayedComponents: .date)
+                    DatePicker("Ends", selection: endBinding, in: start..., displayedComponents: .date)
+                    FieldRow(title: "Premium", suffix: Money.symbol(vehicle.currencyCode)) {
+                        NumberField(title: "Premium", text: $premium,
+                                    fractionDigits: MinorUnits.fractionDigits(currency: vehicle.currencyCode),
+                                    prompt: Text("Optional"))
+                            .focused($focus, equals: .premium)
+                    }
+                } footer: {
+                    Text("The premium is added to the expenses on the day it starts.")
+                }
+                Section {
+                    Toggle("Remind Me", isOn: $reminds)
+                } footer: {
+                    Text("30, 7 and 1 days before it ends, and on the day.")
+                }
+                Section {
+                    TextField("Note", text: $notes, axis: .vertical)
+                        .lineLimit(1...4)
+                        .focused($focus, equals: .notes)
+                }
+                PendingFilesSection(attachments: mode == .edit ? policy?.attachments : nil, pending: $files)
             }
             .scrollDismissesKeyboard(.interactively)
-            .background(Color.canvas)
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar }
@@ -97,7 +128,6 @@ struct PolicyEditor: View {
                 if !endIsSet { end = Self.yearAfter(start) }
             }
         }
-        .presentationBackground(Color.canvas)
     }
 
     private var title: Text {
@@ -122,35 +152,6 @@ struct PolicyEditor: View {
                 Spacer()
                 Button("Done") { focus = nil }
             }
-        }
-    }
-
-    // MARK: - Fields
-
-    @ViewBuilder
-    private var fields: some View {
-        InputField(title: "Name", isFocused: focus == .name) {
-            TextField("Name", text: $name, prompt: Text(coverage.title))
-                .focused($focus, equals: .name)
-        }
-        InputField(title: "Insurer", isFocused: focus == .insurer) {
-            TextField("Insurer", text: $insurer, prompt: Text("Optional"))
-                .focused($focus, equals: .insurer)
-        }
-        InputField(title: "Policy Number", isFocused: focus == .number) {
-            TextField("Policy Number", text: $policyNumber, prompt: Text("Optional"))
-                .textInputAutocapitalization(.characters)
-                .autocorrectionDisabled()
-                .focused($focus, equals: .number)
-        }
-        HStack(spacing: 12) {
-            InputField(title: "Starts") { DateInput(label: "Starts", date: $start) }
-            InputField(title: "Ends") { DateInput(label: "Ends", date: endBinding) }
-        }
-        InputField(title: "Premium", isFocused: focus == .premium, suffix: Money.symbol(vehicle.currencyCode)) {
-            TextField("Premium", value: $premium, format: .number.grouping(.never), prompt: Text("Optional"))
-                .keyboardType(.decimalPad)
-                .focused($focus, equals: .premium)
         }
     }
 
@@ -196,7 +197,7 @@ struct PolicyEditor: View {
     /// The premium as an insurance expense, dated the day the policy starts.
     /// Cleared, the expense goes too.
     private func savePremium(on target: Policy) {
-        let minor = premium.map { Money.minor($0, currency: vehicle.currencyCode) } ?? 0
+        let minor = NumberText.decimal(premium).map { Money.minor($0, currency: vehicle.currencyCode) } ?? 0
         if minor > 0 {
             if let expense = target.premium {
                 expense.amountMinor = minor

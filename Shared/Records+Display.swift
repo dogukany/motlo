@@ -79,6 +79,11 @@ extension UpcomingItem {
         }
     }
 
+    /// How close it is; one with nothing to count by is not close.
+    @MainActor func status(odometer: Int?) -> Due.Status {
+        remaining(odometer: odometer)?.status ?? .upcoming
+    }
+
     /// How close it is, and how that reads: by date, by reading, or the closer of the two.
     @MainActor func remaining(odometer: Int?, now: Date = .now) -> (text: String, status: Due.Status)? {
         var byDate: (String, Due.Status)?
@@ -119,12 +124,12 @@ extension Due {
 }
 
 extension Due.Status {
-    /// Red once it has passed, orange when it is close; otherwise grey.
+    /// Deep terracotta once it has passed, terracotta when it is close; otherwise muted ink.
     var style: AnyShapeStyle {
         switch self {
-        case .overdue: AnyShapeStyle(.red)
-        case .soon: AnyShapeStyle(.orange)
-        case .upcoming: AnyShapeStyle(.secondary)
+        case .overdue: AnyShapeStyle(Color.overdue)
+        case .soon: AnyShapeStyle(Color.attention)
+        case .upcoming: AnyShapeStyle(Color.inkMuted)
         }
     }
 }

@@ -2,32 +2,61 @@
 //  Cards.swift
 //  motlo
 //
-//  A titled card of rows on the canvas, the way a grouped list draws one, and
-//  the rows that go in it.
+//  A card on the canvas with its label inside it, small and muted, and on the
+//  label's line the way to everything behind it. Then its rows, with a hairline
+//  between them.
 //
 
 import SwiftUI
 
-struct CardSection<Content: View>: View {
-    let title: LocalizedStringKey
+struct CardSection<Content: View, Trailing: View>: View {
+    let title: Text
+    @ViewBuilder let trailing: Trailing
     @ViewBuilder let content: Content
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(title)
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(.secondary)
-                .textCase(.uppercase)
-                .padding(.horizontal, 20)
+    init(title: Text, @ViewBuilder trailing: () -> Trailing,
+         @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.trailing = trailing()
+        self.content = content()
+    }
 
-            VStack(spacing: 0) { content }
-                .background(Color.surface, in: .rect(cornerRadius: 16, style: .continuous))
-                .padding(.horizontal, 16)
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline) {
+                title
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Color.inkMuted)
+                Spacer(minLength: 8)
+                trailing
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Color.brand)
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 14)
+            .padding(.bottom, 4)
+            content
         }
+        .padding(.bottom, 4)
+        .background(Color.surface, in: .rect(cornerRadius: 16, style: .continuous))
+        .padding(.horizontal, 16)
     }
 }
 
-/// Rows with a hairline between them, like a list's.
+extension CardSection {
+    init(title: LocalizedStringKey, @ViewBuilder trailing: () -> Trailing,
+         @ViewBuilder content: () -> Content) {
+        self.init(title: Text(title), trailing: trailing, content: content)
+    }
+}
+
+extension CardSection where Trailing == EmptyView {
+    init(title: LocalizedStringKey, @ViewBuilder content: () -> Content) {
+        self.init(title: Text(title), trailing: { EmptyView() }, content: content)
+    }
+}
+
+/// Rows with a hairline between them, starting where the text does.
 struct Rows<Element: Identifiable, Row: View>: View {
     let elements: [Element]
     @ViewBuilder let row: (Element) -> Row
@@ -39,7 +68,9 @@ struct Rows<Element: Identifiable, Row: View>: View {
 
     var body: some View {
         ForEach(Array(elements.enumerated()), id: \.element.id) { index, element in
-            if index > 0 { Divider().padding(.leading, 16) }
+            if index > 0 {
+                Rectangle().fill(Color.hairline).frame(height: 0.5).padding(.leading, 64)
+            }
             row(element)
         }
     }
@@ -53,18 +84,23 @@ struct EmptyRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(title).font(.subheadline.weight(.medium))
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Color.ink)
             Text(detail)
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.inkMuted)
                 .fixedSize(horizontal: false, vertical: true)
             if let action {
                 Button(action, action: perform)
-                    .font(.subheadline.weight(.medium))
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Color.brand)
                     .padding(.top, 4)
             }
         }
-        .padding(16)
+        .padding(.horizontal, 16)
+        .padding(.top, 6)
+        .padding(.bottom, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

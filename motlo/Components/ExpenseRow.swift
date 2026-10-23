@@ -22,14 +22,14 @@ struct ExpenseRow: View {
         HStack(spacing: 12) {
             RowIcon(systemName: expense.category.systemImage)
             VStack(alignment: .leading, spacing: 2) {
-                title
+                title.font(.subheadline.weight(.semibold))
                 if !detail.isEmpty {
-                    Text(detail).font(.caption).foregroundStyle(.secondary)
+                    Text(detail).font(.footnote).foregroundStyle(Color.inkMuted)
                 }
             }
             Spacer(minLength: 8)
             Text(Money.format(expense.amountMinor, currency: expense.vehicle?.currencyCode ?? ""))
-                .font(.body.weight(.semibold))
+                .font(.subheadline.weight(.semibold))
                 .figure()
                 // The amount is never the part that gets cut short.
                 .layoutPriority(1)
@@ -37,7 +37,7 @@ struct ExpenseRow: View {
         .lineLimit(1)
         // Ink, not the tint, even as a button's label: a colour, since `.primary`
         // would resolve to the button's tint.
-        .foregroundStyle(Color.primary)
+        .foregroundStyle(Color.ink)
         .accessibilityElement(children: .combine)
     }
 

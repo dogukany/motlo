@@ -2,14 +2,14 @@
 //  VehicleHome.swift
 //  motlo
 //
-//  One vehicle under a compact strip of motlo's blue: its plate and what this
-//  month has cost, then its name (tap to switch, edit or add) and how far it
-//  has gone and what last month cost. Below, on the canvas, what is coming up,
-//  the nearest first: each current policy's end and every open reminder. Then
-//  its latest expenses and the way to all of them. Once the strip scrolls away a
-//  slim bar slides in with the plate, the name and the month, so you always know
-//  which car you are looking at. The button in the corner adds an expense, a
-//  reading, a policy or a reminder.
+//  One vehicle under a fixed strip of motlo's blue: its name (tap to switch,
+//  edit or add) and the add menu in the bar; its plate on the left and how
+//  far it has gone on the right (tap to update); and under a hairline this
+//  month and last.
+//  Below, on the canvas, the cards scroll under it: what is coming up
+//  (reminders and policy ends, nearest first: all that are due or close, each
+//  with its one action, then the next ones, and the way to the rest), and what
+//  was last written down.
 //
 
 import SwiftData
@@ -24,125 +24,100 @@ struct VehicleHome: View {
     @Environment(\.modelContext) private var context
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage("selectedTab") private var tab = RootTab.garage
-    @State private var barShows = false
 
-    private static let scrollSpace = "garage"
-    private static let barHeight: CGFloat = 52
+    private static let plateHeight: CGFloat = 34
+    /// What the Garage shows of what is coming up, when nothing more is due.
+    private static let comingUpCount = 3
 
     var body: some View {
-        let recent = Array(vehicle.sortedExpenses.prefix(5))
+        let records = vehicle.recentRecords(limit: 5)
         let upcoming = vehicle.upcoming
 
         ScrollView {
-            VStack(spacing: 0) {
-                header
-                VStack(spacing: 22) {
-                    upcomingSection(upcoming)
-                    recentSection(recent)
-                }
-                .padding(.top, 22)
-                // Room to scroll the last card clear of the add button.
-                .padding(.bottom, 92)
+            VStack(spacing: 16) {
+                comingUpSection(upcoming)
+                recentSection(records)
             }
+            .padding(.top, 16)
+            .padding(.bottom, 16)
         }
-        .coordinateSpace(name: Self.scrollSpace)
         .background(Color.canvas)
-        // Nothing but the blue under the status bar, whatever scrolls beneath it.
-        .safeAreaInset(edge: .top, spacing: 0) {
-            Color.clear.frame(height: 0).background(Color.brand.ignoresSafeArea(edges: .top))
-        }
-        .overlay(alignment: .top) {
-            if barShows {
-                bar.transition(.move(edge: .top).combined(with: .opacity))
-            }
-        }
-        .overlay(alignment: .bottomTrailing) { addButton }
-        .toolbar(.hidden, for: .navigationBar)
+        // The header stays put; only the cards scroll, under it.
+        .safeAreaInset(edge: .top, spacing: 0) { header }
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { bar }
+        .toolbarBackground(Color.brand, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
+        .toolbarColorScheme(.dark, for: .navigationBar)
+        .background(LightStatusBar())
         .navigationDestination(for: Expense.self) { ExpenseDetail(expense: $0) }
         .navigationDestination(for: Policy.self) { PolicyDetail(policy: $0) }
         .navigationDestination(for: Reminder.self) { ReminderDetail(reminder: $0) }
-        .animation(reduceMotion ? nil : .default, value: recent.map(\.id))
+        .navigationDestination(for: UpcomingItem.self) { item in
+            switch item {
+            case let .policy(policy): PolicyDetail(policy: policy)
+            case let .reminder(reminder): ReminderDetail(reminder: reminder)
+            }
+        }
+        .animation(reduceMotion ? nil : .default, value: records.map(\.id))
         .animation(reduceMotion ? nil : .default, value: upcoming.map(\.id))
     }
 
     // MARK: - The header
 
-    /// The plate and this month, then the name and the rest. It scrolls with the
-    /// cards; pulled down past the top, the blue grows with the pull.
+    /// Under the bar (the name, which is the vehicle menu, and the add menu),
+    /// the plate on the left and how far it has gone on the right, large, with
+    /// the way to update it; and under a hairline, this month and last. Fixed at
+    /// the top.
     private var header: some View {
-        VStack(spacing: 12) {
-            HStack(alignment: .center, spacing: 12) {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .bottom, spacing: 12) {
                 plate
-                Spacer(minLength: 8)
-                monthTotal
+                Spacer(minLength: 12)
+                odometer
             }
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                switcher
-                Spacer(minLength: 8)
-                Text(verbatim: facts)
-                    .font(.footnote)
-                    .foregroundStyle(.white.opacity(0.8))
-                    .figure()
-                    .lineLimit(1)
-                    .layoutPriority(1)
+            VStack(alignment: .leading, spacing: 10) {
+                Rectangle().fill(.white.opacity(0.25)).frame(height: 1)
+                months
             }
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 8)
+        .padding(.horizontal, 16)
+        .padding(.top, 6)
         .padding(.bottom, 16)
-        // Two short lines of chrome: past this size they would only cut each other short.
+        // Short lines of chrome: past this size they would only cut each other short.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        .background {
-            GeometryReader { proxy in
-                let frame = proxy.frame(in: .named(Self.scrollSpace))
-                let pulled = max(0, frame.minY)
-                Color.brand
-                    .frame(height: proxy.size.height + pulled)
-                    .offset(y: -pulled)
-                    .preference(key: HeaderHiddenKey.self, value: frame.maxY < Self.barHeight)
-            }
+        .background(Color.brand.ignoresSafeArea(edges: .top))
+    }
+
+    /// The same bar as every tab's, on the blue: the vehicle menu where a back
+    /// button would be, the add menu where every tab has it.
+    @ToolbarContentBuilder
+    private var bar: some ToolbarContent {
+        if #available(iOS 26, *) {
+            // Without its glass the item keeps the glass's inset; the name goes
+            // back to the edge the plate and the cards share.
+            ToolbarItem(placement: .topBarLeading) { switcher.padding(.leading, -10) }
+                .sharedBackgroundVisibility(.hidden)
+        } else {
+            ToolbarItem(placement: .topBarLeading) { switcher }
         }
-        .onPreferenceChange(HeaderHiddenKey.self) { hidden in
-            guard hidden != barShows else { return }
-            guard !reduceMotion else { return barShows = hidden }
-            withAnimation(.snappy(duration: 0.25)) { barShows = hidden }
+        ToolbarItem(placement: .topBarTrailing) {
+            AddMenu(vehicle: vehicle) { Label("Add", systemImage: "plus") }
         }
     }
 
-    /// The header in one line, for once it has scrolled away.
-    private var bar: some View {
-        HStack(spacing: 10) {
-            if let plate = vehicle.plate { PlateView(text: plate, height: 24) }
-            Text(verbatim: vehicle.displayName)
-                .font(.subheadline.weight(.semibold))
-                .lineLimit(1)
-            Spacer(minLength: 8)
-            Text(verbatim: Money.format(vehicle.spent(inMonthOf: .now), currency: vehicle.currencyCode))
-                .font(.headline)
-                .figure()
-                .lineLimit(1)
-        }
-        .foregroundStyle(.white)
-        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        .padding(.horizontal, 20)
-        .frame(height: Self.barHeight)
-        .background(Color.brand)
-        .accessibilityElement(children: .combine)
-    }
-
-    /// The plate, or where it goes until one is typed in.
     @ViewBuilder
     private var plate: some View {
         if let plate = vehicle.plate {
-            PlateView(text: plate, height: 32)
+            PlateView(text: plate, height: Self.plateHeight)
         } else {
             Button { sheet = .vehicle(vehicle) } label: {
                 Label("Add Plate", systemImage: "plus")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.white)
-                    .frame(width: 32 * PlateView.aspectRatio, height: 32)
+                    .frame(width: Self.plateHeight * PlateView.aspectRatio, height: Self.plateHeight)
                     .overlay {
-                        RoundedRectangle(cornerRadius: 32 * 0.16)
+                        RoundedRectangle(cornerRadius: Self.plateHeight * 0.16)
                             .strokeBorder(.white.opacity(0.6), style: StrokeStyle(lineWidth: 1.5, dash: [5, 3]))
                     }
                     .contentShape(.rect)
@@ -151,23 +126,52 @@ struct VehicleHome: View {
         }
     }
 
-    /// What this month has cost, under the month's name.
-    private var monthTotal: some View {
-        let now = Date.now
-        return VStack(alignment: .trailing, spacing: 1) {
-            Text(verbatim: now.formatted(.dateTime.month(.wide)))
-                .font(.caption2.weight(.semibold))
-                .textCase(.uppercase)
-                .kerning(0.6)
-                .foregroundStyle(.white.opacity(0.78))
-            Text(verbatim: Money.format(vehicle.spent(inMonthOf: now), currency: vehicle.currencyCode))
-                .font(.title2.weight(.bold))
-                .foregroundStyle(.white)
-                .figure()
-                .minimumScaleFactor(0.6)
+    /// The reading large, right-aligned, with the way to update it under it.
+    /// Reminders count down by it, so the whole block updates it.
+    private var odometer: some View {
+        Button { sheet = .odometer(vehicle) } label: {
+            VStack(alignment: .trailing, spacing: 0) {
+                Text(verbatim: vehicle.odometer.map(Distance.format) ?? "—")
+                    .font(.title.weight(.bold))
+                    .foregroundStyle(.white)
+                    .figure()
+                    .minimumScaleFactor(0.6)
+                Label {
+                    if vehicle.odometer == nil { Text("Add Reading") } else { Text("Update") }
+                } icon: {
+                    Image(systemName: "pencil")
+                }
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(.white.opacity(0.85))
+            }
+            .lineLimit(1)
+            .contentShape(.rect)
         }
-        .lineLimit(1)
+        .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
+        .accessibilityLabel(Text("Odometer"))
+        .accessibilityHint(Text("Updates the reading"))
+    }
+
+    /// "Ekim ₺30.390   Eylül ₺0": this month and last, side by side.
+    private var months: some View {
+        let now = Date.now
+        let lastMonth = Calendar.current.date(byAdding: .month, value: -1, to: now) ?? now
+        return HStack(spacing: 18) {
+            ForEach([now, lastMonth], id: \.self) { month in
+                HStack(spacing: 5) {
+                    Text(verbatim: month.formatted(.dateTime.month(.wide)))
+                        .foregroundStyle(.white.opacity(0.75))
+                    Text(verbatim: Money.format(vehicle.spent(inMonthOf: month), currency: vehicle.currencyCode))
+                        .fontWeight(.semibold)
+                        .foregroundStyle(.white)
+                        .figure()
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .font(.subheadline)
+        .lineLimit(1)
     }
 
     /// The name with the switcher's chevrons: the vehicles, edit and add.
@@ -180,7 +184,7 @@ struct VehicleHome: View {
         } label: {
             HStack(spacing: 5) {
                 Text(verbatim: vehicle.displayName)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.headline)
                     .foregroundStyle(.white)
                     .lineLimit(1)
                 Image(systemName: "chevron.up.chevron.down")
@@ -193,93 +197,84 @@ struct VehicleHome: View {
         .accessibilityHint(Text("Switches vehicles"))
     }
 
-    /// "48.900 km · Eylül ₺0": how far it has gone, and last month.
-    private var facts: String {
-        let lastMonth = Calendar.current.date(byAdding: .month, value: -1, to: .now) ?? .now
-        let previous = "\(lastMonth.formatted(.dateTime.month(.wide))) "
-            + Money.format(vehicle.spent(inMonthOf: lastMonth), currency: vehicle.currencyCode)
-        return [vehicle.odometer.map(Distance.format), previous].compactMap { $0 }.joined(separator: " · ")
-    }
-
     // MARK: - Coming up
 
-    /// Policies ending and reminders due, the nearest first.
+    /// Everything due or close, each with its one action; then, up to
+    /// `comingUpCount` rows, what comes after.
     @ViewBuilder
-    private func upcomingSection(_ items: [UpcomingItem]) -> some View {
-        CardSection(title: "Reminders") {
+    private func comingUpSection(_ items: [UpcomingItem]) -> some View {
+        let reading = vehicle.odometer
+        let urgent = items.filter { $0.status(odometer: reading) <= .soon }
+        let later = items.filter { $0.status(odometer: reading) == .upcoming }
+        let shown = urgent + later.prefix(max(0, Self.comingUpCount - urgent.count))
+        CardSection(title: "Coming Up") {
+            if !items.isEmpty || !(vehicle.reminders ?? []).isEmpty {
+                NavigationLink("All") { RemindersList(vehicle: vehicle) }
+            }
+        } content: {
             if items.isEmpty {
                 EmptyRow(title: "Nothing to remind you of yet",
                          detail: "Add a policy, or a reminder for an inspection, a tax or a service: motlo reminds you before it's due.",
-                         action: "Add Reminder") { sheet = .reminder(vehicle) }
+                         action: "Add Reminder") { sheet = .reminder(vehicle, .inspection) }
             } else {
-                Rows(items) { item in
-                    link(to: item) {
-                        UpcomingRow(item: item, odometer: vehicle.odometer)
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 11)
-                            .contentShape(.rect)
-                    }
-                    .buttonStyle(.plain)
+                Rows(shown) { item in
+                    AttentionRow(item: item, odometer: reading,
+                                 isUrgent: item.status(odometer: reading) <= .soon) { act(on: item) }
                 }
             }
         }
     }
 
-    @ViewBuilder
-    private func link(to item: UpcomingItem, @ViewBuilder label: () -> some View) -> some View {
+    /// A reminder is done by writing down what it cost; a policy is renewed.
+    private func act(on item: UpcomingItem) {
         switch item {
-        case let .policy(policy): NavigationLink(value: policy, label: label)
-        case let .reminder(reminder): NavigationLink(value: reminder, label: label)
+        case let .reminder(reminder): sheet = .completing(reminder)
+        case let .policy(policy): sheet = .renewing(policy)
         }
     }
 
     // MARK: - Recent
 
+    /// Expenses and readings, newest first.
     @ViewBuilder
-    private func recentSection(_ expenses: [Expense]) -> some View {
-        CardSection(title: "Recent") {
-            if expenses.isEmpty {
+    private func recentSection(_ records: [RecentRecord]) -> some View {
+        CardSection(title: "Recent Records") {
+            if !records.isEmpty {
+                Button("All") { tab = .expenses }
+            }
+        } content: {
+            if records.isEmpty {
                 EmptyRow(title: "No expenses yet",
                          detail: "Fuel, service, insurance — everything you pay for this car.",
                          action: "Add Expense") { sheet = .expense(vehicle) }
             } else {
-                Rows(expenses) { expense in
-                    NavigationLink(value: expense) {
-                        ExpenseRow(expense: expense)
+                Rows(records) { record in
+                    switch record {
+                    case let .expense(expense):
+                        NavigationLink(value: expense) {
+                            ExpenseRow(expense: expense)
+                                .padding(.horizontal, 16)
+                                .padding(.vertical, 11)
+                                .contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
+                        .contextMenu { deleteButton(expense) }
+                    case let .reading(reading):
+                        ReadingRow(reading: reading)
                             .padding(.horizontal, 16)
                             .padding(.vertical, 11)
                             .contentShape(.rect)
-                    }
-                    .buttonStyle(.plain)
-                    .contextMenu {
-                        Button("Delete", systemImage: "trash", role: .destructive) {
-                            context.delete(expense)
-                            try? context.save()
-                        }
+                            .contextMenu { deleteButton(reading) }
                     }
                 }
-                Divider().padding(.leading, 16)
-                Button { tab = .expenses } label: {
-                    MoreLabel(title: "See All")
-                }
-                .buttonStyle(.plain)
             }
         }
     }
 
-    /// What there is to write down for the car: an expense, the odometer, a
-    /// policy or a reminder.
-    private var addButton: some View {
-        Menu {
-            Button("Expense", systemImage: "creditcard") { sheet = .expense(vehicle) }
-            Button("Odometer", systemImage: "gauge.with.dots.needle.33percent") { sheet = .odometer(vehicle) }
-            Button("Policy", systemImage: "shield") { sheet = .policy(vehicle) }
-            Button("Reminder", systemImage: "bell") { sheet = .reminder(vehicle) }
-        } label: {
-            AddButtonLabel()
+    private func deleteButton(_ model: some PersistentModel) -> some View {
+        Button("Delete", systemImage: "trash", role: .destructive) {
+            context.delete(model)
+            try? context.save()
         }
-        .accessibilityLabel(Text("Add"))
-        .padding(.trailing, 20)
-        .padding(.bottom, 12)
     }
 }

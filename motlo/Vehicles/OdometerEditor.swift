@@ -2,11 +2,10 @@
 //  OdometerEditor.swift
 //  motlo
 //
-//  Writing the odometer down without an expense: the reading large in the
-//  middle, the current one standing in for it until a digit is typed, and under
-//  it how far the car has come since. motlo's keypad below and Save under the
-//  thumb. A reading only moves the car forward; one below the current reading
-//  is a typo, put right in the vehicle form.
+//  Writing the odometer down without an expense: the reading large at the top,
+//  and under it the last one, or how far the car has come since. Then the day
+//  it was read. A reading only moves the car forward; one below the current
+//  reading is a typo, put right in the vehicle form.
 //
 
 import SwiftData
@@ -17,26 +16,43 @@ struct OdometerEditor: View {
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
-    @State private var reading = KeypadEntry(fractionDigits: 0, maxWholeDigits: 7)
+    @FocusState private var focused: Bool
+    @State private var reading = ""
+    @State private var date = Date.now
     @State private var saveFailed = false
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 0) {
-                display
-                    .frame(maxHeight: .infinity)
-                Keypad(entry: $reading)
-                    .padding(.horizontal, 16)
-                saveButton
-                    .padding(.horizontal, 16)
-                    .padding(.top, 12)
-                    .padding(.bottom, 8)
+            Form {
+                Section {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        NumberField(title: "Odometer", text: $reading,
+                                    prompt: Text(verbatim: (vehicle.odometer ?? 0).formatted(.number.grouping(.never))))
+                            .font(.system(size: 44, weight: .semibold))
+                            .monospacedDigit()
+                            .focused($focused)
+                        Text(verbatim: Distance.symbol)
+                            .font(.title.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                    }
+                    .padding(.vertical, 4)
+                } footer: {
+                    if let hint {
+                        Text(verbatim: hint).foregroundStyle(isBehind ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
+                    }
+                }
+                Section {
+                    DatePicker("Date", selection: $date, in: ...Date.now, displayedComponents: .date)
+                }
             }
             .navigationTitle("Odometer")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel", systemImage: "xmark", role: .cancel) { dismiss() }
+                    Button("Cancel", role: .cancel) { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save", action: save).disabled(value <= 0 || isShort)
                 }
             }
             .alert("Couldn't save", isPresented: $saveFailed) {
@@ -44,42 +60,11 @@ struct OdometerEditor: View {
             } message: {
                 Text("Please try again.")
             }
-        }
-        .presentationBackground(Color.canvas)
-    }
-
-    // MARK: - The reading
-
-    private var display: some View {
-        VStack(spacing: 8) {
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text(verbatim: reading.isEmpty ? (vehicle.odometer ?? 0).formatted() : reading.formatted())
-                    .font(.system(size: 64, weight: .semibold))
-                    .foregroundStyle(reading.isEmpty ? .tertiary : .primary)
-                    .contentTransition(.numericText())
-                Caret(height: 48)
-                    .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 4 }
-                Text(verbatim: Distance.symbol)
-                    .font(.system(size: 30, weight: .semibold))
-                    .foregroundStyle(.tertiary)
-            }
-            .monospacedDigit()
-            .lineLimit(1)
-            .minimumScaleFactor(0.4)
-            .padding(.horizontal, 24)
-            .animation(.snappy(duration: 0.2), value: reading)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text("Odometer"))
-            .accessibilityValue(Text(verbatim: Distance.format(reading.isEmpty ? vehicle.odometer ?? 0 : value)))
-
-            Text(verbatim: hint ?? " ")
-                .font(.footnote)
-                .foregroundStyle(isBehind ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
-                .lineLimit(1)
+            .onAppear { focused = true }
         }
     }
 
-    private var value: Int { NSDecimalNumber(decimal: reading.value).intValue }
+    private var value: Int { NumberText.int(reading) ?? 0 }
 
     /// Not past the reading the car already has.
     private var isShort: Bool {
@@ -102,23 +87,8 @@ struct OdometerEditor: View {
         return "+\(Distance.format(value - current))"
     }
 
-    // MARK: - Save
-
-    private var saveButton: some View {
-        Button(action: save) {
-            Text("Save")
-                .font(.headline)
-                .frame(maxWidth: .infinity)
-        }
-        .buttonStyle(.borderedProminent)
-        .buttonBorderShape(.capsule)
-        .controlSize(.extraLarge)
-        .tint(Color.brand)
-        .disabled(reading.isEmpty || value <= 0 || isShort)
-    }
-
     private func save() {
-        context.insert(OdometerReading(value: value, vehicle: vehicle))
+        context.insert(OdometerReading(value: value, date: date, vehicle: vehicle))
         do {
             try context.save()
             dismiss()

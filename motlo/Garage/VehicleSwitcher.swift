@@ -26,3 +26,19 @@ struct VehicleSwitcher: View {
         }
     }
 }
+
+/// The car button at the top left of the tabs other than the Garage, when
+/// there is more than one car.
+struct VehicleMenu: View {
+    let vehicles: [Vehicle]
+    let current: Vehicle
+    @Binding var selectedVehicleID: String
+
+    var body: some View {
+        Menu {
+            VehicleSwitcher(vehicles: vehicles, current: current, selectedVehicleID: $selectedVehicleID)
+        } label: {
+            Label(current.displayName, systemImage: "car")
+        }
+    }
+}

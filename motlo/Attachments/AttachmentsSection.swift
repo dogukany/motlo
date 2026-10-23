@@ -81,30 +81,24 @@ struct PendingFiles {
     }
 }
 
-/// The files field of a form.
-struct FilesField: View {
+/// A form's files section: those already kept, those added since, and the
+/// way to add more. Swiped away until the form is saved.
+struct PendingFilesSection: View {
     let attachments: [Attachment]?
     @Binding var pending: PendingFiles
 
     var body: some View {
-        InputField(title: "Files") {
-            VStack(spacing: 0) {
-                ForEach(pending.kept(attachments)) { attachment in
-                    row(name: attachment.name, systemImage: attachment.systemImage) {
-                        pending.removed.insert(attachment.id)
-                    }
-                }
-                ForEach(pending.added) { file in
-                    row(name: file.name, systemImage: Attachment.systemImage(typeIdentifier: file.typeIdentifier)) {
-                        pending.added.removeAll { $0.id == file.id }
-                    }
-                }
-                FileAddMenu(onAdd: add) {
-                    Label("Add File", systemImage: "plus")
-                        .font(.subheadline.weight(.medium))
-                        .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
-                        .contentShape(.rect)
-                }
+        Section("Files") {
+            ForEach(pending.kept(attachments)) { attachment in
+                row(name: attachment.name, systemImage: attachment.systemImage)
+                    .swipeActions { remove { pending.removed.insert(attachment.id) } }
+            }
+            ForEach(pending.added) { file in
+                row(name: file.name, systemImage: Attachment.systemImage(typeIdentifier: file.typeIdentifier))
+                    .swipeActions { remove { pending.added.removeAll { $0.id == file.id } } }
+            }
+            FileAddMenu(onAdd: add) {
+                Label("Add File", systemImage: "plus")
             }
         }
     }
@@ -113,20 +107,15 @@ struct FilesField: View {
         pending.added += files
     }
 
-    private func row(name: String, systemImage: String, remove: @escaping () -> Void) -> some View {
-        HStack(spacing: 10) {
-            Image(systemName: systemImage).foregroundStyle(.secondary)
+    private func row(name: String, systemImage: String) -> some View {
+        Label {
             Text(verbatim: name).lineLimit(1)
-            Spacer()
-            Button(role: .destructive, action: remove) {
-                Image(systemName: "minus.circle.fill")
-                    .symbolRenderingMode(.hierarchical)
-                    .foregroundStyle(.red)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(Text("Remove \(name)"))
+        } icon: {
+            Image(systemName: systemImage).foregroundStyle(.secondary)
         }
-        .frame(minHeight: 44)
-        .overlay(alignment: .bottom) { Divider() }
+    }
+
+    private func remove(_ action: @escaping () -> Void) -> some View {
+        Button("Remove", systemImage: "trash", role: .destructive, action: action)
     }
 }

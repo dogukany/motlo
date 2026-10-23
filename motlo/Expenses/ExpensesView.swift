@@ -2,11 +2,12 @@
 //  ExpensesView.swift
 //  motlo
 //
-//  Everything spent on the selected vehicle, newest first, by month with each
-//  month's total on the same edge as the amounts. Searchable by category or
-//  note, and filtered by the category chips under the search bar, which show
-//  only the kinds this car has; an expense opens in full. With more than one
-//  car, the car button switches.
+//  Everything written down for the selected vehicle, newest first: its
+//  expenses and its odometer readings, a card for each month with what was
+//  spent in it (readings cost nothing) on its label line, filtered by the
+//  chips at the top: the readings, and only the kinds of expense this car has.
+//  An expense opens in full; a record is deleted from its context menu. With
+//  more than one car, the car button switches.
 //
 
 import SwiftData
@@ -15,31 +16,28 @@ import SwiftUI
 struct ExpensesView: View {
     @Query(sort: \Vehicle.createdAt) private var vehicles: [Vehicle]
     @AppStorage("selectedVehicleID") private var selectedVehicleID = ""
-    @State private var path: [Expense] = []
 
     var body: some View {
-        NavigationStack(path: $path) {
+        NavigationStack {
             if let vehicle = vehicles.selected(selectedVehicleID) {
-                ExpenseHistory(vehicle: vehicle, path: $path)
+                ExpenseHistory(vehicle: vehicle)
                     .id(vehicle.id)
-                    .navigationTitle("Expenses")
+                    .navigationTitle("Records")
                     .navigationBarTitleDisplayMode(.large)
                     .toolbar {
+                        ToolbarItem(placement: .topBarTrailing) {
+                            AddMenu(vehicle: vehicle) { Label("Add", systemImage: "plus") }
+                        }
                         if vehicles.count > 1 {
                             ToolbarItem(placement: .topBarLeading) {
-                                Menu {
-                                    VehicleSwitcher(vehicles: vehicles, current: vehicle,
-                                                    selectedVehicleID: $selectedVehicleID)
-                                } label: {
-                                    Label(vehicle.displayName, systemImage: "car")
-                                }
+                                VehicleMenu(vehicles: vehicles, current: vehicle, selectedVehicleID: $selectedVehicleID)
                             }
                         }
                     }
             } else {
                 ContentUnavailableView("No vehicle yet", systemImage: "car",
                                        description: Text("Add your car in the Garage first."))
-                    .navigationTitle("Expenses")
+                    .navigationTitle("Records")
             }
         }
     }
@@ -47,116 +45,146 @@ struct ExpensesView: View {
 
 private struct ExpenseHistory: View {
     let vehicle: Vehicle
-    @Binding var path: [Expense]
 
     @Environment(\.modelContext) private var context
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Query private var expenses: [Expense]
-    @State private var category: ExpenseCategory?
-    @State private var search = ""
+    @Query private var readings: [OdometerReading]
+    @State private var filter = Filter.all
 
-    init(vehicle: Vehicle, path: Binding<[Expense]>) {
+    /// What the chips narrow the list to.
+    private enum Filter: Hashable {
+        case all, readings
+        case category(ExpenseCategory)
+    }
+
+    init(vehicle: Vehicle) {
         self.vehicle = vehicle
-        _path = path
         let id = vehicle.id
-        _expenses = Query(filter: #Predicate<Expense> { $0.vehicle?.id == id },
-                          sort: [SortDescriptor(\.date, order: .reverse), SortDescriptor(\.createdAt, order: .reverse)])
+        _expenses = Query(filter: #Predicate<Expense> { $0.vehicle?.id == id })
+        _readings = Query(filter: #Predicate<OdometerReading> { $0.vehicle?.id == id })
     }
 
     var body: some View {
         Group {
-            if expenses.isEmpty {
+            if expenses.isEmpty && readings.isEmpty {
                 ContentUnavailableView {
-                    Label("No expenses yet", systemImage: "list.bullet.rectangle")
+                    Label("Nothing written down yet", systemImage: "list.bullet.rectangle")
                 } description: {
-                    Text("Expenses you add appear here.")
+                    Text("Expenses and odometer readings you add appear here.")
                 }
             } else {
-                list
+                history
             }
         }
+        .background(Color.canvas)
         .navigationDestination(for: Expense.self) { ExpenseDetail(expense: $0) }
     }
 
-    private var list: some View {
-        List {
-            ForEach(filtered.grouped(by: .month), id: \.start) { month in
-                Section {
-                    ForEach(month.expenses) { expense in
-                        // A button rather than a link: no chevron pushing the amount off the edge.
-                        Button { path.append(expense) } label: { ExpenseRow(expense: expense) }
-                            .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
-                            .swipeActions(edge: .trailing) {
-                                Button("Delete", systemImage: "trash", role: .destructive) {
-                                    context.delete(expense)
-                                    try? context.save()
-                                }
-                            }
+    /// The chips, then a card for each month: its name and what it cost on the
+    /// card's label line, its records under it, as the Garage shows its own.
+    private var history: some View {
+        let records = filtered
+        return ScrollView {
+            VStack(spacing: 16) {
+                chips
+                LazyVStack(spacing: 16) {
+                    ForEach(records.byMonth(), id: \.start) { month in
+                        CardSection(title: monthTitle(month.start)) {
+                            Text(verbatim: Money.format(month.totals, fallback: vehicle.currencyCode))
+                                .foregroundStyle(Color.ink)
+                                .figure()
+                        } content: {
+                            Rows(month.records) { row($0) }
+                        }
                     }
-                } header: {
-                    HStack(alignment: .firstTextBaseline) {
-                        Text(month.start, format: Calendar.current.isDate(month.start, equalTo: .now, toGranularity: .year)
-                             ? .dateTime.month(.wide) : .dateTime.month(.wide).year())
-                        Spacer()
-                        Text(verbatim: Money.format(month.totals, fallback: vehicle.currencyCode)).figure()
-                    }
-                    .font(.headline)
-                    .foregroundStyle(Color.primary)
-                    .textCase(nil)
                 }
             }
+            .padding(.top, 4)
+            .padding(.bottom, 16)
         }
-        .listSectionSpacing(.compact)
-        .environment(\.defaultMinListRowHeight, 44)
-        .animation(reduceMotion ? nil : .default, value: filtered.map(\.id))
-        .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("Search expenses"))
-        .safeAreaInset(edge: .top, spacing: 0) { chips }
+        .animation(reduceMotion ? nil : .default, value: records.map(\.id))
         .overlay {
-            if filtered.isEmpty {
-                if search.isEmpty {
-                    ContentUnavailableView("Nothing here", systemImage: "line.3.horizontal.decrease.circle",
-                                           description: Text("No expenses of this kind yet."))
-                } else {
-                    ContentUnavailableView.search(text: search)
-                }
+            if records.isEmpty {
+                ContentUnavailableView("Nothing here", systemImage: "line.3.horizontal.decrease.circle",
+                                       description: Text("Nothing of this kind yet."))
             }
         }
     }
 
-    /// All, then each kind this car has, in the categories' own order. The
-    /// chosen one stays even once nothing of its kind is left, so it can be cleared.
+    /// "October", or "October 2025" before this year.
+    private func monthTitle(_ start: Date) -> Text {
+        let thisYear = Calendar.current.isDate(start, equalTo: .now, toGranularity: .year)
+        return Text(start, format: thisYear ? .dateTime.month(.wide) : .dateTime.month(.wide).year())
+    }
+
+    @ViewBuilder
+    private func row(_ record: RecentRecord) -> some View {
+        switch record {
+        case let .expense(expense):
+            NavigationLink(value: expense) {
+                ExpenseRow(expense: expense)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 11)
+                    .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .contextMenu { deleteButton(record) }
+        case let .reading(reading):
+            ReadingRow(reading: reading)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 11)
+                .contentShape(.rect)
+                .contextMenu { deleteButton(record) }
+        }
+    }
+
+    private func deleteButton(_ record: RecentRecord) -> some View {
+        Button("Delete", systemImage: "trash", role: .destructive) {
+            switch record {
+            case let .expense(expense): context.delete(expense)
+            case let .reading(reading): context.delete(reading)
+            }
+            try? context.save()
+        }
+    }
+
+    /// All, the readings when there are any, then each kind of expense this car
+    /// has, in the categories' own order. The chosen one stays even once nothing
+    /// of its kind is left, so it can be cleared.
     private var chips: some View {
         let present = Set(expenses.map(\.category))
-        let options = ExpenseCategory.allCases.filter { present.contains($0) || $0 == category }
+        let categories = ExpenseCategory.allCases.filter { present.contains($0) || filter == .category($0) }
         return ScrollView(.horizontal) {
             HStack(spacing: 6) {
-                chip(nil)
-                ForEach(options, id: \.self) { chip($0) }
+                chip(.all, title: Text("All"))
+                if !readings.isEmpty || filter == .readings {
+                    chip(.readings, title: Text("Odometer"))
+                }
+                ForEach(categories, id: \.self) { chip(.category($0), title: Text($0.title)) }
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
         }
+        .contentMargins(.horizontal, 16, for: .scrollContent)
         .scrollIndicators(.hidden)
-        .background(Color(.systemGroupedBackground))
     }
 
-    private func chip(_ option: ExpenseCategory?) -> some View {
+    private func chip(_ option: Filter, title: Text) -> some View {
         Button {
-            withAnimation(reduceMotion ? nil : .snappy) { category = option }
+            withAnimation(reduceMotion ? nil : .snappy) { filter = option }
         } label: {
-            EntryChip(title: option.map { Text($0.title) } ?? Text("All"),
-                      style: category == option ? .selected : .plain)
+            EntryChip(title: title, style: filter == option ? .selected : .plain)
         }
         .buttonStyle(.plain)
-        .accessibilityAddTraits(category == option ? .isSelected : [])
+        .accessibilityAddTraits(filter == option ? .isSelected : [])
     }
 
-    private var filtered: [Expense] {
-        expenses.filter { expense in
-            guard category == nil || expense.category == category else { return false }
-            guard !search.isEmpty else { return true }
-            return [String(localized: expense.category.title), expense.notes ?? "", expense.policy?.title ?? ""]
-                .contains { $0.localizedCaseInsensitiveContains(search) }
+    private var filtered: [RecentRecord] {
+        let shownExpenses: [Expense] = switch filter {
+        case .all: expenses
+        case .readings: []
+        case let .category(category): expenses.filter { $0.category == category }
         }
+        let shownReadings = filter == .all || filter == .readings ? readings : []
+        return RecentRecord.newestFirst(shownExpenses, shownReadings)
     }
 }

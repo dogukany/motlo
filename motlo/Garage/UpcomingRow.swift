@@ -17,9 +17,9 @@ struct UpcomingRow: View {
         HStack(spacing: 12) {
             RowIcon(systemName: item.systemImage)
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: item.title)
+                Text(verbatim: item.title).font(.subheadline.weight(.semibold))
                 if !detail.isEmpty {
-                    Text(verbatim: detail).font(.caption).foregroundStyle(.secondary)
+                    Text(verbatim: detail).font(.footnote).foregroundStyle(Color.inkMuted)
                 }
             }
             Spacer(minLength: 8)
@@ -32,7 +32,7 @@ struct UpcomingRow: View {
             }
         }
         .lineLimit(1)
-        .foregroundStyle(Color.primary)
+        .foregroundStyle(Color.ink)
         .accessibilityElement(children: .combine)
     }
 
