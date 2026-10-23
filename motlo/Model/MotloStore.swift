@@ -2,35 +2,59 @@
 //  MotloStore.swift
 //  motlo
 //
-//  The app's single store, kept in the App Group, on this device only:
+//  The app's single store, kept in the App Group and synced through the
+//  owner's private iCloud database:
 //
-//    Vehicle      the car
-//    Expense      something paid for it
-//    Obligation   something it is kept up to date on, with an end date to be reminded of
+//    Vehicle           the car
+//    Expense           something paid for it
+//    VehicleDocument   its paperwork: a policy, an inspection, a tax, with a reminder before it ends
+//    DocumentFile      a photo, PDF or scan kept with a document
 //
-//  The schema is not versioned: motlo has never shipped, so the models change
-//  freely. From the first App Store release on, this becomes a `VersionedSchema`
-//  and further changes come with a `SchemaMigrationPlan`.
+//  The schema is versioned from the start. Any change to a model once there is
+//  data worth keeping becomes a new `VersionedSchema` with a stage in
+//  `MotloMigrationPlan`, never an edit to V1. CloudKit's development schema
+//  must be deployed to production before a release.
 //
-//  Models already follow CloudKit's rules, so sync can be added later by
-//  changing only `cloudKitDatabase`: every attribute has a default or is
-//  optional, every relationship is optional and has an inverse, and there are
-//  no unique constraints. Enums are stored as raw strings with typed accessors.
+//  Models follow CloudKit's rules: every attribute has a default or is
+//  optional, every relationship is optional and has an inverse, there are no
+//  unique constraints, and enums are stored as raw strings with typed accessors.
 //
 
 import Foundation
 import SwiftData
 
+nonisolated enum MotloSchemaV1: VersionedSchema {
+    static let versionIdentifier = Schema.Version(1, 0, 0)
+
+    static var models: [any PersistentModel.Type] {
+        [Vehicle.self, Expense.self, VehicleDocument.self, DocumentFile.self]
+    }
+}
+
+nonisolated enum MotloMigrationPlan: SchemaMigrationPlan {
+    static var schemas: [any VersionedSchema.Type] { [MotloSchemaV1.self] }
+    static var stages: [MigrationStage] { [] }
+}
+
 enum MotloStore {
     static let appGroup = "group.com.motlo.app"
-
-    static var schema: Schema {
-        Schema([Vehicle.self, Expense.self, Obligation.self])
-    }
+    static let cloudKitContainer = "iCloud.com.motlo.app"
 
     static func container() throws -> ModelContainer {
+        let schema = Schema(versionedSchema: MotloSchemaV1.self)
+        do {
+            return try container(schema, cloudKit: .private(cloudKitContainer))
+        } catch {
+            // Sync could not be set up on this device. The same store file opens
+            // without it, so nothing written here is lost or split.
+            return try container(schema, cloudKit: .none)
+        }
+    }
+
+    private static func container(_ schema: Schema,
+                                  cloudKit: ModelConfiguration.CloudKitDatabase) throws -> ModelContainer {
         let configuration = ModelConfiguration(schema: schema, groupContainer: .identifier(appGroup),
-                                               cloudKitDatabase: .none)
-        return try ModelContainer(for: schema, configurations: [configuration])
+                                               cloudKitDatabase: cloudKit)
+        return try ModelContainer(for: schema, migrationPlan: MotloMigrationPlan.self, configurations: [configuration])
     }
 }

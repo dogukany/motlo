@@ -2,10 +2,10 @@
 //  Reminders.swift
 //  motlo
 //
-//  Local notifications for obligations' end dates: 30, 7 and 1 days before and
+//  Local notifications for documents' end dates: 30, 7 and 1 days before and
 //  on the day, at nine in the morning, everything on one car that ends on the
 //  same day in one notification. They are rebuilt from what is stored whenever
-//  that changes, so a renewed or deleted obligation never fires. Nothing leaves
+//  that changes, so a renewed or deleted document never fires. Nothing leaves
 //  the phone.
 //
 
@@ -27,10 +27,10 @@ struct ReminderNotification: Hashable {
 enum Reminders {
     static func plan(for vehicles: [Vehicle], now: Date = .now) -> [ReminderNotification] {
         let names = Dictionary(vehicles.map { ($0.id, $0.displayName) }, uniquingKeysWith: { first, _ in first })
-        let obligations = vehicles.flatMap(\.sortedObligations)
-        let titles = Dictionary(obligations.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
-        let items = obligations.compactMap { obligation in
-            obligation.endDate.map { Due.Item(id: obligation.id, vehicleID: obligation.vehicle?.id ?? obligation.id, end: $0) }
+        let documents = vehicles.flatMap(\.reminders)
+        let titles = Dictionary(documents.map { ($0.id, $0.title) }, uniquingKeysWith: { first, _ in first })
+        let items = documents.compactMap { document in
+            document.reminderDate.map { Due.Item(id: document.id, vehicleID: document.vehicle?.id ?? document.id, end: $0) }
         }
         return Due.reminders(for: items, now: now).map { reminder in
             ReminderNotification(

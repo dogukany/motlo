@@ -3,7 +3,7 @@
 //  motlo
 //
 //  The car itself: what to call it, how far it has gone, what currency its
-//  expenses are in, and what it is kept up to date on.
+//  expenses are in, and its paperwork.
 //
 
 import Foundation
@@ -28,8 +28,8 @@ final class Vehicle {
 
     @Relationship(deleteRule: .cascade, inverse: \Expense.vehicle)
     var expenses: [Expense]? = []
-    @Relationship(deleteRule: .cascade, inverse: \Obligation.vehicle)
-    var obligations: [Obligation]? = []
+    @Relationship(deleteRule: .cascade, inverse: \VehicleDocument.vehicle)
+    var documents: [VehicleDocument]? = []
 
     init(make: String = "", currencyCode: String = Vehicle.localCurrencyCode) {
         self.id = UUID()
@@ -66,10 +66,10 @@ extension Vehicle {
         (expenses ?? []).sorted { ($0.date, $0.createdAt) > ($1.date, $1.createdAt) }
     }
 
-    /// Its obligations, the nearest end date first; those without one last, in
+    /// Its documents, the nearest end date first; those without one last, in
     /// the order they were added.
-    var sortedObligations: [Obligation] {
-        (obligations ?? []).sorted { lhs, rhs in
+    var sortedDocuments: [VehicleDocument] {
+        (documents ?? []).sorted { lhs, rhs in
             switch (lhs.endDate, rhs.endDate) {
             case let (left?, right?) where left != right: left < right
             case (.some, nil): true
@@ -78,6 +78,9 @@ extension Vehicle {
             }
         }
     }
+
+    /// The documents it reminds about, the nearest end date first.
+    var reminders: [VehicleDocument] { sortedDocuments.filter { $0.reminderDate != nil } }
 
     /// The currency can change only while there is nothing to convert.
     var canChangeCurrency: Bool { (expenses ?? []).isEmpty }

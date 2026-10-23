@@ -14,14 +14,14 @@ enum GarageSheet: Identifiable {
     case vehicle(Vehicle?)
     case expense(Vehicle)
     case odometer(Vehicle)
-    case obligation(Vehicle)
+    case document(Vehicle)
 
     var id: String {
         switch self {
         case let .vehicle(vehicle): "vehicle-\(vehicle?.id.uuidString ?? "new")"
         case let .expense(vehicle): "expense-\(vehicle.id)"
         case let .odometer(vehicle): "odometer-\(vehicle.id)"
-        case let .obligation(vehicle): "obligation-\(vehicle.id)"
+        case let .document(vehicle): "document-\(vehicle.id)"
         }
     }
 }
@@ -54,8 +54,8 @@ struct GarageView: View {
                 ExpenseEditor(vehicle: vehicle, expense: nil)
             case let .odometer(vehicle):
                 OdometerEditor(vehicle: vehicle)
-            case let .obligation(vehicle):
-                ObligationEditor(vehicle: vehicle)
+            case let .document(vehicle):
+                DocumentEditor(vehicle: vehicle)
             }
         }
     }
