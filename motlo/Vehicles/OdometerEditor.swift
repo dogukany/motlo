@@ -118,7 +118,7 @@ struct OdometerEditor: View {
     }
 
     private func save() {
-        vehicle.noteReading(value)
+        context.insert(OdometerReading(value: value, vehicle: vehicle))
         do {
             try context.save()
             dismiss()

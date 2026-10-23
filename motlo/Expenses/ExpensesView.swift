@@ -155,7 +155,7 @@ private struct ExpenseHistory: View {
         expenses.filter { expense in
             guard category == nil || expense.category == category else { return false }
             guard !search.isEmpty else { return true }
-            return [String(localized: expense.category.title), expense.notes ?? ""]
+            return [String(localized: expense.category.title), expense.notes ?? "", expense.policy?.title ?? ""]
                 .contains { $0.localizedCaseInsensitiveContains(search) }
         }
     }

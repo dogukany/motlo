@@ -3,7 +3,8 @@
 //  motlo
 //
 //  Something paid for a vehicle: when, how much, what for, and optionally the
-//  odometer at the time and a note.
+//  odometer at the time, a note and its receipts. A policy's premium is an
+//  expense too, linked back to the policy, so every total counts it once.
 //
 
 import Foundation
@@ -21,6 +22,10 @@ final class Expense {
     var createdAt: Date = Date.now
 
     var vehicle: Vehicle?
+    /// Set when this is a policy's premium.
+    var policy: Policy?
+    @Relationship(deleteRule: .cascade, inverse: \Attachment.expense)
+    var attachments: [Attachment]? = []
 
     init(category: ExpenseCategory = .other, amountMinor: Int = 0,
          date: Date = .now, vehicle: Vehicle? = nil) {

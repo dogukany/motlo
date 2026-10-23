@@ -1,0 +1,143 @@
+//
+//  Records+Display.swift
+//  motlo
+//
+//  What policies, reminders and attachments are called and shown with, and how
+//  far away a date or a reading reads. The concepts are generic and translated
+//  in the String Catalog: "Liability Insurance" → "Trafik sigortası".
+//
+
+import SwiftUI
+import UniformTypeIdentifiers
+
+extension PolicyCoverage {
+    var title: LocalizedStringResource {
+        switch self {
+        case .liability: "Liability Insurance"
+        case .comprehensive: "Comprehensive Insurance"
+        case .other: "Other Insurance"
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .liability: "shield"
+        case .comprehensive: "shield.lefthalf.filled"
+        case .other: "shield.checkered"
+        }
+    }
+}
+
+extension ReminderKind {
+    var title: LocalizedStringResource {
+        switch self {
+        case .inspection: "Inspection"
+        case .tax: "Tax"
+        case .service: "Service"
+        case .other: "Other"
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .inspection: "checkmark.seal"
+        case .tax: "building.columns"
+        case .service: "wrench.and.screwdriver"
+        case .other: "bell"
+        }
+    }
+}
+
+extension Policy {
+    /// The owner's name for it, or its coverage's in the owner's language.
+    @MainActor var title: String {
+        if let name = name?.nonEmpty { return name }
+        return String(localized: coverage.title)
+    }
+}
+
+extension Reminder {
+    /// The owner's name for it, or its kind's in the owner's language.
+    @MainActor var title: String {
+        if let name = name?.nonEmpty { return name }
+        return String(localized: kind.title)
+    }
+}
+
+extension UpcomingItem {
+    @MainActor var title: String {
+        switch self {
+        case let .policy(policy): policy.title
+        case let .reminder(reminder): reminder.title
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case let .policy(policy): policy.coverage.systemImage
+        case let .reminder(reminder): reminder.kind.systemImage
+        }
+    }
+
+    /// How close it is, and how that reads: by date, by reading, or the closer of the two.
+    @MainActor func remaining(odometer: Int?, now: Date = .now) -> (text: String, status: Due.Status)? {
+        var byDate: (String, Due.Status)?
+        if let date {
+            let days = Due.daysLeft(until: date, now: now)
+            byDate = (Due.remainingText(daysLeft: days, until: date), Due.status(daysLeft: days))
+        }
+        var byDistance: (String, Due.Status)?
+        if let due = dueOdometer, let odometer {
+            let left = due - odometer
+            byDistance = (Due.remainingText(distanceLeft: left), Due.status(distanceLeft: left))
+        }
+        switch (byDate, byDistance) {
+        case let (date?, distance?): return distance.1 < date.1 ? distance : date
+        case let (date?, nil): return date
+        case let (nil, distance?): return distance
+        default: return nil
+        }
+    }
+}
+
+extension Due {
+    /// "18 days", "4 months", "Today", "Tomorrow", "3 days late".
+    static func remainingText(daysLeft days: Int, until end: Date) -> String {
+        switch days {
+        case ..<0: String(localized: "\(-days) days late")
+        case 0: String(localized: "Today")
+        case 1: String(localized: "Tomorrow")
+        case 2...soonWithin: String(localized: "\(days) days")
+        default: String(localized: "\(monthsLeft(until: end, now: .now)) months")
+        }
+    }
+
+    /// "1.200 km", "300 km over".
+    static func remainingText(distanceLeft left: Int) -> String {
+        left < 0 ? String(localized: "\(Distance.format(-left)) over") : Distance.format(left)
+    }
+}
+
+extension Due.Status {
+    /// Red once it has passed, orange when it is close; otherwise grey.
+    var style: AnyShapeStyle {
+        switch self {
+        case .overdue: AnyShapeStyle(.red)
+        case .soon: AnyShapeStyle(.orange)
+        case .upcoming: AnyShapeStyle(.secondary)
+        }
+    }
+}
+
+extension Attachment {
+    var contentType: UTType { UTType(typeIdentifier) ?? .data }
+
+    var systemImage: String { Self.systemImage(typeIdentifier: typeIdentifier) }
+
+    static func systemImage(typeIdentifier: String) -> String {
+        let type = UTType(typeIdentifier) ?? .data
+        if type.conforms(to: .pdf) { return "doc.richtext" }
+        if type.conforms(to: .image) { return "photo" }
+        return "doc"
+    }
+}

@@ -2,8 +2,9 @@
 //  Vehicle.swift
 //  motlo
 //
-//  The car itself: what to call it, how far it has gone, what currency its
-//  expenses are in, and its paperwork.
+//  The car itself: what to call it and what currency its money is in. Everything
+//  else hangs off it: its expenses, policies, reminders and odometer readings,
+//  all deleted with it.
 //
 
 import Foundation
@@ -17,19 +18,20 @@ final class Vehicle {
     var model: String?
     var modelYear: Int?
     var plate: String?
-    /// Every expense on this vehicle is in this currency. A car kept abroad
-    /// keeps the currency it was bought in, so it belongs to the vehicle and
-    /// not to the app. Fixed once the vehicle has expenses.
+    /// Every amount on this vehicle is in this currency. A car kept abroad keeps
+    /// the currency it was bought in, so it belongs to the vehicle and not to
+    /// the app. Fixed once the vehicle has expenses.
     var currencyCode: String = "USD"
-    /// The latest reading as the owner typed it — kilometres or miles, whichever
-    /// their region uses. Nothing is converted.
-    var odometer: Int?
     var createdAt: Date = Date.now
 
     @Relationship(deleteRule: .cascade, inverse: \Expense.vehicle)
     var expenses: [Expense]? = []
-    @Relationship(deleteRule: .cascade, inverse: \VehicleDocument.vehicle)
-    var documents: [VehicleDocument]? = []
+    @Relationship(deleteRule: .cascade, inverse: \Policy.vehicle)
+    var policies: [Policy]? = []
+    @Relationship(deleteRule: .cascade, inverse: \Reminder.vehicle)
+    var reminders: [Reminder]? = []
+    @Relationship(deleteRule: .cascade, inverse: \OdometerReading.vehicle)
+    var odometerReadings: [OdometerReading]? = []
 
     init(make: String = "", currencyCode: String = Vehicle.localCurrencyCode) {
         self.id = UUID()
@@ -66,24 +68,8 @@ extension Vehicle {
         (expenses ?? []).sorted { ($0.date, $0.createdAt) > ($1.date, $1.createdAt) }
     }
 
-    /// Its documents, the nearest end date first; those without one last, in
-    /// the order they were added.
-    var sortedDocuments: [VehicleDocument] {
-        (documents ?? []).sorted { lhs, rhs in
-            switch (lhs.endDate, rhs.endDate) {
-            case let (left?, right?) where left != right: left < right
-            case (.some, nil): true
-            case (nil, .some): false
-            default: lhs.createdAt < rhs.createdAt
-            }
-        }
-    }
-
-    /// The documents it reminds about, the nearest end date first.
-    var reminders: [VehicleDocument] { sortedDocuments.filter { $0.reminderDate != nil } }
-
     /// The currency can change only while there is nothing to convert.
-    var canChangeCurrency: Bool { (expenses ?? []).isEmpty }
+    var canChangeCurrency: Bool { (expenses ?? []).isEmpty && (policies ?? []).allSatisfy { $0.premiumMinor == nil } }
 
     /// What the vehicle cost in the calendar month of `date`, in its currency's minor units.
     func spent(inMonthOf date: Date) -> Int {
@@ -92,9 +78,17 @@ extension Vehicle {
             .reduce(0) { MinorUnits.add($0, $1.amountMinor) }
     }
 
-    /// Takes a reading from an expense; the vehicle's own only moves forward.
-    func noteReading(_ reading: Int?) {
-        odometer = Odometer.raised(current: odometer, by: reading)
+    /// How far it has gone: the highest reading it has, typed on its own or
+    /// with an expense. Readings are only ever added, so two phones writing at
+    /// once never overwrite each other, and an older reading never pulls it back.
+    var odometer: Int? {
+        let readings = (odometerReadings ?? []).map(\.value) + (expenses ?? []).compactMap(\.odometer)
+        return readings.filter { $0 > 0 }.max()
+    }
+
+    /// The reading typed on its own most recently, which the vehicle form corrects.
+    var latestReading: OdometerReading? {
+        (odometerReadings ?? []).max { ($0.date, $0.createdAt) < ($1.date, $1.createdAt) }
     }
 
     private var makeAndModel: String {

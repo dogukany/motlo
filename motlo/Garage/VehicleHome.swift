@@ -4,11 +4,12 @@
 //
 //  One vehicle under a compact strip of motlo's blue: its plate and what this
 //  month has cost, then its name (tap to switch, edit or add) and how far it
-//  has gone and what last month cost. Below, on the canvas, its reminders, the
-//  nearest first, its latest expenses and the way to all of them, and its
-//  documents. Once the strip scrolls away a slim bar slides in
-//  with the plate, the name and the month, so you always know which car you are
-//  looking at. The button in the corner adds an expense, a reading or a document.
+//  has gone and what last month cost. Below, on the canvas, what is coming up,
+//  the nearest first: each current policy's end and every open reminder. Then
+//  its latest expenses and the way to all of them. Once the strip scrolls away a
+//  slim bar slides in with the plate, the name and the month, so you always know
+//  which car you are looking at. The button in the corner adds an expense, a
+//  reading, a policy or a reminder.
 //
 
 import SwiftData
@@ -30,16 +31,14 @@ struct VehicleHome: View {
 
     var body: some View {
         let recent = Array(vehicle.sortedExpenses.prefix(5))
-        let reminders = vehicle.reminders
-        let documents = vehicle.sortedDocuments
+        let upcoming = vehicle.upcoming
 
         ScrollView {
             VStack(spacing: 0) {
                 header
                 VStack(spacing: 22) {
-                    remindersSection(reminders)
+                    upcomingSection(upcoming)
                     recentSection(recent)
-                    if !documents.isEmpty { documentsSection(documents) }
                 }
                 .padding(.top, 22)
                 // Room to scroll the last card clear of the add button.
@@ -60,9 +59,10 @@ struct VehicleHome: View {
         .overlay(alignment: .bottomTrailing) { addButton }
         .toolbar(.hidden, for: .navigationBar)
         .navigationDestination(for: Expense.self) { ExpenseDetail(expense: $0) }
-        .navigationDestination(for: VehicleDocument.self) { DocumentDetail(document: $0) }
+        .navigationDestination(for: Policy.self) { PolicyDetail(policy: $0) }
+        .navigationDestination(for: Reminder.self) { ReminderDetail(reminder: $0) }
         .animation(reduceMotion ? nil : .default, value: recent.map(\.id))
-        .animation(reduceMotion ? nil : .default, value: documents.map(\.id))
+        .animation(reduceMotion ? nil : .default, value: upcoming.map(\.id))
     }
 
     // MARK: - The header
@@ -201,20 +201,20 @@ struct VehicleHome: View {
         return [vehicle.odometer.map(Distance.format), previous].compactMap { $0 }.joined(separator: " · ")
     }
 
-    // MARK: - Reminders and documents
+    // MARK: - Coming up
 
-    /// The documents it reminds about, the nearest end date first.
+    /// Policies ending and reminders due, the nearest first.
     @ViewBuilder
-    private func remindersSection(_ documents: [VehicleDocument]) -> some View {
+    private func upcomingSection(_ items: [UpcomingItem]) -> some View {
         CardSection(title: "Reminders") {
-            if documents.isEmpty {
+            if items.isEmpty {
                 EmptyRow(title: "Nothing to remind you of yet",
-                         detail: "Add a policy, an inspection or a tax with its end date: motlo reminds you 30, 7 and 1 days before.",
-                         action: "Add Document") { sheet = .document(vehicle) }
+                         detail: "Add a policy, or a reminder for an inspection, a tax or a service: motlo reminds you before it's due.",
+                         action: "Add Reminder") { sheet = .reminder(vehicle) }
             } else {
-                Rows(documents) { document in
-                    NavigationLink(value: document) {
-                        DocumentRow(document: document, asReminder: true)
+                Rows(items) { item in
+                    link(to: item) {
+                        UpcomingRow(item: item, odometer: vehicle.odometer)
                             .padding(.horizontal, 16)
                             .padding(.vertical, 11)
                             .contentShape(.rect)
@@ -225,18 +225,11 @@ struct VehicleHome: View {
         }
     }
 
-    /// All its paperwork, with or without a reminder.
-    private func documentsSection(_ documents: [VehicleDocument]) -> some View {
-        CardSection(title: "Documents") {
-            Rows(documents) { document in
-                NavigationLink(value: document) {
-                    DocumentRow(document: document)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 11)
-                        .contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-            }
+    @ViewBuilder
+    private func link(to item: UpcomingItem, @ViewBuilder label: () -> some View) -> some View {
+        switch item {
+        case let .policy(policy): NavigationLink(value: policy, label: label)
+        case let .reminder(reminder): NavigationLink(value: reminder, label: label)
         }
     }
 
@@ -274,13 +267,14 @@ struct VehicleHome: View {
         }
     }
 
-    /// What there is to write down for the car: an expense, the odometer, or a
-    /// document.
+    /// What there is to write down for the car: an expense, the odometer, a
+    /// policy or a reminder.
     private var addButton: some View {
         Menu {
             Button("Expense", systemImage: "creditcard") { sheet = .expense(vehicle) }
             Button("Odometer", systemImage: "gauge.with.dots.needle.33percent") { sheet = .odometer(vehicle) }
-            Button("Document", systemImage: "doc.badge.plus") { sheet = .document(vehicle) }
+            Button("Policy", systemImage: "shield") { sheet = .policy(vehicle) }
+            Button("Reminder", systemImage: "bell") { sheet = .reminder(vehicle) }
         } label: {
             AddButtonLabel()
         }

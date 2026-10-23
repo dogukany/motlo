@@ -1,12 +1,13 @@
 //
-//  Reminders.swift
+//  Notifications.swift
 //  motlo
 //
-//  Local notifications for documents' end dates: 30, 7 and 1 days before and
-//  on the day, at nine in the morning, everything on one car that ends on the
-//  same day in one notification. They are rebuilt from what is stored whenever
-//  that changes, so a renewed or deleted document never fires. Nothing leaves
-//  the phone.
+//  Local notifications for what is dated: a current policy's end and an open
+//  reminder's due date. 30, 7 and 1 days before and on the day, at nine in the
+//  morning, everything on one car due the same day in one notification. They
+//  are rebuilt from what is stored whenever that changes, so a renewed, done or
+//  deleted one never fires. A reminder due only by a reading has no date to
+//  fire on; the Garage shows it. Nothing leaves the phone.
 //
 
 import Foundation
@@ -24,13 +25,21 @@ struct ReminderNotification: Hashable {
     let date: Date
 }
 
-enum Reminders {
+enum Notifications {
     static func plan(for vehicles: [Vehicle], now: Date = .now) -> [ReminderNotification] {
         let names = Dictionary(vehicles.map { ($0.id, $0.displayName) }, uniquingKeysWith: { first, _ in first })
-        let documents = vehicles.flatMap(\.reminders)
-        let titles = Dictionary(documents.map { ($0.id, $0.title) }, uniquingKeysWith: { first, _ in first })
-        let items = documents.compactMap { document in
-            document.reminderDate.map { Due.Item(id: document.id, vehicleID: document.vehicle?.id ?? document.id, end: $0) }
+        var titles: [UUID: String] = [:]
+        var items: [Due.Item] = []
+        for vehicle in vehicles {
+            for policy in vehicle.currentPolicies where policy.remindsBeforeEnd {
+                titles[policy.id] = policy.title
+                items.append(Due.Item(id: policy.id, vehicleID: vehicle.id, end: policy.endDate))
+            }
+            for reminder in vehicle.openReminders {
+                guard let date = reminder.dueDate else { continue }
+                titles[reminder.id] = reminder.title
+                items.append(Due.Item(id: reminder.id, vehicleID: vehicle.id, end: date))
+            }
         }
         return Due.reminders(for: items, now: now).map { reminder in
             ReminderNotification(
@@ -77,8 +86,8 @@ struct ReminderScheduler: ViewModifier {
     @Query private var vehicles: [Vehicle]
 
     func body(content: Content) -> some View {
-        let plan = Reminders.plan(for: vehicles)
-        content.task(id: plan) { await Reminders.schedule(plan) }
+        let plan = Notifications.plan(for: vehicles)
+        content.task(id: plan) { await Notifications.schedule(plan) }
     }
 }
 

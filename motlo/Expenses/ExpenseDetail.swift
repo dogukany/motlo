@@ -2,8 +2,9 @@
 //  ExpenseDetail.swift
 //  motlo
 //
-//  One expense in full: what it was, what it cost, when, at what reading and
-//  what was written down. Edited from here, and deleted from here.
+//  One expense in full: what it was, what it cost, when, at what reading, what
+//  was written down, the policy it pays for and its receipts. Edited from here,
+//  and deleted from here.
 //
 
 import SwiftData
@@ -42,6 +43,13 @@ struct ExpenseDetail: View {
                 if let reading = expense.odometer {
                     LabeledContent("Odometer", value: Distance.format(reading))
                 }
+                if let policy = expense.policy {
+                    NavigationLink {
+                        PolicyDetail(policy: policy)
+                    } label: {
+                        LabeledContent("Policy") { Text(verbatim: policy.title) }
+                    }
+                }
             }
 
             if let notes = expense.notes, !notes.isEmpty {
@@ -49,6 +57,8 @@ struct ExpenseDetail: View {
                     Text(notes)
                 }
             }
+
+            AttachmentsSection(attachments: expense.attachments) { $0.expense = expense }
 
             Section {
                 Button("Delete Expense", role: .destructive) { confirmingDelete = true }

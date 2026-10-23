@@ -2,7 +2,7 @@
 //  FileAdder.swift
 //  motlo
 //
-//  The ways a file reaches a document: scanned with the camera into a PDF,
+//  The ways a file reaches a record: scanned with the camera into a PDF,
 //  picked from Photos, or taken from Files. Whatever comes in is handed over as
 //  data with a name and a type; nothing is uploaded anywhere. And the way a
 //  kept file opens again: written out for Quick Look.
@@ -14,7 +14,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 import VisionKit
 
-/// A file on its way into a document.
+/// A file on its way into a record.
 struct NewFile: Identifiable {
     let id = UUID()
     let name: String
@@ -123,7 +123,7 @@ private struct DocumentScanner: UIViewControllerRepresentable {
     }
 }
 
-extension DocumentFile {
+extension Attachment {
     /// The file written out under its own name, for Quick Look and sharing.
     func temporaryURL() -> URL? {
         guard let data else { return nil }

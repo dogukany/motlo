@@ -315,7 +315,7 @@ struct VehicleEditor: View {
         target.modelYear = modelYear.flatMap { Self.years.contains($0) ? $0 : nil }
         target.nickname = nickname.nonEmpty
         target.plate = cleanPlate.nonEmpty
-        target.odometer = odometer.flatMap { $0 > 0 ? $0 : nil }
+        saveOdometer(on: target)
         if target.canChangeCurrency { target.currencyCode = currencyCode }
         do {
             try context.save()
@@ -324,6 +324,19 @@ struct VehicleEditor: View {
         } catch {
             context.rollback()
             saveFailed = true
+        }
+    }
+
+    /// A higher reading is written down as a new one. A lower one is a typo put
+    /// right: the reading typed on its own that shows is corrected. One typed with
+    /// an expense is corrected in that expense.
+    private func saveOdometer(on target: Vehicle) {
+        guard let value = odometer, value > 0, value != target.odometer else { return }
+        if let current = target.odometer, value < current,
+           let latest = target.latestReading, latest.value == current {
+            latest.value = value
+        } else if value > target.odometer ?? 0 {
+            context.insert(OdometerReading(value: value, vehicle: target))
         }
     }
 

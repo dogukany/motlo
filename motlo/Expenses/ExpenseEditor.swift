@@ -276,7 +276,6 @@ struct ExpenseEditor: View {
         target.date = date
         target.odometer = odometer > 0 ? odometer : nil
         target.notes = notes.nonEmpty
-        vehicle.noteReading(target.odometer)
         do {
             try context.save()
             dismiss()

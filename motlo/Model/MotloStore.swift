@@ -7,8 +7,10 @@
 //
 //    Vehicle           the car
 //    Expense           something paid for it
-//    VehicleDocument   its paperwork: a policy, an inspection, a tax, with a reminder before it ends
-//    DocumentFile      a photo, PDF or scan kept with a document
+//    Policy            an insurance policy for one period; its premium is an expense
+//    Reminder          something to do by a date or a reading: inspection, tax, service
+//    OdometerReading   a reading written down without an expense
+//    Attachment        a photo, PDF or scan kept with an expense, a policy or a reminder
 //
 //  The schema is versioned from the start. Any change to a model once there is
 //  data worth keeping becomes a new `VersionedSchema` with a stage in
@@ -27,7 +29,7 @@ nonisolated enum MotloSchemaV1: VersionedSchema {
     static let versionIdentifier = Schema.Version(1, 0, 0)
 
     static var models: [any PersistentModel.Type] {
-        [Vehicle.self, Expense.self, VehicleDocument.self, DocumentFile.self]
+        [Vehicle.self, Expense.self, Policy.self, Reminder.self, OdometerReading.self, Attachment.self]
     }
 }
 
