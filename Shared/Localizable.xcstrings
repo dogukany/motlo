@@ -12,6 +12,52 @@
       },
       "shouldTranslate" : false
     },
+    "%lld days" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld gün"
+          }
+        }
+      }
+    },
+    "%lld days late" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld gün geçti"
+          }
+        }
+      }
+    },
+    "%lld days left · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld days left · %2$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld gün kaldı · %2$@"
+          }
+        }
+      }
+    },
+    "%lld months" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld ay"
+          }
+        }
+      }
+    },
     "ABC 123" : {
       "localizations" : {
         "tr" : {
@@ -48,6 +94,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plaka ekle"
+          }
+        }
+      }
+    },
+    "Add Reminder" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hatırlatıcı ekle"
           }
         }
       }
@@ -122,6 +178,16 @@
         }
       }
     },
+    "Comprehensive Insurance" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kasko"
+          }
+        }
+      }
+    },
     "Couldn't save" : {
       "localizations" : {
         "tr" : {
@@ -182,12 +248,32 @@
         }
       }
     },
+    "Delete Reminder" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hatırlatıcıyı sil"
+          }
+        }
+      }
+    },
     "Delete this expense?" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu masraf silinsin mi?"
+          }
+        }
+      }
+    },
+    "Delete this reminder?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu hatırlatıcı silinsin mi?"
           }
         }
       }
@@ -232,6 +318,26 @@
         }
       }
     },
+    "Due today · %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün son gün · %@"
+          }
+        }
+      }
+    },
+    "Due tomorrow · %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yarın son gün · %@"
+          }
+        }
+      }
+    },
     "Edit" : {
       "localizations" : {
         "tr" : {
@@ -252,12 +358,32 @@
         }
       }
     },
+    "Edit Reminder" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hatırlatıcıyı düzenle"
+          }
+        }
+      }
+    },
     "Edit Vehicle" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aracı düzenle"
+          }
+        }
+      }
+    },
+    "Ends" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitiş"
           }
         }
       }
@@ -322,12 +448,52 @@
         }
       }
     },
+    "Inspected On" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muayene tarihi"
+          }
+        }
+      }
+    },
+    "Inspection" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muayene"
+          }
+        }
+      }
+    },
     "Insurance" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sigorta"
+          }
+        }
+      }
+    },
+    "Insurance, inspection, tax: motlo reminds you 30, 7 and 1 days before each one ends." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sigorta, muayene, vergi: motlo her birinin bitişinden 30, 7 ve 1 gün önce hatırlatır."
+          }
+        }
+      }
+    },
+    "Insurer" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sigorta şirketi"
           }
         }
       }
@@ -358,6 +524,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geçen sefer %@"
+          }
+        }
+      }
+    },
+    "Liability Insurance" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trafik sigortası"
           }
         }
       }
@@ -402,12 +578,52 @@
         }
       }
     },
+    "motlo reminds you 30, 7 and 1 days before it ends, and on the day itself." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "motlo bitişten 30, 7 ve 1 gün önce, bir de son gün hatırlatır."
+          }
+        }
+      }
+    },
+    "Name" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ad"
+          }
+        }
+      }
+    },
     "New Expense" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yeni masraf"
+          }
+        }
+      }
+    },
+    "New Period" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni dönem"
+          }
+        }
+      }
+    },
+    "New Reminder" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni hatırlatıcı"
           }
         }
       }
@@ -428,6 +644,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sonraki"
+          }
+        }
+      }
+    },
+    "Next Payment" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonraki ödeme"
           }
         }
       }
@@ -502,6 +728,16 @@
         }
       }
     },
+    "Nothing to remind you of yet" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz hatırlatılacak bir şey yok"
+          }
+        }
+      }
+    },
     "Odometer" : {
       "localizations" : {
         "tr" : {
@@ -542,12 +778,32 @@
         }
       }
     },
+    "Paid On" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ödeme tarihi"
+          }
+        }
+      }
+    },
     "Parking" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Otopark"
+          }
+        }
+      }
+    },
+    "Parking permit, vignette…" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otopark aboneliği, HGS…"
           }
         }
       }
@@ -582,12 +838,52 @@
         }
       }
     },
+    "Policy Number" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poliçe no"
+          }
+        }
+      }
+    },
+    "Provider" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kurum"
+          }
+        }
+      }
+    },
     "Recent" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Son masraflar"
+          }
+        }
+      }
+    },
+    "Reminder" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hatırlatıcı"
+          }
+        }
+      }
+    },
+    "Reminders" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hatırlatıcılar"
           }
         }
       }
@@ -642,6 +938,36 @@
         }
       }
     },
+    "Start a New Period" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni dönem başlat"
+          }
+        }
+      }
+    },
+    "Starts" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başlangıç"
+          }
+        }
+      }
+    },
+    "Station" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İstasyon"
+          }
+        }
+      }
+    },
     "Station, workshop, anything" : {
       "localizations" : {
         "tr" : {
@@ -692,6 +1018,26 @@
         }
       }
     },
+    "Tomorrow" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yarın"
+          }
+        }
+      }
+    },
+    "Valid Until" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geçerlilik sonu"
+          }
+        }
+      }
+    },
     "Vehicle" : {
       "localizations" : {
         "tr" : {
@@ -702,12 +1048,32 @@
         }
       }
     },
+    "Vehicle Tax" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MTV"
+          }
+        }
+      }
+    },
     "Vehicle, %@" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Araç, %@"
+          }
+        }
+      }
+    },
+    "When it is renewed: the new period starts where this one ends." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yenilendiğinde: yeni dönem bunun bittiği gün başlar."
           }
         }
       }

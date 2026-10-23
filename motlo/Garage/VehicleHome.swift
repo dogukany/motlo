@@ -4,10 +4,10 @@
 //
 //  One vehicle under a compact strip of motlo's blue: its plate and what this
 //  month has cost, then its name (tap to switch, edit or add) and how far it
-//  has gone and what last month cost. Below, on the canvas, its latest expenses
-//  and the way to all of them. Once the strip scrolls away a slim bar slides in
+//  has gone and what last month cost. Below, on the canvas, its reminders, the
+//  nearest first, then its latest expenses and the way to all of them. Once the strip scrolls away a slim bar slides in
 //  with the plate, the name and the month, so you always know which car you are
-//  looking at. The button in the corner adds an expense or a reading.
+//  looking at. The button in the corner adds an expense, a reading or a reminder.
 //
 
 import SwiftData
@@ -29,14 +29,18 @@ struct VehicleHome: View {
 
     var body: some View {
         let recent = Array(vehicle.sortedExpenses.prefix(5))
+        let obligations = vehicle.sortedObligations
 
         ScrollView {
             VStack(spacing: 0) {
                 header
-                recentSection(recent)
-                    .padding(.top, 22)
-                    // Room to scroll the last card clear of the add button.
-                    .padding(.bottom, 92)
+                VStack(spacing: 22) {
+                    remindersSection(obligations)
+                    recentSection(recent)
+                }
+                .padding(.top, 22)
+                // Room to scroll the last card clear of the add button.
+                .padding(.bottom, 92)
             }
         }
         .coordinateSpace(name: Self.scrollSpace)
@@ -53,7 +57,9 @@ struct VehicleHome: View {
         .overlay(alignment: .bottomTrailing) { addButton }
         .toolbar(.hidden, for: .navigationBar)
         .navigationDestination(for: Expense.self) { ExpenseDetail(expense: $0) }
+        .navigationDestination(for: Obligation.self) { ObligationDetail(obligation: $0) }
         .animation(reduceMotion ? nil : .default, value: recent.map(\.id))
+        .animation(reduceMotion ? nil : .default, value: obligations.map(\.id))
     }
 
     // MARK: - The header
@@ -192,6 +198,30 @@ struct VehicleHome: View {
         return [vehicle.odometer.map(Distance.format), previous].compactMap { $0 }.joined(separator: " · ")
     }
 
+    // MARK: - Reminders
+
+    /// What the car is kept up to date on, the nearest end date first.
+    @ViewBuilder
+    private func remindersSection(_ obligations: [Obligation]) -> some View {
+        CardSection(title: "Reminders") {
+            if obligations.isEmpty {
+                EmptyRow(title: "Nothing to remind you of yet",
+                         detail: "Insurance, inspection, tax: motlo reminds you 30, 7 and 1 days before each one ends.",
+                         action: "Add Reminder") { sheet = .obligation(vehicle) }
+            } else {
+                Rows(obligations) { obligation in
+                    NavigationLink(value: obligation) {
+                        ObligationRow(obligation: obligation)
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 11)
+                            .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+
     // MARK: - Recent
 
     @ViewBuilder
@@ -226,11 +256,13 @@ struct VehicleHome: View {
         }
     }
 
-    /// What there is to write down for the car: an expense, or just the odometer.
+    /// What there is to write down for the car: an expense, the odometer, or a
+    /// date to be reminded of.
     private var addButton: some View {
         Menu {
             Button("Expense", systemImage: "creditcard") { sheet = .expense(vehicle) }
             Button("Odometer", systemImage: "gauge.with.dots.needle.33percent") { sheet = .odometer(vehicle) }
+            Button("Reminder", systemImage: "bell") { sheet = .obligation(vehicle) }
         } label: {
             AddButtonLabel()
         }

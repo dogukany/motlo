@@ -2,7 +2,7 @@
 //  InputField.swift
 //  motlo
 //
-//  A field the way the vehicle form asks for things: its name above, a large
+//  A field the way motlo's forms ask for things: its name above, a large
 //  white box on the canvas to type in, outlined in the brand blue while it has
 //  the keyboard. And the suggestions that can sit under one.
 //
@@ -10,15 +10,27 @@
 import SwiftUI
 
 struct InputField<Field: View>: View {
-    let title: LocalizedStringKey
+    let label: Text
     var isFocused = false
     /// A unit after what is typed, such as "km".
     var suffix: String?
     @ViewBuilder let field: Field
 
+    init(title: LocalizedStringKey, isFocused: Bool = false, suffix: String? = nil,
+         @ViewBuilder field: () -> Field) {
+        self.init(label: Text(title), isFocused: isFocused, suffix: suffix, field: field)
+    }
+
+    init(label: Text, isFocused: Bool = false, suffix: String? = nil, @ViewBuilder field: () -> Field) {
+        self.label = label
+        self.isFocused = isFocused
+        self.suffix = suffix
+        self.field = field()
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(title)
+            label
                 .font(.footnote.weight(.medium))
                 .foregroundStyle(.secondary)
                 .padding(.leading, 4)

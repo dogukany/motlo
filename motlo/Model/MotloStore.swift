@@ -4,8 +4,9 @@
 //
 //  The app's single store, kept in the App Group, on this device only:
 //
-//    Vehicle   the car
-//    Expense   something paid for it
+//    Vehicle      the car
+//    Expense      something paid for it
+//    Obligation   something it is kept up to date on, with an end date to be reminded of
 //
 //  The schema is not versioned: motlo has never shipped, so the models change
 //  freely. From the first App Store release on, this becomes a `VersionedSchema`
@@ -24,7 +25,7 @@ enum MotloStore {
     static let appGroup = "group.com.motlo.app"
 
     static var schema: Schema {
-        Schema([Vehicle.self, Expense.self])
+        Schema([Vehicle.self, Expense.self, Obligation.self])
     }
 
     static func container() throws -> ModelContainer {

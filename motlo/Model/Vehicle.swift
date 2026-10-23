@@ -2,8 +2,8 @@
 //  Vehicle.swift
 //  motlo
 //
-//  The car itself: what to call it, how far it has gone and what currency its
-//  expenses are in.
+//  The car itself: what to call it, how far it has gone, what currency its
+//  expenses are in, and what it is kept up to date on.
 //
 
 import Foundation
@@ -28,6 +28,8 @@ final class Vehicle {
 
     @Relationship(deleteRule: .cascade, inverse: \Expense.vehicle)
     var expenses: [Expense]? = []
+    @Relationship(deleteRule: .cascade, inverse: \Obligation.vehicle)
+    var obligations: [Obligation]? = []
 
     init(make: String = "", currencyCode: String = Vehicle.localCurrencyCode) {
         self.id = UUID()
@@ -62,6 +64,19 @@ extension Vehicle {
     /// Newest first; same-day expenses newest entered first.
     var sortedExpenses: [Expense] {
         (expenses ?? []).sorted { ($0.date, $0.createdAt) > ($1.date, $1.createdAt) }
+    }
+
+    /// Its obligations, the nearest end date first; those without one last, in
+    /// the order they were added.
+    var sortedObligations: [Obligation] {
+        (obligations ?? []).sorted { lhs, rhs in
+            switch (lhs.endDate, rhs.endDate) {
+            case let (left?, right?) where left != right: left < right
+            case (.some, nil): true
+            case (nil, .some): false
+            default: lhs.createdAt < rhs.createdAt
+            }
+        }
     }
 
     /// The currency can change only while there is nothing to convert.
