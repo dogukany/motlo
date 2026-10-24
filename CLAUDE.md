@@ -13,22 +13,23 @@ motlo/
     Derived/      İlişkilerden hesaplananlar, saklanmayan: Vehicle+Records (kilometre, harcama), Vehicle+Trips, Vehicle+Files, DocumentSeries (güncel dönem, önceki dönemler), Upcoming, RecordMonths, RecordTotals, VehicleSelection
     Rules/        Saf kurallar: DomainRules (kaydetmeden önce denetim), Due (yaklaşma ve bildirim günleri), Amount (sabit ölçekli tutar)
     Support/      Dil yardımcıları: String+Stored (trimmed/nonEmpty), Calendar+Days (gün öğlende, ay sonu korunarak ay ekleme)
-  Garage/         Garaj sekmesi: seçili aracın özeti (`VehicleHome`), yaklaşan satırı ve eylemi (`AttentionRow`), boş garaj
-  Records/        Kayıtlar sekmesi, kayıt ayrıntısı, kayıt formu (`RecordEditor`: masraf, yapılan iş, hatırlatıcı tamamlama)
-  Documents/      Belgeler listesi (`DocumentsList`: evraklar, poliçeler, dosyalar), belge ayrıntısı ve formu (ekle/düzenle/yenile), dönem satırı (`PeriodRow`)
-  Reminders/      Yaklaşanlar listesi, hatırlatıcı ayrıntısı ve formu
-  Trips/          Yolculuklar sekmesi (dünya haritası), yolculuk ayrıntısı (rota haritası), formu, yer arama
-  Vehicles/       Araç formu (marka ve model önerileri `VehicleCatalogue`), para birimi seçici, kilometre girişi
-  Attachments/    Dosya ekleme (tara, Fotoğraflar, Dosyalar), Quick Look, ayrıntı ve form bölümleri
-  Settings/       Ayarlar sekmesi
-  Search/         Arama sekmesi
+  Features/       Ekranlar, özellik başına bir klasör:
+    Garage/       Garaj sekmesi: seçili aracın özeti (`VehicleHome`), yaklaşan satırı ve eylemi (`AttentionRow`), boş garaj
+    Records/      Kayıtlar sekmesi, kayıt ayrıntısı, kayıt formu (`RecordEditor`: masraf, yapılan iş, hatırlatıcı tamamlama)
+    Documents/    Belgeler listesi (`DocumentsList`: evraklar, poliçeler, dosyalar), belge ayrıntısı ve formu (ekle/düzenle/yenile), dönem satırı (`PeriodRow`)
+    Reminders/    Yaklaşanlar listesi, hatırlatıcı ayrıntısı ve formu
+    Trips/        Yolculuklar sekmesi (dünya haritası), yolculuk ayrıntısı (rota haritası), formu, yer arama
+    Vehicles/     Araç formu (marka ve model önerileri `VehicleCatalogue`), para birimi seçici, kilometre girişi
+    Attachments/  Dosya ekleme (tara, Fotoğraflar, Dosyalar), Quick Look, ayrıntı ve form bölümleri
+    Settings/     Ayarlar sekmesi
+    Search/       Arama sekmesi
   Components/     Birden çok ekranın kullandığı görünümler: satırlar (`RecordRow`, `UpcomingRow`, `TripRow`, `DocumentRow`), kart (`CardSection`), + menüsü (`AddMenu`), araç menüsü (`VehicleMenu`), plaka, form alanları, çip, maskot, durum çubuğu
   Shared/         Görünüm dışı ortak kod: renkler (`Palette`, nonisolated: SwiftUI renkleri çizim iş parçacığında çözer), adlar ve simgeler (`Display`), biçimlendirme (`Formatting`: para, mesafe, tarih), kayıt hatası gösterimi (`PersistenceErrorHandling`)
   Resources/      Asset'ler (Mascot, AccentColor), uygulama ikonu (`AppIcon.icon`), String Catalog'lar (`Localizable.xcstrings`, `InfoPlist.xcstrings`)
 Config/           Entitlement'lar (iCloud/CloudKit, push), Info.plist eki (remote-notification)
 ```
 
-Bir dosya tek bir tipi taşır ve adı o tiptir. Bir ekran klasörü yalnızca kendi ekranlarını tutar; ikinci bir ekranın da kullandığı parça `Components/`'e taşınır. Model kodu (`Model/`) görünüm dosyalarına girmez, görünüm kodu modele girmez.
+Bir dosya tek bir tipi taşır ve adı o tiptir. `Features/` altındaki bir klasör yalnızca kendi ekranlarını tutar; ikinci bir ekranın da kullandığı parça `Components/`'e taşınır. Model kodu (`Model/`) görünüm dosyalarına girmez, görünüm kodu modele girmez.
 
 - **MVP, adım adım büyür.** Şu an dört sekme (Garaj, Kayıtlar, Yolculuklar, Ayarlar) ve en sağda ayrı duran Arama, araç ekle/düzenle, kayıt (masraf, yapılan iş) ekle/düzenle, kilometre girişi, belgeler ve hatırlatmaları, iCloud ile eşitlenen depo. Kullanıcı projeyi parça parça büyütüp her adımı anlamak istiyor; yeni bir özelliği istenmeden eklemeyin. Daha önce yazılıp kaldırılanlar git geçmişinde (`0a6d58c` ve öncesi): motlo Pro (StoreKit, paywall), Pro'ya bağlı iCloud eşitleme, fiş fotoğrafı, yıl dökümü, ücretsiz plan sınırı, `MotloKit` paketi ve birim testleri.
 - **Ekranlar ayrı kavramlardır, ortak olan tasarım sistemidir** (gri zemin, beyaz kartlar, aynı satır ve kategori ikonları, renk yalnızca eylemde). Bir ekranın yerleşimi ötekine kopyalanmaz.
