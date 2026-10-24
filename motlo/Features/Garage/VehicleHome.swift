@@ -155,8 +155,12 @@ struct VehicleHome: View {
                          action: "Add Registration") { router.sheet = .document(vehicle, .registration) }
             } else {
                 Rows(Array(papers.prefix(Self.paperCount))) { paper in
-                    NavigationLink(value: paper) { PaperRow(document: paper) }
-                        .buttonStyle(.plain)
+                    NavigationLink(value: paper) {
+                        DocumentRow(document: paper)
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 11)
+                    }
+                    .buttonStyle(.plain)
                 }
             }
         }
@@ -319,8 +323,8 @@ extension VehicleHome {
     }
 
     /// "Odometer ✎", the reading large with its unit muted, and under it the
-    /// day of the reading and how far it went this month. Reminders count down
-    /// by it, so the whole of it updates it.
+    /// day of the reading and how far it went this month. The whole of it
+    /// opens the odometer form.
     private var odometer: some View {
         Button { router.sheet = .odometer(vehicle) } label: {
             VStack(alignment: .trailing, spacing: 2) {
@@ -428,41 +432,6 @@ extension VehicleHome {
         }
         .accessibilityLabel(Text("Vehicle, \(vehicle.displayName)"))
         .accessibilityHint(Text("Switches vehicles"))
-    }
-}
-
-/// A paper: what it is, its number, and until when; the date in colour once
-/// it is close or past.
-private struct PaperRow: View {
-    let document: Document
-
-    var body: some View {
-        HStack(spacing: 12) {
-            RowIcon(systemName: document.systemImage)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: document.displayTitle)
-                    .font(.subheadline.weight(.semibold))
-                if let number = document.number?.nonEmpty {
-                    Text(verbatim: number)
-                        .font(.footnote)
-                        .foregroundStyle(Color.inkMuted)
-                }
-            }
-            .lineLimit(1)
-            Spacer(minLength: 8)
-            if let end = document.validUntil {
-                Text(verbatim: end.short)
-                    .font(.footnote)
-                    .foregroundStyle(Due.status(daysLeft: Due.daysLeft(until: end, now: .now)).style)
-                    .figure()
-                    .lineLimit(1)
-            }
-        }
-        .foregroundStyle(Color.ink)
-        .padding(.horizontal, 16)
-        .padding(.vertical, 11)
-        .contentShape(.rect)
-        .accessibilityElement(children: .combine)
     }
 }
 

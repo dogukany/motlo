@@ -2,8 +2,8 @@
 //  RemindersList.swift
 //  motlo
 //
-//  Everything coming up for a car, nearest first: the ends of its current
-//  documents that come up (a policy, an inspection, a paper with a reminder)
+//  Everything coming up for a car, nearest first: the ends of its documents
+//  that come up (a policy, an inspection, a paper with a reminder)
 //  and its open reminders; then the reminders done. The Garage shows only what
 //  needs attention; this is the way to the rest.
 //

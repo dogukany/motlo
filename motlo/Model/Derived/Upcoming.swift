@@ -27,13 +27,6 @@ nonisolated enum UpcomingItem: Identifiable, Hashable {
         case let .reminder(reminder): reminder.dueDate
         }
     }
-
-    var vehicle: Vehicle? {
-        switch self {
-        case let .document(document): document.vehicle
-        case let .reminder(reminder): reminder.vehicle
-        }
-    }
 }
 
 extension Vehicle {

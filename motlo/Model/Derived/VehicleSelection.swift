@@ -1,5 +1,5 @@
 //
-//  Garage.swift
+//  VehicleSelection.swift
 //  motlo
 //
 //  The vehicles as the screens hold them: oldest first, as `@Query(sort: \Vehicle.createdAt)`

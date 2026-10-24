@@ -16,9 +16,9 @@ struct AddMenu<MenuLabel: View>: View {
     @Environment(AppRouter.self) private var router
 
     /// In the owner's words, by what they want to do: write down what happened
-    /// (something paid, a service done, the reading, a trip or the end of the
-    /// one under way), keep a document (a policy, an inspection, any other
-    /// paper), or be reminded of something to do. A tax such as a road tax is a
+    /// (something paid or done, the reading, a trip or the end of the one under
+    /// way), add a policy, an inspection or the registration, or be reminded of
+    /// something to do. A tax such as a road tax is a
     /// reminder of the tax kind; paying it is a record. An inspection is a
     /// document: its validity end is what comes up, so it is no reminder.
     var body: some View {

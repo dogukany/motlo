@@ -3,7 +3,7 @@
 //  motlo
 //
 //  What records, documents, reminders and attachments are called and shown
-//  with, and how far away a date or a reading reads. The concepts are generic
+//  with, and how far away a date reads. The concepts are generic
 //  and translated in the String Catalog: "Tax" → "Vergi", "Liability
 //  Insurance" → "Trafik sigortası".
 //

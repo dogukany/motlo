@@ -67,8 +67,8 @@ extension Reminder {
     }
 
     /// The next due day the completion form offers: its interval after the day
-    /// it was due, and for one done late, as many intervals on as it takes to
-    /// be after today. Only offered; the owner sees it and can change it.
+    /// it was due, and for one done late, as many intervals on as it takes not
+    /// to be in the past. Only offered; the owner sees it and can change it.
     func offeredNextDueDate(now: Date = .now) -> Date? {
         guard let months = repeatMonths, months > 0 else { return nil }
         let calendar = Calendar.current

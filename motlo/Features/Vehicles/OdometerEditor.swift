@@ -2,11 +2,10 @@
 //  OdometerEditor.swift
 //  motlo
 //
-//  Writing the odometer down on its own, in the vehicle's unit: the
-//  reading large at the top,
-//  and under it the last one, or how far the car has come since. Then the day
-//  it was read. A reading only moves the car forward; one below the current
-//  reading is a typo, put right in the vehicle form.
+//  Writing the odometer down on its own, in the vehicle's unit: the reading
+//  large at the top, and under it the last one, or how far the car has come
+//  since. Then the day it was read. A reading only moves the car forward; a
+//  wrong one is put right, or deleted, from its own record.
 //
 
 import SwiftData

@@ -3,9 +3,8 @@
 //  motlo
 //
 //  The selected car's journeys: on a map of the world at the top (full screen
-//  behind it), the one under way first, then the rest a card
-//  per year, newest first, with what the year's trips cost on the card's label
-//  line. A trip opens in full. The + starts a new one; with more than one car,
+//  behind it), the one under way first, then the rest a card per year, newest
+//  first, with what the year's trips cost on the card's label line. A trip opens in full. The + starts a new one; with more than one car,
 //  the car button switches.
 //
 

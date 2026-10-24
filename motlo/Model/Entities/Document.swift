@@ -88,8 +88,6 @@ extension Document {
         set { subtypeRaw = newValue?.rawValue }
     }
 
-    var hasPeriod: Bool { kind.hasPeriod }
-
     /// Anything that runs out can be renewed, whatever its kind.
     var canRenew: Bool { validUntil != nil }
 

@@ -4,9 +4,8 @@
 //
 //  The few things there are to set: the cars, each edited or added here; the
 //  currency every amount is in; the language and the notifications, which are
-//  iOS's own Settings for motlo;
-//  whether the records sync through iCloud; and where motlo's privacy policy,
-//  terms and support are.
+//  iOS's own Settings for motlo; whether the records sync through iCloud; and
+//  where motlo's privacy policy, terms and support are.
 //
 
 import SwiftData

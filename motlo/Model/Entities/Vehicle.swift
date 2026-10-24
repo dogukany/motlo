@@ -2,9 +2,9 @@
 //  Vehicle.swift
 //  motlo
 //
-//  The car itself: what to call it and the unit its readings are counted in. Everything else hangs off it: what
-//  happened to it (its records), its documents, its reminders and its trips,
-//  all deleted with it.
+//  The car itself: what to call it and the unit its readings are counted in.
+//  Everything else hangs off it: what happened to it (its records), its
+//  documents, its reminders and its trips, all deleted with it.
 //
 
 import Foundation

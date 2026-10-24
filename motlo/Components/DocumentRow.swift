@@ -2,12 +2,12 @@
 //  DocumentRow.swift
 //  motlo
 //
-//  A document in a list: what it is, its number, and until when.
+//  A document in a list: what it is, its number, and on the right edge until
+//  when, coloured once that is close or past.
 //
 
 import SwiftUI
 
-/// A document: what it is, its number, and until when.
 struct DocumentRow: View {
     let document: Document
 
@@ -17,20 +17,24 @@ struct DocumentRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: document.displayTitle)
                     .font(.subheadline.weight(.semibold))
-                let detail = [document.number, document.validUntil.map { String(localized: "Until \($0.short)") }]
-                    .compactMap { $0 }
-                    .joined(separator: " · ")
-                if !detail.isEmpty {
-                    Text(verbatim: detail)
+                if let number = document.number?.nonEmpty {
+                    Text(verbatim: number)
                         .font(.footnote)
                         .foregroundStyle(Color.inkMuted)
                 }
             }
             .lineLimit(1)
-            Spacer(minLength: 0)
+            Spacer(minLength: 8)
+            if let end = document.validUntil {
+                Text(verbatim: end.short)
+                    .font(.footnote)
+                    .foregroundStyle(Due.status(daysLeft: Due.daysLeft(until: end, now: .now)).style)
+                    .figure()
+                    .lineLimit(1)
+            }
         }
         .foregroundStyle(Color.ink)
-        .padding(.vertical, 2)
         .contentShape(.rect)
+        .accessibilityElement(children: .combine)
     }
 }

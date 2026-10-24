@@ -9,8 +9,8 @@
 //    VehicleRecord   something that happened: fuel, a service, an inspection,
 //                    a premium paid, a reading; its cost optional
 //    Document        a paper and its validity: registration, an insurance
-//                    policy or an inspection for one period, anything else
-//    Reminder        something to do by a date or a reading: a service, a tax
+//                    policy, an inspection, anything else; renewed in place
+//    Reminder        something to do by a date: a service, a tax
 //    Trip            a journey: from where to where, when, and what happened on it
 //    Attachment      a photo, PDF or scan kept with a record or a document
 //

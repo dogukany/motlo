@@ -1,5 +1,5 @@
 //
-//  Text.swift
+//  String+Stored.swift
 //  motlo
 //
 //  Typed text as it is stored: trimmed, and nil rather than empty.
