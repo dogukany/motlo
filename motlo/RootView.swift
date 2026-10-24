@@ -19,41 +19,20 @@ struct RootView: View {
     @State private var search = ""
 
     var body: some View {
-        if #available(iOS 18, *) {
-            TabView(selection: $tab) {
-                // One family, filled in the bar: a car, a page, an arrow, a gear.
-                Tab("Garage", systemImage: "car", value: RootTab.garage) { GarageView() }
-                Tab("Records", systemImage: "doc.text", value: RootTab.records) { RecordsView() }
-                Tab("Trips", systemImage: "location", value: RootTab.trips) { TripsView() }
-                Tab("Settings", systemImage: "gearshape", value: RootTab.settings) { SettingsView() }
-                // On the tab itself, not the TabView: there the field shows in
-                // every tab's navigation bar.
-                Tab(value: RootTab.search, role: .search) {
-                    SearchView(text: $search)
-                        .searchable(text: $search, prompt: Text("Trips, records, documents"))
-                }
-            }
-            .searchTabActivation()
-        } else {
-            TabView(selection: $tab) {
-                GarageView()
-                    .tabItem { Label("Garage", systemImage: "car") }
-                    .tag(RootTab.garage)
-                RecordsView()
-                    .tabItem { Label("Records", systemImage: "doc.text") }
-                    .tag(RootTab.records)
-                TripsView()
-                    .tabItem { Label("Trips", systemImage: "location") }
-                    .tag(RootTab.trips)
-                SettingsView()
-                    .tabItem { Label("Settings", systemImage: "gearshape") }
-                    .tag(RootTab.settings)
+        TabView(selection: $tab) {
+            // One family, filled in the bar: a car, a page, an arrow, a gear.
+            Tab("Garage", systemImage: "car", value: RootTab.garage) { GarageView() }
+            Tab("Records", systemImage: "doc.text", value: RootTab.records) { RecordsView() }
+            Tab("Trips", systemImage: "location", value: RootTab.trips) { TripsView() }
+            Tab("Settings", systemImage: "gearshape", value: RootTab.settings) { SettingsView() }
+            // On the tab itself, not the TabView: there the field shows in
+            // every tab's navigation bar.
+            Tab(value: RootTab.search, role: .search) {
                 SearchView(text: $search)
                     .searchable(text: $search, prompt: Text("Trips, records, documents"))
-                    .tabItem { Label("Search", systemImage: "magnifyingglass") }
-                    .tag(RootTab.search)
             }
         }
+        .searchTabActivation()
     }
 }
 
