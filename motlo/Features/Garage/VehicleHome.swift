@@ -7,8 +7,7 @@
 //  gone on the right, since when and how far this month (tap to update); and
 //  under a hairline this month and last, and this year. As the page scrolls
 //  that part goes up under the bar, which then shows the reading.
-//  Below, on the canvas, the cards: the trip under way, if there is one, with
-//  the way to end it; what is coming up (reminders and document ends, nearest
+//  Below, on the canvas, the cards: what is coming up (reminders and document ends, nearest
 //  first: all that are due or close, each with its one action, then the next
 //  ones, and the way to the rest), the car's papers (the rest of its documents
 //  behind "All"), and what was last written down.
@@ -49,7 +48,6 @@ struct VehicleHome: View {
                 // the add menu and, once it has gone, the reading.
                 header
                 VStack(spacing: 16) {
-                    if let trip = vehicle.tripUnderWay { tripSection(trip) }
                     comingUpSection(upcoming)
                     papersSection
                     recentSection(records)
@@ -73,35 +71,6 @@ struct VehicleHome: View {
         .persistenceAlert($failure)
         .animation(reduceMotion ? nil : .default, value: records.map(\.id))
         .animation(reduceMotion ? nil : .default, value: upcoming.map(\.id))
-    }
-
-    // MARK: - Under way
-
-    /// The trip under way, with the way to end it. What is written down
-    /// meanwhile goes on it.
-    private func tripSection(_ trip: Trip) -> some View {
-        CardSection(title: "Under Way") {
-            HStack(spacing: 12) {
-                NavigationLink(value: trip) {
-                    TripRow(trip: trip)
-                        .padding(.leading, 16)
-                        .padding(.vertical, 11)
-                        .contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-                Button { router.sheet = .endingTrip(trip) } label: {
-                    Text("End")
-                        .font(.subheadline.weight(.semibold))
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 6)
-                        .background(Color.canvas, in: .capsule)
-                        .contentShape(.capsule)
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(Color.brand)
-                .padding(.trailing, 16)
-            }
-        }
     }
 
     // MARK: - Coming up

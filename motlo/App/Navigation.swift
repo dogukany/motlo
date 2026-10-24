@@ -10,24 +10,22 @@
 
 import SwiftUI
 
-/// The screens behind the Garage's cards, the Trips map and Settings' currency,
-/// which are not a single record.
+/// The screens behind the Garage's cards and Settings' currency, which are not
+/// a single record.
 enum Route: Hashable {
     case documents(Vehicle)
     case reminders(Vehicle)
-    case tripsMap(Vehicle)
     case currency
 }
 
 extension View {
     /// Every screen a tab's stack can push. Applied once, at the stack's root:
-    /// details link to each other (a record to its trip, a document to its
+    /// details link to each other (a record to its document, a document to its
     /// records), so every stack can show every detail.
     func pushDestinations() -> some View {
         navigationDestination(for: VehicleRecord.self) { RecordDetail(record: $0) }
             .navigationDestination(for: Document.self) { DocumentDetail(document: $0) }
             .navigationDestination(for: Reminder.self) { ReminderDetail(reminder: $0) }
-            .navigationDestination(for: Trip.self) { TripDetail(trip: $0) }
             .navigationDestination(for: UpcomingItem.self) { item in
                 switch item {
                 case let .document(document): DocumentDetail(document: document)
@@ -38,7 +36,6 @@ extension View {
                 switch route {
                 case let .documents(vehicle): DocumentsList(vehicle: vehicle)
                 case let .reminders(vehicle): RemindersList(vehicle: vehicle)
-                case let .tripsMap(vehicle): TripsMapScreen(trips: vehicle.sortedTrips.filter(\.isOnMap))
                 case .currency: CurrencyPicker()
                 }
             }

@@ -11,7 +11,6 @@
 //    Document        a paper and its validity: registration, an insurance
 //                    policy, an inspection, anything else; renewed in place
 //    Reminder        something to do by a date: a service, a tax
-//    Trip            a journey: from where to where, when, and what happened on it
 //    Attachment      a photo, PDF or scan kept with a record or a document
 //
 //  Models follow CloudKit's rules: every attribute has a default or is
@@ -34,7 +33,7 @@ nonisolated enum MotloSchemaV1: VersionedSchema {
     static let versionIdentifier = Schema.Version(1, 0, 0)
 
     static var models: [any PersistentModel.Type] {
-        [Vehicle.self, VehicleRecord.self, Document.self, Reminder.self, Trip.self, Attachment.self]
+        [Vehicle.self, VehicleRecord.self, Document.self, Reminder.self, Attachment.self]
     }
 }
 

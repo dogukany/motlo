@@ -4,7 +4,7 @@
 //
 //  The car itself: what to call it and the unit its readings are counted in.
 //  Everything else hangs off it: what happened to it (its records), its
-//  documents, its reminders and its trips, all deleted with it.
+//  documents and its reminders, all deleted with it.
 //
 
 import Foundation
@@ -29,8 +29,6 @@ final class Vehicle {
     var documents: [Document]? = []
     @Relationship(deleteRule: .cascade, inverse: \Reminder.vehicle)
     var reminders: [Reminder]? = []
-    @Relationship(deleteRule: .cascade, inverse: \Trip.vehicle)
-    var trips: [Trip]? = []
 
     init(make: String = "", distanceUnit: DistanceUnit = .device) {
         self.id = UUID()

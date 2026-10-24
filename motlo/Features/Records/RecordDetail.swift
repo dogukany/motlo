@@ -3,8 +3,7 @@
 //  motlo
 //
 //  One record in full: what it was, what it cost if that is known, when, at
-//  what reading, what was written down, the trip it happened on, the document
-//  it belongs to, the reminder it completed, and its receipts. Edited and
+//  what reading, what was written down, the document it belongs to, the reminder it completed, and its receipts. Edited and
 //  deleted from here.
 //
 
@@ -51,11 +50,6 @@ struct RecordDetail: View {
                 LabeledContent("Date", value: record.date.formatted(date: .long, time: .omitted))
                 if let reading = record.odometer, let unit = record.vehicle?.distanceUnit {
                     LabeledContent("Odometer", value: unit.format(reading))
-                }
-                if let trip = record.trip {
-                    NavigationLink(value: trip) {
-                        LabeledContent("Trip") { Text(verbatim: trip.title) }
-                    }
                 }
                 if let document = record.document {
                     NavigationLink(value: document) {

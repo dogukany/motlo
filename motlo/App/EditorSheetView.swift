@@ -25,8 +25,6 @@ struct EditorSheetView: View {
             OdometerEditor(vehicle: vehicle)
         case let .expense(vehicle):
             RecordEditor(vehicle: vehicle, currency: currency)
-        case let .tripExpense(trip):
-            if let vehicle = trip.vehicle { RecordEditor(vehicle: vehicle, trip: trip, currency: currency) }
         case let .editingRecord(record):
             if let vehicle = record.vehicle { RecordEditor(vehicle: vehicle, record: record, currency: currency) }
         case let .reminder(vehicle, kind):
@@ -41,12 +39,6 @@ struct EditorSheetView: View {
             if let vehicle = document.vehicle { DocumentEditor(vehicle: vehicle, document: document, mode: .edit) }
         case let .renewing(document):
             if let vehicle = document.vehicle { DocumentEditor(vehicle: vehicle, document: document, mode: .renew) }
-        case let .trip(vehicle):
-            TripEditor(vehicle: vehicle)
-        case let .editingTrip(trip):
-            if let vehicle = trip.vehicle { TripEditor(vehicle: vehicle, trip: trip) }
-        case let .endingTrip(trip):
-            if let vehicle = trip.vehicle { TripEditor(vehicle: vehicle, trip: trip, ending: true) }
         }
     }
 }

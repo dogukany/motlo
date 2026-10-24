@@ -16,20 +16,15 @@ struct AddMenu<MenuLabel: View>: View {
     @Environment(AppRouter.self) private var router
 
     /// In the owner's words, by what they want to do: write down what happened
-    /// (something paid or done, the reading, a trip or the end of the one under
-    /// way), add a policy, an inspection or the registration, or be reminded of
-    /// something to do. A tax such as a road tax is a
-    /// reminder of the tax kind; paying it is a record. An inspection is a
-    /// document: its validity end is what comes up, so it is no reminder.
+    /// (something paid or done, the reading), add a policy, an inspection or
+    /// the registration, or be reminded of something to do. A tax such as a
+    /// road tax is a reminder of the tax kind; paying it is a record. An
+    /// inspection is a document: its validity end is what comes up, so it is
+    /// no reminder.
     var body: some View {
         Menu {
             Button("Expense", systemImage: "creditcard") { router.sheet = .expense(vehicle) }
             Button("Odometer", systemImage: "gauge.with.dots.needle.33percent") { router.sheet = .odometer(vehicle) }
-            if let trip = vehicle.tripUnderWay {
-                Button("End Trip", systemImage: "flag.checkered") { router.sheet = .endingTrip(trip) }
-            } else {
-                Button("Trip", systemImage: "location") { router.sheet = .trip(vehicle) }
-            }
             // What is added is the policy, the inspection, the registration;
             // its document is a file kept in that form.
             Section {

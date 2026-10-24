@@ -2,8 +2,9 @@
 //  ReminderEditor.swift
 //  motlo
 //
-//  Adding or editing a reminder as an iOS form: what it is for and its name;
-//  the day it is due; how many months it comes back after, if it repeats;
+//  Adding or editing a reminder as an iOS form. What it is for (maintenance,
+//  a tax, anything else) was picked from the add menu and is its title; the
+//  form does not ask again. Its name; the day it is due; how many months it comes back after, if it repeats;
 //  and a note. Nothing about any country's rules is built in: the owner says
 //  when.
 //
@@ -18,7 +19,7 @@ struct ReminderEditor: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @FocusState private var focus: Field?
-    @State private var kind: ReminderKind
+    let kind: ReminderKind
     @State private var name: String
     @State private var date: Date
     @State private var repeatMonths: String
@@ -32,7 +33,7 @@ struct ReminderEditor: View {
     init(vehicle: Vehicle, reminder: Reminder? = nil, kind: ReminderKind = .maintenance) {
         self.vehicle = vehicle
         self.reminder = reminder
-        _kind = State(initialValue: reminder?.kind ?? kind)
+        self.kind = reminder?.kind ?? kind
         _name = State(initialValue: reminder?.name ?? "")
         _date = State(initialValue: reminder?.dueDate ?? .now)
         _repeatMonths = State(initialValue: reminder?.repeatMonths.map(String.init) ?? "")
@@ -43,14 +44,6 @@ struct ReminderEditor: View {
         NavigationStack {
             Form {
                 Section {
-                    Picker(selection: $kind) {
-                        ForEach(ReminderKind.allCases, id: \.self) { option in
-                            Label { Text(option.title) } icon: { Image(systemName: option.systemImage) }
-                                .tag(option)
-                        }
-                    } label: {
-                        Text("Type")
-                    }
                     FieldRow(title: "Name") {
                         TextField("Name", text: $name, prompt: Text(kind.title))
                             .focused($focus, equals: .name)
@@ -72,11 +65,17 @@ struct ReminderEditor: View {
                 }
             }
             .scrollDismissesKeyboard(.interactively)
-            .navigationTitle(reminder == nil ? "New Reminder" : "Edit Reminder")
+            .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar }
             .persistenceAlert($failure)
         }
+    }
+
+    /// "Maintenance Reminder"; plainly "New Reminder" for anything else.
+    private var title: Text {
+        if reminder != nil { return Text("Edit Reminder") }
+        return kind == .other ? Text("New Reminder") : Text("\(Text(kind.title)) Reminder")
     }
 
     @ToolbarContentBuilder
@@ -101,7 +100,6 @@ struct ReminderEditor: View {
     private func save() {
         let target = reminder ?? Reminder(kind: kind, vehicle: vehicle)
         if reminder == nil { context.insert(target) }
-        target.kind = kind
         target.name = name.nonEmpty
         target.dueDate = Calendar.current.noon(of: date)
         target.repeatMonths = NumberText.positiveInt(repeatMonths)

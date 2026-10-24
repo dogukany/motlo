@@ -6,11 +6,14 @@
 //  amount large at the top with what this kind cost last time, then what it
 //  was and when, then the reading and a note, then its receipts. The amount is
 //  always optional: left blank, the cost isn't known (a service from before
-//  the app, one under warranty). Opened for a reminder, it starts in what the
-//  reminder is written down as and links the record to it; a repeating one
-//  asks for its next due day, offered as its interval after the day it was
-//  due, and a one-off one is closed. Written down while a trip is under way,
-//  a new record starts on that trip; the Trip picker shows it and takes it off.
+//  the app, one under warranty). A premium or an inspection fee belongs to
+//  one of the car's policies or inspections, picked in the form (the only one
+//  there is, to begin with); that is how instalments land on their policy.
+//  Opened for a reminder, it starts in what the reminder is written down as
+//  and links the record to it; a new record of a kind with an open reminder
+//  offers to complete it the same way, on to begin with when it is due or
+//  close. Completing a repeating one asks for its next due day, offered as
+//  its interval after the day it was due; a one-off one is closed.
 //
 
 import SwiftData
@@ -32,7 +35,10 @@ struct RecordEditor: View {
     @State private var date: Date
     @State private var odometer: String
     @State private var notes: String
-    @State private var trip: Trip?
+    /// The policy or inspection a premium or fee belongs to.
+    @State private var document: Document?
+    /// Whether a new record also completes `candidate`, the open reminder of its kind.
+    @State private var completesCandidate: Bool
     /// The completed reminder's next due day, when it repeats.
     @State private var nextDue: Date
     @State private var files = PendingFiles()
@@ -44,19 +50,21 @@ struct RecordEditor: View {
 
     /// - Parameter kind: what a new record is; fuel unless said.
     init(vehicle: Vehicle, record: VehicleRecord? = nil, kind: RecordKind = .fuel, completing reminder: Reminder? = nil,
-         trip: Trip? = nil, currency: String) {
+         currency: String) {
         let owner = record?.vehicle ?? vehicle
         self.record = record
         self.completing = reminder
         _vehicle = State(initialValue: owner)
-        _kind = State(initialValue: record?.kind ?? reminder?.recordKind ?? kind)
+        let kind = record?.kind ?? reminder?.recordKind ?? kind
+        _kind = State(initialValue: kind)
         _amount = State(initialValue: record?.amount.map { Money.text($0, currency: currency) } ?? "")
         _odometer = State(initialValue: record?.odometer.map(String.init) ?? "")
         _date = State(initialValue: record?.date ?? .now)
         _notes = State(initialValue: record?.notes ?? reminder.flatMap(Self.note(for:)) ?? "")
-        let isNew = record == nil && reminder == nil
-        _trip = State(initialValue: record?.trip ?? trip ?? (isNew ? owner.tripUnderWay : nil))
-        _nextDue = State(initialValue: reminder?.offeredNextDueDate() ?? .now)
+        _document = State(initialValue: record == nil ? Self.onlyDocument(for: kind, of: owner) : record?.document)
+        let candidate = record == nil && reminder == nil ? Self.openReminder(for: kind, of: owner) : nil
+        _completesCandidate = State(initialValue: Self.isDueOrClose(candidate))
+        _nextDue = State(initialValue: (reminder ?? candidate)?.offeredNextDueDate() ?? .now)
     }
 
     var body: some View {
@@ -78,10 +86,10 @@ struct RecordEditor: View {
                             ForEach(vehicles) { Text(verbatim: $0.displayName).tag($0) }
                         }
                     }
-                    if !tripChoices.isEmpty {
-                        Picker("Trip", selection: $trip) {
-                            Text("None").tag(Trip?.none)
-                            ForEach(tripChoices) { Text(verbatim: $0.title).tag(Trip?.some($0)) }
+                    if !documentChoices.isEmpty {
+                        Picker(kind == .insurance ? "Policy" : "Inspection", selection: $document) {
+                            Text("None").tag(Document?.none)
+                            ForEach(documentChoices, id: \.id) { Text(verbatim: $0.displayTitle).tag(Document?.some($0)) }
                         }
                     }
                 }
@@ -98,12 +106,24 @@ struct RecordEditor: View {
                         Text("Last reading \(vehicle.distanceUnit.format(current))")
                     }
                 }
-                if let completing, completing.repeats {
+                if let candidate {
+                    Section {
+                        Toggle(isOn: $completesCandidate.animation()) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Complete Reminder")
+                                Text(verbatim: "\(candidate.title) · \(candidate.dueDate.short)")
+                                    .font(.footnote)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                }
+                if let completed, completed.repeats {
                     Section {
                         DatePicker("Next Due Date", selection: $nextDue, displayedComponents: .date)
                     } footer: {
                         Text("""
-                            Offered as the next one after today, every \(completing.repeatMonths ?? 0) months \
+                            Offered as the next one after today, every \(completed.repeatMonths ?? 0) months \
                             from its due date. Change it if need be.
                             """)
                     }
@@ -118,9 +138,8 @@ struct RecordEditor: View {
             .onAppear {
                 if record == nil && completing == nil { focus = .amount }
             }
-            .onChange(of: vehicle.id) {
-                if trip?.vehicle?.id != vehicle.id { trip = nil }
-            }
+            .onChange(of: kind) { followKindAndVehicle() }
+            .onChange(of: vehicle.id) { followKindAndVehicle() }
         }
     }
 
@@ -128,6 +147,58 @@ struct RecordEditor: View {
         if let completing { return Text(verbatim: completing.title) }
         if record != nil { return Text("Edit Record") }
         return Text("New Expense")
+    }
+
+    /// The car's policies, for a premium; its inspections, for an inspection fee.
+    private var documentChoices: [Document] { Self.documents(for: kind, of: vehicle) }
+
+    /// The open reminder a new record of this kind would complete.
+    private var candidate: Reminder? {
+        record == nil && completing == nil ? Self.openReminder(for: kind, of: vehicle) : nil
+    }
+
+    /// The reminder this record completes, if any: the one it was opened for,
+    /// or the open one of its kind when that is switched on.
+    private var completed: Reminder? {
+        completing ?? (completesCandidate ? candidate : nil)
+    }
+
+    /// Another kind or car: the document and the reminder offered start over.
+    private func followKindAndVehicle() {
+        if let document, !documentChoices.contains(document) {
+            self.document = Self.onlyDocument(for: kind, of: vehicle)
+        } else if document == nil, record == nil {
+            document = Self.onlyDocument(for: kind, of: vehicle)
+        }
+        completesCandidate = Self.isDueOrClose(candidate)
+        if let candidate, let offered = candidate.offeredNextDueDate() { nextDue = offered }
+    }
+
+    private static func documents(for kind: RecordKind, of vehicle: Vehicle) -> [Document] {
+        switch kind {
+        case .insurance: vehicle.sortedDocuments.filter(\.kind.isInsurance)
+        case .inspection: vehicle.sortedDocuments.filter { $0.kind == .inspection }
+        default: []
+        }
+    }
+
+    /// The car's only policy or inspection for this kind, picked to begin with.
+    private static func onlyDocument(for kind: RecordKind, of vehicle: Vehicle) -> Document? {
+        let documents = documents(for: kind, of: vehicle)
+        return documents.count == 1 ? documents.first : nil
+    }
+
+    /// The nearest open reminder written down as this kind. Not for "other":
+    /// any odd expense would otherwise complete any odd reminder.
+    private static func openReminder(for kind: RecordKind, of vehicle: Vehicle) -> Reminder? {
+        guard kind != .other else { return nil }
+        return vehicle.openReminders.filter { $0.recordKind == kind }.min { $0.dueDate < $1.dueDate }
+    }
+
+    /// Due or close, as the Garage colours it: then completing it is the likely intent.
+    private static func isDueOrClose(_ reminder: Reminder?) -> Bool {
+        guard let reminder else { return false }
+        return Due.status(daysLeft: Due.daysLeft(until: reminder.dueDate, now: .now)) != .upcoming
     }
 
     /// What a record can be; a bare reading only when it already is one.
@@ -181,13 +252,6 @@ struct RecordEditor: View {
         }
     }
 
-    /// The car's latest trips, and the chosen one wherever it falls.
-    private var tripChoices: [Trip] {
-        var choices = Array(vehicle.sortedTrips.prefix(10))
-        if let trip, !choices.contains(trip) { choices.append(trip) }
-        return choices
-    }
-
     private var fractionDigits: Int { Amount.fractionDigits(currency: currency) }
 
     /// What this kind cost the last time it had a cost.
@@ -212,19 +276,19 @@ struct RecordEditor: View {
         target.odometer = NumberText.positiveInt(odometer)
         target.amount = enteredAmount > 0 ? enteredAmount : nil
         target.notes = notes.nonEmpty
-        target.trip = trip
+        target.document = document.flatMap { documentChoices.contains($0) ? $0 : nil }
         files.apply(to: target.attachments, in: context, owner: .record(target))
-        if let completing {
-            target.reminder = completing
-            if completing.repeats {
-                completing.dueDate = Calendar.current.noon(of: nextDue)
+        if let completed {
+            target.reminder = completed
+            if completed.repeats {
+                completed.dueDate = Calendar.current.noon(of: nextDue)
             } else {
-                completing.closedAt = target.date
+                completed.closedAt = target.date
             }
         }
         do {
             try target.validate()
-            try completing?.validate()
+            try completed?.validate()
             try context.save()
             dismiss()
         } catch {

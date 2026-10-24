@@ -7,8 +7,8 @@
 //  at what reading, and what it cost, if the owner knows: a cost is optional,
 //  so a service from before the app can be written down without inventing
 //  one. It may have completed a reminder, belong to a document (the inspection
-//  it passed, the policy it paid for) or have happened on a trip; deleting any
-//  of those leaves the record in place. Its receipts go with it.
+//  it passed, the policy it paid for); deleting either leaves the record in
+//  place. Its receipts go with it.
 //
 
 import Foundation
@@ -38,9 +38,6 @@ final class VehicleRecord {
     /// The reminder it completed.
     @Relationship(deleteRule: .nullify)
     var reminder: Reminder?
-    /// The trip it happened on.
-    @Relationship(deleteRule: .nullify)
-    var trip: Trip?
     @Relationship(deleteRule: .cascade, inverse: \Attachment.record)
     var attachments: [Attachment]? = []
 

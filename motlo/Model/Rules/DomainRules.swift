@@ -5,9 +5,8 @@
 //  The rules the store itself cannot hold, checked before a save: a cost, when
 //  there is one, above zero; readings above zero, and a
 //  reading record with its reading; linked records on the same vehicle; a
-//  file kept with exactly one record or document; a trip that ends after it
-//  starts; one trip under way and one registration per vehicle; and a
-//  repeat interval above zero.
+//  file kept with exactly one record or document; one registration per
+//  vehicle; and a repeat interval above zero.
 //  Each model's `validate()` checks what it holds.
 //
 
@@ -21,9 +20,6 @@ nonisolated enum DomainError: Error, Equatable, Sendable {
     case readingMissing
     case otherVehicle
     case attachmentOwner
-    case tripEndsBeforeStart
-    case tripReadingsBackwards
-    case tripAlreadyUnderWay
     case secondRegistration
     case intervalNotPositive
 }
@@ -37,7 +33,7 @@ extension VehicleRecord {
         guard isPositiveIfSet(amount) else { throw .amountNotPositive }
         guard isPositiveIfSet(odometer) else { throw .readingNotPositive }
         if kind == .odometer, odometer == nil { throw .readingMissing }
-        let linked = [document?.vehicle, reminder?.vehicle, trip?.vehicle]
+        let linked = [document?.vehicle, reminder?.vehicle]
         guard linked.allSatisfy({ $0 == nil || $0 == vehicle }) else { throw .otherVehicle }
         for attachment in attachments ?? [] { try attachment.validate() }
     }
@@ -59,19 +55,6 @@ extension Reminder {
     func validate() throws(DomainError) {
         guard vehicle != nil else { throw .noVehicle }
         guard isPositiveIfSet(repeatMonths) else { throw .intervalNotPositive }
-    }
-}
-
-extension Trip {
-    func validate() throws(DomainError) {
-        guard let vehicle else { throw .noVehicle }
-        guard (endDate ?? startDate) >= startDate else { throw .tripEndsBeforeStart }
-        guard isPositiveIfSet(startOdometer), isPositiveIfSet(endOdometer) else { throw .readingNotPositive }
-        if let start = startOdometer, let end = endOdometer, end < start { throw .tripReadingsBackwards }
-        if isUnderWay {
-            let another = (vehicle.trips ?? []).contains { $0.id != id && $0.isUnderWay }
-            guard !another else { throw .tripAlreadyUnderWay }
-        }
     }
 }
 

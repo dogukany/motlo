@@ -56,9 +56,6 @@ extension DomainError {
         case .readingNotPositive: String(localized: "Odometer readings must be above zero.")
         case .otherVehicle: String(localized: "It's linked to a record of another vehicle.")
         case .attachmentOwner: String(localized: "A file must belong to one record or document.")
-        case .tripEndsBeforeStart: String(localized: "A trip can't end before it starts.")
-        case .tripReadingsBackwards: String(localized: "The odometer at the end can't be lower than at the start.")
-        case .tripAlreadyUnderWay: String(localized: "This vehicle already has a trip under way. End it first.")
         case .secondRegistration: String(localized: "This vehicle already has a registration.")
         case .intervalNotPositive: String(localized: "Repeat intervals must be above zero.")
         }

@@ -2,10 +2,10 @@
 //  SearchView.swift
 //  motlo
 //
-//  One search over everything written down, on every car: trips by name or
-//  place; documents by name, kind, issuer or number; reminders by name or
-//  note; records by kind, note, or the document or trip they belong to. The field
-//  is the tab bar's own; on iOS 26 Search stands apart from the bar.
+//  One search over everything written down, on every car: documents by name,
+//  kind, issuer or number; reminders by name or note; records by kind, note,
+//  or the document or reminder they belong to. The field is the tab bar's
+//  own; on iOS 26 Search stands apart from the bar.
 //
 
 import SwiftData
@@ -18,7 +18,6 @@ struct SearchView: View {
         SortDescriptor(\VehicleRecord.createdAt, order: .reverse),
     ])
     private var records: [VehicleRecord]
-    @Query(sort: \Trip.startDate, order: .reverse) private var trips: [Trip]
     @Query(sort: \Document.createdAt, order: .reverse) private var documents: [Document]
     @Query(sort: \Reminder.createdAt, order: .reverse) private var reminders: [Reminder]
     /// What is typed in the tab bar's search field.
@@ -40,25 +39,17 @@ struct SearchView: View {
         let query = text.trimmed
         if query.isEmpty {
             ContentUnavailableView("Search everything", systemImage: "magnifyingglass",
-                                   description: Text("Trips, records, documents and reminders, on every car."))
+                                   description: Text("Records, documents and reminders, on every car."))
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(Color.canvas)
         } else {
-            let foundTrips = trips.filter { matches($0, query) }
             let foundDocuments = documents.filter { matches($0, query) }
             let foundReminders = reminders.filter { matches($0, query) }
             let foundRecords = Array(records.filter { matches($0, query) }.prefix(Self.recordLimit))
-            if foundTrips.isEmpty && foundDocuments.isEmpty && foundReminders.isEmpty && foundRecords.isEmpty {
+            if foundDocuments.isEmpty && foundReminders.isEmpty && foundRecords.isEmpty {
                 ContentUnavailableView.search(text: query)
             } else {
                 List {
-                    if !foundTrips.isEmpty {
-                        Section("Trips") {
-                            ForEach(foundTrips) { trip in
-                                NavigationLink(value: trip) { TripRow(trip: trip) }
-                            }
-                        }
-                    }
                     if !foundDocuments.isEmpty {
                         Section("Documents") {
                             ForEach(foundDocuments, id: \.id) { document in
@@ -91,13 +82,9 @@ struct SearchView: View {
         }
     }
 
-    private func matches(_ trip: Trip, _ query: String) -> Bool {
-        contains([trip.name, trip.origin, trip.destination, trip.notes], query)
-    }
-
     private func matches(_ record: VehicleRecord, _ query: String) -> Bool {
         let fields = [
-            String(localized: record.kind.title), record.notes, record.document?.displayTitle, record.trip?.title,
+            String(localized: record.kind.title), record.notes, record.document?.displayTitle,
             record.reminder?.title, record.vehicle?.displayName,
         ]
         return contains(fields, query)

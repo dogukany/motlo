@@ -8,16 +8,22 @@
             "state" : "new",
             "value" : "%1$@ %2$@ · %3$@"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@ · %3$@"
+          }
         }
       },
       "shouldTranslate" : false
     },
-    "%@ driven" : {
+    "%@ Reminder" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ yol"
+            "value" : "%@ hatırlatıcısı"
           }
         }
       }
@@ -118,16 +124,6 @@
         }
       }
     },
-    "A trip can't end before it starts." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yolculuk başlamadan bitemez."
-          }
-        }
-      }
-    },
     "ABC 123" : {
       "localizations" : {
         "tr" : {
@@ -218,16 +214,6 @@
         }
       }
     },
-    "Add Trip" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yolculuk ekle"
-          }
-        }
-      }
-    },
     "Add Vehicle" : {
       "localizations" : {
         "tr" : {
@@ -278,26 +264,6 @@
         }
       }
     },
-    "At End" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bitişte"
-          }
-        }
-      }
-    },
-    "At Start" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Başlangıçta"
-          }
-        }
-      }
-    },
     "Cancel" : {
       "localizations" : {
         "tr" : {
@@ -344,6 +310,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tamamla"
+          }
+        }
+      }
+    },
+    "Complete Reminder" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hatırlatıcıyı tamamla"
           }
         }
       }
@@ -508,16 +484,6 @@
         }
       }
     },
-    "Delete this trip?" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu yolculuk silinsin mi?"
-          }
-        }
-      }
-    },
     "Delete this vehicle?" : {
       "localizations" : {
         "tr" : {
@@ -528,32 +494,12 @@
         }
       }
     },
-    "Delete Trip" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yolculuğu sil"
-          }
-        }
-      }
-    },
     "Delete Vehicle" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aracı sil"
-          }
-        }
-      }
-    },
-    "Distance" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mesafe"
           }
         }
       }
@@ -688,52 +634,12 @@
         }
       }
     },
-    "Edit Trip" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yolculuğu düzenle"
-          }
-        }
-      }
-    },
     "Edit Vehicle" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aracı düzenle"
-          }
-        }
-      }
-    },
-    "End" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bitir"
-          }
-        }
-      }
-    },
-    "End Trip" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yolculuğu bitir"
-          }
-        }
-      }
-    },
-    "Ended" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bitti"
           }
         }
       }
@@ -808,16 +714,6 @@
         }
       }
     },
-    "Expenses you add while it's under way go on this trip." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yolculuk sürerken eklediğin masraflar bu yolculuğa yazılır."
-          }
-        }
-      }
-    },
     "Expires" : {
       "localizations" : {
         "tr" : {
@@ -834,16 +730,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dosyalar"
-          }
-        }
-      }
-    },
-    "From" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nereden"
           }
         }
       }
@@ -958,16 +844,6 @@
         }
       }
     },
-    "Kept as written, without a place on the map." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yazdığın gibi kalır, haritada yeri olmaz."
-          }
-        }
-      }
-    },
     "Kilometers" : {
       "localizations" : {
         "tr" : {
@@ -1044,16 +920,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Marka"
-          }
-        }
-      }
-    },
-    "Map" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Harita"
           }
         }
       }
@@ -1158,16 +1024,6 @@
         }
       }
     },
-    "New Trip" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yeni yolculuk"
-          }
-        }
-      }
-    },
     "New Vehicle" : {
       "localizations" : {
         "tr" : {
@@ -1224,16 +1080,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Henüz hatırlatıcı yok"
-          }
-        }
-      }
-    },
-    "No trips yet" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Henüz yolculuk yok"
           }
         }
       }
@@ -1354,26 +1200,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kilometre"
-          }
-        }
-      }
-    },
-    "Odometer at End" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bitiş kilometresi"
-          }
-        }
-      }
-    },
-    "Odometer at Start" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Başlangıç kilometresi"
           }
         }
       }
@@ -1649,6 +1475,26 @@
         }
       }
     },
+    "Records, documents and reminders, on every car." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bütün araçlarda kayıtlar, belgeler ve hatırlatıcılar."
+          }
+        }
+      }
+    },
+    "Records, documents, reminders" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kayıtlar, belgeler, hatırlatıcılar"
+          }
+        }
+      }
+    },
     "Registration" : {
       "localizations" : {
         "tr" : {
@@ -1829,52 +1675,12 @@
         }
       }
     },
-    "Search for a place" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yer ara"
-          }
-        }
-      }
-    },
     "Settings" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ayarlar"
-          }
-        }
-      }
-    },
-    "Shows your trips on the map" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yolculuklarını haritada gösterir"
-          }
-        }
-      }
-    },
-    "Since %@" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ tarihinden beri"
-          }
-        }
-      }
-    },
-    "Started" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Başladı"
           }
         }
       }
@@ -1949,16 +1755,6 @@
         }
       }
     },
-    "The odometer at the end can't be lower than at the start." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bitişteki kilometre başlangıçtakinden düşük olamaz."
-          }
-        }
-      }
-    },
     "The odometer is kept in the records as the first reading." : {
       "localizations" : {
         "tr" : {
@@ -1969,42 +1765,12 @@
         }
       }
     },
-    "The reading at the end can't be lower than at the start." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bitişteki kilometre başlangıçtakinden düşük olamaz."
-          }
-        }
-      }
-    },
     "This vehicle already has a registration." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu aracın zaten bir ruhsatı var."
-          }
-        }
-      }
-    },
-    "This vehicle already has a trip under way. End it first." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu aracın zaten süren bir yolculuğu var. Önce onu bitir."
-          }
-        }
-      }
-    },
-    "To" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nereye"
           }
         }
       }
@@ -2039,46 +1805,6 @@
         }
       }
     },
-    "Trip" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yolculuk"
-          }
-        }
-      }
-    },
-    "Trips" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yolculuklar"
-          }
-        }
-      }
-    },
-    "Trips, records, documents" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yolculuk, kayıt, belge"
-          }
-        }
-      }
-    },
-    "Trips, records, documents and reminders, on every car." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bütün araçlarda yolculuklar, kayıtlar, belgeler ve hatırlatıcılar."
-          }
-        }
-      }
-    },
     "Try Again" : {
       "localizations" : {
         "tr" : {
@@ -2089,32 +1815,12 @@
         }
       }
     },
-    "Type" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tür"
-          }
-        }
-      }
-    },
     "Unavailable" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kullanılamıyor"
-          }
-        }
-      }
-    },
-    "Under Way" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yolda"
           }
         }
       }
@@ -2145,16 +1851,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kilometreyi günceller"
-          }
-        }
-      }
-    },
-    "Use “%@”" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@” olarak kullan"
           }
         }
       }
@@ -2225,46 +1921,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tamamlarken bir sonraki son tarihi aynı formda belirlersin."
-          }
-        }
-      }
-    },
-    "Where it goes" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nereye gidiyor"
-          }
-        }
-      }
-    },
-    "Where it starts" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nereden başlıyor"
-          }
-        }
-      }
-    },
-    "While it's under way, the expenses you add go on it." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yolculuk sürerken eklediğin masraflar ona yazılır."
-          }
-        }
-      }
-    },
-    "Write down a journey: from where to where, when, and what it cost on the way." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bir yolculuğu yaz: nereden nereye, ne zaman ve yolda neye ne harcadın."
           }
         }
       }
