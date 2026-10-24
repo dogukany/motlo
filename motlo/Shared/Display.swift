@@ -82,15 +82,12 @@ extension DocumentKind {
 }
 
 extension Document {
-    /// The owner's name for it, otherwise its cover's or its kind's in the
-    /// owner's language.
+    /// The owner's name for it, otherwise what it is in the owner's language.
     @MainActor var displayTitle: String {
-        if let title = title?.nonEmpty { return title }
-        if let coverage { return String(localized: coverage.title) }
-        return String(localized: kind.title)
+        title?.nonEmpty ?? String(localized: typeTitle)
     }
 
-    /// What it is: its kind's, or for insurance its cover's.
+    /// What it is: its kind's name, or for insurance its cover's ("Kasko").
     @MainActor var typeTitle: LocalizedStringResource { coverage?.title ?? kind.title }
 
     @MainActor var systemImage: String { coverage?.systemImage ?? kind.systemImage }
@@ -137,29 +134,14 @@ extension UpcomingItem {
         }
     }
 
-    /// How close it is; one with nothing to count by is not close.
-    @MainActor func status(odometer: Int?) -> Due.Status {
-        remaining(odometer: odometer)?.status ?? .upcoming
-    }
+    /// How close it is; a document with no end is not close.
+    @MainActor var status: Due.Status { remaining?.status ?? .upcoming }
 
-    /// How close it is, and how that reads: by date, by reading, or the closer of the two.
-    @MainActor func remaining(odometer: Int?, now: Date = .now) -> (text: String, status: Due.Status)? {
-        var byDate: (String, Due.Status)?
-        if let date {
-            let days = Due.daysLeft(until: date, now: now)
-            byDate = (Due.remainingText(daysLeft: days, until: date), Due.status(daysLeft: days))
-        }
-        var byDistance: (String, Due.Status)?
-        if let due = dueOdometer, let odometer, let unit = vehicle?.distanceUnit {
-            let left = due - odometer
-            byDistance = (Due.remainingText(distanceLeft: left, unit: unit), Due.status(distanceLeft: left))
-        }
-        switch (byDate, byDistance) {
-        case let (date?, distance?): return distance.1 < date.1 ? distance : date
-        case let (date?, nil): return date
-        case let (nil, distance?): return distance
-        default: return nil
-        }
+    /// How close it is, and how that reads; nil for a document with no end.
+    @MainActor var remaining: (text: String, status: Due.Status)? {
+        if case let .document(document) = self, document.validUntil == nil { return nil }
+        let days = Due.daysLeft(until: date, now: .now)
+        return (Due.remainingText(daysLeft: days, until: date), Due.status(daysLeft: days))
     }
 }
 
@@ -173,11 +155,6 @@ extension Due {
         case 2...soonWithin: String(localized: "\(days) days")
         default: String(localized: "\(monthsLeft(until: end, now: .now)) months")
         }
-    }
-
-    /// "1.200 km", "300 km over".
-    static func remainingText(distanceLeft left: Int, unit: DistanceUnit) -> String {
-        left < 0 ? String(localized: "\(unit.format(-left)) over") : unit.format(left)
     }
 }
 

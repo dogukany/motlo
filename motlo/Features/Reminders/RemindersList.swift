@@ -29,9 +29,9 @@ struct RemindersList: View {
                     ForEach(upcoming) { item in
                         switch item {
                         case let .document(document):
-                            NavigationLink(value: document) { UpcomingRow(item: item, odometer: vehicle.odometer) }
+                            NavigationLink(value: document) { UpcomingRow(item: item) }
                         case let .reminder(reminder):
-                            NavigationLink(value: reminder) { UpcomingRow(item: item, odometer: vehicle.odometer) }
+                            NavigationLink(value: reminder) { UpcomingRow(item: item) }
                         }
                     }
                 }

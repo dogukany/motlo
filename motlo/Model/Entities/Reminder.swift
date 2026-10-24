@@ -2,14 +2,13 @@
 //  Reminder.swift
 //  motlo
 //
-//  Something to be done for the car by a date, by a reading, or by whichever
-//  comes first: a service, a tax. It is a job, not a record: completing it
-//  always writes down a record of what was done (what it cost is optional),
-//  linked back to it. A repeating reminder then moves on by its interval:
-//  a tax on its own calendar, from the day it was due however early it was
-//  paid; anything else from the day and reading it was done. A one-off one is
-//  closed. An inspection is not a reminder: its document's
-//  validity end is what comes up.
+//  Something to be done for the car by a date: a service, a tax. It is a job,
+//  not a record. It keeps the day it is next due, as it shows. Completing it
+//  writes down a record linked back to it (what it cost is optional); a
+//  repeating one is then given its next due day in that same form (offered
+//  as its interval after the day it was due, changed there if need be), a
+//  one-off one is closed. Nothing is worked out behind the owner's back. An
+//  inspection is not a reminder: its document's validity end is what comes up.
 //
 
 import Foundation
@@ -21,13 +20,10 @@ final class Reminder {
     var kindRaw: String = "other"
     /// The owner's own name for it; the only name an `.other` has.
     var name: String?
-    /// Stored at its noon (`Calendar.noon(of:)`).
-    var dueDate: Date?
-    var dueOdometer: Int?
-    /// When it repeats: every so many months, every so many km or miles, or
-    /// both. Above zero when set.
+    /// The day it is next due, at its noon (`Calendar.noon(of:)`).
+    var dueDate: Date = Date.now
+    /// Every so many months, when it repeats. Above zero when set.
     var repeatMonths: Int?
-    var repeatDistance: Int?
     /// Set when a one-off reminder is completed; a repeating one never closes.
     var closedAt: Date?
     var notes: String?
@@ -54,7 +50,7 @@ extension Reminder {
         set { kindRaw = newValue.rawValue }
     }
 
-    var repeats: Bool { (repeatMonths ?? 0) > 0 || (repeatDistance ?? 0) > 0 }
+    var repeats: Bool { (repeatMonths ?? 0) > 0 }
 
     var isOpen: Bool { closedAt == nil }
 
@@ -70,33 +66,20 @@ extension Reminder {
         }
     }
 
-    /// Whether it comes back on fixed dates (a tax), rather than counting from
-    /// the day it was last done (a service).
-    var keepsCalendar: Bool { kind == .tax }
-
-    /// Marks it done on `date`: a repeating one moves on by its interval, from
-    /// the day it was due if it keeps a calendar, otherwise from that day and the
-    /// reading; a limit with no interval to move on by is dropped. A one-off one
-    /// is closed.
-    func complete(on date: Date = .now, odometer: Int?, calendar: Calendar = .current) {
-        guard repeats else {
-            closedAt = date
-            return
+    /// The next due day the completion form offers: its interval after the day
+    /// it was due, and for one done late, as many intervals on as it takes to
+    /// be after today. Only offered; the owner sees it and can change it.
+    func offeredNextDueDate(now: Date = .now) -> Date? {
+        guard let months = repeatMonths, months > 0 else { return nil }
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: now)
+        var steps = 1
+        var next = calendar.date(byAddingMonths: months, keepingMonthEnd: dueDate)
+        while next < today {
+            steps += 1
+            next = calendar.date(byAddingMonths: months * steps, keepingMonthEnd: dueDate)
         }
-        if let months = repeatMonths, months > 0 {
-            if keepsCalendar, let dueDate {
-                self.dueDate = calendar.noon(of: calendar.date(byAddingMonths: months, keepingMonthEnd: dueDate))
-            } else {
-                dueDate = calendar.date(byAdding: .month, value: months, to: calendar.noon(of: date))
-            }
-        } else {
-            dueDate = nil
-        }
-        if let distance = repeatDistance, distance > 0 {
-            dueOdometer = (odometer ?? dueOdometer ?? 0) + distance
-        } else {
-            dueOdometer = nil
-        }
+        return calendar.noon(of: next)
     }
 }
 

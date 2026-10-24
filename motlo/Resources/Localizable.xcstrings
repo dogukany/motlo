@@ -22,16 +22,6 @@
         }
       }
     },
-    "%@ over" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ aşıldı"
-          }
-        }
-      }
-    },
     "%lld days" : {
       "localizations" : {
         "tr" : {
@@ -98,12 +88,12 @@
         }
       }
     },
-    "A cost needs a currency." : {
+    "A cost or reading you enter is kept in the records on the inspection date." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tutarın bir para birimi olmalı."
+            "value" : "Girdiğin tutar ya da kilometre, muayene tarihinde kayıtlara eklenir."
           }
         }
       }
@@ -114,6 +104,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bir dosya tek bir kayda ya da belgeye ait olmalı."
+          }
+        }
+      }
+    },
+    "A premium you enter is kept in the records, on the day the policy starts or today if it starts later." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Girdiğin prim, poliçenin başladığı gün kayıtlara eklenir; poliçe daha sonra başlıyorsa bugün."
           }
         }
       }
@@ -168,16 +168,6 @@
         }
       }
     },
-    "Add Document" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Belge ekle"
-          }
-        }
-      }
-    },
     "Add Expense" : {
       "localizations" : {
         "tr" : {
@@ -204,6 +194,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plaka ekle"
+          }
+        }
+      }
+    },
+    "Add Registration" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruhsat ekle"
           }
         }
       }
@@ -258,16 +258,6 @@
         }
       }
     },
-    "Adds the next period, starting the day this one ends. This one stays in the history." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu dönemin bittiği gün başlayan yeni dönemi ekler. Bu dönem geçmişte kalır."
-          }
-        }
-      }
-    },
     "All" : {
       "localizations" : {
         "tr" : {
@@ -294,16 +284,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bitişte"
-          }
-        }
-      }
-    },
-    "At Reading" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kilometrede"
           }
         }
       }
@@ -414,16 +394,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kaydedilemedi"
-          }
-        }
-      }
-    },
-    "Coverage" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Teminat"
           }
         }
       }
@@ -638,16 +608,6 @@
         }
       }
     },
-    "Due" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ne zaman"
-          }
-        }
-      }
-    },
     "Due Date" : {
       "localizations" : {
         "tr" : {
@@ -674,16 +634,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yarın son gün · %@"
-          }
-        }
-      }
-    },
-    "Earlier Periods" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Önceki dönemler"
           }
         }
       }
@@ -818,32 +768,22 @@
         }
       }
     },
-    "Every" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Her"
-          }
-        }
-      }
-    },
-    "every %@" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "her %@"
-          }
-        }
-      }
-    },
     "every %lld months" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "her %lld ayda"
+          }
+        }
+      }
+    },
+    "Every amount is in this currency. Changing it changes only the symbol shown." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bütün tutarlar bu para biriminde. Değiştirirsen yalnızca gösterilen simge değişir."
           }
         }
       }
@@ -988,16 +928,6 @@
         }
       }
     },
-    "Insurance Policy" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sigorta poliçesi"
-          }
-        }
-      }
-    },
     "Insurer" : {
       "localizations" : {
         "tr" : {
@@ -1108,16 +1038,6 @@
         }
       }
     },
-    "Maintenance Done" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bakım yapıldı"
-          }
-        }
-      }
-    },
     "Make" : {
       "localizations" : {
         "tr" : {
@@ -1198,6 +1118,16 @@
         }
       }
     },
+    "Moves it on to its next period, starting the day this one ends. What was paid stays in its records." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir sonraki döneme geçirir; yeni dönem bu dönemin bittiği gün başlar. Ödenenler kayıtlarında kalır."
+          }
+        }
+      }
+    },
     "Name" : {
       "localizations" : {
         "tr" : {
@@ -1208,42 +1138,12 @@
         }
       }
     },
-    "New Document" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yeni belge"
-          }
-        }
-      }
-    },
     "New Expense" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yeni masraf"
-          }
-        }
-      }
-    },
-    "New Inspection" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yeni muayene"
-          }
-        }
-      }
-    },
-    "New Policy" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yeni poliçe"
           }
         }
       }
@@ -1284,6 +1184,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sonraki"
+          }
+        }
+      }
+    },
+    "Next Due Date" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonraki son tarih"
           }
         }
       }
@@ -1488,6 +1398,16 @@
         }
       }
     },
+    "Offered as the next one after today, every %lld months from its due date. Change it if need be." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son tarihten her %lld ayda bir gelen, bugünden sonraki ilk tarih önerildi. Gerekirse değiştir."
+          }
+        }
+      }
+    },
     "OK" : {
       "localizations" : {
         "tr" : {
@@ -1534,16 +1454,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "İsteğe bağlı: ne tuttuğunu bilmiyorsan boş bırak."
-          }
-        }
-      }
-    },
-    "Or Every" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ya da her"
           }
         }
       }
@@ -1828,16 +1738,6 @@
         }
       }
     },
-    "Renewed" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yenilendi"
-          }
-        }
-      }
-    },
     "Repair" : {
       "localizations" : {
         "tr" : {
@@ -1864,6 +1764,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tekrar"
+          }
+        }
+      }
+    },
+    "Repeats Every" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tekrar aralığı"
           }
         }
       }
@@ -1924,16 +1834,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yer ara"
-          }
-        }
-      }
-    },
-    "Set a due date or an odometer reading." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bir tarih ya da kilometre belirle."
           }
         }
       }
@@ -2048,26 +1948,6 @@
         }
       }
     },
-    "The inspection is kept in the records on its date, with its cost if you enter it." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Muayene, kendi tarihinde kayıtlara yazılır; tutarını girersen onunla birlikte."
-          }
-        }
-      }
-    },
-    "The next one is set from its due date, however early it's paid." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bir sonraki, ne kadar erken ödenirse ödensin son tarihinden kurulur."
-          }
-        }
-      }
-    },
     "The odometer at the end can't be lower than at the start." : {
       "localizations" : {
         "tr" : {
@@ -2078,12 +1958,12 @@
         }
       }
     },
-    "The premium, if you enter it, is kept in the records on the day the policy starts." : {
+    "The odometer is kept in the records as the first reading." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Primi girersen, poliçenin başladığı gün kayıtlara yazılır."
+            "value" : "Kilometre, kayıtlara ilk okuma olarak eklenir."
           }
         }
       }
@@ -2338,12 +2218,12 @@
         }
       }
     },
-    "When it's done, the next one is set from that day and reading." : {
+    "When it's done, you set the next due date in the same form." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yapıldığında bir sonraki o günden ve o kilometreden kurulur."
+            "value" : "Tamamlarken bir sonraki son tarihi aynı formda belirlersin."
           }
         }
       }
@@ -2368,16 +2248,6 @@
         }
       }
     },
-    "Whichever comes first." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hangisi önce gelirse."
-          }
-        }
-      }
-    },
     "While it's under way, the expenses you add go on it." : {
       "localizations" : {
         "tr" : {
@@ -2398,12 +2268,12 @@
         }
       }
     },
-    "Writes down what was done, with its cost and receipt if you have them; the next one is set from that day and reading." : {
+    "Writes down what was done, with its cost and receipt if you have them, and when it's next due." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yapılanı, varsa tutarı ve fişiyle yazar; bir sonraki o günden ve o kilometreden kurulur."
+            "value" : "Yapılanı, varsa tutarı ve fişiyle kaydeder; bir sonraki son tarihi de sorar."
           }
         }
       }
@@ -2414,16 +2284,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yapılanı, varsa tutarı ve fişiyle yazar."
-          }
-        }
-      }
-    },
-    "Writes down what was paid, with its receipt if you have it; the next one is set from its due date, however early it's paid." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ödeneni, varsa makbuzuyla yazar; bir sonraki, ne kadar erken ödenirse ödensin son tarihinden kurulur."
           }
         }
       }

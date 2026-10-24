@@ -2,8 +2,7 @@
 //  Vehicle.swift
 //  motlo
 //
-//  The car itself: what to call it, the currency its costs start in and the
-//  unit its readings are counted in. Everything else hangs off it: what
+//  The car itself: what to call it and the unit its readings are counted in. Everything else hangs off it: what
 //  happened to it (its records), its documents, its reminders and its trips,
 //  all deleted with it.
 //
@@ -19,9 +18,6 @@ final class Vehicle {
     var model: String?
     var modelYear: Int?
     var plate: String?
-    /// The currency a new cost starts in. Each record keeps its own, so
-    /// changing this never rewrites one already written down.
-    var defaultCurrencyCode: String = "USD"
     /// A `DistanceUnit`, set from the device when the vehicle is added and kept:
     /// every reading of this vehicle is in it, whatever the phone's region is later.
     var distanceUnitRaw: String = DistanceUnit.kilometers.rawValue
@@ -36,10 +32,9 @@ final class Vehicle {
     @Relationship(deleteRule: .cascade, inverse: \Trip.vehicle)
     var trips: [Trip]? = []
 
-    init(make: String = "", defaultCurrencyCode: String = Vehicle.localCurrencyCode, distanceUnit: DistanceUnit = .device) {
+    init(make: String = "", distanceUnit: DistanceUnit = .device) {
         self.id = UUID()
         self.make = make
-        self.defaultCurrencyCode = defaultCurrencyCode
         self.distanceUnitRaw = distanceUnit.rawValue
         self.createdAt = .now
     }
@@ -57,11 +52,6 @@ nonisolated enum DistanceUnit: String, CaseIterable, Sendable {
 }
 
 extension Vehicle {
-    /// What a new vehicle starts in: whatever the owner's region spends.
-    static var localCurrencyCode: String {
-        Locale.current.currency?.identifier ?? "USD"
-    }
-
     var distanceUnit: DistanceUnit { DistanceUnit(rawValue: distanceUnitRaw) ?? .kilometers }
 
     /// The nickname if there is one, otherwise the make and model, otherwise the plate.

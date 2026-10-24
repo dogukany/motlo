@@ -8,7 +8,7 @@
 //  under a hairline this month and last, and this year. As the page scrolls
 //  that part goes up under the bar, which then shows the reading.
 //  Below, on the canvas, the cards: the trip under way, if there is one, with
-//  the way to end it; what is coming up (reminders and policy ends, nearest
+//  the way to end it; what is coming up (reminders and document ends, nearest
 //  first: all that are due or close, each with its one action, then the next
 //  ones, and the way to the rest), the car's papers (the rest of its documents
 //  behind "All"), and what was last written down.
@@ -23,6 +23,7 @@ struct VehicleHome: View {
     @Binding var selectedVehicleID: String
 
     @Environment(\.modelContext) private var context
+    @Environment(\.currency) private var currency
     @Environment(AppRouter.self) private var router
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -109,9 +110,8 @@ struct VehicleHome: View {
     /// `comingUpCount` rows, what comes after.
     @ViewBuilder
     private func comingUpSection(_ items: [UpcomingItem]) -> some View {
-        let reading = vehicle.odometer
-        let urgent = items.filter { $0.status(odometer: reading) <= .soon }
-        let later = items.filter { $0.status(odometer: reading) == .upcoming }
+        let urgent = items.filter { $0.status <= .soon }
+        let later = items.filter { $0.status == .upcoming }
         let shown = urgent + later.prefix(max(0, Self.comingUpCount - urgent.count))
         CardSection(title: "Coming Up") {
             if !items.isEmpty || !(vehicle.reminders ?? []).isEmpty {
@@ -124,8 +124,7 @@ struct VehicleHome: View {
                          action: "Add Reminder") { router.sheet = .reminder(vehicle, .maintenance) }
             } else {
                 Rows(shown) { item in
-                    AttentionRow(item: item, odometer: reading,
-                                 isUrgent: item.status(odometer: reading) <= .soon) { act(on: item) }
+                    AttentionRow(item: item, isUrgent: item.status <= .soon) { act(on: item) }
                 }
             }
         }
@@ -142,18 +141,18 @@ struct VehicleHome: View {
 
     // MARK: - Papers
 
-    /// The car's own papers, the registration first, each with until when.
-    /// Its policies are already under what is coming up; they, and every file
-    /// kept with its records, are behind "All".
+    /// The car's papers, the registration first, then its policies, its
+    /// inspection and the rest, each with until when; the rest, and every file
+    /// kept with its records, are behind "All". Those coming up also show above.
     private var papersSection: some View {
-        let papers = vehicle.currentDocuments.filter { $0.kind != .insurance }
+        let papers = vehicle.sortedDocuments
         return CardSection(title: "Documents") {
             NavigationLink("All", value: Route.documents(vehicle))
         } content: {
             if papers.isEmpty {
                 EmptyRow(title: "No documents yet",
                          detail: "Your registration and other papers, your policies, and the files you keep with your records appear here.",
-                         action: "Add Document") { router.sheet = .document(vehicle, .registration) }
+                         action: "Add Registration") { router.sheet = .document(vehicle, .registration) }
             } else {
                 Rows(Array(papers.prefix(Self.paperCount))) { paper in
                     NavigationLink(value: paper) { PaperRow(document: paper) }
@@ -385,12 +384,12 @@ extension VehicleHome {
         }
     }
 
-    private func total(_ title: String, _ totals: [String: Int], alignment: HorizontalAlignment = .leading) -> some View {
+    private func total(_ title: String, _ amount: Int, alignment: HorizontalAlignment = .leading) -> some View {
         VStack(alignment: alignment, spacing: 1) {
             Text(verbatim: title)
                 .font(.caption)
                 .foregroundStyle(.white.opacity(0.75))
-            Text(verbatim: Money.format(totals, fallback: vehicle.defaultCurrencyCode))
+            Text(verbatim: Money.format(amount, currency: currency))
                 .font(.headline)
                 .foregroundStyle(.white)
                 .figure()

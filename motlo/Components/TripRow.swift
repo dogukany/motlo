@@ -12,6 +12,8 @@ import SwiftUI
 struct TripRow: View {
     let trip: Trip
 
+    @Environment(\.currency) private var currency
+
     var body: some View {
         HStack(spacing: 12) {
             RowIcon(systemName: "location")
@@ -23,7 +25,7 @@ struct TripRow: View {
                     .foregroundStyle(Color.inkMuted)
             }
             Spacer(minLength: 8)
-            Text(verbatim: Money.format(trip.spent, fallback: trip.vehicle?.defaultCurrencyCode ?? ""))
+            Text(verbatim: Money.format(trip.spent, currency: currency))
                 .font(.subheadline.weight(.semibold))
                 .figure()
                 .layoutPriority(1)

@@ -15,18 +15,18 @@ extension Vehicle {
         (records ?? []).sorted { ($0.date, $0.createdAt) > ($1.date, $1.createdAt) }
     }
 
-    /// What the vehicle cost in the calendar month of `date`, one sum per currency.
-    func spent(inMonthOf date: Date) -> [String: Int] {
+    /// What the vehicle cost in the calendar month of `date`.
+    func spent(inMonthOf date: Date) -> Int {
         spent(in: .month, of: date)
     }
 
-    /// What the vehicle cost in the calendar year of `date`, one sum per currency.
-    func spent(inYearOf date: Date) -> [String: Int] {
+    /// What the vehicle cost in the calendar year of `date`.
+    func spent(inYearOf date: Date) -> Int {
         spent(in: .year, of: date)
     }
 
-    private func spent(in period: Calendar.Component, of date: Date) -> [String: Int] {
-        (records ?? []).filter { Calendar.current.isDate($0.date, equalTo: date, toGranularity: period) }.totals
+    private func spent(in period: Calendar.Component, of date: Date) -> Int {
+        (records ?? []).filter { Calendar.current.isDate($0.date, equalTo: date, toGranularity: period) }.total
     }
 
     /// How far it has gone: the highest reading it has, from its records or

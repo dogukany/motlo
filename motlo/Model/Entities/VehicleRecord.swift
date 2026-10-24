@@ -23,11 +23,9 @@ final class VehicleRecord {
     var date: Date = Date.now
     /// Above zero when set, in the vehicle's `distanceUnit`.
     var odometer: Int?
-    /// What it cost, in ten-thousandths of `currencyCode` (`Amount`); nil when
-    /// the cost isn't known. Above zero when set.
+    /// What it cost, in ten-thousandths of the currency chosen in Settings
+    /// (`Amount`); nil when the cost isn't known. Above zero when set.
     var amount: Int?
-    /// Set exactly when there is an amount: the vehicle's currency at the time, kept.
-    var currencyCode: String?
     var notes: String?
     var createdAt: Date = Date.now
 
@@ -60,21 +58,6 @@ extension VehicleRecord {
         get { RecordKind(rawValue: kindRaw) ?? .other }
         set { kindRaw = newValue.rawValue }
     }
-
-    /// Sets what it cost, or clears it. A new cost is in the vehicle's
-    /// currency; one already written down keeps its own.
-    func setAmount(_ stored: Int?) {
-        guard let stored, stored > 0 else {
-            amount = nil
-            currencyCode = nil
-            return
-        }
-        amount = stored
-        if currencyCode == nil { currencyCode = vehicle?.defaultCurrencyCode }
-    }
-
-    /// The currency an amount for it is typed in: its own, otherwise its vehicle's.
-    var entryCurrencyCode: String { currencyCode ?? vehicle?.defaultCurrencyCode ?? "" }
 }
 
 /// What a record is. The concepts are English; local names such as "Kasko"

@@ -2,12 +2,12 @@
 //  Notifications.swift
 //  motlo
 //
-//  Local notifications for what is dated: the end of a current document that
-//  asks for them, and an open reminder's due date. 30, 7 and 1 days before and on the day, at nine in the
-//  morning, everything on one car due the same day in one notification. They
-//  are rebuilt from what is stored whenever that changes, so a renewed, done or
-//  deleted one never fires. A reminder due only by a reading has no date to
-//  fire on; the Garage shows it. Notifications are scheduled on the phone.
+//  Local notifications for what comes up: the end of a document that asks for
+//  them (the same ones the Garage shows), and an open reminder's due date.
+//  30, 7 and 1 days before and on the day, at nine in the morning, everything
+//  on one car due the same day in one notification. They are rebuilt from what
+//  is stored whenever that changes, so a renewed, done or deleted one never
+//  fires. Notifications are scheduled on the phone.
 //
 
 import Foundation
@@ -31,15 +31,14 @@ enum Notifications {
         var titles: [UUID: String] = [:]
         var items: [Due.Item] = []
         for vehicle in vehicles {
-            for document in vehicle.currentDocuments where document.remindsBeforeExpiry {
+            for document in vehicle.documents ?? [] where document.comesUp {
                 guard let end = document.validUntil else { continue }
                 titles[document.id] = document.displayTitle
                 items.append(Due.Item(id: document.id, vehicleID: vehicle.id, end: end))
             }
             for reminder in vehicle.openReminders {
-                guard let date = reminder.dueDate else { continue }
                 titles[reminder.id] = reminder.title
-                items.append(Due.Item(id: reminder.id, vehicleID: vehicle.id, end: date))
+                items.append(Due.Item(id: reminder.id, vehicleID: vehicle.id, end: reminder.dueDate))
             }
         }
         return Due.reminders(for: items, now: now).map { reminder in

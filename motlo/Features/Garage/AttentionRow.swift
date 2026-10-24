@@ -10,7 +10,6 @@ import SwiftUI
 
 struct AttentionRow: View {
     let item: UpcomingItem
-    let odometer: Int?
     /// Due or close: coloured, with its action.
     let isUrgent: Bool
     let act: () -> Void
@@ -55,7 +54,7 @@ struct AttentionRow: View {
     /// Opens the document or the reminder; the Garage maps the item to its detail.
     private var link: some View {
         NavigationLink(value: item) {
-            UpcomingRow(item: item, odometer: odometer, colorsStatus: isUrgent)
+            UpcomingRow(item: item, colorsStatus: isUrgent)
                 .padding(.leading, 16)
                 .padding(.vertical, 11)
                 .contentShape(.rect)

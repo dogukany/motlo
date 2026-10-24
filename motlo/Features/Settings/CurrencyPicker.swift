@@ -2,18 +2,20 @@
 //  CurrencyPicker.swift
 //  motlo
 //
-//  Every currency, the region's own first, searchable by name or code.
+//  The one currency every amount is in, picked from all of them, the region's
+//  own first, searchable by name or code. Changing it changes only the symbol
+//  shown; amounts are never converted.
 //
 
 import SwiftUI
 
 struct CurrencyPicker: View {
-    @Binding var code: String
+    @AppStorage(Money.currencyKey) private var code = Money.localCurrency
     @Environment(\.dismiss) private var dismiss
     @State private var search = ""
 
     private static let all: [String] = {
-        let local = Vehicle.localCurrencyCode
+        let local = Money.localCurrency
         let others = Locale.commonISOCurrencyCodes
             .filter { $0 != local }
             .sorted { Money.name($0).localizedStandardCompare(Money.name($1)) == .orderedAscending }

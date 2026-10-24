@@ -2,26 +2,27 @@
 //  Formatting.swift
 //  motlo
 //
-//  Money, distances and dates as the owner reads them, in their locale.
+//  Money, distances and dates as the owner reads them, in their locale. Every
+//  amount is in the one currency chosen in Settings; changing it changes only
+//  the symbol shown, never a stored amount.
 //
 
 import Foundation
 
 enum Money {
+    /// The `UserDefaults` key of the currency chosen in Settings.
+    static let currencyKey = "currencyCode"
+
+    /// What the currency starts as: whatever the owner's region spends.
+    static var localCurrency: String {
+        Locale.current.currency?.identifier ?? "USD"
+    }
+
     /// A stored amount (`Amount`): "₺4.200" when whole, "₺4.200,50" when not.
     static func format(_ amount: Int, currency: String) -> String {
         let shown = Amount.isWhole(amount) ? 0 : Amount.fractionDigits(currency: currency)
         return Amount.decimal(amount)
             .formatted(.currency(code: currency).precision(.fractionLength(shown)))
-    }
-
-    /// Sums in several currencies, largest first: "₺3.110 + €120". Never added together.
-    static func format(_ totals: [String: Int], fallback currency: String) -> String {
-        guard !totals.isEmpty else { return format(0, currency: currency) }
-        return totals
-            .sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }
-            .map { format($0.value, currency: $0.key) }
-            .joined(separator: " + ")
     }
 
     /// A stored amount as the text it is edited in.
@@ -34,7 +35,7 @@ enum Money {
         NumberText.decimal(text).map { Amount.stored($0, currency: currency) } ?? 0
     }
 
-    /// "Turkish Lira (TRY)", for picking a vehicle's currency.
+    /// "Turkish Lira (TRY)", for picking the currency.
     static func name(_ currency: String) -> String {
         let name = Locale.current.localizedString(forCurrencyCode: currency) ?? currency
         return "\(name) (\(currency))"

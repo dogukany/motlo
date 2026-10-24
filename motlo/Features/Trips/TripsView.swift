@@ -47,6 +47,7 @@ private struct TripList: View {
     let add: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.currency) private var currency
 
     var body: some View {
         let trips = vehicle.sortedTrips
@@ -86,8 +87,7 @@ private struct TripList: View {
                 ForEach(years.keys.sorted(by: >), id: \.self) { year in
                     let yearTrips = years[year] ?? []
                     CardSection(title: Text(verbatim: String(year))) {
-                        Text(verbatim: Money.format(yearTrips.flatMap { $0.records ?? [] }.totals,
-                                                    fallback: vehicle.defaultCurrencyCode))
+                        Text(verbatim: Money.format(yearTrips.flatMap { $0.records ?? [] }.total, currency: currency))
                             .foregroundStyle(Color.ink)
                             .figure()
                     } content: {

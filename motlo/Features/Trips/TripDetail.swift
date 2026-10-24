@@ -17,6 +17,7 @@ struct TripDetail: View {
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.currency) private var currency
     @Environment(AppRouter.self) private var router
     @State private var confirmingDelete = false
     @State private var failure: PersistenceFailure?
@@ -68,7 +69,7 @@ struct TripDetail: View {
                 Button("Edit") { router.sheet = .editingTrip(trip) }
             }
         }
-        .confirmationDialog("Delete this trip?", isPresented: $confirmingDelete, titleVisibility: .visible) {
+        .alert("Delete this trip?", isPresented: $confirmingDelete) {
             Button("Delete Trip", role: .destructive) {
                 do {
                     try context.deleteAndSave(trip)
@@ -77,6 +78,7 @@ struct TripDetail: View {
                     failure = PersistenceFailure(error, action: .delete)
                 }
             }
+            Button("Cancel", role: .cancel) {}
         } message: {
             Text("Records written down for it stay.")
         }
@@ -95,7 +97,7 @@ struct TripDetail: View {
             }
             .font(.subheadline)
             .foregroundStyle(.secondary)
-            Text(verbatim: Money.format(trip.spent, fallback: trip.vehicle?.defaultCurrencyCode ?? ""))
+            Text(verbatim: Money.format(trip.spent, currency: currency))
                 .font(.largeTitle.weight(.semibold))
                 .figure()
         }

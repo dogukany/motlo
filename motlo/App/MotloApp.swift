@@ -16,6 +16,7 @@ import UserNotifications
 struct MotloApp: App {
     @State private var store = Result { try MotloStore.open() }
     @State private var router: AppRouter
+    @AppStorage(Money.currencyKey) private var currency = Money.localCurrency
     /// Held here: the notification centre keeps only a weak reference.
     private let notificationDelegate: NotificationDelegate
 
@@ -33,6 +34,7 @@ struct MotloApp: App {
                 RootView(router: router)
                     .modifier(ReminderScheduler())
                     .environment(\.storeSync, opened.sync)
+                    .environment(\.currency, currency)
                     .modifier(SyncProblemAlert(sync: opened.sync))
                     .modelContainer(opened.container)
             case let .failure(error):
@@ -47,6 +49,8 @@ struct MotloApp: App {
 extension EnvironmentValues {
     /// Whether the store syncs through iCloud.
     @Entry var storeSync = MotloStore.Sync.iCloud
+    /// The currency every amount is in, chosen in Settings.
+    @Entry var currency = Money.localCurrency
 }
 
 /// A debug build says at once why sync could not be set up; a release build

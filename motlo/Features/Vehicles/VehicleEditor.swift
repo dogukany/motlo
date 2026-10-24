@@ -6,12 +6,11 @@
 //  at the top fill in as you go; the keyboard's return moves down the fields,
 //  and the make and model offer names from the catalogue while you type —
 //  take one or keep what you wrote. Only the make is required. The nickname
-//  and currency wait under More Details. The currency is the one new costs
-//  start in; changing it leaves those already written down as they were. A new
-//  vehicle's reading is asked for once, with its unit beside it (km or miles,
-//  the device's to begin with, kept from then on); after that the reading is
-//  updated on its own. Deleting asks first: everything written down for it
-//  goes with it.
+//  waits under More Details. A new vehicle's reading is asked for once, with
+//  its unit beside it (km or miles, the device's to begin with, kept from then
+//  on), and kept as its first odometer record, which the form says; after that
+//  the reading is updated on its own. Deleting asks first: everything written
+//  down for it goes with it.
 //
 
 import SwiftData
@@ -29,7 +28,6 @@ struct VehicleEditor: View {
     @State private var modelYear: Int?
     @State private var odometer: Int?
     @State private var nickname = ""
-    @State private var currencyCode = Vehicle.localCurrencyCode
     @State private var unit = DistanceUnit.device
     @State private var showsMore = false
     @State private var confirmingDeletion = false
@@ -55,6 +53,13 @@ struct VehicleEditor: View {
                         yearField
                         if vehicle == nil { odometerField }
                     }
+                    if vehicle == nil {
+                        Text("The odometer is kept in the records as the first reading.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 4)
+                    }
                     moreDetails
                     if vehicle != nil { deleteButton }
                 }
@@ -67,8 +72,9 @@ struct VehicleEditor: View {
             .navigationTitle(vehicle == nil ? "New Vehicle" : "Edit Vehicle")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar }
-            .confirmationDialog("Delete this vehicle?", isPresented: $confirmingDeletion, titleVisibility: .visible) {
+            .alert("Delete this vehicle?", isPresented: $confirmingDeletion) {
                 Button("Delete Vehicle", role: .destructive, action: delete)
+                Button("Cancel", role: .cancel) {}
             } message: {
                 Text("Everything written down for it is deleted too, on every device that syncs with it.")
             }
@@ -226,7 +232,7 @@ struct VehicleEditor: View {
         .accessibilityValue(Text(unit.title))
     }
 
-    /// The nickname and currency: rarely changed, so out of the way until asked for.
+    /// The nickname: rarely set, so out of the way until asked for.
     private var moreDetails: some View {
         VStack(alignment: .leading, spacing: 18) {
             Button {
@@ -251,28 +257,6 @@ struct VehicleEditor: View {
                         .focused($focus, equals: .nickname)
                         .submitLabel(.done)
                 }
-                currencyField
-            }
-        }
-    }
-
-    private var currencyField: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            InputField(title: "Currency") {
-                NavigationLink {
-                    CurrencyPicker(code: $currencyCode)
-                } label: {
-                    HStack {
-                        Text(verbatim: Money.name(currencyCode))
-                        Spacer()
-                        Image(systemName: "chevron.right")
-                            .font(.footnote.weight(.semibold))
-                            .foregroundStyle(.tertiary)
-                    }
-                    .frame(minHeight: 50)
-                    .contentShape(.rect)
-                }
-                .buttonStyle(.plain)
             }
         }
     }
@@ -316,7 +300,6 @@ struct VehicleEditor: View {
         model = vehicle.model ?? ""
         modelYear = vehicle.modelYear
         nickname = vehicle.nickname ?? ""
-        currencyCode = vehicle.defaultCurrencyCode
         showsMore = !nickname.isEmpty
     }
 
@@ -328,7 +311,6 @@ struct VehicleEditor: View {
         target.modelYear = modelYear.flatMap { Self.years.contains($0) ? $0 : nil }
         target.nickname = nickname.nonEmpty
         target.plate = cleanPlate.nonEmpty
-        target.defaultCurrencyCode = currencyCode
         do {
             if vehicle == nil, let odometer, odometer > 0 {
                 let reading = VehicleRecord(vehicle: target, kind: .odometer)

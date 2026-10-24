@@ -15,6 +15,8 @@ struct EditorSheetView: View {
     /// A vehicle just added or edited, to bring forward.
     let onVehicleSave: (Vehicle) -> Void
 
+    @Environment(\.currency) private var currency
+
     var body: some View {
         switch sheet {
         case let .vehicle(vehicle):
@@ -22,21 +24,19 @@ struct EditorSheetView: View {
         case let .odometer(vehicle):
             OdometerEditor(vehicle: vehicle)
         case let .expense(vehicle):
-            RecordEditor(vehicle: vehicle, requiresAmount: true)
+            RecordEditor(vehicle: vehicle, currency: currency)
         case let .tripExpense(trip):
-            if let vehicle = trip.vehicle { RecordEditor(vehicle: vehicle, trip: trip, requiresAmount: true) }
-        case let .maintenance(vehicle):
-            RecordEditor(vehicle: vehicle, kind: .maintenance)
+            if let vehicle = trip.vehicle { RecordEditor(vehicle: vehicle, trip: trip, currency: currency) }
         case let .editingRecord(record):
-            if let vehicle = record.vehicle { RecordEditor(vehicle: vehicle, record: record) }
+            if let vehicle = record.vehicle { RecordEditor(vehicle: vehicle, record: record, currency: currency) }
         case let .reminder(vehicle, kind):
             ReminderEditor(vehicle: vehicle, kind: kind)
         case let .editingReminder(reminder):
             if let vehicle = reminder.vehicle { ReminderEditor(vehicle: vehicle, reminder: reminder) }
         case let .completing(reminder):
-            if let vehicle = reminder.vehicle { RecordEditor(vehicle: vehicle, completing: reminder) }
-        case let .document(vehicle, kind):
-            DocumentEditor(vehicle: vehicle, kind: kind)
+            if let vehicle = reminder.vehicle { RecordEditor(vehicle: vehicle, completing: reminder, currency: currency) }
+        case let .document(vehicle, kind, coverage):
+            DocumentEditor(vehicle: vehicle, kind: kind, coverage: coverage)
         case let .editingDocument(document):
             if let vehicle = document.vehicle { DocumentEditor(vehicle: vehicle, document: document, mode: .edit) }
         case let .renewing(document):

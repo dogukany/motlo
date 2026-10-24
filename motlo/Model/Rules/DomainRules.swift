@@ -3,11 +3,11 @@
 //  motlo
 //
 //  The rules the store itself cannot hold, checked before a save: a cost, when
-//  there is one, above zero and in a currency; readings above zero, and a
+//  there is one, above zero; readings above zero, and a
 //  reading record with its reading; linked records on the same vehicle; a
 //  file kept with exactly one record or document; a trip that ends after it
-//  starts; one trip under way and one registration (one series of them) per vehicle; and a
-//  reminder that is due by something.
+//  starts; one trip under way and one registration per vehicle; and a
+//  repeat interval above zero.
 //  Each model's `validate()` checks what it holds.
 //
 
@@ -17,7 +17,6 @@ import Foundation
 nonisolated enum DomainError: Error, Equatable, Sendable {
     case noVehicle
     case amountNotPositive
-    case costWithoutCurrency
     case readingNotPositive
     case readingMissing
     case otherVehicle
@@ -26,7 +25,6 @@ nonisolated enum DomainError: Error, Equatable, Sendable {
     case tripReadingsBackwards
     case tripAlreadyUnderWay
     case secondRegistration
-    case reminderNotDue
     case intervalNotPositive
 }
 
@@ -37,8 +35,6 @@ extension VehicleRecord {
     func validate() throws(DomainError) {
         guard let vehicle else { throw .noVehicle }
         guard isPositiveIfSet(amount) else { throw .amountNotPositive }
-        // A cost comes with its currency; no cost, no currency.
-        guard (amount == nil) == (currencyCode?.isEmpty ?? true) else { throw .costWithoutCurrency }
         guard isPositiveIfSet(odometer) else { throw .readingNotPositive }
         if kind == .odometer, odometer == nil { throw .readingMissing }
         let linked = [document?.vehicle, reminder?.vehicle, trip?.vehicle]
@@ -51,7 +47,7 @@ extension Document {
     func validate() throws(DomainError) {
         guard let vehicle else { throw .noVehicle }
         if kind == .registration {
-            let another = (vehicle.documents ?? []).contains { $0.seriesKey != seriesKey && $0.kind == .registration }
+            let another = (vehicle.documents ?? []).contains { $0.id != id && $0.kind == .registration }
             guard !another else { throw .secondRegistration }
         }
         guard (records ?? []).allSatisfy({ $0.vehicle == vehicle }) else { throw .otherVehicle }
@@ -62,9 +58,7 @@ extension Document {
 extension Reminder {
     func validate() throws(DomainError) {
         guard vehicle != nil else { throw .noVehicle }
-        guard dueDate != nil || dueOdometer != nil else { throw .reminderNotDue }
-        guard isPositiveIfSet(dueOdometer) else { throw .readingNotPositive }
-        guard isPositiveIfSet(repeatMonths), isPositiveIfSet(repeatDistance) else { throw .intervalNotPositive }
+        guard isPositiveIfSet(repeatMonths) else { throw .intervalNotPositive }
     }
 }
 

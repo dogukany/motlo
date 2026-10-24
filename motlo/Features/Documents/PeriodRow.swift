@@ -14,7 +14,7 @@ struct PeriodRow: View {
     let document: Document
 
     var body: some View {
-        let remaining = UpcomingItem.document(document).remaining(odometer: nil)
+        let remaining = UpcomingItem.document(document).remaining
         HStack(alignment: .top, spacing: 12) {
             RowIcon(systemName: document.systemImage)
             VStack(alignment: .leading, spacing: 6) {

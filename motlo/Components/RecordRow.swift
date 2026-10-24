@@ -16,6 +16,8 @@ struct RecordRow: View {
     /// Which car it was for, when the list mixes several.
     var showsVehicle = false
 
+    @Environment(\.currency) private var currency
+
     var body: some View {
         HStack(spacing: 12) {
             RowIcon(systemName: record.kind.systemImage)
@@ -60,7 +62,7 @@ struct RecordRow: View {
 
     /// What it cost; for a bare reading, the reading, muted.
     private var trailing: Text? {
-        if let amount = record.amount, let currency = record.currencyCode {
+        if let amount = record.amount {
             return Text(Money.format(amount, currency: currency)).font(.subheadline.weight(.semibold))
         }
         if record.kind == .odometer, let reading = record.odometer, let unit {

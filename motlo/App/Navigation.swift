@@ -10,12 +10,13 @@
 
 import SwiftUI
 
-/// The screens behind the Garage's cards and the Trips map, which are not a
-/// single record.
+/// The screens behind the Garage's cards, the Trips map and Settings' currency,
+/// which are not a single record.
 enum Route: Hashable {
     case documents(Vehicle)
     case reminders(Vehicle)
     case tripsMap(Vehicle)
+    case currency
 }
 
 extension View {
@@ -38,6 +39,7 @@ extension View {
                 case let .documents(vehicle): DocumentsList(vehicle: vehicle)
                 case let .reminders(vehicle): RemindersList(vehicle: vehicle)
                 case let .tripsMap(vehicle): TripsMapScreen(trips: vehicle.sortedTrips.filter(\.isOnMap))
+                case .currency: CurrencyPicker()
                 }
             }
     }

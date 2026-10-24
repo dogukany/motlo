@@ -63,9 +63,9 @@ extension Trip {
         return end - start
     }
 
-    /// What was paid on the way, one sum per currency; records without a cost don't count.
-    var spent: [String: Int] {
-        (records ?? []).totals
+    /// What was paid on the way; records without a cost don't count.
+    var spent: Int {
+        (records ?? []).total
     }
 }
 

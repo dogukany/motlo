@@ -2,8 +2,8 @@
 //  DocumentsList.swift
 //  motlo
 //
-//  A car's documents, behind the Garage's Documents card: its current papers
-//  (the registration first), its current insurance policies, then every file
+//  A car's documents, behind the Garage's Documents card: its papers
+//  (the registration first), its insurance policies, then every file
 //  kept with its records (a scan, a policy document, a receipt, an inspection
 //  report), newest first, each under what it is kept with. A file opens in
 //  Quick Look; it is added from its document or record. The + adds a document.
@@ -18,13 +18,12 @@ struct DocumentsList: View {
 
     @Environment(\.modelContext) private var context
     @State private var preview: URL?
-    @Environment(AppRouter.self) private var router
     @State private var failure: PersistenceFailure?
 
     var body: some View {
-        let documents: [Document] = vehicle.currentDocuments
-        let papers = documents.filter { $0.kind != .insurance }
-        let policies = documents.filter { $0.kind == .insurance }
+        let documents: [Document] = vehicle.sortedDocuments
+        let papers = documents.filter { !$0.kind.isInsurance }
+        let policies = documents.filter(\.kind.isInsurance)
         let files = vehicle.files
 
         Group {
@@ -74,8 +73,10 @@ struct DocumentsList: View {
         .navigationTitle("Documents")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button("Add Document", systemImage: "plus") {
-                    router.sheet = .document(vehicle, vehicle.hasRegistration ? .other : .registration)
+                Menu {
+                    NewDocumentButtons(vehicle: vehicle, includesOthers: true)
+                } label: {
+                    Label("Add", systemImage: "plus")
                 }
             }
         }

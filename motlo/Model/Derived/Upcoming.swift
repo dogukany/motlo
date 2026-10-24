@@ -2,10 +2,9 @@
 //  Upcoming.swift
 //  motlo
 //
-//  What is coming up for a car, in one list: the end of each current insurance
-//  policy and inspection (and of any other document the owner asked to be
-//  reminded of), and every open reminder. A projection, nothing stored. Dated ones nearest first, then those
-//  due only by a reading, the nearest reading first.
+//  What is coming up for a car, in one list, nearest first: the end of each
+//  document the owner asked to be reminded of (on by default for policies and
+//  inspections), and every open reminder. A projection, nothing stored.
 //
 
 import Foundation
@@ -21,9 +20,10 @@ nonisolated enum UpcomingItem: Identifiable, Hashable {
         }
     }
 
-    var date: Date? {
+    /// The day it is due: a document's end, a reminder's due day.
+    var date: Date {
         switch self {
-        case let .document(document): document.validUntil
+        case let .document(document): document.validUntil ?? .distantFuture
         case let .reminder(reminder): reminder.dueDate
         }
     }
@@ -34,11 +34,6 @@ nonisolated enum UpcomingItem: Identifiable, Hashable {
         case let .reminder(reminder): reminder.vehicle
         }
     }
-
-    var dueOdometer: Int? {
-        if case let .reminder(reminder) = self { return reminder.dueOdometer }
-        return nil
-    }
 }
 
 extension Vehicle {
@@ -48,15 +43,7 @@ extension Vehicle {
     }
 
     var upcoming: [UpcomingItem] {
-        let expiring = currentDocuments.filter(\.comesUp)
-        let items = expiring.map(UpcomingItem.document) + openReminders.map(UpcomingItem.reminder)
-        return items.sorted { lhs, rhs in
-            switch (lhs.date, rhs.date) {
-            case let (left?, right?): left < right
-            case (.some, nil): true
-            case (nil, .some): false
-            case (nil, nil): (lhs.dueOdometer ?? .max) < (rhs.dueOdometer ?? .max)
-            }
-        }
+        let documents = (documents ?? []).filter(\.comesUp).map(UpcomingItem.document)
+        return (documents + openReminders.map(UpcomingItem.reminder)).sorted { $0.date < $1.date }
     }
 }

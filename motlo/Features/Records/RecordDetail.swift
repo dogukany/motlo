@@ -16,6 +16,7 @@ struct RecordDetail: View {
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.currency) private var currency
     @Environment(AppRouter.self) private var router
     @State private var confirmingDelete = false
     @State private var failure: PersistenceFailure?
@@ -33,7 +34,7 @@ struct RecordDetail: View {
                     .foregroundStyle(.secondary)
 
                     // The cost large when it is known; otherwise what happened.
-                    if let amount = record.amount, let currency = record.currencyCode {
+                    if let amount = record.amount {
                         Text(verbatim: Money.format(amount, currency: currency))
                             .font(.largeTitle.weight(.semibold))
                             .figure()
@@ -58,7 +59,7 @@ struct RecordDetail: View {
                 }
                 if let document = record.document {
                     NavigationLink(value: document) {
-                        LabeledContent(document.kind == .insurance ? LocalizedStringKey("Policy") : "Document") {
+                        LabeledContent(document.kind.isInsurance ? LocalizedStringKey("Policy") : "Document") {
                             Text(verbatim: document.displayTitle)
                         }
                     }
@@ -89,7 +90,7 @@ struct RecordDetail: View {
                 Button("Edit") { router.sheet = .editingRecord(record) }
             }
         }
-        .confirmationDialog("Delete this record?", isPresented: $confirmingDelete, titleVisibility: .visible) {
+        .alert("Delete this record?", isPresented: $confirmingDelete) {
             Button("Delete Record", role: .destructive) {
                 do {
                     try context.deleteAndSave(record)
@@ -98,6 +99,7 @@ struct RecordDetail: View {
                     failure = PersistenceFailure(error, action: .delete)
                 }
             }
+            Button("Cancel", role: .cancel) {}
         }
         .persistenceAlert($failure)
     }

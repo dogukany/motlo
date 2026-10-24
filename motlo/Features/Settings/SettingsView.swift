@@ -3,7 +3,8 @@
 //  motlo
 //
 //  The few things there are to set: the cars, each edited or added here; the
-//  language and the notifications, which are iOS's own Settings for motlo;
+//  currency every amount is in; the language and the notifications, which are
+//  iOS's own Settings for motlo;
 //  whether the records sync through iCloud; and where motlo's privacy policy,
 //  terms and support are.
 //
@@ -17,6 +18,7 @@ struct SettingsView: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.storeSync) private var sync
+    @Environment(\.currency) private var currency
     @Environment(AppRouter.self) private var router
     @State private var notificationsAllowed: Bool?
 
@@ -30,6 +32,13 @@ struct SettingsView: View {
                         Button { router.sheet = .vehicle(vehicle) } label: { vehicleRow(vehicle) }
                     }
                     Button("Add Vehicle", systemImage: "plus") { router.sheet = .vehicle(nil) }
+                }
+                Section {
+                    NavigationLink(value: Route.currency) {
+                        LabeledContent("Currency", value: Money.name(currency))
+                    }
+                } footer: {
+                    Text("Every amount is in this currency. Changing it changes only the symbol shown.")
                 }
                 Section {
                     Button { open(UIApplication.openSettingsURLString) } label: {
@@ -62,6 +71,7 @@ struct SettingsView: View {
                 .tint(Color.ink)
             }
             .navigationTitle("Settings")
+            .pushDestinations()
             .task(id: scenePhase) { await readNotificationSettings() }
         }
     }

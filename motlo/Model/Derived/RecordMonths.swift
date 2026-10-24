@@ -14,7 +14,7 @@ struct RecordMonth {
     let records: [VehicleRecord]
 
     /// What the month cost; records without a cost count for nothing.
-    var totals: [String: Int] { records.totals }
+    var total: Int { records.total }
 }
 
 extension Array where Element == VehicleRecord {

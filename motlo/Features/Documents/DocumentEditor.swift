@@ -2,9 +2,11 @@
 //  DocumentEditor.swift
 //  motlo
 //
-//  Adding a document, editing it, or renewing it, as an iOS form: what it is
-//  (and for insurance, what it covers) and its name; for insurance, who it is
-//  with and its number; for the rest, its number. A policy or an inspection
+//  Adding a document, editing it, or renewing it, as an iOS form. What it is
+//  (a registration, an insurance policy with its cover, such as liability or
+//  comprehensive, an inspection, another paper) was picked from the add menu
+//  and is its title; the form does not ask again. Its name; for insurance, who it is with and its
+//  number; for the rest, its number. A policy or an inspection
 //  runs for a period: its start (the day the policy starts, the day the car
 //  was inspected) and end, and what was done for it (the premium, the
 //  inspection's cost and reading), all optional. Any other paper only says
@@ -12,10 +14,11 @@
 //  note and its files: the policy, the report. No country's papers are built
 //  in, and nothing needs a cost: a paper from before the app is just written
 //  down. A period's end follows its start a year on until it is set by hand.
-//  Adding or renewing a policy or an inspection also writes down what was done
-//  (the premium paid, the inspection passed, its cost optional) as a record of
-//  the period; after that the record is edited on its own. Renewing leaves
-//  this period as it was.
+//  Renewing moves the same document on to its next period: the new dates are
+//  written over the old ones. Adding or renewing a policy or an inspection with
+//  a premium, a cost or a reading also writes that down as a record linked to
+//  it, on the day the period starts or today if it starts later; after that
+//  the record is edited on its own.
 //
 
 import SwiftData
@@ -32,9 +35,11 @@ struct DocumentEditor: View {
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.currency) private var currency
     @FocusState private var focus: Field?
-    @State private var kind: DocumentKind
-    @State private var coverage: InsuranceCoverage
+    let kind: DocumentKind
+    /// For insurance, what it covers; picked with the kind.
+    let coverage: InsuranceCoverage?
     @State private var title: String
     @State private var issuer: String
     @State private var number: String
@@ -54,28 +59,30 @@ struct DocumentEditor: View {
         case title, issuer, number, amount, odometer, notes
     }
 
-    init(vehicle: Vehicle, document: Document? = nil, kind: DocumentKind = .registration, mode: Mode = .add) {
+    init(vehicle: Vehicle, document: Document? = nil, kind: DocumentKind = .registration,
+         coverage: InsuranceCoverage? = nil, mode: Mode = .add) {
         self.vehicle = vehicle
         self.document = mode == .add ? nil : document
         self.mode = document == nil ? .add : mode
         let renewing = self.mode == .renew
         let editing = self.mode == .edit
         let kind = document?.kind ?? kind
-        _kind = State(initialValue: kind)
-        _coverage = State(initialValue: document?.coverage ?? .liability)
+        self.kind = kind
+        self.coverage = kind == .insurance ? document?.coverage ?? coverage ?? .other : nil
         _title = State(initialValue: document?.title ?? "")
         _issuer = State(initialValue: document?.issuer ?? "")
-        _number = State(initialValue: renewing ? "" : document?.number ?? "")
+        _number = State(initialValue: document?.number ?? "")
+        // Renewed, the next period starts the day this one ends.
         let start = (renewing ? document?.validUntil : document?.validFrom) ?? .now
         let setEnd = editing ? document?.validUntil : nil
         _start = State(initialValue: start)
         _expires = State(initialValue: renewing || document?.validUntil != nil)
-        _end = State(initialValue: setEnd ?? Self.yearAfter(start))
+        _end = State(initialValue: setEnd ?? Self.yearAfter(renewing ? document?.validUntil ?? start : start))
         _endIsSet = State(initialValue: setEnd != nil)
         _amount = State(initialValue: "")
         _odometer = State(initialValue: "")
-        _reminds = State(initialValue: document?.remindsBeforeExpiry ?? Self.isPeriod(kind))
-        _notes = State(initialValue: renewing ? "" : document?.notes ?? "")
+        _reminds = State(initialValue: document?.remindsBeforeExpiry ?? kind.hasPeriod)
+        _notes = State(initialValue: document?.notes ?? "")
     }
 
     var body: some View {
@@ -111,7 +118,7 @@ struct DocumentEditor: View {
                         .lineLimit(1...4)
                         .focused($focus, equals: .notes)
                 }
-                PendingFilesSection(attachments: mode == .edit ? document?.attachments : nil, pending: $files)
+                PendingFilesSection(attachments: document?.attachments, pending: $files)
             }
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle(navigationTitle)
@@ -121,42 +128,17 @@ struct DocumentEditor: View {
             .onChange(of: start) {
                 if !endIsSet { end = Self.yearAfter(start) }
             }
-            .onChange(of: kind) {
-                // A new policy or inspection reminds by default; other papers don't.
-                if mode == .add { reminds = isPeriod }
-            }
         }
     }
 
-    private var isInsurance: Bool { kind == .insurance }
+    private var isInsurance: Bool { kind.isInsurance }
 
     /// A policy or an inspection: valid for a period, renewed period after period.
-    private var isPeriod: Bool { Self.isPeriod(kind) }
+    private var isPeriod: Bool { kind.hasPeriod }
 
-    private static func isPeriod(_ kind: DocumentKind) -> Bool { kind == .insurance || kind == .inspection }
-
-    /// What it is, its cover for insurance, and its name. Renewing keeps what it is.
+    /// Its name; what it is is the form's title.
     private var whatSection: some View {
         Section {
-            // A renewal, or a period of a series, keeps the series' kind.
-            if mode == .add || (mode == .edit && document?.hasOtherPeriods == false) {
-                Picker("Type", selection: $kind) {
-                    ForEach(DocumentKind.allCases, id: \.self) { option in
-                        Label { Text(option.title) } icon: { Image(systemName: option.systemImage) }
-                            .tag(option)
-                    }
-                }
-                if isInsurance {
-                    Picker(selection: $coverage) {
-                        ForEach(InsuranceCoverage.allCases, id: \.self) { option in
-                            Label { Text(option.title) } icon: { Image(systemName: option.systemImage) }
-                                .tag(option)
-                        }
-                    } label: {
-                        Text("Coverage")
-                    }
-                }
-            }
             // Every field says what it is; the prompt only what goes in it.
             FieldRow(title: "Name") {
                 TextField("Name", text: $title, prompt: titlePrompt)
@@ -166,11 +148,7 @@ struct DocumentEditor: View {
     }
 
     private var titlePrompt: Text {
-        switch kind {
-        case .other: Text("Such as Emissions report")
-        case .insurance: Text(coverage.title)
-        case .registration, .inspection: Text("Optional")
-        }
+        kind == .other ? Text("Such as Emissions report") : Text("Optional")
     }
 
     private var numberField: some View {
@@ -206,9 +184,9 @@ struct DocumentEditor: View {
             }
         } footer: {
             if mode != .edit && isInsurance {
-                Text("The premium, if you enter it, is kept in the records on the day the policy starts.")
+                Text("A premium you enter is kept in the records, on the day the policy starts or today if it starts later.")
             } else if mode != .edit {
-                Text("The inspection is kept in the records on its date, with its cost if you enter it.")
+                Text("A cost or reading you enter is kept in the records on the inspection date.")
             }
         }
     }
@@ -224,13 +202,11 @@ struct DocumentEditor: View {
 
     private var navigationTitle: Text {
         switch (mode, kind) {
-        case (.add, .insurance): Text("New Policy")
-        case (.edit, .insurance): Text("Edit Policy")
-        case (.renew, .insurance): Text("Renew Policy")
-        case (.add, .inspection): Text("New Inspection")
-        case (.renew, .inspection): Text("Renew Inspection")
-        case (.add, _): Text("New Document")
+        case (.add, _): Text(coverage?.title ?? kind.title)
+        case (.edit, _) where isInsurance: Text("Edit Policy")
         case (.edit, _): Text("Edit Document")
+        case (.renew, _) where isInsurance: Text("Renew Policy")
+        case (.renew, .inspection): Text("Renew Inspection")
         case (.renew, _): Text("Renew Document")
         }
     }
@@ -264,8 +240,6 @@ struct DocumentEditor: View {
         }
     }
 
-    private var currency: String { vehicle.defaultCurrencyCode }
-
     private static func yearAfter(_ date: Date) -> Date {
         Calendar.current.date(byAdding: .year, value: 1, to: date) ?? date
     }
@@ -274,16 +248,10 @@ struct DocumentEditor: View {
 
     private func save() {
         let calendar = Calendar.current
-        let target: Document
-        if mode == .edit, let document {
-            target = document
-        } else {
-            target = Document(kind: kind, vehicle: vehicle)
-            if mode == .renew { target.seriesID = document?.seriesKey }
-            context.insert(target)
-        }
+        let target = document ?? Document(kind: kind, vehicle: vehicle)
+        if document == nil { context.insert(target) }
         target.kind = kind
-        target.coverage = isInsurance ? coverage : nil
+        target.coverage = coverage
         target.title = title.nonEmpty
         target.issuer = issuer.nonEmpty
         target.number = number.nonEmpty
@@ -291,17 +259,13 @@ struct DocumentEditor: View {
             target.validFrom = calendar.noon(of: start)
             target.validUntil = calendar.noon(of: max(end, start))
         } else {
-            // A renewal starts where the last period ended, which orders the series.
-            target.validFrom = switch mode {
-            case .add: nil
-            case .edit: document?.validFrom
-            case .renew: calendar.noon(of: start)
-            }
+            // Any other paper only says until when it is valid.
+            target.validFrom = nil
             target.validUntil = expires ? calendar.noon(of: end) : nil
         }
         target.remindsBeforeExpiry = reminds
         target.notes = notes.nonEmpty
-        let record = savePeriodRecord(on: target)
+        let record = savePaidRecord(on: target)
         files.apply(to: target.attachments, in: context, owner: .document(target))
         do {
             try target.validate()
@@ -314,17 +278,17 @@ struct DocumentEditor: View {
         }
     }
 
-    /// The record of what was done for a new period, on the day it starts:
-    /// always when renewing, otherwise only with a cost or a reading to keep.
-    private func savePeriodRecord(on target: Document) -> VehicleRecord? {
+    /// What was paid or done for the new period, when a premium, a cost or a
+    /// reading was entered: on the day it starts, or today if it starts later.
+    private func savePaidRecord(on target: Document) -> VehicleRecord? {
         guard isPeriod, mode != .edit else { return nil }
         let stored = Money.stored(amount, currency: currency)
         let reading = isInsurance ? nil : NumberText.positiveInt(odometer)
-        guard mode == .renew || stored > 0 || reading != nil else { return nil }
-        let record = VehicleRecord(vehicle: vehicle, kind: target.recordKind, date: target.validFrom ?? .now)
+        guard stored > 0 || reading != nil else { return nil }
+        let record = VehicleRecord(vehicle: vehicle, kind: target.recordKind, date: min(start, .now))
         record.document = target
         record.odometer = reading
-        record.setAmount(stored > 0 ? stored : nil)
+        record.amount = stored > 0 ? stored : nil
         context.insert(record)
         return record
     }

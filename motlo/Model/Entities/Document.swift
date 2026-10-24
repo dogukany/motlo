@@ -8,11 +8,9 @@
 //  whether to be reminded before it runs out, a note and its files (the
 //  policy, the report). Nothing about it needs a cost: what was done for it
 //  (the inspection passed, the premium paid) is a record linked to it.
-//  Anything that runs out can be renewed: a new document for the next period
-//  in the same series (for a policy or an inspection, together with the
-//  record of what was done), leaving this one as it was. The series is named,
-//  not guessed: its periods share `seriesID`, so a second policy, a date put
-//  right or a paper of another kind never takes a period's place.
+//  Anything that runs out can be renewed: the same document moves on to its
+//  next period, the new dates written over the old ones. What was paid for
+//  each period stays in its records, so they are its history.
 //
 
 import Foundation
@@ -21,9 +19,6 @@ import SwiftData
 @Model
 final class Document {
     var id: UUID = UUID()
-    /// The series this is one period of: the first period's `id`, set on every
-    /// later one. Unset on a first period, which is its own series.
-    var seriesID: UUID?
     var kindRaw: String = "other"
     /// An `InsuranceCoverage` for insurance; unset for the other kinds.
     var subtypeRaw: String?
@@ -35,8 +30,8 @@ final class Document {
     /// Both days are stored at their noon (`Calendar.noon(of:)`).
     var validFrom: Date?
     var validUntil: Date?
-    /// Whether motlo sends notifications before `validUntil`. On by default
-    /// for insurance and inspections, off for the rest.
+    /// Whether its end comes up: in the Garage and as notifications before
+    /// `validUntil`. On by default for insurance and inspections, off for the rest.
     var remindsBeforeExpiry: Bool = false
     var notes: String?
     var createdAt: Date = Date.now
@@ -55,19 +50,28 @@ final class Document {
         self.id = UUID()
         self.kindRaw = kind.rawValue
         self.vehicle = vehicle
-        self.remindsBeforeExpiry = kind == .insurance || kind == .inspection
+        self.remindsBeforeExpiry = kind.hasPeriod
         self.createdAt = .now
     }
 }
 
-/// What a document is. Generic: no country's papers are built in, and local
-/// names ("Ruhsat", "Kasko") are translations in the String Catalog.
+/// What a document is, picked once from the add menu and kept: the
+/// registration (a car has at most one), an insurance policy, an inspection,
+/// any other paper. Generic: no country's papers are built in, and local
+/// names ("Ruhsat") are translations in the String Catalog.
 nonisolated enum DocumentKind: String, CaseIterable, Sendable {
     case registration, insurance, inspection, other
+
+    var isInsurance: Bool { self == .insurance }
+
+    /// A policy or an inspection: a period with a start and an end, and what
+    /// was paid or done for it.
+    var hasPeriod: Bool { self == .insurance || self == .inspection }
 }
 
-/// What an insurance policy covers: the third-party cover the law asks for,
-/// comprehensive cover of the car itself, or anything else.
+/// What an insurance policy covers: the third-party cover the law asks for
+/// ("Trafik sigortası"), comprehensive cover of the car itself ("Kasko"), or
+/// anything else. The local names are only translations.
 nonisolated enum InsuranceCoverage: String, CaseIterable, Sendable {
     case liability, comprehensive, other
 }
@@ -84,20 +88,15 @@ extension Document {
         set { subtypeRaw = newValue?.rawValue }
     }
 
-    /// The series it belongs to.
-    var seriesKey: UUID { seriesID ?? id }
-
-    /// A policy or an inspection: a period with a start, an end, and what was
-    /// done for it (the premium paid, the inspection passed).
-    var hasPeriod: Bool { kind == .insurance || kind == .inspection }
+    var hasPeriod: Bool { kind.hasPeriod }
 
     /// Anything that runs out can be renewed, whatever its kind.
     var canRenew: Bool { validUntil != nil }
 
     /// What a period's record is written down as: the premium paid, the inspection passed.
-    var recordKind: RecordKind { kind == .insurance ? .insurance : .inspection }
+    var recordKind: RecordKind { kind.isInsurance ? .insurance : .inspection }
 
-    /// Whether its end comes up in the Garage: always for insurance and
-    /// inspections, for the rest only when the owner asked to be reminded.
-    var comesUp: Bool { validUntil != nil && (hasPeriod || remindsBeforeExpiry) }
+    /// Whether its end comes up, in the Garage and as notifications: when it
+    /// has one and the owner asked to be reminded of it.
+    var comesUp: Bool { validUntil != nil && remindsBeforeExpiry }
 }

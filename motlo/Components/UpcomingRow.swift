@@ -12,7 +12,6 @@ import SwiftUI
 
 struct UpcomingRow: View {
     let item: UpcomingItem
-    let odometer: Int?
     /// Off where only what is due should stand out.
     var colorsStatus = true
 
@@ -33,7 +32,7 @@ struct UpcomingRow: View {
     /// "18 days · 10 Nov": how long is left, then when.
     private var subtitle: Text {
         let due = dueSummary
-        guard let remaining = item.remaining(odometer: odometer) else {
+        guard let remaining = item.remaining else {
             return Text(verbatim: due).foregroundStyle(Color.inkMuted)
         }
         let left = Text(verbatim: remaining.text)
@@ -41,15 +40,11 @@ struct UpcomingRow: View {
         return due.isEmpty ? left : left + Text(verbatim: " · \(due)").foregroundStyle(Color.inkMuted)
     }
 
-    /// The day, and for a reminder the reading, it is due by.
+    /// The day it is due.
     private var dueSummary: String {
         switch item {
-        case let .document(document):
-            document.validUntil?.short ?? ""
-        case let .reminder(reminder):
-            [reminder.dueDate?.short, reminder.dueOdometer.flatMap { reading in reminder.vehicle?.distanceUnit.format(reading) }]
-                .compactMap { $0 }
-                .joined(separator: " · ")
+        case let .document(document): document.validUntil?.short ?? ""
+        case let .reminder(reminder): reminder.dueDate.short
         }
     }
 }

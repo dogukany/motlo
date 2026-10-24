@@ -2,7 +2,7 @@
 //  Due.swift
 //  motlo
 //
-//  How close a date or a reading is, and when the owner hears about a date.
+//  How close a date is, and when the owner hears about it.
 //  Pure: the same dates on the same day always give the same answer, so the
 //  Garage, the details and the notifications never disagree.
 //
@@ -12,8 +12,6 @@ import Foundation
 nonisolated enum Due {
     /// Within this many days a date is close. Matches the first reminder.
     static let soonWithin = 30
-    /// Within this many km or miles a reading is close.
-    static let soonWithinDistance = 1000
     /// The reminders, in days before the end date; 0 is the day itself.
     static let reminderDays = [30, 7, 1, 0]
     /// The hour they arrive at.
@@ -35,11 +33,6 @@ nonisolated enum Due {
     static func status(daysLeft: Int) -> Status {
         if daysLeft < 0 { return .overdue }
         return daysLeft <= soonWithin ? .soon : .upcoming
-    }
-
-    static func status(distanceLeft: Int) -> Status {
-        if distanceLeft < 0 { return .overdue }
-        return distanceLeft <= soonWithinDistance ? .soon : .upcoming
     }
 
     /// Whole months from today to the end date, at least one.

@@ -2,11 +2,11 @@
 //  ReminderDetail.swift
 //  motlo
 //
-//  One reminder in full: how long is left, when and at what reading it is due,
-//  how often it comes back, when it was last done, its note, and the records
-//  that completed it. Completed from here, always by writing down a record
-//  (what it cost is optional): a repeating one then moves on to its next
-//  time, a one-off one is closed. Edited and deleted from here too.
+//  One reminder in full: how long is left, when it is due, how often it comes
+//  back, when it was last done, its note, and the records that completed it.
+//  Completed from here, always by writing down a record (what it cost is
+//  optional): a repeating one is given its next due day in that form, a
+//  one-off one is closed. Edited and deleted from here too.
 //
 
 import SwiftData
@@ -47,7 +47,7 @@ struct ReminderDetail: View {
                 Button("Edit") { router.sheet = .editingReminder(reminder) }
             }
         }
-        .confirmationDialog("Delete this reminder?", isPresented: $confirmingDelete, titleVisibility: .visible) {
+        .alert("Delete this reminder?", isPresented: $confirmingDelete) {
             Button("Delete Reminder", role: .destructive) {
                 do {
                     try context.deleteAndSave(reminder)
@@ -56,6 +56,7 @@ struct ReminderDetail: View {
                     failure = PersistenceFailure(error, action: .delete)
                 }
             }
+            Button("Cancel", role: .cancel) {}
         } message: {
             Text("Records written down for it stay.")
         }
@@ -87,7 +88,7 @@ struct ReminderDetail: View {
                 Label("Done \(closed.formatted(date: .long, time: .omitted))", systemImage: "checkmark.circle.fill")
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(.secondary)
-            } else if let remaining = UpcomingItem.reminder(reminder).remaining(odometer: reminder.vehicle?.odometer) {
+            } else if let remaining = UpcomingItem.reminder(reminder).remaining {
                 Label {
                     Text(verbatim: remaining.text)
                 } icon: {
@@ -103,14 +104,9 @@ struct ReminderDetail: View {
 
     private var details: some View {
         Section {
-            if let date = reminder.dueDate {
-                LabeledContent("Due Date", value: date.formatted(date: .long, time: .omitted))
-            }
-            if let reading = reminder.dueOdometer, let unit = reminder.vehicle?.distanceUnit {
-                LabeledContent("At Reading", value: unit.format(reading))
-            }
-            if let interval {
-                LabeledContent("Repeats", value: interval)
+            LabeledContent("Due Date", value: reminder.dueDate.formatted(date: .long, time: .omitted))
+            if let months = reminder.repeatMonths {
+                LabeledContent("Repeats", value: String(localized: "every \(months) months"))
             }
             if reminder.isOpen, let last = reminder.lastCompletedAt {
                 LabeledContent("Last Done", value: last.formatted(date: .long, time: .omitted))
@@ -123,33 +119,16 @@ struct ReminderDetail: View {
         (reminder.completionRecords ?? []).sorted { ($0.date, $0.createdAt) > ($1.date, $1.createdAt) }
     }
 
-    /// "Every 12 months · 15.000 km".
-    private var interval: String? {
-        let parts = [
-            reminder.repeatMonths.map { String(localized: "every \($0) months") },
-            reminder.repeatDistance.flatMap { distance in
-                reminder.vehicle.map { String(localized: "every \($0.distanceUnit.format(distance))") }
-            },
-        ]
-        let text = parts.compactMap { $0 }.joined(separator: " · ")
-        return text.isEmpty ? nil : text
-    }
-
     @ViewBuilder
     private var completeSection: some View {
         if reminder.isOpen {
             Section {
                 Button("Complete", systemImage: "checkmark.circle") { router.sheet = .completing(reminder) }
             } footer: {
-                if reminder.repeats && reminder.keepsCalendar {
+                if reminder.repeats {
                     Text("""
-                        Writes down what was paid, with its receipt if you have it; \
-                        the next one is set from its due date, however early it's paid.
-                        """)
-                } else if reminder.repeats {
-                    Text("""
-                        Writes down what was done, with its cost and receipt if you have them; \
-                        the next one is set from that day and reading.
+                        Writes down what was done, with its cost and receipt if you have them, \
+                        and when it's next due.
                         """)
                 } else {
                     Text("Writes down what was done, with its cost and receipt if you have them.")

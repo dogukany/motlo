@@ -52,7 +52,6 @@ extension DomainError {
         switch self {
         case .noVehicle: String(localized: "Choose a vehicle for it.")
         case .amountNotPositive: String(localized: "Enter an amount above zero.")
-        case .costWithoutCurrency: String(localized: "A cost needs a currency.")
         case .readingMissing: String(localized: "Enter the odometer reading.")
         case .readingNotPositive: String(localized: "Odometer readings must be above zero.")
         case .otherVehicle: String(localized: "It's linked to a record of another vehicle.")
@@ -61,7 +60,6 @@ extension DomainError {
         case .tripReadingsBackwards: String(localized: "The odometer at the end can't be lower than at the start.")
         case .tripAlreadyUnderWay: String(localized: "This vehicle already has a trip under way. End it first.")
         case .secondRegistration: String(localized: "This vehicle already has a registration.")
-        case .reminderNotDue: String(localized: "Set a due date or an odometer reading.")
         case .intervalNotPositive: String(localized: "Repeat intervals must be above zero.")
         }
     }

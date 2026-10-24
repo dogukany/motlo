@@ -48,6 +48,7 @@ private struct RecordHistory: View {
 
     @Environment(\.modelContext) private var context
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.currency) private var currency
     @Query private var records: [VehicleRecord]
     /// Nil shows every kind.
     @State private var filter: RecordKind?
@@ -87,7 +88,7 @@ private struct RecordHistory: View {
                 LazyVStack(spacing: 16) {
                     ForEach(shown.byMonth(), id: \.start) { month in
                         CardSection(title: monthTitle(month.start)) {
-                            Text(verbatim: Money.format(month.totals, fallback: vehicle.defaultCurrencyCode))
+                            Text(verbatim: Money.format(month.total, currency: currency))
                                 .foregroundStyle(Color.ink)
                                 .figure()
                         } content: {

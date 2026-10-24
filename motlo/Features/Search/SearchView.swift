@@ -70,7 +70,7 @@ struct SearchView: View {
                         Section("Reminders") {
                             ForEach(foundReminders) { reminder in
                                 NavigationLink(value: reminder) {
-                                    UpcomingRow(item: .reminder(reminder), odometer: reminder.vehicle?.odometer)
+                                    UpcomingRow(item: .reminder(reminder))
                                 }
                             }
                         }

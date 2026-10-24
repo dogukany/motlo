@@ -24,19 +24,16 @@ struct AddMenu<MenuLabel: View>: View {
     var body: some View {
         Menu {
             Button("Expense", systemImage: "creditcard") { router.sheet = .expense(vehicle) }
-            Button("Maintenance Done", systemImage: "wrench.and.screwdriver") { router.sheet = .maintenance(vehicle) }
             Button("Odometer", systemImage: "gauge.with.dots.needle.33percent") { router.sheet = .odometer(vehicle) }
             if let trip = vehicle.tripUnderWay {
                 Button("End Trip", systemImage: "flag.checkered") { router.sheet = .endingTrip(trip) }
             } else {
                 Button("Trip", systemImage: "location") { router.sheet = .trip(vehicle) }
             }
-            Section("Documents") {
-                Button("Insurance Policy", systemImage: "shield") { router.sheet = .document(vehicle, .insurance) }
-                Button("Inspection", systemImage: "checkmark.seal") { router.sheet = .document(vehicle, .inspection) }
-                Button("Document", systemImage: "doc") {
-                    router.sheet = .document(vehicle, vehicle.hasRegistration ? .other : .registration)
-                }
+            // What is added is the policy, the inspection, the registration;
+            // its document is a file kept in that form.
+            Section {
+                NewDocumentButtons(vehicle: vehicle)
             }
             Section("Remind Me") {
                 ForEach(ReminderKind.allCases, id: \.self) { kind in

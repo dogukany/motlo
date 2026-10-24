@@ -37,12 +37,10 @@ final class AppRouter {
         case vehicle(Vehicle?)
         case odometer(Vehicle)
 
-        /// Something paid: the amount is required.
+        /// Something paid or done; what it cost is optional.
         case expense(Vehicle)
         /// Something paid on the way, for a trip under way or not.
         case tripExpense(Trip)
-        /// A service done: what it cost is optional.
-        case maintenance(Vehicle)
         case editingRecord(VehicleRecord)
 
         case reminder(Vehicle, ReminderKind)
@@ -50,7 +48,8 @@ final class AppRouter {
         /// Writing down that a reminder was done, which moves it on.
         case completing(Reminder)
 
-        case document(Vehicle, DocumentKind)
+        /// A new document of this kind; for insurance, with this cover.
+        case document(Vehicle, DocumentKind, InsuranceCoverage? = nil)
         case editingDocument(Document)
         /// The next period of a document, and the record of it.
         case renewing(Document)
@@ -65,12 +64,11 @@ final class AppRouter {
             case let .odometer(vehicle): "odometer-\(vehicle.id)"
             case let .expense(vehicle): "expense-\(vehicle.id)"
             case let .tripExpense(trip): "trip-expense-\(trip.id)"
-            case let .maintenance(vehicle): "maintenance-\(vehicle.id)"
             case let .editingRecord(record): "record-\(record.id)"
             case let .reminder(vehicle, kind): "reminder-\(vehicle.id)-\(kind.rawValue)"
             case let .editingReminder(reminder): "reminder-\(reminder.id)"
             case let .completing(reminder): "completing-\(reminder.id)"
-            case let .document(vehicle, kind): "document-\(vehicle.id)-\(kind.rawValue)"
+            case let .document(vehicle, kind, coverage): "document-\(vehicle.id)-\(kind.rawValue)-\(coverage?.rawValue ?? "")"
             case let .editingDocument(document): "document-\(document.id)"
             case let .renewing(document): "renewing-\(document.id)"
             case let .trip(vehicle): "trip-\(vehicle.id)"
