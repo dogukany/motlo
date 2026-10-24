@@ -2,8 +2,7 @@
 //  MascotBadge.swift
 //  motlo
 //
-//  The smiling car on the icon's blue. Only in empty states; the paywall shows
-//  the car on its own gradient.
+//  The smiling car on the icon's blue. Only in empty states.
 //
 
 import SwiftUI

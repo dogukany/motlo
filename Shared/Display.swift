@@ -1,14 +1,47 @@
 //
-//  Records+Display.swift
+//  Display.swift
 //  motlo
 //
-//  What documents, reminders and attachments are called and shown with, and how
-//  far away a date or a reading reads. The concepts are generic and translated
-//  in the String Catalog: "Liability Insurance" → "Trafik sigortası".
+//  What records, documents, reminders and attachments are called and shown
+//  with, and how far away a date or a reading reads. The concepts are generic
+//  and translated in the String Catalog: "Tax" → "Vergi", "Liability
+//  Insurance" → "Trafik sigortası".
 //
 
 import SwiftUI
 import UniformTypeIdentifiers
+
+extension RecordKind {
+    var title: LocalizedStringResource {
+        switch self {
+        case .fuel: "Fuel"
+        case .maintenance: "Maintenance"
+        case .repair: "Repair"
+        case .inspection: "Inspection"
+        case .insurance: "Insurance"
+        case .tax: "Tax"
+        case .parking: "Parking"
+        case .toll: "Toll"
+        case .odometer: "Odometer"
+        case .other: "Other"
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .fuel: "fuelpump"
+        case .maintenance: "wrench.and.screwdriver"
+        case .repair: "hammer"
+        case .inspection: "checkmark.seal"
+        case .insurance: "shield"
+        case .tax: "building.columns"
+        case .parking: "parkingsign"
+        case .toll: "road.lanes"
+        case .odometer: "gauge.with.dots.needle.33percent"
+        case .other: "ellipsis"
+        }
+    }
+}
 
 extension InsuranceCoverage {
     var title: LocalizedStringResource {

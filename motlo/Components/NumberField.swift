@@ -54,8 +54,9 @@ nonisolated enum NumberText {
         return Decimal(string: text.replacingOccurrences(of: separator, with: "."), locale: Locale(identifier: "en_US_POSIX"))
     }
 
-    static func int(_ text: String) -> Int? {
-        Int(text)
+    /// A whole number above zero, or nil: a reading or an interval left blank.
+    static func positiveInt(_ text: String) -> Int? {
+        Int(text).flatMap { $0 > 0 ? $0 : nil }
     }
 
     /// A stored number back as text to edit, ungrouped.

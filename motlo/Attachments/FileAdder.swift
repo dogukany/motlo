@@ -35,10 +35,9 @@ struct NewFile: Identifiable {
     }
 }
 
-/// A menu offering a scan, Photos and Files, under any label.
-struct FileAddMenu<MenuLabel: View>: View {
+/// "Add File": a scan, Photos or Files.
+struct FileAddMenu: View {
     let onAdd: ([NewFile]) -> Void
-    @ViewBuilder let label: MenuLabel
 
     @State private var pickingPhotos = false
     @State private var photoItems: [PhotosPickerItem] = []
@@ -55,7 +54,7 @@ struct FileAddMenu<MenuLabel: View>: View {
             Button("Photos", systemImage: "photo.on.rectangle") { pickingPhotos = true }
             Button("Files", systemImage: "folder") { importing = true }
         } label: {
-            label
+            Label("Add File", systemImage: "plus")
         }
         .photosPicker(isPresented: $pickingPhotos, selection: $photoItems, matching: .images)
         .onChange(of: photoItems) {

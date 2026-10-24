@@ -6,7 +6,7 @@
 //  (the registration first), its current insurance policies, then every file
 //  kept with its records (a scan, a policy document, a receipt, an inspection
 //  report), newest first, each under what it is kept with. A file opens in
-//  Quick Look; it is added from its document or expense. The + adds a document.
+//  Quick Look; it is added from its document or record. The + adds a document.
 //
 
 import QuickLook

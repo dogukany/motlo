@@ -159,7 +159,7 @@ private struct RecordHistory: View {
         Button {
             withAnimation(reduceMotion ? nil : .snappy) { filter = option }
         } label: {
-            EntryChip(title: title, style: filter == option ? .selected : .plain)
+            EntryChip(title: title, isSelected: filter == option)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(filter == option ? .isSelected : [])

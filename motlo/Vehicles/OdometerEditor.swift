@@ -2,7 +2,7 @@
 //  OdometerEditor.swift
 //  motlo
 //
-//  Writing the odometer down without an expense, in the vehicle's unit: the
+//  Writing the odometer down on its own, in the vehicle's unit: the
 //  reading large at the top,
 //  and under it the last one, or how far the car has come since. Then the day
 //  it was read. A reading only moves the car forward; one below the current
@@ -61,7 +61,7 @@ struct OdometerEditor: View {
         }
     }
 
-    private var value: Int { NumberText.int(reading) ?? 0 }
+    private var value: Int { NumberText.positiveInt(reading) ?? 0 }
 
     /// Not past the reading the car already has.
     private var isShort: Bool {

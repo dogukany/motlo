@@ -578,16 +578,6 @@
         }
       }
     },
-    "Delete Vehicle and Expenses" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aracı ve masraflarını sil"
-          }
-        }
-      }
-    },
     "Distance" : {
       "localizations" : {
         "tr" : {
@@ -858,6 +848,16 @@
         }
       }
     },
+    "Everything written down for it is deleted too, on every device that syncs with it." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onun için yazılan her şey de silinir, eşitlenen bütün cihazlarda."
+          }
+        }
+      }
+    },
     "Expense" : {
       "localizations" : {
         "tr" : {
@@ -1014,16 +1014,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Başka bir aracın kaydına bağlı."
-          }
-        }
-      }
-    },
-    "Its expenses are deleted too, on every device that syncs with it." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Masrafları da silinir; eşitlenen her cihazdan."
           }
         }
       }

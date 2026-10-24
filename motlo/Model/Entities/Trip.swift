@@ -67,15 +67,3 @@ extension Trip {
         (records ?? []).totals
     }
 }
-
-extension Vehicle {
-    /// Newest first.
-    var sortedTrips: [Trip] {
-        (trips ?? []).sorted { ($0.startDate, $0.createdAt) > ($1.startDate, $1.createdAt) }
-    }
-
-    /// The trip under way. There is at most one (`DomainRules`).
-    var tripUnderWay: Trip? {
-        sortedTrips.first { $0.isUnderWay }
-    }
-}

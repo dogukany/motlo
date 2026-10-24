@@ -161,8 +161,8 @@ struct TripEditor: View {
         }
     }
 
-    private var startReading: Int? { NumberText.int(startOdometer).flatMap { $0 > 0 ? $0 : nil } }
-    private var endReading: Int? { NumberText.int(endOdometer).flatMap { $0 > 0 ? $0 : nil } }
+    private var startReading: Int? { NumberText.positiveInt(startOdometer) }
+    private var endReading: Int? { NumberText.positiveInt(endOdometer) }
 
     private var endBeforeStart: Bool {
         guard let start = startReading, let end = endReading else { return false }

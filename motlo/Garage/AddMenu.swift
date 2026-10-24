@@ -1,5 +1,5 @@
 //
-//  GarageParts.swift
+//  AddMenu.swift
 //  motlo
 //
 //  The add menu: what there is to write down for a car, under any label. The
@@ -24,7 +24,7 @@ struct AddMenu<MenuLabel: View>: View {
     /// (something paid, a service done, the reading, a trip or the end of the
     /// one under way), keep a document (a policy, an inspection, any other
     /// paper), or be reminded of something to do. A tax such as a road tax is a
-    /// reminder of the tax kind; paying it is an expense. An inspection is a
+    /// reminder of the tax kind; paying it is a record. An inspection is a
     /// document: its validity end is what comes up, so it is no reminder.
     var body: some View {
         Menu {

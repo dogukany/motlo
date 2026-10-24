@@ -6,11 +6,12 @@
 //  at the top fill in as you go; the keyboard's return moves down the fields,
 //  and the make and model offer names from the catalogue while you type —
 //  take one or keep what you wrote. Only the make is required. The nickname
-//  and currency wait under More Details. The currency is the one new expenses
-//  start in; changing it leaves those already written down as they were. The
-//  unit its readings are in, km or miles, is picked beside the odometer when
-//  the vehicle is added, the device's to begin with, and kept from then on.
-//  Deleting asks first: the expenses go with it.
+//  and currency wait under More Details. The currency is the one new costs
+//  start in; changing it leaves those already written down as they were. A new
+//  vehicle's reading is asked for once, with its unit beside it (km or miles,
+//  the device's to begin with, kept from then on); after that the reading is
+//  updated on its own. Deleting asks first: everything written down for it
+//  goes with it.
 //
 
 import SwiftData
@@ -52,7 +53,7 @@ struct VehicleEditor: View {
                     modelField
                     HStack(alignment: .top, spacing: 12) {
                         yearField
-                        odometerField
+                        if vehicle == nil { odometerField }
                     }
                     moreDetails
                     if vehicle != nil { deleteButton }
@@ -67,9 +68,9 @@ struct VehicleEditor: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar }
             .confirmationDialog("Delete this vehicle?", isPresented: $confirmingDeletion, titleVisibility: .visible) {
-                Button("Delete Vehicle and Expenses", role: .destructive, action: delete)
+                Button("Delete Vehicle", role: .destructive, action: delete)
             } message: {
-                Text("Its expenses are deleted too, on every device that syncs with it.")
+                Text("Everything written down for it is deleted too, on every device that syncs with it.")
             }
             .persistenceAlert($failure)
             .onAppear(perform: load)
@@ -196,14 +197,14 @@ struct VehicleEditor: View {
         }
     }
 
-    /// A new vehicle's unit is picked beside its reading; an existing one's only shows.
+    /// A new vehicle's first reading, its unit picked beside it.
     private var odometerField: some View {
-        InputField(title: "Odometer", isFocused: focus == .odometer, suffix: vehicle == nil ? nil : unit.symbol) {
+        InputField(title: "Odometer", isFocused: focus == .odometer) {
             HStack(spacing: 8) {
                 TextField("Odometer", value: $odometer, format: .number.grouping(.never), prompt: Text(verbatim: "0"))
                     .keyboardType(.numberPad)
                     .focused($focus, equals: .odometer)
-                if vehicle == nil { unitMenu }
+                unitMenu
             }
         }
     }
@@ -286,7 +287,7 @@ struct VehicleEditor: View {
     // MARK: - Moving down the form
 
     private var order: [Field] {
-        [.plate, .make, .model, .year, .odometer] + (showsMore ? [.nickname] : [])
+        [.plate, .make, .model, .year] + (vehicle == nil ? [.odometer] : []) + (showsMore ? [.nickname] : [])
     }
 
     private var nextField: Field? {
@@ -314,10 +315,8 @@ struct VehicleEditor: View {
         make = vehicle.make
         model = vehicle.model ?? ""
         modelYear = vehicle.modelYear
-        odometer = vehicle.odometer
         nickname = vehicle.nickname ?? ""
         currencyCode = vehicle.defaultCurrencyCode
-        unit = vehicle.distanceUnit
         showsMore = !nickname.isEmpty
     }
 
@@ -331,30 +330,18 @@ struct VehicleEditor: View {
         target.plate = cleanPlate.nonEmpty
         target.defaultCurrencyCode = currencyCode
         do {
-            try saveOdometer(on: target)
+            if vehicle == nil, let odometer, odometer > 0 {
+                let reading = VehicleRecord(vehicle: target, kind: .odometer)
+                reading.odometer = odometer
+                context.insert(reading)
+                try reading.validate()
+            }
             try context.save()
             onSave(target)
             dismiss()
         } catch {
             context.rollback()
             failure = PersistenceFailure(error)
-        }
-    }
-
-    /// A higher reading is written down as a new reading. A lower one is a typo
-    /// put right: the reading written down on its own that shows is corrected.
-    /// One typed with another record is corrected in that record.
-    private func saveOdometer(on target: Vehicle) throws(DomainError) {
-        guard let value = odometer, value > 0, value != target.odometer else { return }
-        if let current = target.odometer, value < current,
-           let latest = target.latestReading, latest.odometer == current {
-            latest.odometer = value
-            try latest.validate()
-        } else if value > target.odometer ?? 0 {
-            let entry = VehicleRecord(vehicle: target, kind: .odometer)
-            entry.odometer = value
-            context.insert(entry)
-            try entry.validate()
         }
     }
 

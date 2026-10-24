@@ -12,9 +12,10 @@
 //  note and its files: the policy, the report. No country's papers are built
 //  in, and nothing needs a cost: a paper from before the app is just written
 //  down. A period's end follows its start a year on until it is set by hand.
-//  Renewing saves the next period and the record of what was done (the
-//  inspection passed, the premium paid, its cost optional) together, and
-//  leaves this period as it was.
+//  Adding or renewing a policy or an inspection also writes down what was done
+//  (the premium paid, the inspection passed, its cost optional) as a record of
+//  the period; after that the record is edited on its own. Renewing leaves
+//  this period as it was.
 //
 
 import SwiftData
@@ -71,11 +72,8 @@ struct DocumentEditor: View {
         _expires = State(initialValue: renewing || document?.validUntil != nil)
         _end = State(initialValue: setEnd ?? Self.yearAfter(start))
         _endIsSet = State(initialValue: setEnd != nil)
-        let record = editing ? document?.periodRecord : nil
-        _amount = State(initialValue: record.flatMap { record in
-            record.amount.map { Money.text($0, currency: record.entryCurrencyCode) }
-        } ?? "")
-        _odometer = State(initialValue: record?.odometer.map(String.init) ?? "")
+        _amount = State(initialValue: "")
+        _odometer = State(initialValue: "")
         _reminds = State(initialValue: document?.remindsBeforeExpiry ?? Self.isPeriod(kind))
         _notes = State(initialValue: renewing ? "" : document?.notes ?? "")
     }
@@ -191,22 +189,25 @@ struct DocumentEditor: View {
             DatePicker(isInsurance ? "Starts" : "Inspection Date", selection: $start, displayedComponents: .date)
             DatePicker(isInsurance ? "Ends" : "Valid Until", selection: endBinding, in: start...,
                        displayedComponents: .date)
-            if !isInsurance {
-                FieldRow(title: "Odometer", suffix: vehicle.distanceUnit.symbol) {
-                    NumberField(title: "Odometer", text: $odometer, prompt: Text("Optional"))
-                        .focused($focus, equals: .odometer)
+            // The period's record is written down once; after that it is edited on its own.
+            if mode != .edit {
+                if !isInsurance {
+                    FieldRow(title: "Odometer", suffix: vehicle.distanceUnit.symbol) {
+                        NumberField(title: "Odometer", text: $odometer, prompt: Text("Optional"))
+                            .focused($focus, equals: .odometer)
+                    }
+                }
+                FieldRow(title: isInsurance ? "Premium" : "Amount", suffix: Money.symbol(currency)) {
+                    NumberField(title: isInsurance ? "Premium" : "Amount", text: $amount,
+                                fractionDigits: Amount.fractionDigits(currency: currency),
+                                prompt: Text("Optional"))
+                        .focused($focus, equals: .amount)
                 }
             }
-            FieldRow(title: isInsurance ? "Premium" : "Amount", suffix: Money.symbol(amountCurrency)) {
-                NumberField(title: isInsurance ? "Premium" : "Amount", text: $amount,
-                            fractionDigits: Amount.fractionDigits(currency: amountCurrency),
-                            prompt: Text("Optional"))
-                    .focused($focus, equals: .amount)
-            }
         } footer: {
-            if isInsurance {
+            if mode != .edit && isInsurance {
                 Text("The premium, if you enter it, is kept in the records on the day the policy starts.")
-            } else {
+            } else if mode != .edit {
                 Text("The inspection is kept in the records on its date, with its cost if you enter it.")
             }
         }
@@ -263,10 +264,7 @@ struct DocumentEditor: View {
         }
     }
 
-    /// A cost already written down keeps its currency; a new one is in the vehicle's.
-    private var amountCurrency: String {
-        (mode == .edit ? document?.periodRecord?.currencyCode : nil) ?? vehicle.defaultCurrencyCode
-    }
+    private var currency: String { vehicle.defaultCurrencyCode }
 
     private static func yearAfter(_ date: Date) -> Date {
         Calendar.current.date(byAdding: .year, value: 1, to: date) ?? date
@@ -316,26 +314,18 @@ struct DocumentEditor: View {
         }
     }
 
-    /// The record of what was done for the period, on the day it starts: always
-    /// when renewing; otherwise only once there is a cost or a reading to keep.
-    /// A cost cleared later leaves the record, without a cost.
+    /// The record of what was done for a new period, on the day it starts:
+    /// always when renewing, otherwise only with a cost or a reading to keep.
     private func savePeriodRecord(on target: Document) -> VehicleRecord? {
-        guard isPeriod else { return nil }
-        let minor = Money.stored(amount, currency: amountCurrency)
-        let reading = NumberText.int(odometer).flatMap { $0 > 0 ? $0 : nil }
-        let record: VehicleRecord
-        if mode == .edit, let existing = target.periodRecord {
-            record = existing
-        } else if mode == .renew || minor > 0 || reading != nil {
-            record = VehicleRecord(vehicle: vehicle, kind: target.recordKind)
-            record.document = target
-            context.insert(record)
-        } else {
-            return nil
-        }
-        record.date = target.validFrom ?? Calendar.current.noon(of: .now)
-        record.odometer = isInsurance ? record.odometer : reading
-        record.setAmount(minor > 0 ? minor : nil)
+        guard isPeriod, mode != .edit else { return nil }
+        let stored = Money.stored(amount, currency: currency)
+        let reading = isInsurance ? nil : NumberText.positiveInt(odometer)
+        guard mode == .renew || stored > 0 || reading != nil else { return nil }
+        let record = VehicleRecord(vehicle: vehicle, kind: target.recordKind, date: target.validFrom ?? .now)
+        record.document = target
+        record.odometer = reading
+        record.setAmount(stored > 0 ? stored : nil)
+        context.insert(record)
         return record
     }
 }

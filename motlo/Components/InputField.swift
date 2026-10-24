@@ -12,19 +12,11 @@ import SwiftUI
 struct InputField<Field: View>: View {
     let label: Text
     var isFocused = false
-    /// A unit after what is typed, such as "km".
-    var suffix: String?
     @ViewBuilder let field: Field
 
-    init(title: LocalizedStringKey, isFocused: Bool = false, suffix: String? = nil,
-         @ViewBuilder field: () -> Field) {
-        self.init(label: Text(title), isFocused: isFocused, suffix: suffix, field: field)
-    }
-
-    init(label: Text, isFocused: Bool = false, suffix: String? = nil, @ViewBuilder field: () -> Field) {
-        self.label = label
+    init(title: LocalizedStringKey, isFocused: Bool = false, @ViewBuilder field: () -> Field) {
+        self.label = Text(title)
         self.isFocused = isFocused
-        self.suffix = suffix
         self.field = field()
     }
 
@@ -34,21 +26,17 @@ struct InputField<Field: View>: View {
                 .font(.footnote.weight(.medium))
                 .foregroundStyle(.secondary)
                 .padding(.leading, 4)
-            HStack(spacing: 8) {
-                field.frame(maxWidth: .infinity, alignment: .leading)
-                if let suffix {
-                    Text(verbatim: suffix).foregroundStyle(.secondary)
+            field
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 14)
+                .frame(minHeight: 50)
+                .background(Color.surface, in: .rect(cornerRadius: 14, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .strokeBorder(Color.brand, lineWidth: 1.5)
+                        .opacity(isFocused ? 1 : 0)
                 }
-            }
-            .padding(.horizontal, 14)
-            .frame(minHeight: 50)
-            .background(Color.surface, in: .rect(cornerRadius: 14, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .strokeBorder(Color.brand, lineWidth: 1.5)
-                    .opacity(isFocused ? 1 : 0)
-            }
-            .animation(.snappy(duration: 0.15), value: isFocused)
+                .animation(.snappy(duration: 0.15), value: isFocused)
         }
     }
 }

@@ -151,11 +151,10 @@ struct DocumentDetail: View {
         (document.records ?? []).sorted { ($0.date, $0.createdAt) > ($1.date, $1.createdAt) }
     }
 
-    /// What the period cost, when that is known.
+    /// What was paid for the period: its records' costs, when there are any.
     private func cost(of document: Document) -> String? {
-        guard let record = document.periodRecord, let amount = record.amount,
-              let currency = record.currencyCode else { return nil }
-        return Money.format(amount, currency: currency)
+        let totals = (document.records ?? []).totals
+        return totals.isEmpty ? nil : Money.format(totals, fallback: "")
     }
 
     private var history: some View {

@@ -55,46 +55,14 @@ struct AttentionRow: View {
         }
     }
 
-    /// "18 days · 10 Nov": how long is left, coloured by how close, then when.
-    private var subtitle: Text {
-        let due = dueSummary
-        guard let remaining = item.remaining(odometer: odometer) else {
-            return Text(verbatim: due).foregroundStyle(Color.inkMuted)
-        }
-        let left = Text(verbatim: remaining.text).foregroundStyle(isUrgent ? remaining.status.style : AnyShapeStyle(Color.inkMuted))
-        return due.isEmpty ? left : left + Text(verbatim: " · \(due)").foregroundStyle(Color.inkMuted)
-    }
-
-    private var dueSummary: String {
-        switch item {
-        case let .document(document):
-            document.validUntil?.short ?? ""
-        case let .reminder(reminder):
-            [reminder.dueDate?.short, reminder.dueOdometer.map { reminder.vehicle?.distanceUnit.format($0) ?? "" }]
-                .compactMap { $0 }
-                .joined(separator: " · ")
-        }
-    }
-
     /// Opens the document or the reminder; the Garage maps the item to its detail.
     private var link: some View {
-        NavigationLink(value: item) { label }
-    }
-
-    private var label: some View {
-        HStack(spacing: 12) {
-            RowIcon(systemName: item.systemImage)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: item.title).font(.subheadline.weight(.semibold))
-                subtitle.font(.footnote)
-            }
-            Spacer(minLength: 0)
+        NavigationLink(value: item) {
+            UpcomingRow(item: item, odometer: odometer, colorsStatus: isUrgent)
+                .padding(.leading, 16)
+                .padding(.vertical, 11)
+                .contentShape(.rect)
         }
-        .lineLimit(1)
-        .foregroundStyle(Color.ink)
-        .padding(.leading, 16)
-        .padding(.vertical, 11)
-        .contentShape(.rect)
     }
 }
 

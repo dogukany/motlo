@@ -126,11 +126,7 @@ struct ReminderEditor: View {
     }
 
     /// Due by a day, a reading or both: one of them is needed.
-    private var isDue: Bool { hasDate || positive(dueOdometer) != nil }
-
-    private func positive(_ text: String) -> Int? {
-        NumberText.int(text).flatMap { $0 > 0 ? $0 : nil }
-    }
+    private var isDue: Bool { hasDate || NumberText.positiveInt(dueOdometer) != nil }
 
     // MARK: - Save
 
@@ -140,9 +136,9 @@ struct ReminderEditor: View {
         target.kind = kind
         target.name = name.nonEmpty
         target.dueDate = hasDate ? Calendar.current.noon(of: date) : nil
-        target.dueOdometer = positive(dueOdometer)
-        target.repeatMonths = positive(repeatMonths)
-        target.repeatDistance = positive(repeatDistance)
+        target.dueOdometer = NumberText.positiveInt(dueOdometer)
+        target.repeatMonths = NumberText.positiveInt(repeatMonths)
+        target.repeatDistance = NumberText.positiveInt(repeatDistance)
         target.notes = notes.nonEmpty
         do {
             try target.validate()

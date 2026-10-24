@@ -41,9 +41,7 @@ struct AttachmentsSection: View {
                     }
                 }
             }
-            FileAddMenu(onAdd: add) {
-                Label("Add File", systemImage: "plus")
-            }
+            FileAddMenu(onAdd: add)
         }
         .quickLookPreview($preview)
         .persistenceAlert($failure)
@@ -107,9 +105,7 @@ struct PendingFilesSection: View {
                 row(name: file.name, systemImage: Attachment.systemImage(typeIdentifier: file.typeIdentifier))
                     .swipeActions { remove { pending.added.removeAll { $0.id == file.id } } }
             }
-            FileAddMenu(onAdd: add) {
-                Label("Add File", systemImage: "plus")
-            }
+            FileAddMenu(onAdd: add)
         }
     }
 

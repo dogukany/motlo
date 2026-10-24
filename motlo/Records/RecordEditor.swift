@@ -208,10 +208,9 @@ struct RecordEditor: View {
     private func save() {
         let target = record ?? VehicleRecord(vehicle: vehicle, kind: kind)
         if record == nil { context.insert(target) }
-        let reading = NumberText.int(odometer) ?? 0
         target.kind = kind
         target.date = Calendar.current.noon(of: date)
-        target.odometer = reading > 0 ? reading : nil
+        target.odometer = NumberText.positiveInt(odometer)
         target.setAmount(enteredAmount > 0 ? enteredAmount : nil)
         target.notes = notes.nonEmpty
         target.trip = trip

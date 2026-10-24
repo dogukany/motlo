@@ -84,12 +84,6 @@ extension Document {
         set { subtypeRaw = newValue?.rawValue }
     }
 
-    /// The record of what was done for this period (the inspection passed,
-    /// the premium paid): the first one written down with it.
-    var periodRecord: VehicleRecord? {
-        (records ?? []).min { $0.createdAt < $1.createdAt }
-    }
-
     /// The series it belongs to.
     var seriesKey: UUID { seriesID ?? id }
 
@@ -100,46 +94,10 @@ extension Document {
     /// Anything that runs out can be renewed, whatever its kind.
     var canRenew: Bool { validUntil != nil }
 
-    /// What `periodRecord` is written down as.
+    /// What a period's record is written down as: the premium paid, the inspection passed.
     var recordKind: RecordKind { kind == .insurance ? .insurance : .inspection }
 
     /// Whether its end comes up in the Garage: always for insurance and
     /// inspections, for the rest only when the owner asked to be reminded.
     var comesUp: Bool { validUntil != nil && (hasPeriod || remindsBeforeExpiry) }
-
-    /// The other periods of its series.
-    private var series: [Document] {
-        (vehicle?.documents ?? []).filter { $0.id != id && $0.seriesKey == seriesKey }
-    }
-
-    /// Whether other periods share its series; its kind is then the series' and stays.
-    var hasOtherPeriods: Bool { !series.isEmpty }
-
-    private var start: Date { validFrom ?? createdAt }
-
-    /// Whether a later period has taken over from it.
-    var isRenewed: Bool { series.contains { $0.start > start } }
-
-    /// The periods before it, latest first.
-    var earlierPeriods: [Document] {
-        series.filter { $0.start < start }.sorted { $0.start > $1.start }
-    }
-}
-
-extension Vehicle {
-    /// Its documents no later period has taken over from: the registration
-    /// first, then insurance, inspection and the rest, each running out soonest first.
-    var currentDocuments: [Document] {
-        (documents ?? []).filter { !$0.isRenewed }.sorted { lhs, rhs in
-            let left = DocumentKind.allCases.firstIndex(of: lhs.kind) ?? 0
-            let right = DocumentKind.allCases.firstIndex(of: rhs.kind) ?? 0
-            guard left == right else { return left < right }
-            return (lhs.validUntil ?? .distantFuture, lhs.createdAt) < (rhs.validUntil ?? .distantFuture, rhs.createdAt)
-        }
-    }
-
-    /// Whether it has a registration; renewing one adds a period to it, not a second one.
-    var hasRegistration: Bool {
-        (documents ?? []).contains { $0.kind == .registration }
-    }
 }

@@ -2,17 +2,11 @@
 //  RecordMonths.swift
 //  motlo
 //
-//  What was written down for a car, newest first, and gathered by month for
-//  the Records tab: every record, with or without a cost.
+//  A car's records, newest first, gathered by month for the Records tab:
+//  every record, with or without a cost.
 //
 
 import Foundation
-
-extension Vehicle {
-    func recentRecords(limit: Int) -> [VehicleRecord] {
-        Array(sortedRecords.prefix(limit))
-    }
-}
 
 /// The records of one month, newest first.
 struct RecordMonth {
