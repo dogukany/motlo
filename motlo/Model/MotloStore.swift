@@ -6,18 +6,18 @@
 //  owner's private iCloud database:
 //
 //    Vehicle         the car
-//    Expense         something paid for it, in the currency it was paid in
-//    Document        a paper: registration, an insurance policy for one period,
-//                    an inspection report, anything else
-//    Reminder        something to do by a date or a reading: inspection, tax, service
-//    OdometerEntry   a reading written down without an expense
-//    Trip            a journey: from where to where, when, and what it cost
-//    Attachment      a photo, PDF or scan kept with an expense or a document
+//    VehicleRecord   something that happened: fuel, a service, an inspection,
+//                    a premium paid, a reading; its cost optional
+//    Document        a paper and its validity: registration, an insurance
+//                    policy or an inspection for one period, anything else
+//    Reminder        something to do by a date or a reading: a service, a tax
+//    Trip            a journey: from where to where, when, and what happened on it
+//    Attachment      a photo, PDF or scan kept with a record or a document
 //
 //  Models follow CloudKit's rules: every attribute has a default or is
 //  optional, every relationship is optional with an inverse and an explicit
 //  delete rule, there are no unique constraints, and enums are stored as raw
-//  strings with typed accessors. Rules the store cannot hold (an expense's
+//  strings with typed accessors. Rules the store cannot hold (a record's
 //  links belong to its vehicle, one registration per vehicle…) are checked in
 //  `DomainRules` before saving.
 //
@@ -34,7 +34,7 @@ nonisolated enum MotloSchemaV1: VersionedSchema {
     static let versionIdentifier = Schema.Version(1, 0, 0)
 
     static var models: [any PersistentModel.Type] {
-        [Vehicle.self, Expense.self, Document.self, Reminder.self, OdometerEntry.self, Trip.self, Attachment.self]
+        [Vehicle.self, VehicleRecord.self, Document.self, Reminder.self, Trip.self, Attachment.self]
     }
 }
 

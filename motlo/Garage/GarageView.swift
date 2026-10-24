@@ -12,11 +12,15 @@ import SwiftUI
 /// Every sheet the Garage opens.
 enum GarageSheet: Identifiable {
     case vehicle(Vehicle?)
+    /// Something paid: the amount is required.
     case expense(Vehicle)
+    /// A service done: what it cost is optional.
+    case maintenance(Vehicle)
     case odometer(Vehicle)
     case reminder(Vehicle, ReminderKind)
-    /// Writing down what a reminder cost, which marks it done.
+    /// Writing down that a reminder was done, which moves it on.
     case completing(Reminder)
+    /// The next period of a policy or an inspection, and the record of it.
     case renewing(Document)
     case trip(Vehicle)
     case endingTrip(Trip)
@@ -26,6 +30,7 @@ enum GarageSheet: Identifiable {
         switch self {
         case let .vehicle(vehicle): "vehicle-\(vehicle?.id.uuidString ?? "new")"
         case let .expense(vehicle): "expense-\(vehicle.id)"
+        case let .maintenance(vehicle): "maintenance-\(vehicle.id)"
         case let .odometer(vehicle): "odometer-\(vehicle.id)"
         case let .reminder(vehicle, kind): "reminder-\(vehicle.id)-\(kind.rawValue)"
         case let .completing(reminder): "completing-\(reminder.id)"
@@ -74,13 +79,15 @@ struct GarageSheetView: View {
         case let .vehicle(vehicle):
             VehicleEditor(vehicle: vehicle, onSave: onVehicleSave)
         case let .expense(vehicle):
-            ExpenseEditor(vehicle: vehicle, expense: nil)
+            RecordEditor(vehicle: vehicle, requiresAmount: true)
+        case let .maintenance(vehicle):
+            RecordEditor(vehicle: vehicle, kind: .maintenance)
         case let .odometer(vehicle):
             OdometerEditor(vehicle: vehicle)
         case let .reminder(vehicle, kind):
             ReminderEditor(vehicle: vehicle, kind: kind)
         case let .completing(reminder):
-            if let vehicle = reminder.vehicle { ExpenseEditor(vehicle: vehicle, expense: nil, completing: reminder) }
+            if let vehicle = reminder.vehicle { RecordEditor(vehicle: vehicle, completing: reminder) }
         case let .renewing(document):
             if let vehicle = document.vehicle { DocumentEditor(vehicle: vehicle, document: document, mode: .renew) }
         case let .trip(vehicle):

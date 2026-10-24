@@ -2,8 +2,9 @@
 //  Upcoming.swift
 //  motlo
 //
-//  What is coming up for a car, in one list: the end of each current document
-//  that runs out and every open reminder. Dated ones nearest first, then those
+//  What is coming up for a car, in one list: the end of each current insurance
+//  policy and inspection (and of any other document the owner asked to be
+//  reminded of), and every open reminder. A projection, nothing stored. Dated ones nearest first, then those
 //  due only by a reading, the nearest reading first.
 //
 
@@ -43,11 +44,11 @@ nonisolated enum UpcomingItem: Identifiable, Hashable {
 extension Vehicle {
     /// Its reminders not yet done.
     var openReminders: [Reminder] {
-        (reminders ?? []).filter { $0.completedAt == nil }
+        (reminders ?? []).filter(\.isOpen)
     }
 
     var upcoming: [UpcomingItem] {
-        let expiring = currentDocuments.filter { $0.validUntil != nil }
+        let expiring = currentDocuments.filter(\.comesUp)
         let items = expiring.map(UpcomingItem.document) + openReminders.map(UpcomingItem.reminder)
         return items.sorted { lhs, rhs in
             switch (lhs.date, rhs.date) {

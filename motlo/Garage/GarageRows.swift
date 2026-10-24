@@ -3,9 +3,9 @@
 //  motlo
 //
 //  The Garage's own rows. Something coming up: how long is left, coloured
-//  once it is close, and then its one action. A current insurance policy: who
-//  it is with and until when, and how much of its period has run. A reading
-//  entered on its own: the day and the reading.
+//  once it is close, and then its one action: a reminder is completed, an
+//  insurance policy or an inspection renewed. A document that runs for a
+//  period: who issued it and until when, and how much of its period has run.
 //
 
 import SwiftData
@@ -39,18 +39,18 @@ struct AttentionRow: View {
         .accessibilityElement(children: .contain)
     }
 
-    /// A reminder is marked done; a document is renewed when it comes period
-    /// after period. A registration is only opened.
+    /// A reminder is completed; a document is renewed when it comes period
+    /// after period. Any other document is only opened.
     private var hasAction: Bool {
         switch item {
         case .reminder: true
-        case let .document(document): document.isRenewable
+        case let .document(document): document.canRenew
         }
     }
 
     private var actionTitle: Text {
         switch item {
-        case .reminder: Text("Mark Done")
+        case .reminder: Text("Complete")
         case .document: Text("Renew")
         }
     }
@@ -166,27 +166,5 @@ struct PeriodBar: View {
         }
         .frame(height: 5)
         .accessibilityHidden(true)
-    }
-}
-
-struct ReadingRow: View {
-    let reading: OdometerEntry
-
-    var body: some View {
-        HStack(spacing: 12) {
-            RowIcon(systemName: "gauge.with.dots.needle.33percent")
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Odometer").font(.subheadline.weight(.semibold))
-                Text(verbatim: reading.date.short).font(.footnote).foregroundStyle(Color.inkMuted)
-            }
-            Spacer(minLength: 8)
-            Text(verbatim: reading.vehicle?.distanceUnit.format(reading.value) ?? "")
-                .foregroundStyle(Color.inkMuted)
-                .figure()
-                .layoutPriority(1)
-        }
-        .lineLimit(1)
-        .foregroundStyle(Color.ink)
-        .accessibilityElement(children: .combine)
     }
 }

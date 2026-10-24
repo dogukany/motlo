@@ -3,10 +3,10 @@
 //  motlo
 //
 //  One document in full: what it is, how long is left, who issued it, its
-//  number, period and premium, its note and files, which open in Quick Look
-//  and are added in place. An insurance policy or an inspection is renewed
-//  from here, which adds the next period; the periods before it are listed
-//  under it. Edited and deleted from here too.
+//  number, period and what it cost, its note and files, which open in Quick
+//  Look and are added in place, and the records written down for it. Anything
+//  that runs out is renewed from here, which adds the next period to its
+//  series; the periods before it are listed under it. Edited and deleted from here too.
 //
 
 import SwiftData
@@ -32,6 +32,9 @@ struct DocumentDetail: View {
     private var deleteTitle: LocalizedStringKey { isInsurance ? "Delete Policy" : "Delete Document" }
     private var numberTitle: LocalizedStringKey { isInsurance ? "Policy Number" : "Number" }
     private var endTitle: LocalizedStringKey { isInsurance ? "Ends" : "Valid Until" }
+    private var startTitle: LocalizedStringKey {
+        document.kind == .inspection ? "Inspection Date" : "Starts"
+    }
 
     var body: some View {
         List {
@@ -41,7 +44,7 @@ struct DocumentDetail: View {
                 Section("Note") { Text(notes) }
             }
             AttachmentsSection(attachments: document.attachments, owner: .document(document))
-            if document.isRenewable && !document.isRenewed {
+            if document.canRenew && !document.isRenewed {
                 Section {
                     Button("Renew", systemImage: "arrow.triangle.2.circlepath") { sheet = .renew }
                 } footer: {
@@ -69,11 +72,7 @@ struct DocumentDetail: View {
                             isPresented: $confirmingDelete, titleVisibility: .visible) {
             Button(deleteTitle, role: .destructive, action: delete)
         } message: {
-            if isInsurance {
-                Text("Its files are deleted too. Its premium stays in the expenses.")
-            } else {
-                Text("Its files go with it.")
-            }
+            Text("Its files go with it. Records written down for it stay.")
         }
         .persistenceAlert($failure)
     }
@@ -116,7 +115,7 @@ struct DocumentDetail: View {
     @ViewBuilder
     private var details: some View {
         let hasDetails = document.issuer != nil || document.number != nil || document.validFrom != nil
-            || document.validUntil != nil || document.premium != nil
+            || document.validUntil != nil || cost(of: document) != nil
         if hasDetails {
             Section {
                 if let issuer = document.issuer {
@@ -128,18 +127,35 @@ struct DocumentDetail: View {
                     }
                 }
                 if let start = document.validFrom {
-                    LabeledContent("Starts", value: start.formatted(date: .long, time: .omitted))
+                    LabeledContent(startTitle, value: start.formatted(date: .long, time: .omitted))
                 }
                 if let end = document.validUntil {
                     LabeledContent(endTitle, value: end.formatted(date: .long, time: .omitted))
                 }
-                if let premium = document.premium {
-                    LabeledContent("Premium") {
-                        Text(verbatim: Money.format(premium.amountMinor, currency: premium.currencyCode)).figure()
-                    }
+                if let cost = cost(of: document) {
+                    LabeledContent(isInsurance ? "Premium" : "Amount") { Text(verbatim: cost).figure() }
                 }
             }
         }
+        if !records.isEmpty {
+            Section("Records") {
+                ForEach(records, id: \.id) { record in
+                    NavigationLink { RecordDetail(record: record) } label: { RecordRow(record: record) }
+                }
+            }
+        }
+    }
+
+    /// What was written down for it, newest first.
+    private var records: [VehicleRecord] {
+        (document.records ?? []).sorted { ($0.date, $0.createdAt) > ($1.date, $1.createdAt) }
+    }
+
+    /// What the period cost, when that is known.
+    private func cost(of document: Document) -> String? {
+        guard let record = document.periodRecord, let amount = record.amount,
+              let currency = record.currencyCode else { return nil }
+        return Money.format(amount, currency: currency)
     }
 
     private var history: some View {
@@ -152,8 +168,8 @@ struct DocumentDetail: View {
                         Text(verbatim: [period.validFrom?.short, period.validUntil?.short]
                             .compactMap { $0 }.joined(separator: " – "))
                         Spacer(minLength: 8)
-                        if let premium = period.premium {
-                            Text(verbatim: Money.format(premium.amountMinor, currency: premium.currencyCode))
+                        if let cost = cost(of: period) {
+                            Text(verbatim: cost)
                                 .foregroundStyle(.secondary)
                                 .figure()
                         }

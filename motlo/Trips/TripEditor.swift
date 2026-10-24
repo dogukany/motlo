@@ -95,7 +95,9 @@ struct TripEditor: View {
                     }
                 }
                 Section {
-                    TextField("Name", text: $name, prompt: Text("Optional, such as Summer holiday"))
+                    FieldRow(title: "Name") {
+                        TextField("Name", text: $name, prompt: Text("Optional"))
+                    }
                     TextField("Note", text: $notes, axis: .vertical)
                         .lineLimit(1...4)
                 }

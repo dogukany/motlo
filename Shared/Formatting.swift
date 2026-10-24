@@ -8,11 +8,10 @@
 import Foundation
 
 enum Money {
-    /// An amount stored in minor units: "₺4.200" when whole, "₺4.200,50" when not.
-    static func format(_ minor: Int, currency: String) -> String {
-        let digits = MinorUnits.fractionDigits(currency: currency)
-        let shown = MinorUnits.isWhole(minor, fractionDigits: digits) ? 0 : digits
-        return decimal(minor, currency: currency)
+    /// A stored amount (`Amount`): "₺4.200" when whole, "₺4.200,50" when not.
+    static func format(_ amount: Int, currency: String) -> String {
+        let shown = Amount.isWhole(amount) ? 0 : Amount.fractionDigits(currency: currency)
+        return Amount.decimal(amount)
             .formatted(.currency(code: currency).precision(.fractionLength(shown)))
     }
 
@@ -25,14 +24,14 @@ enum Money {
             .joined(separator: " + ")
     }
 
-    /// A stored amount back as the number the owner typed.
-    static func decimal(_ minor: Int, currency: String) -> Decimal {
-        MinorUnits.decimal(minor, fractionDigits: MinorUnits.fractionDigits(currency: currency))
+    /// A stored amount as the text it is edited in.
+    static func text(_ amount: Int, currency: String) -> String {
+        NumberText.text(Amount.decimal(amount), fractionDigits: Amount.fractionDigits(currency: currency))
     }
 
-    /// An entered amount in minor units.
-    static func minor(_ amount: Decimal, currency: String) -> Int {
-        MinorUnits.from(amount, fractionDigits: MinorUnits.fractionDigits(currency: currency))
+    /// What the owner typed, stored; 0 when nothing usable was typed.
+    static func stored(_ text: String, currency: String) -> Int {
+        NumberText.decimal(text).map { Amount.stored($0, currency: currency) } ?? 0
     }
 
     /// "Turkish Lira (TRY)", for picking a vehicle's currency.
@@ -56,6 +55,13 @@ extension DistanceUnit {
         switch self {
         case .kilometers: UnitLength.kilometers.symbol
         case .miles: UnitLength.miles.symbol
+        }
+    }
+
+    var title: LocalizedStringResource {
+        switch self {
+        case .kilometers: "Kilometers"
+        case .miles: "Miles"
         }
     }
 

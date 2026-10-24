@@ -3,8 +3,8 @@
 //  motlo
 //
 //  A journey in the car: from where to where, when it started and ended, the
-//  readings at either end, and what was paid on the way, the expenses that
-//  point to it. One without an end is still under way; expenses written down
+//  readings at either end, and what happened on the way, the records that
+//  point to it. One without an end is still under way; records written down
 //  meanwhile go on it. Places are the owner's own words; their coordinates
 //  are kept for when a map draws them.
 //
@@ -34,9 +34,9 @@ final class Trip {
     // The inverse is declared on `Vehicle.trips`.
     @Relationship(deleteRule: .nullify)
     var vehicle: Vehicle?
-    /// What was paid on the way. They stay in the expenses if the trip goes.
-    @Relationship(deleteRule: .nullify, inverse: \Expense.trip)
-    var expenses: [Expense]? = []
+    /// What happened on the way. The records stay if the trip goes.
+    @Relationship(deleteRule: .nullify, inverse: \VehicleRecord.trip)
+    var records: [VehicleRecord]? = []
 
     init(vehicle: Vehicle) {
         self.id = UUID()
@@ -62,9 +62,9 @@ extension Trip {
         return end - start
     }
 
-    /// What was paid on the way, one sum per currency.
+    /// What was paid on the way, one sum per currency; records without a cost don't count.
     var spent: [String: Int] {
-        (expenses ?? []).totals
+        (records ?? []).totals
     }
 }
 

@@ -86,7 +86,8 @@ struct OdometerEditor: View {
     }
 
     private func save() {
-        let entry = OdometerEntry(value: value, date: date, vehicle: vehicle)
+        let entry = VehicleRecord(vehicle: vehicle, kind: .odometer, date: date)
+        entry.odometer = value
         context.insert(entry)
         do {
             try entry.validate()

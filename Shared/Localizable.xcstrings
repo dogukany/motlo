@@ -98,12 +98,22 @@
         }
       }
     },
-    "A file must belong to one expense or document." : {
+    "A cost needs a currency." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir dosya tek bir masrafa ya da belgeye ait olmalı."
+            "value" : "Tutarın bir para birimi olmalı."
+          }
+        }
+      }
+    },
+    "A file must belong to one record or document." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir dosya tek bir kayda ya da belgeye ait olmalı."
           }
         }
       }
@@ -148,12 +158,12 @@
         }
       }
     },
-    "Add a policy, or a reminder for an inspection, a tax or a service: motlo reminds you before it's due." : {
+    "Add a policy or an inspection, or a reminder for a service or a tax: motlo reminds you before it's due." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir poliçe ya da muayene, vergi veya bakım için bir hatırlatıcı ekle: motlo zamanı gelmeden haber verir."
+            "value" : "Bir poliçe ya da muayene, ya da bakım veya vergi için bir hatırlatıcı ekle: motlo zamanı gelmeden hatırlatır."
           }
         }
       }
@@ -348,6 +358,16 @@
         }
       }
     },
+    "Complete" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamamla"
+          }
+        }
+      }
+    },
     "Comprehensive Insurance" : {
       "localizations" : {
         "tr" : {
@@ -448,22 +468,22 @@
         }
       }
     },
-    "Delete Expense" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Masrafı sil"
-          }
-        }
-      }
-    },
     "Delete Policy" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Poliçeyi sil"
+          }
+        }
+      }
+    },
+    "Delete Record" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydı sil"
           }
         }
       }
@@ -488,22 +508,22 @@
         }
       }
     },
-    "Delete this expense?" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu masraf silinsin mi?"
-          }
-        }
-      }
-    },
     "Delete this policy?" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu poliçe silinsin mi?"
+          }
+        }
+      }
+    },
+    "Delete this record?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu kayıt silinsin mi?"
           }
         }
       }
@@ -578,6 +598,16 @@
         }
       }
     },
+    "Distance Unit" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mesafe birimi"
+          }
+        }
+      }
+    },
     "Document" : {
       "localizations" : {
         "tr" : {
@@ -614,16 +644,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ tarihinde yapıldı"
-          }
-        }
-      }
-    },
-    "Done Without an Expense" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Masrafsız tamamlandı"
           }
         }
       }
@@ -698,22 +718,22 @@
         }
       }
     },
-    "Edit Expense" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Masrafı düzenle"
-          }
-        }
-      }
-    },
     "Edit Policy" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Poliçeyi düzenle"
+          }
+        }
+      }
+    },
+    "Edit Record" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydı düzenle"
           }
         }
       }
@@ -798,6 +818,16 @@
         }
       }
     },
+    "Enter the odometer reading." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilometreyi yaz."
+          }
+        }
+      }
+    },
     "Every" : {
       "localizations" : {
         "tr" : {
@@ -834,36 +864,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Masraf"
-          }
-        }
-      }
-    },
-    "Expenses" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Masraflar"
-          }
-        }
-      }
-    },
-    "Expenses and odometer readings you add appear here." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eklediğin masraflar ve kilometre okumaları burada görünür."
-          }
-        }
-      }
-    },
-    "Expenses written down for it stay." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bunun için yazılan masraflar kalır."
           }
         }
       }
@@ -918,12 +918,12 @@
         }
       }
     },
-    "Fuel, service, insurance — everything you pay for this car." : {
+    "Fuel, service, insurance — everything you pay for and do for this car." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yakıt, servis, sigorta: bu araç için ödediğin her şey."
+            "value" : "Yakıt, bakım, sigorta: bu araç için ödediğin ve yaptığın her şey."
           }
         }
       }
@@ -964,6 +964,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Muayene"
+          }
+        }
+      }
+    },
+    "Inspection Date" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muayene tarihi"
           }
         }
       }
@@ -1018,32 +1028,12 @@
         }
       }
     },
-    "Its expenses stay in your records." : {
+    "Its files go with it. Records written down for it stay." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Masrafları kayıtlarında kalır."
-          }
-        }
-      }
-    },
-    "Its files are deleted too. Its premium stays in the expenses." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dosyaları da silinir. Primi masraflarda kalır."
-          }
-        }
-      }
-    },
-    "Its files go with it." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dosyaları da silinir."
+            "value" : "Dosyaları da silinir. Onun için yazılan kayıtlar kalır."
           }
         }
       }
@@ -1058,12 +1048,32 @@
         }
       }
     },
+    "Kilometers" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilometre"
+          }
+        }
+      }
+    },
     "Language" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dil"
+          }
+        }
+      }
+    },
+    "Last Done" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son yapılış"
           }
         }
       }
@@ -1108,6 +1118,16 @@
         }
       }
     },
+    "Maintenance Done" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bakım yapıldı"
+          }
+        }
+      }
+    },
     "Make" : {
       "localizations" : {
         "tr" : {
@@ -1128,22 +1148,12 @@
         }
       }
     },
-    "Mark as Done" : {
+    "Miles" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yapıldı"
-          }
-        }
-      }
-    },
-    "Mark Done" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yapıldı"
+            "value" : "Mil"
           }
         }
       }
@@ -1228,6 +1238,16 @@
         }
       }
     },
+    "New Inspection" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni muayene"
+          }
+        }
+      }
+    },
     "New Policy" : {
       "localizations" : {
         "tr" : {
@@ -1294,16 +1314,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Henüz belge yok"
-          }
-        }
-      }
-    },
-    "No expenses yet" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Henüz masraf yok"
           }
         }
       }
@@ -1508,6 +1518,16 @@
         }
       }
     },
+    "Opens it again. What was written down stays in the records." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeniden açar. Yazılanlar kayıtlarda kalır."
+          }
+        }
+      }
+    },
     "Optional" : {
       "localizations" : {
         "tr" : {
@@ -1518,12 +1538,12 @@
         }
       }
     },
-    "Optional, such as Summer holiday" : {
+    "Optional: leave it blank if you don't know what it cost." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "İsteğe bağlı, örneğin Yaz tatili"
+            "value" : "İsteğe bağlı: ne tuttuğunu bilmiyorsan boş bırak."
           }
         }
       }
@@ -1718,6 +1738,16 @@
         }
       }
     },
+    "Records written down for it stay." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onun için yazılan kayıtlar kalır."
+          }
+        }
+      }
+    },
     "Registration" : {
       "localizations" : {
         "tr" : {
@@ -1734,6 +1764,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hatırlat"
+          }
+        }
+      }
+    },
+    "Reminder" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hatırlatıcı"
           }
         }
       }
@@ -1774,6 +1814,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Belgeyi yenile"
+          }
+        }
+      }
+    },
+    "Renew Inspection" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muayeneyi yenile"
           }
         }
       }
@@ -1884,16 +1934,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yer ara"
-          }
-        }
-      }
-    },
-    "Service" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bakım"
           }
         }
       }
@@ -2018,6 +2058,26 @@
         }
       }
     },
+    "The inspection is kept in the records on its date, with its cost if you enter it." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muayene, kendi tarihinde kayıtlara yazılır; tutarını girersen onunla birlikte."
+          }
+        }
+      }
+    },
+    "The next one is set from its due date, however early it's paid." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir sonraki, ne kadar erken ödenirse ödensin son tarihinden kurulur."
+          }
+        }
+      }
+    },
     "The odometer at the end can't be lower than at the start." : {
       "localizations" : {
         "tr" : {
@@ -2028,12 +2088,12 @@
         }
       }
     },
-    "The premium is added to the expenses on the day it starts." : {
+    "The premium, if you enter it, is kept in the records on the day the policy starts." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prim, poliçenin başladığı gün masraflara eklenir."
+            "value" : "Primi girersen, poliçenin başladığı gün kayıtlara yazılır."
           }
         }
       }
@@ -2088,6 +2148,16 @@
         }
       }
     },
+    "Toll" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geçiş ücreti"
+          }
+        }
+      }
+    },
     "Tomorrow" : {
       "localizations" : {
         "tr" : {
@@ -2118,22 +2188,22 @@
         }
       }
     },
-    "Trips, expenses, documents and reminders, on every car." : {
+    "Trips, records, documents" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bütün araçlarda yolculuklar, masraflar, belgeler ve hatırlatıcılar."
+            "value" : "Yolculuk, kayıt, belge"
           }
         }
       }
     },
-    "Trips, expenses, policies" : {
+    "Trips, records, documents and reminders, on every car." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yolculuk, masraf, poliçe"
+            "value" : "Bütün araçlarda yolculuklar, kayıtlar, belgeler ve hatırlatıcılar."
           }
         }
       }
@@ -2268,6 +2338,16 @@
         }
       }
     },
+    "What you pay, what's done for the car and its odometer readings appear here." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ödediklerin, araç için yapılanlar ve kilometre okumaları burada görünür."
+          }
+        }
+      }
+    },
     "When it's done, the next one is set from that day and reading." : {
       "localizations" : {
         "tr" : {
@@ -2328,22 +2408,32 @@
         }
       }
     },
-    "Write down what it cost, with its receipt; the next one is set from that day and reading." : {
+    "Writes down what was done, with its cost and receipt if you have them; the next one is set from that day and reading." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ne kadar tuttuğunu fişiyle kaydet; bir sonraki o günden ve o kilometreden kurulur."
+            "value" : "Yapılanı, varsa tutarı ve fişiyle yazar; bir sonraki o günden ve o kilometreden kurulur."
           }
         }
       }
     },
-    "Write down what it cost, with its receipt." : {
+    "Writes down what was done, with its cost and receipt if you have them." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ne kadar tuttuğunu fişiyle kaydet."
+            "value" : "Yapılanı, varsa tutarı ve fişiyle yazar."
+          }
+        }
+      }
+    },
+    "Writes down what was paid, with its receipt if you have it; the next one is set from its due date, however early it's paid." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ödeneni, varsa makbuzuyla yazar; bir sonraki, ne kadar erken ödenirse ödensin son tarihinden kurulur."
           }
         }
       }

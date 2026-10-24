@@ -11,7 +11,7 @@
 import SwiftUI
 
 enum RootTab: String {
-    case garage, expenses, trips, settings, search
+    case garage, records, trips, settings, search
 }
 
 struct RootView: View {
@@ -23,14 +23,14 @@ struct RootView: View {
             TabView(selection: $tab) {
                 // One family, filled in the bar: a car, a page, an arrow, a gear.
                 Tab("Garage", systemImage: "car", value: RootTab.garage) { GarageView() }
-                Tab("Records", systemImage: "doc.text", value: RootTab.expenses) { ExpensesView() }
+                Tab("Records", systemImage: "doc.text", value: RootTab.records) { RecordsView() }
                 Tab("Trips", systemImage: "location", value: RootTab.trips) { TripsView() }
                 Tab("Settings", systemImage: "gearshape", value: RootTab.settings) { SettingsView() }
                 // On the tab itself, not the TabView: there the field shows in
                 // every tab's navigation bar.
                 Tab(value: RootTab.search, role: .search) {
                     SearchView(text: $search)
-                        .searchable(text: $search, prompt: Text("Trips, expenses, policies"))
+                        .searchable(text: $search, prompt: Text("Trips, records, documents"))
                 }
             }
             .searchTabActivation()
@@ -39,9 +39,9 @@ struct RootView: View {
                 GarageView()
                     .tabItem { Label("Garage", systemImage: "car") }
                     .tag(RootTab.garage)
-                ExpensesView()
+                RecordsView()
                     .tabItem { Label("Records", systemImage: "doc.text") }
-                    .tag(RootTab.expenses)
+                    .tag(RootTab.records)
                 TripsView()
                     .tabItem { Label("Trips", systemImage: "location") }
                     .tag(RootTab.trips)
@@ -49,7 +49,7 @@ struct RootView: View {
                     .tabItem { Label("Settings", systemImage: "gearshape") }
                     .tag(RootTab.settings)
                 SearchView(text: $search)
-                    .searchable(text: $search, prompt: Text("Trips, expenses, policies"))
+                    .searchable(text: $search, prompt: Text("Trips, records, documents"))
                     .tabItem { Label("Search", systemImage: "magnifyingglass") }
                     .tag(RootTab.search)
             }

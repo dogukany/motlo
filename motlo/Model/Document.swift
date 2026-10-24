@@ -2,13 +2,17 @@
 //  Document.swift
 //  motlo
 //
-//  A paper the car has: its registration, an insurance policy for one period,
-//  an inspection report, or anything else the owner keeps for it. Who issued
-//  it and its number, the period it is valid for, whether to be reminded
-//  before it runs out, a note and its files. An insurance premium is not kept
-//  here but as an insurance expense linked to the document. Renewing adds a
-//  new document from the day this one ends and leaves this one as it was, so
-//  the history is simply the earlier ones of the same kind.
+//  A paper the car has or had: its registration, an insurance policy for one
+//  period, an inspection and how long it is valid, or anything else the owner
+//  keeps for it. Who issued it and its number, the period it is valid for,
+//  whether to be reminded before it runs out, a note and its files (the
+//  policy, the report). Nothing about it needs a cost: what was done for it
+//  (the inspection passed, the premium paid) is a record linked to it.
+//  Anything that runs out can be renewed: a new document for the next period
+//  in the same series (for a policy or an inspection, together with the
+//  record of what was done), leaving this one as it was. The series is named,
+//  not guessed: its periods share `seriesID`, so a second policy, a date put
+//  right or a paper of another kind never takes a period's place.
 //
 
 import Foundation
@@ -17,6 +21,9 @@ import SwiftData
 @Model
 final class Document {
     var id: UUID = UUID()
+    /// The series this is one period of: the first period's `id`, set on every
+    /// later one. Unset on a first period, which is its own series.
+    var seriesID: UUID?
     var kindRaw: String = "other"
     /// An `InsuranceCoverage` for insurance; unset for the other kinds.
     var subtypeRaw: String?
@@ -28,17 +35,19 @@ final class Document {
     /// Both days are stored at their noon (`Calendar.noon(of:)`).
     var validFrom: Date?
     var validUntil: Date?
-    /// Whether motlo sends notifications before `validUntil`.
-    var remindsBeforeExpiry: Bool = true
+    /// Whether motlo sends notifications before `validUntil`. On by default
+    /// for insurance and inspections, off for the rest.
+    var remindsBeforeExpiry: Bool = false
     var notes: String?
     var createdAt: Date = Date.now
 
     // The inverse is declared on `Vehicle.documents`.
     @Relationship(deleteRule: .nullify)
     var vehicle: Vehicle?
-    /// What it cost, such as an insurance premium. The expenses stay if it goes.
-    @Relationship(deleteRule: .nullify, inverse: \Expense.document)
-    var expenses: [Expense]? = []
+    /// What was done for it: the inspection passed, the premium paid. The
+    /// records stay if it goes.
+    @Relationship(deleteRule: .nullify, inverse: \VehicleRecord.document)
+    var records: [VehicleRecord]? = []
     @Relationship(deleteRule: .cascade, inverse: \Attachment.document)
     var attachments: [Attachment]? = []
 
@@ -46,6 +55,7 @@ final class Document {
         self.id = UUID()
         self.kindRaw = kind.rawValue
         self.vehicle = vehicle
+        self.remindsBeforeExpiry = kind == .insurance || kind == .inspection
         self.createdAt = .now
     }
 }
@@ -74,21 +84,36 @@ extension Document {
         set { subtypeRaw = newValue?.rawValue }
     }
 
-    /// The premium: the first insurance expense written down with it.
-    var premium: Expense? {
-        (expenses ?? []).filter { $0.category == .insurance }.min { $0.createdAt < $1.createdAt }
+    /// The record of what was done for this period (the inspection passed,
+    /// the premium paid): the first one written down with it.
+    var periodRecord: VehicleRecord? {
+        (records ?? []).min { $0.createdAt < $1.createdAt }
     }
 
-    /// Insurance and inspections come period after period; the other kinds are
-    /// one paper each.
-    var isRenewable: Bool { kind == .insurance || kind == .inspection }
+    /// The series it belongs to.
+    var seriesKey: UUID { seriesID ?? id }
 
-    /// The other periods of the same thing: the same kind, and for insurance
-    /// the same cover.
+    /// A policy or an inspection: a period with a start, an end, and what was
+    /// done for it (the premium paid, the inspection passed).
+    var hasPeriod: Bool { kind == .insurance || kind == .inspection }
+
+    /// Anything that runs out can be renewed, whatever its kind.
+    var canRenew: Bool { validUntil != nil }
+
+    /// What `periodRecord` is written down as.
+    var recordKind: RecordKind { kind == .insurance ? .insurance : .inspection }
+
+    /// Whether its end comes up in the Garage: always for insurance and
+    /// inspections, for the rest only when the owner asked to be reminded.
+    var comesUp: Bool { validUntil != nil && (hasPeriod || remindsBeforeExpiry) }
+
+    /// The other periods of its series.
     private var series: [Document] {
-        guard isRenewable else { return [] }
-        return (vehicle?.documents ?? []).filter { $0.id != id && $0.kindRaw == kindRaw && $0.subtypeRaw == subtypeRaw }
+        (vehicle?.documents ?? []).filter { $0.id != id && $0.seriesKey == seriesKey }
     }
+
+    /// Whether other periods share its series; its kind is then the series' and stays.
+    var hasOtherPeriods: Bool { !series.isEmpty }
 
     private var start: Date { validFrom ?? createdAt }
 
@@ -113,6 +138,7 @@ extension Vehicle {
         }
     }
 
+    /// Whether it has a registration; renewing one adds a period to it, not a second one.
     var hasRegistration: Bool {
         (documents ?? []).contains { $0.kind == .registration }
     }

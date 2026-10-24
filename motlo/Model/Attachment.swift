@@ -2,9 +2,9 @@
 //  Attachment.swift
 //  motlo
 //
-//  A file kept with a record: a receipt or a report with an expense, a scan
-//  or the policy itself with a document. It belongs to exactly one of them
-//  and goes with it. The data is stored beside the database and syncs, with
+//  A file kept with a record or a document: a receipt with what was paid; the
+//  policy, the registration or the inspection report with its document. It
+//  belongs to exactly one of them and goes with it. The data is stored beside the database and syncs, with
 //  the rest of the store, through the owner's private iCloud database.
 //
 
@@ -22,9 +22,9 @@ final class Attachment {
     var createdAt: Date = Date.now
 
     // Exactly one of these is set (`DomainRules`); the inverses are declared
-    // on `Expense.attachments` and `Document.attachments`.
+    // on `VehicleRecord.attachments` and `Document.attachments`.
     @Relationship(deleteRule: .nullify)
-    var expense: Expense?
+    var record: VehicleRecord?
     @Relationship(deleteRule: .nullify)
     var document: Document?
 
@@ -36,23 +36,23 @@ final class Attachment {
         self.byteCount = data.count
         self.createdAt = .now
         switch owner {
-        case let .expense(expense): self.expense = expense
+        case let .record(record): self.record = record
         case let .document(document): self.document = document
         }
     }
 }
 
-/// The one record a file is kept with.
+/// What a file is kept with.
 enum AttachmentOwner {
-    case expense(Expense)
+    case record(VehicleRecord)
     case document(Document)
 }
 
 extension Vehicle {
-    /// Every file kept with its documents and expenses, newest first.
+    /// Every file kept with its documents and records, newest first.
     var files: [Attachment] {
         let fromDocuments = (documents ?? []).flatMap { $0.attachments ?? [] }
-        let fromExpenses = (expenses ?? []).flatMap { $0.attachments ?? [] }
-        return (fromDocuments + fromExpenses).sorted { $0.createdAt > $1.createdAt }
+        let fromRecords = (records ?? []).flatMap { $0.attachments ?? [] }
+        return (fromDocuments + fromRecords).sorted { $0.createdAt > $1.createdAt }
     }
 }

@@ -3,11 +3,13 @@
 //  motlo
 //
 //  Something to be done for the car by a date, by a reading, or by whichever
-//  comes first: its inspection, a tax, a service. It is a job, not a record:
-//  it is done, usually by writing down what it cost (an expense that keeps the
-//  receipt or the report and points back to it), or simply marked done. A
-//  repeating reminder then moves on by its interval; a one-off one is kept as
-//  done.
+//  comes first: a service, a tax. It is a job, not a record: completing it
+//  always writes down a record of what was done (what it cost is optional),
+//  linked back to it. A repeating reminder then moves on by its interval:
+//  a tax on its own calendar, from the day it was due however early it was
+//  paid; anything else from the day and reading it was done. A one-off one is
+//  closed. An inspection is not a reminder: its document's
+//  validity end is what comes up.
 //
 
 import Foundation
@@ -26,16 +28,17 @@ final class Reminder {
     /// both. Above zero when set.
     var repeatMonths: Int?
     var repeatDistance: Int?
-    var completedAt: Date?
+    /// Set when a one-off reminder is completed; a repeating one never closes.
+    var closedAt: Date?
     var notes: String?
     var createdAt: Date = Date.now
 
     // The inverse is declared on `Vehicle.reminders`.
     @Relationship(deleteRule: .nullify)
     var vehicle: Vehicle?
-    /// The expenses that completed it. They stay if it goes.
-    @Relationship(deleteRule: .nullify, inverse: \Expense.reminder)
-    var completionExpenses: [Expense]? = []
+    /// The records that completed it. They stay if it goes.
+    @Relationship(deleteRule: .nullify, inverse: \VehicleRecord.reminder)
+    var completionRecords: [VehicleRecord]? = []
 
     init(kind: ReminderKind, vehicle: Vehicle) {
         self.id = UUID()
@@ -53,25 +56,39 @@ extension Reminder {
 
     var repeats: Bool { (repeatMonths ?? 0) > 0 || (repeatDistance ?? 0) > 0 }
 
-    /// What doing it is written down as.
-    var expenseCategory: ExpenseCategory {
+    var isOpen: Bool { closedAt == nil }
+
+    /// When it was last done: the latest record that completed it.
+    var lastCompletedAt: Date? { (completionRecords ?? []).map(\.date).max() }
+
+    /// What completing it is written down as.
+    var recordKind: RecordKind {
         switch kind {
-        case .service: .maintenance
+        case .maintenance: .maintenance
         case .tax: .tax
-        case .inspection, .other: .other
+        case .other: .other
         }
     }
 
-    /// Marks it done: a repeating one moves on from today and the current
-    /// reading, and a limit with no interval to move on by is dropped; a one-off
-    /// one is kept as done.
+    /// Whether it comes back on fixed dates (a tax), rather than counting from
+    /// the day it was last done (a service).
+    var keepsCalendar: Bool { kind == .tax }
+
+    /// Marks it done on `date`: a repeating one moves on by its interval, from
+    /// the day it was due if it keeps a calendar, otherwise from that day and the
+    /// reading; a limit with no interval to move on by is dropped. A one-off one
+    /// is closed.
     func complete(on date: Date = .now, odometer: Int?, calendar: Calendar = .current) {
         guard repeats else {
-            completedAt = date
+            closedAt = date
             return
         }
         if let months = repeatMonths, months > 0 {
-            dueDate = calendar.date(byAdding: .month, value: months, to: calendar.noon(of: date))
+            if keepsCalendar, let dueDate {
+                self.dueDate = calendar.noon(of: calendar.date(byAddingMonths: months, keepingMonthEnd: dueDate))
+            } else {
+                dueDate = calendar.date(byAdding: .month, value: months, to: calendar.noon(of: date))
+            }
         } else {
             dueDate = nil
         }
@@ -83,7 +100,8 @@ extension Reminder {
     }
 }
 
-/// What a reminder is for. Generic: no country's names are built in.
+/// What a reminder is for. Generic: no country's names are built in. An
+/// inspection is a document with a validity end, not a reminder.
 nonisolated enum ReminderKind: String, CaseIterable, Sendable {
-    case inspection, tax, service, other
+    case maintenance, tax, other
 }

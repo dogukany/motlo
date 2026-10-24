@@ -3,9 +3,10 @@
 //  motlo
 //
 //  One reminder in full: how long is left, when and at what reading it is due,
-//  how often it comes back, and its note. Done from here, by writing down what
-//  it cost or without an expense: a repeating one then moves on to its next
-//  time, a one-off one is kept as done. Edited and deleted from here too.
+//  how often it comes back, when it was last done, its note, and the records
+//  that completed it. Completed from here, always by writing down a record
+//  (what it cost is optional): a repeating one then moves on to its next
+//  time, a one-off one is closed. Edited and deleted from here too.
 //
 
 import SwiftData
@@ -17,7 +18,7 @@ struct ReminderDetail: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @State private var editing = false
-    @State private var doing = false
+    @State private var completing = false
     @State private var confirmingDelete = false
     @State private var failure: PersistenceFailure?
 
@@ -25,9 +26,16 @@ struct ReminderDetail: View {
         List {
             Section { summary }
             details
-            doneSection
+            completeSection
             if let notes = reminder.notes {
                 Section("Note") { Text(notes) }
+            }
+            if !records.isEmpty {
+                Section("Records") {
+                    ForEach(records, id: \.id) { record in
+                        NavigationLink { RecordDetail(record: record) } label: { RecordRow(record: record) }
+                    }
+                }
             }
             Section {
                 Button("Delete Reminder", role: .destructive) { confirmingDelete = true }
@@ -43,8 +51,8 @@ struct ReminderDetail: View {
         .sheet(isPresented: $editing) {
             if let vehicle = reminder.vehicle { ReminderEditor(vehicle: vehicle, reminder: reminder) }
         }
-        .sheet(isPresented: $doing) {
-            if let vehicle = reminder.vehicle { ExpenseEditor(vehicle: vehicle, expense: nil, completing: reminder) }
+        .sheet(isPresented: $completing) {
+            if let vehicle = reminder.vehicle { RecordEditor(vehicle: vehicle, completing: reminder) }
         }
         .confirmationDialog("Delete this reminder?", isPresented: $confirmingDelete, titleVisibility: .visible) {
             Button("Delete Reminder", role: .destructive) {
@@ -56,12 +64,12 @@ struct ReminderDetail: View {
                 }
             }
         } message: {
-            Text("Expenses written down for it stay.")
+            Text("Records written down for it stay.")
         }
         .persistenceAlert($failure)
     }
 
-    /// Its kind, its name, and how long is left, or when it was done.
+    /// Its kind, its name, and how long is left, or when it was closed.
     private var summary: some View {
         VStack(alignment: .leading, spacing: 6) {
             // The kind is the title until the owner names it.
@@ -82,8 +90,8 @@ struct ReminderDetail: View {
             Text(verbatim: reminder.title)
                 .font(.title2.weight(.semibold))
 
-            if let completed = reminder.completedAt {
-                Label("Done \(completed.formatted(date: .long, time: .omitted))", systemImage: "checkmark.circle.fill")
+            if let closed = reminder.closedAt {
+                Label("Done \(closed.formatted(date: .long, time: .omitted))", systemImage: "checkmark.circle.fill")
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(.secondary)
             } else if let remaining = UpcomingItem.reminder(reminder).remaining(odometer: reminder.vehicle?.odometer) {
@@ -111,7 +119,15 @@ struct ReminderDetail: View {
             if let interval {
                 LabeledContent("Repeats", value: interval)
             }
+            if reminder.isOpen, let last = reminder.lastCompletedAt {
+                LabeledContent("Last Done", value: last.formatted(date: .long, time: .omitted))
+            }
         }
+    }
+
+    /// The records that completed it, newest first.
+    private var records: [VehicleRecord] {
+        (reminder.completionRecords ?? []).sorted { ($0.date, $0.createdAt) > ($1.date, $1.createdAt) }
     }
 
     /// "Every 12 months · 15.000 km".
@@ -127,35 +143,36 @@ struct ReminderDetail: View {
     }
 
     @ViewBuilder
-    private var doneSection: some View {
-        if reminder.completedAt == nil {
+    private var completeSection: some View {
+        if reminder.isOpen {
             Section {
-                Button("Mark as Done", systemImage: "checkmark.circle") { doing = true }
-                Button("Done Without an Expense", systemImage: "checkmark") { completeWithoutExpense() }
+                Button("Complete", systemImage: "checkmark.circle") { completing = true }
             } footer: {
-                if reminder.repeats {
-                    Text("Write down what it cost, with its receipt; the next one is set from that day and reading.")
+                if reminder.repeats && reminder.keepsCalendar {
+                    Text("""
+                        Writes down what was paid, with its receipt if you have it; \
+                        the next one is set from its due date, however early it's paid.
+                        """)
+                } else if reminder.repeats {
+                    Text("""
+                        Writes down what was done, with its cost and receipt if you have them; \
+                        the next one is set from that day and reading.
+                        """)
                 } else {
-                    Text("Write down what it cost, with its receipt.")
+                    Text("Writes down what was done, with its cost and receipt if you have them.")
                 }
             }
         } else {
             Section {
-                Button("Not Done Yet", systemImage: "arrow.uturn.backward") {
-                    reminder.completedAt = nil
-                    save()
-                }
+                Button("Not Done Yet", systemImage: "arrow.uturn.backward", action: reopen)
+            } footer: {
+                Text("Opens it again. What was written down stays in the records.")
             }
         }
     }
 
-    /// Done with nothing to write down: it moves on, or is kept as done, all the same.
-    private func completeWithoutExpense() {
-        reminder.complete(odometer: reminder.vehicle?.odometer)
-        save()
-    }
-
-    private func save() {
+    private func reopen() {
+        reminder.closedAt = nil
         do {
             try reminder.validate()
             try context.save()

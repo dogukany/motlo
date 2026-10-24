@@ -2,10 +2,12 @@
 //  DomainRules.swift
 //  motlo
 //
-//  The rules the store itself cannot hold, checked before a save: amounts and
-//  readings above zero, linked records on the same vehicle, a file kept with
-//  exactly one record, a trip that ends after it starts, one trip under way
-//  and one registration per vehicle, and a reminder that is due by something.
+//  The rules the store itself cannot hold, checked before a save: a cost, when
+//  there is one, above zero and in a currency; readings above zero, and a
+//  reading record with its reading; linked records on the same vehicle; a
+//  file kept with exactly one record or document; a trip that ends after it
+//  starts; one trip under way and one registration (one series of them) per vehicle; and a
+//  reminder that is due by something.
 //  The rules are pure; each model's `validate()` applies them to what it holds.
 //
 
@@ -15,7 +17,9 @@ import Foundation
 nonisolated enum DomainError: Error, Equatable, Sendable {
     case noVehicle
     case amountNotPositive
+    case costWithoutCurrency
     case readingNotPositive
+    case readingMissing
     case otherVehicle
     case attachmentOwner
     case tripEndsBeforeStart
@@ -32,13 +36,18 @@ nonisolated enum DomainRules {
     /// Unset, or above zero.
     static func isPositiveIfSet(_ value: Int?) -> Bool { value.map(isPositive) ?? true }
 
+    /// A cost comes with its currency; no cost, no currency.
+    static func costHasCurrency(amount: Int?, currency: String?) -> Bool {
+        (amount == nil) == (currency?.isEmpty ?? true)
+    }
+
     /// Every linked record that is set belongs to the owner's vehicle.
     static func belongToSameVehicle(_ owner: UUID, _ linked: [UUID?]) -> Bool {
         linked.allSatisfy { $0 == nil || $0 == owner }
     }
 
-    static func hasExactlyOneOwner(hasExpense: Bool, hasDocument: Bool) -> Bool {
-        hasExpense != hasDocument
+    static func hasExactlyOneOwner(hasRecord: Bool, hasDocument: Bool) -> Bool {
+        hasRecord != hasDocument
     }
 
     static func endsAfterStart(start: Date, end: Date?) -> Bool {
@@ -60,11 +69,15 @@ nonisolated enum DomainRules {
 
 // MARK: - Applied to the models
 
-extension Expense {
+extension VehicleRecord {
     func validate() throws(DomainError) {
         guard let vehicle else { throw .noVehicle }
-        guard DomainRules.isPositive(amountMinor) else { throw .amountNotPositive }
+        guard DomainRules.isPositiveIfSet(amount) else { throw .amountNotPositive }
+        guard DomainRules.costHasCurrency(amount: amount, currency: currencyCode) else {
+            throw .costWithoutCurrency
+        }
         guard DomainRules.isPositiveIfSet(odometer) else { throw .readingNotPositive }
+        if kind == .odometer, odometer == nil { throw .readingMissing }
         let linked = [document?.vehicle?.id, reminder?.vehicle?.id, trip?.vehicle?.id]
         guard DomainRules.belongToSameVehicle(vehicle.id, linked) else { throw .otherVehicle }
         for attachment in attachments ?? [] { try attachment.validate() }
@@ -75,10 +88,10 @@ extension Document {
     func validate() throws(DomainError) {
         guard let vehicle else { throw .noVehicle }
         if kind == .registration {
-            let others = (vehicle.documents ?? []).filter { $0.id != id && $0.kind == .registration }
+            let others = (vehicle.documents ?? []).filter { $0.seriesKey != seriesKey && $0.kind == .registration }
             guard DomainRules.canBeRegistration(otherRegistrations: others.count) else { throw .secondRegistration }
         }
-        let linked = (expenses ?? []).map { $0.vehicle?.id }
+        let linked = (records ?? []).map { $0.vehicle?.id }
         guard DomainRules.belongToSameVehicle(vehicle.id, linked) else { throw .otherVehicle }
         for attachment in attachments ?? [] { try attachment.validate() }
     }
@@ -110,16 +123,9 @@ extension Trip {
     }
 }
 
-extension OdometerEntry {
-    func validate() throws(DomainError) {
-        guard vehicle != nil else { throw .noVehicle }
-        guard DomainRules.isPositive(value) else { throw .readingNotPositive }
-    }
-}
-
 extension Attachment {
     func validate() throws(DomainError) {
-        guard DomainRules.hasExactlyOneOwner(hasExpense: expense != nil, hasDocument: document != nil) else {
+        guard DomainRules.hasExactlyOneOwner(hasRecord: record != nil, hasDocument: document != nil) else {
             throw .attachmentOwner
         }
     }

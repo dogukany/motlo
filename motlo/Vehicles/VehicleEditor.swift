@@ -8,7 +8,8 @@
 //  take one or keep what you wrote. Only the make is required. The nickname
 //  and currency wait under More Details. The currency is the one new expenses
 //  start in; changing it leaves those already written down as they were. The
-//  readings are in the unit the device used when the vehicle was added.
+//  unit its readings are in, km or miles, is picked beside the odometer when
+//  the vehicle is added, the device's to begin with, and kept from then on.
 //  Deleting asks first: the expenses go with it.
 //
 
@@ -28,6 +29,7 @@ struct VehicleEditor: View {
     @State private var odometer: Int?
     @State private var nickname = ""
     @State private var currencyCode = Vehicle.localCurrencyCode
+    @State private var unit = DistanceUnit.device
     @State private var showsMore = false
     @State private var confirmingDeletion = false
     @State private var failure: PersistenceFailure?
@@ -194,12 +196,33 @@ struct VehicleEditor: View {
         }
     }
 
+    /// A new vehicle's unit is picked beside its reading; an existing one's only shows.
     private var odometerField: some View {
-        InputField(title: "Odometer", isFocused: focus == .odometer, suffix: distanceUnit.symbol) {
-            TextField("Odometer", value: $odometer, format: .number.grouping(.never), prompt: Text(verbatim: "0"))
-                .keyboardType(.numberPad)
-                .focused($focus, equals: .odometer)
+        InputField(title: "Odometer", isFocused: focus == .odometer, suffix: vehicle == nil ? nil : unit.symbol) {
+            HStack(spacing: 8) {
+                TextField("Odometer", value: $odometer, format: .number.grouping(.never), prompt: Text(verbatim: "0"))
+                    .keyboardType(.numberPad)
+                    .focused($focus, equals: .odometer)
+                if vehicle == nil { unitMenu }
+            }
         }
+    }
+
+    private var unitMenu: some View {
+        Menu {
+            Picker("Distance Unit", selection: $unit) {
+                ForEach(DistanceUnit.allCases, id: \.self) { Text($0.title).tag($0) }
+            }
+        } label: {
+            HStack(spacing: 3) {
+                Text(verbatim: unit.symbol)
+                Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.semibold))
+            }
+            .foregroundStyle(.secondary)
+            .contentShape(.rect)
+        }
+        .accessibilityLabel(Text("Distance Unit"))
+        .accessibilityValue(Text(unit.title))
     }
 
     /// The nickname and currency: rarely changed, so out of the way until asked for.
@@ -253,9 +276,6 @@ struct VehicleEditor: View {
         }
     }
 
-    /// A vehicle's own unit; a new one's is the device's, kept from then on.
-    private var distanceUnit: DistanceUnit { vehicle?.distanceUnit ?? .device }
-
     private var deleteButton: some View {
         Button("Delete Vehicle", role: .destructive) { confirmingDeletion = true }
             .frame(maxWidth: .infinity, minHeight: 50)
@@ -297,11 +317,12 @@ struct VehicleEditor: View {
         odometer = vehicle.odometer
         nickname = vehicle.nickname ?? ""
         currencyCode = vehicle.defaultCurrencyCode
+        unit = vehicle.distanceUnit
         showsMore = !nickname.isEmpty
     }
 
     private func save() {
-        let target = vehicle ?? Vehicle()
+        let target = vehicle ?? Vehicle(distanceUnit: unit)
         if vehicle == nil { context.insert(target) }
         target.make = make.trimmed
         target.model = model.nonEmpty
@@ -320,17 +341,18 @@ struct VehicleEditor: View {
         }
     }
 
-    /// A higher reading is written down as a new entry. A lower one is a typo
-    /// put right: the entry made on its own that shows is corrected. One typed
-    /// with an expense is corrected in that expense.
+    /// A higher reading is written down as a new reading. A lower one is a typo
+    /// put right: the reading written down on its own that shows is corrected.
+    /// One typed with another record is corrected in that record.
     private func saveOdometer(on target: Vehicle) throws(DomainError) {
         guard let value = odometer, value > 0, value != target.odometer else { return }
         if let current = target.odometer, value < current,
-           let latest = target.latestEntry, latest.value == current {
-            latest.value = value
+           let latest = target.latestReading, latest.odometer == current {
+            latest.odometer = value
             try latest.validate()
         } else if value > target.odometer ?? 0 {
-            let entry = OdometerEntry(value: value, vehicle: target)
+            let entry = VehicleRecord(vehicle: target, kind: .odometer)
+            entry.odometer = value
             context.insert(entry)
             try entry.validate()
         }

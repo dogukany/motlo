@@ -70,7 +70,7 @@ struct VehicleHome: View {
         .toolbarBackground(.visible, for: .navigationBar)
         .toolbarColorScheme(.dark, for: .navigationBar)
         .background(LightStatusBar())
-        .navigationDestination(for: Expense.self) { ExpenseDetail(expense: $0) }
+        .navigationDestination(for: VehicleRecord.self) { RecordDetail(record: $0) }
         .navigationDestination(for: Document.self) { DocumentDetail(document: $0) }
         .navigationDestination(for: Reminder.self) { ReminderDetail(reminder: $0) }
         .navigationDestination(for: Trip.self) { TripDetail(trip: $0) }
@@ -131,8 +131,8 @@ struct VehicleHome: View {
         } content: {
             if items.isEmpty {
                 EmptyRow(title: "Nothing to remind you of yet",
-                         detail: "Add a policy, or a reminder for an inspection, a tax or a service: motlo reminds you before it's due.",
-                         action: "Add Reminder") { sheet = .reminder(vehicle, .inspection) }
+                         detail: "Add a policy or an inspection, or a reminder for a service or a tax: motlo reminds you before it's due.",
+                         action: "Add Reminder") { sheet = .reminder(vehicle, .maintenance) }
             } else {
                 Rows(shown) { item in
                     AttentionRow(item: item, odometer: reading,
@@ -142,7 +142,7 @@ struct VehicleHome: View {
         }
     }
 
-    /// A reminder is done by writing down what it cost; a policy or an
+    /// A reminder is completed by writing down what was done; a policy or an
     /// inspection is renewed.
     private func act(on item: UpcomingItem) {
         switch item {
@@ -176,36 +176,30 @@ struct VehicleHome: View {
 
     // MARK: - Recent
 
-    /// Expenses and readings, newest first.
+    /// Everything written down, newest first. A bare reading has nothing more to open.
     @ViewBuilder
-    private func recentSection(_ records: [RecentRecord]) -> some View {
+    private func recentSection(_ records: [VehicleRecord]) -> some View {
         CardSection(title: "Recent Records") {
             if !records.isEmpty {
-                Button("All") { tab = .expenses }
+                Button("All") { tab = .records }
             }
         } content: {
             if records.isEmpty {
-                EmptyRow(title: "No expenses yet",
-                         detail: "Fuel, service, insurance — everything you pay for this car.",
+                EmptyRow(title: "Nothing written down yet",
+                         detail: "Fuel, service, insurance — everything you pay for and do for this car.",
                          action: "Add Expense") { sheet = .expense(vehicle) }
             } else {
                 Rows(records) { record in
-                    switch record {
-                    case let .expense(expense):
-                        NavigationLink(value: expense) {
-                            ExpenseRow(expense: expense)
-                                .padding(.horizontal, 16)
-                                .padding(.vertical, 11)
-                                .contentShape(.rect)
-                        }
-                        .buttonStyle(.plain)
-                        .contextMenu { deleteButton(expense) }
-                    case let .reading(reading):
-                        ReadingRow(reading: reading)
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 11)
-                            .contentShape(.rect)
-                            .contextMenu { deleteButton(reading) }
+                    let label = RecordRow(record: record)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 11)
+                        .contentShape(.rect)
+                    if record.kind == .odometer {
+                        label.contextMenu { deleteButton(record) }
+                    } else {
+                        NavigationLink(value: record) { label }
+                            .buttonStyle(.plain)
+                            .contextMenu { deleteButton(record) }
                     }
                 }
             }
@@ -305,7 +299,9 @@ extension VehicleHome {
     }
 
     private var addButton: some View {
-        AddMenu(vehicle: vehicle) {
+        // Shown by the Garage, not from inside the bar, so the sheet keeps the
+        // system's appearance.
+        AddMenu(vehicle: vehicle, presenter: $sheet) {
             Image(systemName: "plus")
                 .font(.body.weight(.semibold))
                 .foregroundStyle(.white)

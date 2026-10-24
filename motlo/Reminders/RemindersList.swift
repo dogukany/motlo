@@ -2,9 +2,10 @@
 //  RemindersList.swift
 //  motlo
 //
-//  Everything coming up for a car: its open reminders, nearest first, its
-//  current insurance policies, and the reminders done. The Garage shows only what needs
-//  attention; this is the way to the rest.
+//  Everything coming up for a car, nearest first: the ends of its current
+//  documents that come up (a policy, an inspection, a paper with a reminder)
+//  and its open reminders; then the reminders done. The Garage shows only what
+//  needs attention; this is the way to the rest.
 //
 
 import SwiftUI
@@ -13,34 +14,25 @@ struct RemindersList: View {
     let vehicle: Vehicle
 
     var body: some View {
-        let open = vehicle.upcoming.compactMap { item -> Reminder? in
-            if case let .reminder(reminder) = item { return reminder }
-            return nil
-        }
+        let upcoming = vehicle.upcoming
         let done = (vehicle.reminders ?? [])
-            .filter { $0.completedAt != nil }
-            .sorted { ($0.completedAt ?? .distantPast) > ($1.completedAt ?? .distantPast) }
-
-        let policies = vehicle.currentDocuments.filter { $0.kind == .insurance }
+            .filter { !$0.isOpen }
+            .sorted { ($0.closedAt ?? .distantPast) > ($1.closedAt ?? .distantPast) }
 
         List {
-            if open.isEmpty && done.isEmpty && policies.isEmpty {
+            if upcoming.isEmpty && done.isEmpty {
                 Text("No reminders yet")
                     .foregroundStyle(Color.inkMuted)
             }
-            if !open.isEmpty {
+            if !upcoming.isEmpty {
                 Section {
-                    ForEach(open) { reminder in
-                        NavigationLink(value: reminder) {
-                            UpcomingRow(item: .reminder(reminder), odometer: vehicle.odometer)
+                    ForEach(upcoming) { item in
+                        switch item {
+                        case let .document(document):
+                            NavigationLink(value: document) { UpcomingRow(item: item, odometer: vehicle.odometer) }
+                        case let .reminder(reminder):
+                            NavigationLink(value: reminder) { UpcomingRow(item: item, odometer: vehicle.odometer) }
                         }
-                    }
-                }
-            }
-            if !policies.isEmpty {
-                Section("Insurance") {
-                    ForEach(policies, id: \.id) { policy in
-                        NavigationLink(value: policy) { PeriodRow(document: policy) }
                     }
                 }
             }
@@ -52,7 +44,7 @@ struct RemindersList: View {
                                 RowIcon(systemName: reminder.kind.systemImage)
                                 Text(verbatim: reminder.title).font(.subheadline.weight(.semibold))
                                 Spacer(minLength: 8)
-                                Text(verbatim: reminder.completedAt?.short ?? "")
+                                Text(verbatim: reminder.closedAt?.short ?? "")
                                     .foregroundStyle(Color.inkMuted)
                             }
                             .lineLimit(1)

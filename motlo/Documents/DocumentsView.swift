@@ -115,8 +115,8 @@ struct FileRow: View {
 
     private var owner: String? {
         if let document = attachment.document { return document.displayTitle }
-        if let expense = attachment.expense {
-            return expense.notes ?? expense.document?.displayTitle ?? String(localized: expense.category.title)
+        if let record = attachment.record {
+            return record.notes ?? record.document?.displayTitle ?? String(localized: record.kind.title)
         }
         return nil
     }

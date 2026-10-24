@@ -89,7 +89,7 @@ private struct TripList: View {
                 ForEach(years.keys.sorted(by: >), id: \.self) { year in
                     let yearTrips = years[year] ?? []
                     CardSection(title: Text(verbatim: String(year))) {
-                        Text(verbatim: Money.format(yearTrips.flatMap { $0.expenses ?? [] }.totals,
+                        Text(verbatim: Money.format(yearTrips.flatMap { $0.records ?? [] }.totals,
                                                     fallback: vehicle.defaultCurrencyCode))
                             .foregroundStyle(Color.ink)
                             .figure()

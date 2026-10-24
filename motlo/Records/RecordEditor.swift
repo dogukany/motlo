@@ -1,24 +1,28 @@
 //
-//  ExpenseEditor.swift
+//  RecordEditor.swift
 //  motlo
 //
-//  Writing an expense down, the way iOS asks for something: the amount large at
-//  the top with what this kind of expense cost last time, then what it was and
-//  when, then the reading and a note, then its receipts. The category defaults
-//  to whatever this vehicle was last spent on. Opened for a reminder, it starts
-//  in what the reminder is written down as, and saving it links it to the
-//  reminder and marks that done. The amount is in the expense's own currency:
-//  the vehicle's when it is written down, kept after that. Written down while a trip is under way, it goes on that
-//  trip unless taken off it.
+//  Writing down something that happened, the way iOS asks for something: the
+//  amount large at the top with what this kind cost last time, then what it
+//  was and when, then the reading and a note, then its receipts. As an
+//  expense the amount is required; for something done (a service, a reminder
+//  completed, a record edited) it is optional, so a service from before the
+//  app needs no invented cost. Opened for a reminder, it starts in what the
+//  reminder is written down as, and saving it links the record to the reminder
+//  and moves that on. A cost is in the record's own currency: the vehicle's
+//  when it is first entered, kept after that. Written down while a trip is
+//  under way, a new record goes on that trip unless taken off it.
 //
 
 import SwiftData
 import SwiftUI
 
-struct ExpenseEditor: View {
-    let expense: Expense?
-    /// The reminder this expense does, marked done when it is saved.
+struct RecordEditor: View {
+    let record: VehicleRecord?
+    /// The reminder this record completes, moved on when it is saved.
     let completing: Reminder?
+    /// An expense: something paid, so the amount is required.
+    let requiresAmount: Bool
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
@@ -26,7 +30,7 @@ struct ExpenseEditor: View {
     @FocusState private var focus: Field?
     @State private var vehicle: Vehicle
     @State private var amount: String
-    @State private var category: ExpenseCategory
+    @State private var kind: RecordKind
     @State private var date: Date
     @State private var odometer: String
     @State private var notes: String
@@ -38,22 +42,26 @@ struct ExpenseEditor: View {
         case amount, odometer, notes
     }
 
-    init(vehicle: Vehicle, expense: Expense?, completing reminder: Reminder? = nil, trip: Trip? = nil) {
-        let owner = expense?.vehicle ?? vehicle
-        self.expense = expense
+    /// - Parameters:
+    ///   - kind: what a new record is; an expense starts in what this vehicle was last spent on.
+    ///   - requiresAmount: on for an expense; off for something done, a completion or an edit.
+    init(vehicle: Vehicle, record: VehicleRecord? = nil, kind: RecordKind? = nil, completing reminder: Reminder? = nil,
+         trip: Trip? = nil, requiresAmount: Bool = false) {
+        let owner = record?.vehicle ?? vehicle
+        self.record = record
         self.completing = reminder
+        self.requiresAmount = requiresAmount && record == nil && reminder == nil
         _vehicle = State(initialValue: owner)
-        _category = State(initialValue: expense?.category ?? reminder?.expenseCategory
-            ?? owner.sortedExpenses.first?.category ?? .fuel)
-        _amount = State(initialValue: expense.map {
-            NumberText.text(Money.decimal($0.amountMinor, currency: $0.currencyCode),
-                            fractionDigits: MinorUnits.fractionDigits(currency: $0.currencyCode))
+        let lastPaid = owner.sortedRecords.first { $0.amount != nil }?.kind
+        _kind = State(initialValue: record?.kind ?? reminder?.recordKind ?? kind ?? lastPaid ?? .fuel)
+        _amount = State(initialValue: record.flatMap { record in
+            record.amount.map { Money.text($0, currency: record.entryCurrencyCode) }
         } ?? "")
-        _odometer = State(initialValue: expense?.odometer.map(String.init) ?? "")
-        _date = State(initialValue: expense?.date ?? .now)
-        _notes = State(initialValue: expense?.notes ?? reminder.flatMap(Self.note(for:)) ?? "")
-        let isNew = expense == nil && reminder == nil
-        _trip = State(initialValue: expense?.trip ?? trip ?? (isNew ? owner.tripUnderWay : nil))
+        _odometer = State(initialValue: record?.odometer.map(String.init) ?? "")
+        _date = State(initialValue: record?.date ?? .now)
+        _notes = State(initialValue: record?.notes ?? reminder.flatMap(Self.note(for:)) ?? "")
+        let isNew = record == nil && reminder == nil
+        _trip = State(initialValue: record?.trip ?? trip ?? (isNew ? owner.tripUnderWay : nil))
     }
 
     var body: some View {
@@ -61,8 +69,8 @@ struct ExpenseEditor: View {
             Form {
                 amountSection
                 Section {
-                    Picker(selection: $category) {
-                        ForEach(ExpenseCategory.allCases, id: \.self) { option in
+                    Picker(selection: $kind) {
+                        ForEach(kindChoices, id: \.self) { option in
                             Label { Text(option.title) } icon: { Image(systemName: option.systemImage) }
                                 .tag(option)
                         }
@@ -70,7 +78,7 @@ struct ExpenseEditor: View {
                         Text("Category")
                     }
                     DatePicker("Date", selection: $date, in: ...Date.now, displayedComponents: .date)
-                    if expense == nil && completing == nil && vehicles.count > 1 {
+                    if record == nil && completing == nil && vehicles.count > 1 {
                         Picker("Vehicle", selection: $vehicle) {
                             ForEach(vehicles) { Text(verbatim: $0.displayName).tag($0) }
                         }
@@ -95,7 +103,7 @@ struct ExpenseEditor: View {
                         Text("Last reading \(vehicle.distanceUnit.format(current))")
                     }
                 }
-                PendingFilesSection(attachments: expense?.attachments, pending: $files)
+                PendingFilesSection(attachments: record?.attachments, pending: $files)
             }
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle(title)
@@ -103,7 +111,7 @@ struct ExpenseEditor: View {
             .toolbar { toolbar }
             .persistenceAlert($failure)
             .onAppear {
-                if expense == nil { focus = .amount }
+                if requiresAmount { focus = .amount }
             }
             .onChange(of: vehicle.id) {
                 if trip?.vehicle?.id != vehicle.id { trip = nil }
@@ -113,13 +121,19 @@ struct ExpenseEditor: View {
 
     private var title: Text {
         if let completing { return Text(verbatim: completing.title) }
-        return expense == nil ? Text("New Expense") : Text("Edit Expense")
+        if record != nil { return Text("Edit Record") }
+        return requiresAmount ? Text("New Expense") : Text(kind.title)
     }
 
-    /// The reminder's own name, or its kind's when the category does not say it.
+    /// What a record can be; a bare reading only when it already is one.
+    private var kindChoices: [RecordKind] {
+        kind == .odometer ? RecordKind.allCases : RecordKind.costKinds
+    }
+
+    /// The reminder's own name, or its kind's when the record's kind does not say it.
     private static func note(for reminder: Reminder) -> String? {
         if let name = reminder.name?.nonEmpty { return name }
-        return reminder.expenseCategory == .other ? reminder.title : nil
+        return reminder.recordKind == .other ? reminder.title : nil
     }
 
     @ToolbarContentBuilder
@@ -128,7 +142,7 @@ struct ExpenseEditor: View {
             Button("Cancel", role: .cancel) { dismiss() }
         }
         ToolbarItem(placement: .confirmationAction) {
-            Button("Save", action: save).disabled(minorAmount <= 0)
+            Button("Save", action: save).disabled(requiresAmount && enteredAmount <= 0)
         }
         // The number pads have no return key.
         ToolbarItemGroup(placement: .keyboard) {
@@ -141,8 +155,8 @@ struct ExpenseEditor: View {
 
     // MARK: - The amount
 
-    /// The amount large, in the vehicle's currency, and what this kind of
-    /// expense cost last time.
+    /// The amount large, in the record's currency, and what this kind cost last
+    /// time; when it is optional, a word that it may stay blank.
     private var amountSection: some View {
         Section {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -156,7 +170,12 @@ struct ExpenseEditor: View {
             }
             .padding(.vertical, 4)
         } footer: {
-            if let hint { Text(verbatim: hint) }
+            VStack(alignment: .leading, spacing: 4) {
+                if !requiresAmount {
+                    Text("Optional: leave it blank if you don't know what it cost.")
+                }
+                if let hint { Text(verbatim: hint) }
+            }
         }
     }
 
@@ -167,36 +186,36 @@ struct ExpenseEditor: View {
         return choices
     }
 
-    /// The expense's own currency once written down; a new one's is the vehicle's.
-    private var currencyCode: String { expense?.currencyCode ?? vehicle.defaultCurrencyCode }
+    /// The record's own currency once it has a cost; otherwise the vehicle's.
+    private var currencyCode: String { record?.currencyCode ?? vehicle.defaultCurrencyCode }
 
-    private var fractionDigits: Int { MinorUnits.fractionDigits(currency: currencyCode) }
+    private var fractionDigits: Int { Amount.fractionDigits(currency: currencyCode) }
 
+    /// What this kind cost the last time it had a cost.
     private var hint: String? {
-        let last = vehicle.sortedExpenses.first { $0.category == category && $0.id != expense?.id }
-        return last.map { last in
-            let paid = "\(Money.format(last.amountMinor, currency: last.currencyCode)) · \(last.date.short)"
-            return String(localized: "Last time \(paid)")
-        }
+        let last = vehicle.sortedRecords.first { $0.kind == kind && $0.id != record?.id && $0.amount != nil }
+        guard let last, let amount = last.amount, let currency = last.currencyCode else { return nil }
+        let paid = "\(Money.format(amount, currency: currency)) · \(last.date.short)"
+        return String(localized: "Last time \(paid)")
     }
 
-    private var minorAmount: Int {
-        NumberText.decimal(amount).map { Money.minor($0, currency: currencyCode) } ?? 0
+    private var enteredAmount: Int {
+        Money.stored(amount, currency: currencyCode)
     }
 
     // MARK: - Save
 
     private func save() {
-        let target = expense ?? Expense(vehicle: vehicle)
-        if expense == nil { context.insert(target) }
+        let target = record ?? VehicleRecord(vehicle: vehicle, kind: kind)
+        if record == nil { context.insert(target) }
         let reading = NumberText.int(odometer) ?? 0
-        target.category = category
-        target.amountMinor = minorAmount
-        target.date = date
+        target.kind = kind
+        target.date = Calendar.current.noon(of: date)
         target.odometer = reading > 0 ? reading : nil
+        target.setAmount(enteredAmount > 0 ? enteredAmount : nil)
         target.notes = notes.nonEmpty
         target.trip = trip
-        files.apply(to: target.attachments, in: context, owner: .expense(target))
+        files.apply(to: target.attachments, in: context, owner: .record(target))
         if let completing {
             target.reminder = completing
             completing.complete(on: date, odometer: [target.odometer, vehicle.odometer].compactMap { $0 }.max())

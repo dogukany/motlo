@@ -66,18 +66,16 @@ extension Document {
 extension ReminderKind {
     var title: LocalizedStringResource {
         switch self {
-        case .inspection: "Inspection"
+        case .maintenance: "Maintenance"
         case .tax: "Tax"
-        case .service: "Service"
         case .other: "Other"
         }
     }
 
     var systemImage: String {
         switch self {
-        case .inspection: "checkmark.seal"
+        case .maintenance: "wrench.and.screwdriver"
         case .tax: "building.columns"
-        case .service: "wrench.and.screwdriver"
         case .other: "bell"
         }
     }

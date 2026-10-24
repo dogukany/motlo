@@ -1,26 +1,26 @@
 //
-//  ExpensesView.swift
+//  RecordsView.swift
 //  motlo
 //
-//  Everything written down for the selected vehicle, newest first: its
-//  expenses and its odometer readings, a card for each month with what was
-//  spent in it (readings cost nothing) on its label line, filtered by the
-//  chips at the top: the readings, and only the kinds of expense this car has.
-//  An expense opens in full; a record is deleted from its context menu. With
-//  more than one car, the car button switches.
+//  Everything written down for the selected vehicle, newest first: what was
+//  paid, what was done without a known cost, and the readings, a card for each
+//  month with what was spent in it (records without a cost count for nothing)
+//  on its label line, filtered by the chips at the top: only the kinds this car
+//  has. A record opens in full, except a bare reading; any record is deleted
+//  from its context menu. With more than one car, the car button switches.
 //
 
 import SwiftData
 import SwiftUI
 
-struct ExpensesView: View {
+struct RecordsView: View {
     @Query(sort: \Vehicle.createdAt) private var vehicles: [Vehicle]
     @AppStorage("selectedVehicleID") private var selectedVehicleID = ""
 
     var body: some View {
         NavigationStack {
             if let vehicle = vehicles.selected(selectedVehicleID) {
-                ExpenseHistory(vehicle: vehicle)
+                RecordHistory(vehicle: vehicle)
                     .id(vehicle.id)
                     .navigationTitle("Records")
                     .navigationBarTitleDisplayMode(.large)
@@ -43,36 +43,30 @@ struct ExpensesView: View {
     }
 }
 
-private struct ExpenseHistory: View {
+private struct RecordHistory: View {
     let vehicle: Vehicle
 
     @Environment(\.modelContext) private var context
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Query private var expenses: [Expense]
-    @Query private var readings: [OdometerEntry]
-    @State private var filter = Filter.all
+    @Query private var records: [VehicleRecord]
+    /// Nil shows every kind.
+    @State private var filter: RecordKind?
     @State private var failure: PersistenceFailure?
-
-    /// What the chips narrow the list to.
-    private enum Filter: Hashable {
-        case all, readings
-        case category(ExpenseCategory)
-    }
 
     init(vehicle: Vehicle) {
         self.vehicle = vehicle
         let id = vehicle.id
-        _expenses = Query(filter: #Predicate<Expense> { $0.vehicle?.id == id })
-        _readings = Query(filter: #Predicate<OdometerEntry> { $0.vehicle?.id == id })
+        _records = Query(filter: #Predicate<VehicleRecord> { $0.vehicle?.id == id },
+                         sort: [SortDescriptor(\.date, order: .reverse), SortDescriptor(\.createdAt, order: .reverse)])
     }
 
     var body: some View {
         Group {
-            if expenses.isEmpty && readings.isEmpty {
+            if records.isEmpty {
                 ContentUnavailableView {
                     Label("Nothing written down yet", systemImage: "list.bullet.rectangle")
                 } description: {
-                    Text("Expenses and odometer readings you add appear here.")
+                    Text("What you pay, what's done for the car and its odometer readings appear here.")
                 }
             } else {
                 history
@@ -80,18 +74,18 @@ private struct ExpenseHistory: View {
         }
         .background(Color.canvas)
         .persistenceAlert($failure)
-        .navigationDestination(for: Expense.self) { ExpenseDetail(expense: $0) }
+        .navigationDestination(for: VehicleRecord.self) { RecordDetail(record: $0) }
     }
 
     /// The chips, then a card for each month: its name and what it cost on the
     /// card's label line, its records under it, as the Garage shows its own.
     private var history: some View {
-        let records = filtered
+        let shown = filter.map { kind in records.filter { $0.kind == kind } } ?? records
         return ScrollView {
             VStack(spacing: 16) {
                 chips
                 LazyVStack(spacing: 16) {
-                    ForEach(records.byMonth(), id: \.start) { month in
+                    ForEach(shown.byMonth(), id: \.start) { month in
                         CardSection(title: monthTitle(month.start)) {
                             Text(verbatim: Money.format(month.totals, fallback: vehicle.defaultCurrencyCode))
                                 .foregroundStyle(Color.ink)
@@ -105,9 +99,9 @@ private struct ExpenseHistory: View {
             .padding(.top, 4)
             .padding(.bottom, 16)
         }
-        .animation(reduceMotion ? nil : .default, value: records.map(\.id))
+        .animation(reduceMotion ? nil : .default, value: shown.map(\.id))
         .overlay {
-            if records.isEmpty {
+            if shown.isEmpty {
                 ContentUnavailableView("Nothing here", systemImage: "line.3.horizontal.decrease.circle",
                                        description: Text("Nothing of this kind yet."))
             }
@@ -121,59 +115,47 @@ private struct ExpenseHistory: View {
     }
 
     @ViewBuilder
-    private func row(_ record: RecentRecord) -> some View {
-        switch record {
-        case let .expense(expense):
-            NavigationLink(value: expense) {
-                ExpenseRow(expense: expense)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 11)
-                    .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            .contextMenu { deleteButton(record) }
-        case let .reading(reading):
-            ReadingRow(reading: reading)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 11)
-                .contentShape(.rect)
+    private func row(_ record: VehicleRecord) -> some View {
+        let label = RecordRow(record: record)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 11)
+            .contentShape(.rect)
+        // A bare reading has nothing more to show.
+        if record.kind == .odometer {
+            label.contextMenu { deleteButton(record) }
+        } else {
+            NavigationLink(value: record) { label }
+                .buttonStyle(.plain)
                 .contextMenu { deleteButton(record) }
         }
     }
 
-    private func deleteButton(_ record: RecentRecord) -> some View {
+    private func deleteButton(_ record: VehicleRecord) -> some View {
         Button("Delete", systemImage: "trash", role: .destructive) {
             do {
-                switch record {
-                case let .expense(expense): try context.deleteAndSave(expense)
-                case let .reading(reading): try context.deleteAndSave(reading)
-                }
+                try context.deleteAndSave(record)
             } catch {
                 failure = PersistenceFailure(error, action: .delete)
             }
         }
     }
 
-    /// All, the readings when there are any, then each kind of expense this car
-    /// has, in the categories' own order. The chosen one stays even once nothing
-    /// of its kind is left, so it can be cleared.
+    /// All, then each kind this car has, in the kinds' own order. The chosen one
+    /// stays even once nothing of its kind is left, so it can be cleared.
     private var chips: some View {
-        let present = Set(expenses.map(\.category))
-        let categories = ExpenseCategory.allCases.filter { present.contains($0) || filter == .category($0) }
+        let present = Set(records.map(\.kind))
+        let kinds = RecordKind.allCases.filter { present.contains($0) || filter == $0 }
         return ScrollView(.horizontal) {
             HStack(spacing: 6) {
-                chip(.all, title: Text("All"))
-                if !readings.isEmpty || filter == .readings {
-                    chip(.readings, title: Text("Odometer"))
-                }
-                ForEach(categories, id: \.self) { chip(.category($0), title: Text($0.title)) }
+                chip(nil, title: Text("All"))
+                ForEach(kinds, id: \.self) { chip($0, title: Text($0.title)) }
             }
         }
         .contentMargins(.horizontal, 16, for: .scrollContent)
         .scrollIndicators(.hidden)
     }
 
-    private func chip(_ option: Filter, title: Text) -> some View {
+    private func chip(_ option: RecordKind?, title: Text) -> some View {
         Button {
             withAnimation(reduceMotion ? nil : .snappy) { filter = option }
         } label: {
@@ -181,15 +163,5 @@ private struct ExpenseHistory: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(filter == option ? .isSelected : [])
-    }
-
-    private var filtered: [RecentRecord] {
-        let shownExpenses: [Expense] = switch filter {
-        case .all: expenses
-        case .readings: []
-        case let .category(category): expenses.filter { $0.category == category }
-        }
-        let shownReadings = filter == .all || filter == .readings ? readings : []
-        return RecentRecord.newestFirst(shownExpenses, shownReadings)
     }
 }

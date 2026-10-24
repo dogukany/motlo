@@ -32,7 +32,7 @@ struct ReminderEditor: View {
         case name, odometer, months, distance, notes
     }
 
-    init(vehicle: Vehicle, reminder: Reminder? = nil, kind: ReminderKind = .inspection) {
+    init(vehicle: Vehicle, reminder: Reminder? = nil, kind: ReminderKind = .maintenance) {
         self.vehicle = vehicle
         self.reminder = reminder
         _kind = State(initialValue: reminder?.kind ?? kind)
@@ -57,8 +57,10 @@ struct ReminderEditor: View {
                     } label: {
                         Text("Type")
                     }
-                    TextField("Name", text: $name, prompt: Text(kind.title))
-                        .focused($focus, equals: .name)
+                    FieldRow(title: "Name") {
+                        TextField("Name", text: $name, prompt: Text(kind.title))
+                            .focused($focus, equals: .name)
+                    }
                 }
                 Section {
                     Toggle("Date", isOn: $hasDate.animation())
@@ -86,7 +88,11 @@ struct ReminderEditor: View {
                 } header: {
                     Text("Repeats")
                 } footer: {
-                    Text("When it's done, the next one is set from that day and reading.")
+                    if kind == .tax {
+                        Text("The next one is set from its due date, however early it's paid.")
+                    } else {
+                        Text("When it's done, the next one is set from that day and reading.")
+                    }
                 }
                 Section {
                     TextField("Note", text: $notes, axis: .vertical)

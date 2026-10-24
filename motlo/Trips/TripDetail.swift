@@ -6,7 +6,7 @@
 //  what it cost, when it started and ended,
 //  the readings and how far it went, then what was paid on the way, with the
 //  way to add more. A trip under way is ended from here. Edited and deleted
-//  from here too; its expenses stay when it goes.
+//  from here too; its records stay when it goes.
 //
 
 import SwiftData
@@ -58,7 +58,7 @@ struct TripDetail: View {
                     Text("Expenses you add while it's under way go on this trip.")
                 }
             }
-            expenses
+            recordsSection
             if let notes = trip.notes {
                 Section("Note") { Text(notes) }
             }
@@ -78,7 +78,7 @@ struct TripDetail: View {
                 switch sheet {
                 case .edit: TripEditor(vehicle: vehicle, trip: trip)
                 case .end: TripEditor(vehicle: vehicle, trip: trip, ending: true)
-                case .expense: ExpenseEditor(vehicle: vehicle, expense: nil, trip: trip)
+                case .expense: RecordEditor(vehicle: vehicle, trip: trip, requiresAmount: true)
                 }
             }
         }
@@ -92,7 +92,7 @@ struct TripDetail: View {
                 }
             }
         } message: {
-            Text("Its expenses stay in your records.")
+            Text("Records written down for it stay.")
         }
         .persistenceAlert($failure)
     }
@@ -117,12 +117,12 @@ struct TripDetail: View {
         .accessibilityElement(children: .combine)
     }
 
-    private var expenses: some View {
-        let paid = (trip.expenses ?? []).sorted { ($0.date, $0.createdAt) > ($1.date, $1.createdAt) }
-        return Section("Expenses") {
-            ForEach(paid) { expense in
-                NavigationLink { ExpenseDetail(expense: expense) } label: {
-                    ExpenseRow(expense: expense)
+    private var recordsSection: some View {
+        let records = (trip.records ?? []).sorted { ($0.date, $0.createdAt) > ($1.date, $1.createdAt) }
+        return Section("Records") {
+            ForEach(records, id: \.id) { record in
+                NavigationLink { RecordDetail(record: record) } label: {
+                    RecordRow(record: record)
                 }
             }
             Button("Add Expense", systemImage: "plus") { sheet = .expense }
