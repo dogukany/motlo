@@ -15,17 +15,17 @@ import SwiftUI
 struct TripsView: View {
     @Query(sort: \Vehicle.createdAt) private var vehicles: [Vehicle]
     @AppStorage("selectedVehicleID") private var selectedVehicleID = ""
-    @State private var sheet: EditorSheet?
+    @Environment(AppRouter.self) private var router
 
     var body: some View {
         NavigationStack {
             if let vehicle = vehicles.selected(selectedVehicleID) {
-                TripList(vehicle: vehicle) { sheet = .trip(vehicle) }
+                TripList(vehicle: vehicle) { router.sheet = .trip(vehicle) }
                     .id(vehicle.id)
                     .navigationTitle("Trips")
                     .toolbar {
                         ToolbarItem(placement: .topBarTrailing) {
-                            Button("Add Trip", systemImage: "plus") { sheet = .trip(vehicle) }
+                            Button("Add Trip", systemImage: "plus") { router.sheet = .trip(vehicle) }
                         }
                         if vehicles.count > 1 {
                             ToolbarItem(placement: .topBarLeading) {
@@ -38,9 +38,6 @@ struct TripsView: View {
                                        description: Text("Add your car in the Garage first."))
                     .navigationTitle("Trips")
             }
-        }
-        .sheet(item: $sheet) { sheet in
-            EditorSheetView(sheet: sheet) { selectedVehicleID = $0.id.uuidString }
         }
     }
 }

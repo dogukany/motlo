@@ -18,7 +18,7 @@ struct DocumentsList: View {
 
     @Environment(\.modelContext) private var context
     @State private var preview: URL?
-    @State private var adding = false
+    @Environment(AppRouter.self) private var router
     @State private var failure: PersistenceFailure?
 
     var body: some View {
@@ -74,11 +74,10 @@ struct DocumentsList: View {
         .navigationTitle("Documents")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button("Add Document", systemImage: "plus") { adding = true }
+                Button("Add Document", systemImage: "plus") {
+                    router.sheet = .document(vehicle, vehicle.hasRegistration ? .other : .registration)
+                }
             }
-        }
-        .sheet(isPresented: $adding) {
-            DocumentEditor(vehicle: vehicle, kind: vehicle.hasRegistration ? .other : .registration)
         }
     }
 

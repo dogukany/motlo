@@ -21,11 +21,10 @@ struct VehicleHome: View {
     let vehicle: Vehicle
     let vehicles: [Vehicle]
     @Binding var selectedVehicleID: String
-    @Binding var sheet: EditorSheet?
 
     @Environment(\.modelContext) private var context
+    @Environment(AppRouter.self) private var router
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @AppStorage("selectedTab") private var tab = RootTab.garage
 
     private static let plateHeight: CGFloat = 34
     /// What the Garage shows of what is coming up, when nothing more is due.
@@ -89,7 +88,7 @@ struct VehicleHome: View {
                         .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
-                Button { sheet = .endingTrip(trip) } label: {
+                Button { router.sheet = .endingTrip(trip) } label: {
                     Text("End")
                         .font(.subheadline.weight(.semibold))
                         .padding(.horizontal, 12)
@@ -122,7 +121,7 @@ struct VehicleHome: View {
             if items.isEmpty {
                 EmptyRow(title: "Nothing to remind you of yet",
                          detail: "Add a policy or an inspection, or a reminder for a service or a tax: motlo reminds you before it's due.",
-                         action: "Add Reminder") { sheet = .reminder(vehicle, .maintenance) }
+                         action: "Add Reminder") { router.sheet = .reminder(vehicle, .maintenance) }
             } else {
                 Rows(shown) { item in
                     AttentionRow(item: item, odometer: reading,
@@ -136,8 +135,8 @@ struct VehicleHome: View {
     /// inspection is renewed.
     private func act(on item: UpcomingItem) {
         switch item {
-        case let .reminder(reminder): sheet = .completing(reminder)
-        case let .document(document): sheet = .renewing(document)
+        case let .reminder(reminder): router.sheet = .completing(reminder)
+        case let .document(document): router.sheet = .renewing(document)
         }
     }
 
@@ -154,7 +153,7 @@ struct VehicleHome: View {
             if papers.isEmpty {
                 EmptyRow(title: "No documents yet",
                          detail: "Your registration and other papers, your policies, and the files you keep with your records appear here.",
-                         action: "Add Document") { sheet = .document(vehicle, .registration) }
+                         action: "Add Document") { router.sheet = .document(vehicle, .registration) }
             } else {
                 Rows(Array(papers.prefix(Self.paperCount))) { paper in
                     NavigationLink(value: paper) { PaperRow(document: paper) }
@@ -171,13 +170,13 @@ struct VehicleHome: View {
     private func recentSection(_ records: [VehicleRecord]) -> some View {
         CardSection(title: "Recent Records") {
             if !records.isEmpty {
-                Button("All") { tab = .records }
+                Button("All") { router.tab = .records }
             }
         } content: {
             if records.isEmpty {
                 EmptyRow(title: "Nothing written down yet",
                          detail: "Fuel, service, insurance — everything you pay for and do for this car.",
-                         action: "Add Expense") { sheet = .expense(vehicle) }
+                         action: "Add Expense") { router.sheet = .expense(vehicle) }
             } else {
                 Rows(records) { record in
                     let label = RecordRow(record: record)
@@ -250,7 +249,7 @@ extension VehicleHome {
 
     /// The reading, small in the middle of the bar once the header has gone.
     private var compactOdometer: some View {
-        Button { sheet = .odometer(vehicle) } label: {
+        Button { router.sheet = .odometer(vehicle) } label: {
             Text(verbatim: vehicle.odometer.map(vehicle.distanceUnit.format) ?? "")
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.white)
@@ -289,9 +288,7 @@ extension VehicleHome {
     }
 
     private var addButton: some View {
-        // Shown by the Garage, not from inside the bar, so the sheet keeps the
-        // system's appearance.
-        AddMenu(vehicle: vehicle, presenter: $sheet) {
+        AddMenu(vehicle: vehicle) {
             Image(systemName: "plus")
                 .font(.body.weight(.semibold))
                 .foregroundStyle(.white)
@@ -307,7 +304,7 @@ extension VehicleHome {
         if let plate = vehicle.plate {
             PlateView(text: plate, height: Self.plateHeight, outlined: false)
         } else {
-            Button { sheet = .vehicle(vehicle) } label: {
+            Button { router.sheet = .vehicle(vehicle) } label: {
                 Label("Add Plate", systemImage: "plus")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.white)
@@ -326,7 +323,7 @@ extension VehicleHome {
     /// day of the reading and how far it went this month. Reminders count down
     /// by it, so the whole of it updates it.
     private var odometer: some View {
-        Button { sheet = .odometer(vehicle) } label: {
+        Button { router.sheet = .odometer(vehicle) } label: {
             VStack(alignment: .trailing, spacing: 2) {
                 HStack(spacing: 4) {
                     Text("Odometer")
@@ -409,8 +406,8 @@ extension VehicleHome {
         Menu {
             VehicleSwitcher(vehicles: vehicles, current: vehicle, selectedVehicleID: $selectedVehicleID)
             Divider()
-            Button("Edit Vehicle", systemImage: "pencil") { sheet = .vehicle(vehicle) }
-            Button("Add Vehicle", systemImage: "plus") { sheet = .vehicle(nil) }
+            Button("Edit Vehicle", systemImage: "pencil") { router.sheet = .vehicle(vehicle) }
+            Button("Add Vehicle", systemImage: "plus") { router.sheet = .vehicle(nil) }
         } label: {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 5) {

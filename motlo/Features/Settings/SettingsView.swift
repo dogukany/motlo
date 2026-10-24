@@ -14,11 +14,10 @@ import UserNotifications
 
 struct SettingsView: View {
     @Query(sort: \Vehicle.createdAt) private var vehicles: [Vehicle]
-    @AppStorage("selectedVehicleID") private var selectedVehicleID = ""
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.storeSync) private var sync
-    @State private var editing: EditorSheet?
+    @Environment(AppRouter.self) private var router
     @State private var notificationsAllowed: Bool?
 
     private static let site = URL(string: "https://motlo.app")!
@@ -28,9 +27,9 @@ struct SettingsView: View {
             Form {
                 Section("Vehicles") {
                     ForEach(vehicles) { vehicle in
-                        Button { editing = .vehicle(vehicle) } label: { vehicleRow(vehicle) }
+                        Button { router.sheet = .vehicle(vehicle) } label: { vehicleRow(vehicle) }
                     }
-                    Button("Add Vehicle", systemImage: "plus") { editing = .vehicle(nil) }
+                    Button("Add Vehicle", systemImage: "plus") { router.sheet = .vehicle(nil) }
                 }
                 Section {
                     Button { open(UIApplication.openSettingsURLString) } label: {
@@ -63,9 +62,6 @@ struct SettingsView: View {
                 .tint(Color.ink)
             }
             .navigationTitle("Settings")
-            .sheet(item: $editing) { sheet in
-                EditorSheetView(sheet: sheet) { selectedVehicleID = $0.id.uuidString }
-            }
             .task(id: scenePhase) { await readNotificationSettings() }
         }
     }

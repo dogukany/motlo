@@ -15,10 +15,14 @@ import UserNotifications
 @main
 struct MotloApp: App {
     @State private var store = Result { try MotloStore.open() }
+    @State private var router: AppRouter
     /// Held here: the notification centre keeps only a weak reference.
-    private let notificationDelegate = NotificationDelegate()
+    private let notificationDelegate: NotificationDelegate
 
     init() {
+        let router = AppRouter()
+        _router = State(initialValue: router)
+        notificationDelegate = NotificationDelegate(router: router)
         UNUserNotificationCenter.current().delegate = notificationDelegate
     }
 
@@ -26,7 +30,7 @@ struct MotloApp: App {
         WindowGroup {
             switch store {
             case let .success(opened):
-                RootView()
+                RootView(router: router)
                     .modifier(ReminderScheduler())
                     .environment(\.storeSync, opened.sync)
                     .modifier(SyncProblemAlert(sync: opened.sync))

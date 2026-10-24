@@ -17,14 +17,9 @@ struct TripDetail: View {
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
-    @State private var sheet: Sheet?
+    @Environment(AppRouter.self) private var router
     @State private var confirmingDelete = false
     @State private var failure: PersistenceFailure?
-
-    private enum Sheet: Identifiable {
-        case edit, end, expense
-        var id: Self { self }
-    }
 
     var body: some View {
         List {
@@ -53,7 +48,7 @@ struct TripDetail: View {
             }
             if trip.isUnderWay {
                 Section {
-                    Button("End Trip", systemImage: "flag.checkered") { sheet = .end }
+                    Button("End Trip", systemImage: "flag.checkered") { router.sheet = .endingTrip(trip) }
                 } footer: {
                     Text("Expenses you add while it's under way go on this trip.")
                 }
@@ -70,16 +65,7 @@ struct TripDetail: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button("Edit") { sheet = .edit }
-            }
-        }
-        .sheet(item: $sheet) { sheet in
-            if let vehicle = trip.vehicle {
-                switch sheet {
-                case .edit: TripEditor(vehicle: vehicle, trip: trip)
-                case .end: TripEditor(vehicle: vehicle, trip: trip, ending: true)
-                case .expense: RecordEditor(vehicle: vehicle, trip: trip, requiresAmount: true)
-                }
+                Button("Edit") { router.sheet = .editingTrip(trip) }
             }
         }
         .confirmationDialog("Delete this trip?", isPresented: $confirmingDelete, titleVisibility: .visible) {
@@ -125,7 +111,7 @@ struct TripDetail: View {
                     RecordRow(record: record)
                 }
             }
-            Button("Add Expense", systemImage: "plus") { sheet = .expense }
+            Button("Add Expense", systemImage: "plus") { router.sheet = .tripExpense(trip) }
         }
     }
 }

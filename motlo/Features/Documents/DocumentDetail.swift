@@ -17,14 +17,9 @@ struct DocumentDetail: View {
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
-    @State private var sheet: Sheet?
+    @Environment(AppRouter.self) private var router
     @State private var confirmingDelete = false
     @State private var failure: PersistenceFailure?
-
-    private enum Sheet: Identifiable {
-        case edit, renew
-        var id: Self { self }
-    }
 
     private var isInsurance: Bool { document.kind == .insurance }
 
@@ -46,7 +41,7 @@ struct DocumentDetail: View {
             AttachmentsSection(attachments: document.attachments, owner: .document(document))
             if document.canRenew && !document.isRenewed {
                 Section {
-                    Button("Renew", systemImage: "arrow.triangle.2.circlepath") { sheet = .renew }
+                    Button("Renew", systemImage: "arrow.triangle.2.circlepath") { router.sheet = .renewing(document) }
                 } footer: {
                     Text("Adds the next period, starting the day this one ends. This one stays in the history.")
                 }
@@ -60,12 +55,7 @@ struct DocumentDetail: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button("Edit") { sheet = .edit }
-            }
-        }
-        .sheet(item: $sheet) { sheet in
-            if let vehicle = document.vehicle {
-                DocumentEditor(vehicle: vehicle, document: document, mode: sheet == .edit ? .edit : .renew)
+                Button("Edit") { router.sheet = .editingDocument(document) }
             }
         }
         .confirmationDialog(isInsurance ? Text("Delete this policy?") : Text("Delete this document?"),

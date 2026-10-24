@@ -16,7 +16,7 @@ struct RecordDetail: View {
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
-    @State private var editing = false
+    @Environment(AppRouter.self) private var router
     @State private var confirmingDelete = false
     @State private var failure: PersistenceFailure?
 
@@ -86,11 +86,8 @@ struct RecordDetail: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button("Edit") { editing = true }
+                Button("Edit") { router.sheet = .editingRecord(record) }
             }
-        }
-        .sheet(isPresented: $editing) {
-            if let vehicle = record.vehicle { RecordEditor(vehicle: vehicle, record: record) }
         }
         .confirmationDialog("Delete this record?", isPresented: $confirmingDelete, titleVisibility: .visible) {
             Button("Delete Record", role: .destructive) {

@@ -11,14 +11,9 @@ import SwiftUI
 
 struct AddMenu<MenuLabel: View>: View {
     let vehicle: Vehicle
-    /// Where what is picked is shown. Unset, the menu shows it itself; the
-    /// Garage passes its own, since a sheet shown from inside its dark blue
-    /// bar would take on the bar's dark appearance.
-    var presenter: Binding<EditorSheet?>?
     @ViewBuilder let label: MenuLabel
 
-    @AppStorage("selectedVehicleID") private var selectedVehicleID = ""
-    @State private var sheet: EditorSheet?
+    @Environment(AppRouter.self) private var router
 
     /// In the owner's words, by what they want to do: write down what happened
     /// (something paid, a service done, the reading, a trip or the end of the
@@ -28,24 +23,24 @@ struct AddMenu<MenuLabel: View>: View {
     /// document: its validity end is what comes up, so it is no reminder.
     var body: some View {
         Menu {
-            Button("Expense", systemImage: "creditcard") { open(.expense(vehicle)) }
-            Button("Maintenance Done", systemImage: "wrench.and.screwdriver") { open(.maintenance(vehicle)) }
-            Button("Odometer", systemImage: "gauge.with.dots.needle.33percent") { open(.odometer(vehicle)) }
+            Button("Expense", systemImage: "creditcard") { router.sheet = .expense(vehicle) }
+            Button("Maintenance Done", systemImage: "wrench.and.screwdriver") { router.sheet = .maintenance(vehicle) }
+            Button("Odometer", systemImage: "gauge.with.dots.needle.33percent") { router.sheet = .odometer(vehicle) }
             if let trip = vehicle.tripUnderWay {
-                Button("End Trip", systemImage: "flag.checkered") { open(.endingTrip(trip)) }
+                Button("End Trip", systemImage: "flag.checkered") { router.sheet = .endingTrip(trip) }
             } else {
-                Button("Trip", systemImage: "location") { open(.trip(vehicle)) }
+                Button("Trip", systemImage: "location") { router.sheet = .trip(vehicle) }
             }
             Section("Documents") {
-                Button("Insurance Policy", systemImage: "shield") { open(.document(vehicle, .insurance)) }
-                Button("Inspection", systemImage: "checkmark.seal") { open(.document(vehicle, .inspection)) }
+                Button("Insurance Policy", systemImage: "shield") { router.sheet = .document(vehicle, .insurance) }
+                Button("Inspection", systemImage: "checkmark.seal") { router.sheet = .document(vehicle, .inspection) }
                 Button("Document", systemImage: "doc") {
-                    open(.document(vehicle, vehicle.hasRegistration ? .other : .registration))
+                    router.sheet = .document(vehicle, vehicle.hasRegistration ? .other : .registration)
                 }
             }
             Section("Remind Me") {
                 ForEach(ReminderKind.allCases, id: \.self) { kind in
-                    Button { open(.reminder(vehicle, kind)) } label: {
+                    Button { router.sheet = .reminder(vehicle, kind) } label: {
                         Label { Text(kind.title) } icon: { Image(systemName: kind.systemImage) }
                     }
                 }
@@ -54,22 +49,5 @@ struct AddMenu<MenuLabel: View>: View {
             label
         }
         .accessibilityLabel(Text("Add"))
-        .sheet(item: $sheet) { sheet in
-            EditorSheetView(sheet: sheet) { selectedVehicleID = $0.id.uuidString }
-        }
-    }
-
-    private func open(_ picked: EditorSheet) {
-        if let presenter {
-            presenter.wrappedValue = picked
-        } else {
-            sheet = picked
-        }
-    }
-}
-
-extension AddMenu {
-    init(vehicle: Vehicle, @ViewBuilder label: () -> MenuLabel) {
-        self.init(vehicle: vehicle, presenter: nil, label: label)
     }
 }

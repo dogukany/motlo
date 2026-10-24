@@ -95,6 +95,12 @@ struct ReminderScheduler: ViewModifier {
 /// Opening a notification brings its car forward on the Garage tab. They show
 /// while motlo is open, too.
 nonisolated final class NotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
+    private let router: AppRouter
+
+    init(router: AppRouter) {
+        self.router = router
+    }
+
     func userNotificationCenter(_ center: UNUserNotificationCenter,
                                 willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
         [.banner, .list, .sound]
@@ -102,8 +108,9 @@ nonisolated final class NotificationDelegate: NSObject, UNUserNotificationCenter
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
         guard let vehicleID = response.notification.request.content.userInfo["vehicleID"] as? String else { return }
-        // The keys and value behind the Garage's @AppStorage.
+        // The key behind the tabs' @AppStorage.
         UserDefaults.standard.set(vehicleID, forKey: "selectedVehicleID")
-        UserDefaults.standard.set("garage", forKey: "selectedTab")
+        let router = router
+        await MainActor.run { router.tab = .garage }
     }
 }

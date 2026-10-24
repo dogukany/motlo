@@ -17,8 +17,7 @@ struct ReminderDetail: View {
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
-    @State private var editing = false
-    @State private var completing = false
+    @Environment(AppRouter.self) private var router
     @State private var confirmingDelete = false
     @State private var failure: PersistenceFailure?
 
@@ -45,14 +44,8 @@ struct ReminderDetail: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button("Edit") { editing = true }
+                Button("Edit") { router.sheet = .editingReminder(reminder) }
             }
-        }
-        .sheet(isPresented: $editing) {
-            if let vehicle = reminder.vehicle { ReminderEditor(vehicle: vehicle, reminder: reminder) }
-        }
-        .sheet(isPresented: $completing) {
-            if let vehicle = reminder.vehicle { RecordEditor(vehicle: vehicle, completing: reminder) }
         }
         .confirmationDialog("Delete this reminder?", isPresented: $confirmingDelete, titleVisibility: .visible) {
             Button("Delete Reminder", role: .destructive) {
@@ -146,7 +139,7 @@ struct ReminderDetail: View {
     private var completeSection: some View {
         if reminder.isOpen {
             Section {
-                Button("Complete", systemImage: "checkmark.circle") { completing = true }
+                Button("Complete", systemImage: "checkmark.circle") { router.sheet = .completing(reminder) }
             } footer: {
                 if reminder.repeats && reminder.keepsCalendar {
                     Text("""
