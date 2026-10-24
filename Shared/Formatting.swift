@@ -50,15 +50,17 @@ enum Money {
     }
 }
 
-/// Readings are stored as typed; the unit only labels them, from the region's
-/// measurement system.
-enum Distance {
-    static var symbol: String {
-        Locale.current.measurementSystem == .metric ? UnitLength.kilometers.symbol : UnitLength.miles.symbol
+/// Readings are stored as typed; the vehicle's unit only labels them.
+extension DistanceUnit {
+    var symbol: String {
+        switch self {
+        case .kilometers: UnitLength.kilometers.symbol
+        case .miles: UnitLength.miles.symbol
+        }
     }
 
     /// "48.213 km"
-    static func format(_ reading: Int) -> String {
+    func format(_ reading: Int) -> String {
         "\(reading.formatted()) \(symbol)"
     }
 }

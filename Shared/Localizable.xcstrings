@@ -12,6 +12,16 @@
       },
       "shouldTranslate" : false
     },
+    "%@ driven" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ yol"
+          }
+        }
+      }
+    },
     "%@ over" : {
       "localizations" : {
         "tr" : {
@@ -68,12 +78,42 @@
         }
       }
     },
+    "+%@ this month" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bu ay +%@"
+          }
+        }
+      }
+    },
     "30, 7 and 1 days before it ends, and on the day." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bitişten 30, 7 ve 1 gün önce, bir de son gün."
+          }
+        }
+      }
+    },
+    "A file must belong to one expense or document." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir dosya tek bir masrafa ya da belgeye ait olmalı."
+          }
+        }
+      }
+    },
+    "A trip can't end before it starts." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yolculuk başlamadan bitemez."
           }
         }
       }
@@ -118,6 +158,16 @@
         }
       }
     },
+    "Add Document" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belge ekle"
+          }
+        }
+      }
+    },
     "Add Expense" : {
       "localizations" : {
         "tr" : {
@@ -148,22 +198,22 @@
         }
       }
     },
-    "Add Reading" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ekle"
-          }
-        }
-      }
-    },
     "Add Reminder" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hatırlatıcı ekle"
+          }
+        }
+      }
+    },
+    "Add Trip" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yolculuk ekle"
           }
         }
       }
@@ -228,12 +278,32 @@
         }
       }
     },
+    "At End" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitişte"
+          }
+        }
+      }
+    },
     "At Reading" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kilometrede"
+          }
+        }
+      }
+    },
+    "At Start" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başlangıçta"
           }
         }
       }
@@ -258,6 +328,16 @@
         }
       }
     },
+    "Choose a vehicle for it." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bunun için bir araç seç."
+          }
+        }
+      }
+    },
     "Coming Up" : {
       "localizations" : {
         "tr" : {
@@ -274,6 +354,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kasko"
+          }
+        }
+      }
+    },
+    "Contact Support" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Destekle iletişime geç"
+          }
+        }
+      }
+    },
+    "Couldn't add the file" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dosya eklenemedi"
+          }
+        }
+      }
+    },
+    "Couldn't delete" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silinemedi"
           }
         }
       }
@@ -328,6 +438,16 @@
         }
       }
     },
+    "Delete Document" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belgeyi sil"
+          }
+        }
+      }
+    },
     "Delete Expense" : {
       "localizations" : {
         "tr" : {
@@ -354,6 +474,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hatırlatıcıyı sil"
+          }
+        }
+      }
+    },
+    "Delete this document?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu belge silinsin mi?"
           }
         }
       }
@@ -388,12 +518,32 @@
         }
       }
     },
+    "Delete this trip?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu yolculuk silinsin mi?"
+          }
+        }
+      }
+    },
     "Delete this vehicle?" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu araç silinsin mi?"
+          }
+        }
+      }
+    },
+    "Delete Trip" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yolculuğu sil"
           }
         }
       }
@@ -414,6 +564,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aracı ve masraflarını sil"
+          }
+        }
+      }
+    },
+    "Distance" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mesafe"
+          }
+        }
+      }
+    },
+    "Document" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belge"
           }
         }
       }
@@ -444,6 +614,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ tarihinde yapıldı"
+          }
+        }
+      }
+    },
+    "Done Without an Expense" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masrafsız tamamlandı"
           }
         }
       }
@@ -508,6 +688,16 @@
         }
       }
     },
+    "Edit Document" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belgeyi düzenle"
+          }
+        }
+      }
+    },
     "Edit Expense" : {
       "localizations" : {
         "tr" : {
@@ -538,6 +728,16 @@
         }
       }
     },
+    "Edit Trip" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yolculuğu düzenle"
+          }
+        }
+      }
+    },
     "Edit Vehicle" : {
       "localizations" : {
         "tr" : {
@@ -548,12 +748,52 @@
         }
       }
     },
+    "End" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitir"
+          }
+        }
+      }
+    },
+    "End Trip" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yolculuğu bitir"
+          }
+        }
+      }
+    },
+    "Ended" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitti"
+          }
+        }
+      }
+    },
     "Ends" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bitiş"
+          }
+        }
+      }
+    },
+    "Enter an amount above zero." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sıfırdan büyük bir tutar gir."
           }
         }
       }
@@ -598,6 +838,16 @@
         }
       }
     },
+    "Expenses" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masraflar"
+          }
+        }
+      }
+    },
     "Expenses and odometer readings you add appear here." : {
       "localizations" : {
         "tr" : {
@@ -608,12 +858,52 @@
         }
       }
     },
+    "Expenses written down for it stay." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bunun için yazılan masraflar kalır."
+          }
+        }
+      }
+    },
+    "Expenses you add while it's under way go on this trip." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yolculuk sürerken eklediğin masraflar bu yolculuğa yazılır."
+          }
+        }
+      }
+    },
+    "Expires" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Süresi doluyor"
+          }
+        }
+      }
+    },
     "Files" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dosyalar"
+          }
+        }
+      }
+    },
+    "From" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nereden"
           }
         }
       }
@@ -644,6 +934,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Garaj"
+          }
+        }
+      }
+    },
+    "iCloud Sync" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud eşitleme"
+          }
+        }
+      }
+    },
+    "iCloud sync couldn't be set up on this iPhone. Your records are kept on this iPhone only." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu iPhone'da iCloud eşitleme kurulamadı. Kayıtların yalnızca bu iPhone'da tutuluyor."
           }
         }
       }
@@ -688,6 +998,16 @@
         }
       }
     },
+    "It's linked to a record of another vehicle." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başka bir aracın kaydına bağlı."
+          }
+        }
+      }
+    },
     "Its expenses are deleted too, on every device that syncs with it." : {
       "localizations" : {
         "tr" : {
@@ -698,12 +1018,42 @@
         }
       }
     },
+    "Its expenses stay in your records." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masrafları kayıtlarında kalır."
+          }
+        }
+      }
+    },
     "Its files are deleted too. Its premium stays in the expenses." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dosyaları da silinir. Primi masraflarda kalır."
+          }
+        }
+      }
+    },
+    "Its files go with it." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dosyaları da silinir."
+          }
+        }
+      }
+    },
+    "Kept as written, without a place on the map." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yazdığın gibi kalır, haritada yeri olmaz."
           }
         }
       }
@@ -768,6 +1118,16 @@
         }
       }
     },
+    "Map" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Harita"
+          }
+        }
+      }
+    },
     "Mark as Done" : {
       "localizations" : {
         "tr" : {
@@ -818,6 +1178,16 @@
         }
       }
     },
+    "motlo can't open its data" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "motlo verilerini açamıyor"
+          }
+        }
+      }
+    },
     "motlo uses the language and the notifications you choose for it in the iPhone's Settings." : {
       "localizations" : {
         "tr" : {
@@ -834,6 +1204,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ad"
+          }
+        }
+      }
+    },
+    "New Document" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni belge"
           }
         }
       }
@@ -864,6 +1244,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yeni hatırlatıcı"
+          }
+        }
+      }
+    },
+    "New Trip" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni yolculuk"
           }
         }
       }
@@ -928,12 +1318,32 @@
         }
       }
     },
+    "No trips yet" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz yolculuk yok"
+          }
+        }
+      }
+    },
     "No vehicle yet" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Henüz araç yok"
+          }
+        }
+      }
+    },
+    "None" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yok"
           }
         }
       }
@@ -1018,12 +1428,52 @@
         }
       }
     },
+    "Number" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Numara"
+          }
+        }
+      }
+    },
     "Odometer" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kilometre"
+          }
+        }
+      }
+    },
+    "Odometer at End" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitiş kilometresi"
+          }
+        }
+      }
+    },
+    "Odometer at Start" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başlangıç kilometresi"
+          }
+        }
+      }
+    },
+    "Odometer readings must be above zero." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilometre değerleri sıfırdan büyük olmalı."
           }
         }
       }
@@ -1068,6 +1518,16 @@
         }
       }
     },
+    "Optional, such as Summer holiday" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İsteğe bağlı, örneğin Yaz tatili"
+          }
+        }
+      }
+    },
     "Or Every" : {
       "localizations" : {
         "tr" : {
@@ -1088,12 +1548,32 @@
         }
       }
     },
+    "Other Document" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diğer belge"
+          }
+        }
+      }
+    },
     "Other Insurance" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diğer sigorta"
+          }
+        }
+      }
+    },
+    "Papers" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evraklar"
           }
         }
       }
@@ -1124,6 +1604,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fotoğraflar"
+          }
+        }
+      }
+    },
+    "Photos and PDFs up to %@ can be added." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En fazla %@ boyutunda fotoğraf ve PDF eklenebilir."
           }
         }
       }
@@ -1228,12 +1718,32 @@
         }
       }
     },
+    "Registration" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruhsat"
+          }
+        }
+      }
+    },
     "Remind Me" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hatırlat"
+          }
+        }
+      }
+    },
+    "Reminders" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hatırlatıcılar"
           }
         }
       }
@@ -1254,6 +1764,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yenile"
+          }
+        }
+      }
+    },
+    "Renew Document" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belgeyi yenile"
           }
         }
       }
@@ -1288,6 +1808,16 @@
         }
       }
     },
+    "Repeat intervals must be above zero." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tekrar aralıkları sıfırdan büyük olmalı."
+          }
+        }
+      }
+    },
     "Repeats" : {
       "localizations" : {
         "tr" : {
@@ -1318,12 +1848,42 @@
         }
       }
     },
+    "Search" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ara"
+          }
+        }
+      }
+    },
     "Search currencies" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Para birimi ara"
+          }
+        }
+      }
+    },
+    "Search everything" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her şeyde ara"
+          }
+        }
+      }
+    },
+    "Search for a place" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yer ara"
           }
         }
       }
@@ -1338,12 +1898,52 @@
         }
       }
     },
+    "Set a due date or an odometer reading." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir tarih ya da kilometre belirle."
+          }
+        }
+      }
+    },
     "Settings" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ayarlar"
+          }
+        }
+      }
+    },
+    "Shows your trips on the map" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yolculuklarını haritada gösterir"
+          }
+        }
+      }
+    },
+    "Since %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ tarihinden beri"
+          }
+        }
+      }
+    },
+    "Started" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başladı"
           }
         }
       }
@@ -1368,6 +1968,16 @@
         }
       }
     },
+    "Such as Emissions report" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Örneğin Egzoz emisyon belgesi"
+          }
+        }
+      }
+    },
     "Support" : {
       "localizations" : {
         "tr" : {
@@ -1383,7 +1993,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Araç değiştirir"
+            "value" : "Aracı değiştirir"
           }
         }
       }
@@ -1408,12 +2018,12 @@
         }
       }
     },
-    "The currency can't change once the vehicle has expenses." : {
+    "The odometer at the end can't be lower than at the start." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Araçta masraf varken para birimi değişmez."
+            "value" : "Bitişteki kilometre başlangıçtakinden düşük olamaz."
           }
         }
       }
@@ -1424,6 +2034,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prim, poliçenin başladığı gün masraflara eklenir."
+          }
+        }
+      }
+    },
+    "The reading at the end can't be lower than at the start." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitişteki kilometre başlangıçtakinden düşük olamaz."
+          }
+        }
+      }
+    },
+    "This vehicle already has a registration." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu aracın zaten bir ruhsatı var."
+          }
+        }
+      }
+    },
+    "This vehicle already has a trip under way. End it first." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu aracın zaten süren bir yolculuğu var. Önce onu bitir."
+          }
+        }
+      }
+    },
+    "To" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nereye"
           }
         }
       }
@@ -1448,12 +2098,82 @@
         }
       }
     },
+    "Trip" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yolculuk"
+          }
+        }
+      }
+    },
+    "Trips" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yolculuklar"
+          }
+        }
+      }
+    },
+    "Trips, expenses, documents and reminders, on every car." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bütün araçlarda yolculuklar, masraflar, belgeler ve hatırlatıcılar."
+          }
+        }
+      }
+    },
+    "Trips, expenses, policies" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yolculuk, masraf, poliçe"
+          }
+        }
+      }
+    },
+    "Try Again" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tekrar dene"
+          }
+        }
+      }
+    },
     "Type" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tür"
+          }
+        }
+      }
+    },
+    "Unavailable" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kullanılamıyor"
+          }
+        }
+      }
+    },
+    "Under Way" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yolda"
           }
         }
       }
@@ -1478,22 +2198,32 @@
         }
       }
     },
-    "Update" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Güncelle"
-          }
-        }
-      }
-    },
     "Updates the reading" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kilometreyi günceller"
+          }
+        }
+      }
+    },
+    "Use “%@”" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” olarak kullan"
+          }
+        }
+      }
+    },
+    "Valid Until" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geçerlilik"
           }
         }
       }
@@ -1548,12 +2278,52 @@
         }
       }
     },
+    "Where it goes" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nereye gidiyor"
+          }
+        }
+      }
+    },
+    "Where it starts" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nereden başlıyor"
+          }
+        }
+      }
+    },
     "Whichever comes first." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hangisi önce gelirse."
+          }
+        }
+      }
+    },
+    "While it's under way, the expenses you add go on it." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yolculuk sürerken eklediğin masraflar ona yazılır."
+          }
+        }
+      }
+    },
+    "Write down a journey: from where to where, when, and what it cost on the way." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir yolculuğu yaz: nereden nereye, ne zaman ve yolda neye ne harcadın."
           }
         }
       }
@@ -1598,12 +2368,32 @@
         }
       }
     },
-    "Your policies, and the files you keep with them and with your expenses, appear here." : {
+    "Your records weren't changed. Try again, or contact support if this keeps happening." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poliçelerin ve onlara ya da masraflarına eklediğin dosyalar burada görünür."
+            "value" : "Kayıtların değişmedi. Tekrar dene; sorun sürerse destekle iletişime geç."
+          }
+        }
+      }
+    },
+    "Your registration and other papers, your policies, and the files you keep with your records appear here." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruhsatın ve öteki evrakların, poliçelerin ve kayıtlarına eklediğin dosyalar burada görünür."
+          }
+        }
+      }
+    },
+    "Your vehicles, records and files sync through your private iCloud account. motlo's developer can't see them." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Araçların, kayıtların ve dosyaların özel iCloud hesabınla eşitlenir. motlo'nun geliştiricisi bunları göremez."
           }
         }
       }

@@ -3,7 +3,7 @@
 //  motlo
 //
 //  An expense in a list of them, the same on every screen: the category's
-//  tile, what it was (the note when there is one, then the policy it pays for,
+//  tile, what it was (the note when there is one, then the document it pays for,
 //  otherwise the category),
 //  when and at what reading, and the amount on the right edge every amount and
 //  total in the list shares. No chevron: the whole row opens it.
@@ -28,7 +28,7 @@ struct ExpenseRow: View {
                 }
             }
             Spacer(minLength: 8)
-            Text(Money.format(expense.amountMinor, currency: expense.vehicle?.currencyCode ?? ""))
+            Text(Money.format(expense.amountMinor, currency: expense.currencyCode))
                 .font(.subheadline.weight(.semibold))
                 .figure()
                 // The amount is never the part that gets cut short.
@@ -41,19 +41,19 @@ struct ExpenseRow: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// The note, or the policy, says more than the category the tile already shows.
+    /// The note, or the document, says more than the category the tile already shows.
     private var title: Text {
         if let notes = expense.notes { return Text(verbatim: notes) }
-        if let policy = expense.policy { return Text(verbatim: policy.title) }
+        if let document = expense.document { return Text(verbatim: document.displayTitle) }
         return Text(expense.category.title)
     }
 
     private var detail: String {
         var parts: [String] = []
-        if expense.notes != nil || expense.policy != nil { parts.append(String(localized: expense.category.title)) }
+        if expense.notes != nil || expense.document != nil { parts.append(String(localized: expense.category.title)) }
         if showsDate { parts.append(expense.date.short) }
         if showsVehicle, let vehicle = expense.vehicle { parts.append(vehicle.displayName) }
-        if let reading = expense.odometer { parts.append(Distance.format(reading)) }
+        if let reading = expense.odometer, let unit = expense.vehicle?.distanceUnit { parts.append(unit.format(reading)) }
         return parts.joined(separator: " · ")
     }
 }

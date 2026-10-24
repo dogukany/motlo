@@ -6,8 +6,10 @@
 //  the top with what this kind of expense cost last time, then what it was and
 //  when, then the reading and a note, then its receipts. The category defaults
 //  to whatever this vehicle was last spent on. Opened for a reminder, it starts
-//  in what the reminder is written down as, and saving it is what marks the
-//  reminder done.
+//  in what the reminder is written down as, and saving it links it to the
+//  reminder and marks that done. The amount is in the expense's own currency:
+//  the vehicle's when it is written down, kept after that. Written down while a trip is under way, it goes on that
+//  trip unless taken off it.
 //
 
 import SwiftData
@@ -28,14 +30,15 @@ struct ExpenseEditor: View {
     @State private var date: Date
     @State private var odometer: String
     @State private var notes: String
+    @State private var trip: Trip?
     @State private var files = PendingFiles()
-    @State private var saveFailed = false
+    @State private var failure: PersistenceFailure?
 
     private enum Field {
         case amount, odometer, notes
     }
 
-    init(vehicle: Vehicle, expense: Expense?, completing reminder: Reminder? = nil) {
+    init(vehicle: Vehicle, expense: Expense?, completing reminder: Reminder? = nil, trip: Trip? = nil) {
         let owner = expense?.vehicle ?? vehicle
         self.expense = expense
         self.completing = reminder
@@ -43,12 +46,14 @@ struct ExpenseEditor: View {
         _category = State(initialValue: expense?.category ?? reminder?.expenseCategory
             ?? owner.sortedExpenses.first?.category ?? .fuel)
         _amount = State(initialValue: expense.map {
-            NumberText.text(Money.decimal($0.amountMinor, currency: owner.currencyCode),
-                            fractionDigits: MinorUnits.fractionDigits(currency: owner.currencyCode))
+            NumberText.text(Money.decimal($0.amountMinor, currency: $0.currencyCode),
+                            fractionDigits: MinorUnits.fractionDigits(currency: $0.currencyCode))
         } ?? "")
         _odometer = State(initialValue: expense?.odometer.map(String.init) ?? "")
         _date = State(initialValue: expense?.date ?? .now)
         _notes = State(initialValue: expense?.notes ?? reminder.flatMap(Self.note(for:)) ?? "")
+        let isNew = expense == nil && reminder == nil
+        _trip = State(initialValue: expense?.trip ?? trip ?? (isNew ? owner.tripUnderWay : nil))
     }
 
     var body: some View {
@@ -70,9 +75,15 @@ struct ExpenseEditor: View {
                             ForEach(vehicles) { Text(verbatim: $0.displayName).tag($0) }
                         }
                     }
+                    if !tripChoices.isEmpty {
+                        Picker("Trip", selection: $trip) {
+                            Text("None").tag(Trip?.none)
+                            ForEach(tripChoices) { Text(verbatim: $0.title).tag(Trip?.some($0)) }
+                        }
+                    }
                 }
                 Section {
-                    FieldRow(title: "Odometer", suffix: Distance.symbol) {
+                    FieldRow(title: "Odometer", suffix: vehicle.distanceUnit.symbol) {
                         NumberField(title: "Odometer", text: $odometer, prompt: Text("Optional"))
                             .focused($focus, equals: .odometer)
                     }
@@ -81,7 +92,7 @@ struct ExpenseEditor: View {
                         .focused($focus, equals: .notes)
                 } footer: {
                     if let current = vehicle.odometer {
-                        Text("Last reading \(Distance.format(current))")
+                        Text("Last reading \(vehicle.distanceUnit.format(current))")
                     }
                 }
                 PendingFilesSection(attachments: expense?.attachments, pending: $files)
@@ -90,13 +101,12 @@ struct ExpenseEditor: View {
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar }
-            .alert("Couldn't save", isPresented: $saveFailed) {
-                Button("OK", role: .cancel) {}
-            } message: {
-                Text("Please try again.")
-            }
+            .persistenceAlert($failure)
             .onAppear {
                 if expense == nil { focus = .amount }
+            }
+            .onChange(of: vehicle.id) {
+                if trip?.vehicle?.id != vehicle.id { trip = nil }
             }
         }
     }
@@ -136,7 +146,7 @@ struct ExpenseEditor: View {
     private var amountSection: some View {
         Section {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(verbatim: Money.symbol(vehicle.currencyCode))
+                Text(verbatim: Money.symbol(currencyCode))
                     .font(.title.weight(.semibold))
                     .foregroundStyle(.secondary)
                 NumberField(title: "Amount", text: $amount, fractionDigits: fractionDigits, prompt: Text(verbatim: "0"))
@@ -150,18 +160,28 @@ struct ExpenseEditor: View {
         }
     }
 
-    private var fractionDigits: Int { MinorUnits.fractionDigits(currency: vehicle.currencyCode) }
+    /// The car's latest trips, and the chosen one wherever it falls.
+    private var tripChoices: [Trip] {
+        var choices = Array(vehicle.sortedTrips.prefix(10))
+        if let trip, !choices.contains(trip) { choices.append(trip) }
+        return choices
+    }
+
+    /// The expense's own currency once written down; a new one's is the vehicle's.
+    private var currencyCode: String { expense?.currencyCode ?? vehicle.defaultCurrencyCode }
+
+    private var fractionDigits: Int { MinorUnits.fractionDigits(currency: currencyCode) }
 
     private var hint: String? {
         let last = vehicle.sortedExpenses.first { $0.category == category && $0.id != expense?.id }
         return last.map { last in
-            let paid = "\(Money.format(last.amountMinor, currency: vehicle.currencyCode)) · \(last.date.short)"
+            let paid = "\(Money.format(last.amountMinor, currency: last.currencyCode)) · \(last.date.short)"
             return String(localized: "Last time \(paid)")
         }
     }
 
     private var minorAmount: Int {
-        NumberText.decimal(amount).map { Money.minor($0, currency: vehicle.currencyCode) } ?? 0
+        NumberText.decimal(amount).map { Money.minor($0, currency: currencyCode) } ?? 0
     }
 
     // MARK: - Save
@@ -175,16 +195,20 @@ struct ExpenseEditor: View {
         target.date = date
         target.odometer = reading > 0 ? reading : nil
         target.notes = notes.nonEmpty
-        files.apply(to: target.attachments, in: context) { $0.expense = target }
+        target.trip = trip
+        files.apply(to: target.attachments, in: context, owner: .expense(target))
         if let completing {
+            target.reminder = completing
             completing.complete(on: date, odometer: [target.odometer, vehicle.odometer].compactMap { $0 }.max())
         }
         do {
+            try target.validate()
+            try completing?.validate()
             try context.save()
             dismiss()
         } catch {
             context.rollback()
-            saveFailed = true
+            failure = PersistenceFailure(error)
         }
     }
 }

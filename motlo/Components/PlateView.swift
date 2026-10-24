@@ -13,6 +13,8 @@ import SwiftUI
 struct PlateView: View {
     let text: String
     var height: CGFloat = 36
+    /// The black edge; off where the plate already stands out from its ground.
+    var outlined = true
 
     /// Close to real plate lettering; ships with iOS.
     static let fontName = "DINAlternate-Bold"
@@ -32,8 +34,10 @@ struct PlateView: View {
             .background(.white)
             .clipShape(.rect(cornerRadius: corner))
             .overlay {
-                RoundedRectangle(cornerRadius: corner)
-                    .strokeBorder(Color.plateInk.opacity(0.85), lineWidth: max(1, height * 0.03))
+                if outlined {
+                    RoundedRectangle(cornerRadius: corner)
+                        .strokeBorder(Color.plateInk.opacity(0.85), lineWidth: max(1, height * 0.03))
+                }
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text("Plate \(text)"))

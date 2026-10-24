@@ -2,7 +2,8 @@
 //  OdometerEditor.swift
 //  motlo
 //
-//  Writing the odometer down without an expense: the reading large at the top,
+//  Writing the odometer down without an expense, in the vehicle's unit: the
+//  reading large at the top,
 //  and under it the last one, or how far the car has come since. Then the day
 //  it was read. A reading only moves the car forward; one below the current
 //  reading is a typo, put right in the vehicle form.
@@ -19,7 +20,7 @@ struct OdometerEditor: View {
     @FocusState private var focused: Bool
     @State private var reading = ""
     @State private var date = Date.now
-    @State private var saveFailed = false
+    @State private var failure: PersistenceFailure?
 
     var body: some View {
         NavigationStack {
@@ -31,7 +32,7 @@ struct OdometerEditor: View {
                             .font(.system(size: 44, weight: .semibold))
                             .monospacedDigit()
                             .focused($focused)
-                        Text(verbatim: Distance.symbol)
+                        Text(verbatim: vehicle.distanceUnit.symbol)
                             .font(.title.weight(.semibold))
                             .foregroundStyle(.secondary)
                     }
@@ -55,11 +56,7 @@ struct OdometerEditor: View {
                     Button("Save", action: save).disabled(value <= 0 || isShort)
                 }
             }
-            .alert("Couldn't save", isPresented: $saveFailed) {
-                Button("OK", role: .cancel) {}
-            } message: {
-                Text("Please try again.")
-            }
+            .persistenceAlert($failure)
             .onAppear { focused = true }
         }
     }
@@ -82,19 +79,22 @@ struct OdometerEditor: View {
     /// The current reading while typing towards it, then how far past it.
     private var hint: String? {
         guard let current = vehicle.odometer else { return nil }
-        if isBehind { return String(localized: "Not past the last reading, \(Distance.format(current))") }
-        if reading.isEmpty || isShort { return String(localized: "Last reading \(Distance.format(current))") }
-        return "+\(Distance.format(value - current))"
+        let unit = vehicle.distanceUnit
+        if isBehind { return String(localized: "Not past the last reading, \(unit.format(current))") }
+        if reading.isEmpty || isShort { return String(localized: "Last reading \(unit.format(current))") }
+        return "+\(unit.format(value - current))"
     }
 
     private func save() {
-        context.insert(OdometerReading(value: value, date: date, vehicle: vehicle))
+        let entry = OdometerEntry(value: value, date: date, vehicle: vehicle)
+        context.insert(entry)
         do {
+            try entry.validate()
             try context.save()
             dismiss()
         } catch {
             context.rollback()
-            saveFailed = true
+            failure = PersistenceFailure(error)
         }
     }
 }

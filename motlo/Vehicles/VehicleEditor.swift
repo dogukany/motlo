@@ -6,9 +6,10 @@
 //  at the top fill in as you go; the keyboard's return moves down the fields,
 //  and the make and model offer names from the catalogue while you type —
 //  take one or keep what you wrote. Only the make is required. The nickname
-//  and currency wait under More Details. The currency is fixed once the
-//  vehicle has expenses, so totals never mix currencies. Deleting asks first:
-//  the expenses go with it.
+//  and currency wait under More Details. The currency is the one new expenses
+//  start in; changing it leaves those already written down as they were. The
+//  readings are in the unit the device used when the vehicle was added.
+//  Deleting asks first: the expenses go with it.
 //
 
 import SwiftData
@@ -29,7 +30,7 @@ struct VehicleEditor: View {
     @State private var currencyCode = Vehicle.localCurrencyCode
     @State private var showsMore = false
     @State private var confirmingDeletion = false
-    @State private var saveFailed = false
+    @State private var failure: PersistenceFailure?
     @FocusState private var focus: Field?
 
     private enum Field {
@@ -68,11 +69,7 @@ struct VehicleEditor: View {
             } message: {
                 Text("Its expenses are deleted too, on every device that syncs with it.")
             }
-            .alert("Couldn't save", isPresented: $saveFailed) {
-                Button("OK", role: .cancel) {}
-            } message: {
-                Text("Please try again.")
-            }
+            .persistenceAlert($failure)
             .onAppear(perform: load)
             // Tidied once the plate is left, when nothing is being typed into it.
             .onChange(of: focus) { old, _ in
@@ -198,7 +195,7 @@ struct VehicleEditor: View {
     }
 
     private var odometerField: some View {
-        InputField(title: "Odometer", isFocused: focus == .odometer, suffix: Distance.symbol) {
+        InputField(title: "Odometer", isFocused: focus == .odometer, suffix: distanceUnit.symbol) {
             TextField("Odometer", value: $odometer, format: .number.grouping(.never), prompt: Text(verbatim: "0"))
                 .keyboardType(.numberPad)
                 .focused($focus, equals: .odometer)
@@ -252,16 +249,12 @@ struct VehicleEditor: View {
                     .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
-                .disabled(vehicle?.canChangeCurrency == false)
-            }
-            if vehicle?.canChangeCurrency == false {
-                Text("The currency can't change once the vehicle has expenses.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .padding(.leading, 4)
             }
         }
     }
+
+    /// A vehicle's own unit; a new one's is the device's, kept from then on.
+    private var distanceUnit: DistanceUnit { vehicle?.distanceUnit ?? .device }
 
     private var deleteButton: some View {
         Button("Delete Vehicle", role: .destructive) { confirmingDeletion = true }
@@ -303,7 +296,7 @@ struct VehicleEditor: View {
         modelYear = vehicle.modelYear
         odometer = vehicle.odometer
         nickname = vehicle.nickname ?? ""
-        currencyCode = vehicle.currencyCode
+        currencyCode = vehicle.defaultCurrencyCode
         showsMore = !nickname.isEmpty
     }
 
@@ -315,35 +308,41 @@ struct VehicleEditor: View {
         target.modelYear = modelYear.flatMap { Self.years.contains($0) ? $0 : nil }
         target.nickname = nickname.nonEmpty
         target.plate = cleanPlate.nonEmpty
-        saveOdometer(on: target)
-        if target.canChangeCurrency { target.currencyCode = currencyCode }
+        target.defaultCurrencyCode = currencyCode
         do {
+            try saveOdometer(on: target)
             try context.save()
             onSave(target)
             dismiss()
         } catch {
             context.rollback()
-            saveFailed = true
+            failure = PersistenceFailure(error)
         }
     }
 
-    /// A higher reading is written down as a new one. A lower one is a typo put
-    /// right: the reading typed on its own that shows is corrected. One typed with
-    /// an expense is corrected in that expense.
-    private func saveOdometer(on target: Vehicle) {
+    /// A higher reading is written down as a new entry. A lower one is a typo
+    /// put right: the entry made on its own that shows is corrected. One typed
+    /// with an expense is corrected in that expense.
+    private func saveOdometer(on target: Vehicle) throws(DomainError) {
         guard let value = odometer, value > 0, value != target.odometer else { return }
         if let current = target.odometer, value < current,
-           let latest = target.latestReading, latest.value == current {
+           let latest = target.latestEntry, latest.value == current {
             latest.value = value
+            try latest.validate()
         } else if value > target.odometer ?? 0 {
-            context.insert(OdometerReading(value: value, vehicle: target))
+            let entry = OdometerEntry(value: value, vehicle: target)
+            context.insert(entry)
+            try entry.validate()
         }
     }
 
     private func delete() {
         guard let vehicle else { return }
-        context.delete(vehicle)
-        try? context.save()
-        dismiss()
+        do {
+            try context.deleteAndSave(vehicle)
+            dismiss()
+        } catch {
+            failure = PersistenceFailure(error, action: .delete)
+        }
     }
 }

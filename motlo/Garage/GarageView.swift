@@ -14,21 +14,25 @@ enum GarageSheet: Identifiable {
     case vehicle(Vehicle?)
     case expense(Vehicle)
     case odometer(Vehicle)
-    case policy(Vehicle)
     case reminder(Vehicle, ReminderKind)
     /// Writing down what a reminder cost, which marks it done.
     case completing(Reminder)
-    case renewing(Policy)
+    case renewing(Document)
+    case trip(Vehicle)
+    case endingTrip(Trip)
+    case document(Vehicle, DocumentKind)
 
     var id: String {
         switch self {
         case let .vehicle(vehicle): "vehicle-\(vehicle?.id.uuidString ?? "new")"
         case let .expense(vehicle): "expense-\(vehicle.id)"
         case let .odometer(vehicle): "odometer-\(vehicle.id)"
-        case let .policy(vehicle): "policy-\(vehicle.id)"
         case let .reminder(vehicle, kind): "reminder-\(vehicle.id)-\(kind.rawValue)"
         case let .completing(reminder): "completing-\(reminder.id)"
-        case let .renewing(policy): "renewing-\(policy.id)"
+        case let .renewing(document): "renewing-\(document.id)"
+        case let .trip(vehicle): "trip-\(vehicle.id)"
+        case let .endingTrip(trip): "ending-\(trip.id)"
+        case let .document(vehicle, kind): "document-\(vehicle.id)-\(kind.rawValue)"
         }
     }
 }
@@ -73,14 +77,18 @@ struct GarageSheetView: View {
             ExpenseEditor(vehicle: vehicle, expense: nil)
         case let .odometer(vehicle):
             OdometerEditor(vehicle: vehicle)
-        case let .policy(vehicle):
-            PolicyEditor(vehicle: vehicle)
         case let .reminder(vehicle, kind):
             ReminderEditor(vehicle: vehicle, kind: kind)
         case let .completing(reminder):
             if let vehicle = reminder.vehicle { ExpenseEditor(vehicle: vehicle, expense: nil, completing: reminder) }
-        case let .renewing(policy):
-            if let vehicle = policy.vehicle { PolicyEditor(vehicle: vehicle, policy: policy, mode: .renew) }
+        case let .renewing(document):
+            if let vehicle = document.vehicle { DocumentEditor(vehicle: vehicle, document: document, mode: .renew) }
+        case let .trip(vehicle):
+            TripEditor(vehicle: vehicle)
+        case let .endingTrip(trip):
+            if let vehicle = trip.vehicle { TripEditor(vehicle: vehicle, trip: trip, ending: true) }
+        case let .document(vehicle, kind):
+            DocumentEditor(vehicle: vehicle, kind: kind)
         }
     }
 }

@@ -3,8 +3,9 @@
 //  motlo
 //
 //  The few things there are to set: the cars, each edited or added here; the
-//  language and the notifications, which are iOS's own Settings for motlo; and
-//  where motlo's privacy policy, terms and support are.
+//  language and the notifications, which are iOS's own Settings for motlo;
+//  whether the records sync through iCloud; and where motlo's privacy policy,
+//  terms and support are.
 //
 
 import SwiftData
@@ -16,6 +17,7 @@ struct SettingsView: View {
     @AppStorage("selectedVehicleID") private var selectedVehicleID = ""
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.storeSync) private var sync
     @State private var editing: GarageSheet?
     @State private var notificationsAllowed: Bool?
 
@@ -41,6 +43,17 @@ struct SettingsView: View {
                     Text("motlo uses the language and the notifications you choose for it in the iPhone's Settings.")
                 }
                 .tint(Color.ink)
+                Section {
+                    LabeledContent("iCloud Sync") {
+                        if sync == .iCloud { Text("On") } else { Text("Unavailable") }
+                    }
+                } footer: {
+                    if sync == .iCloud {
+                        Text("Your vehicles, records and files sync through your private iCloud account. motlo's developer can't see them.")
+                    } else {
+                        Text("iCloud sync couldn't be set up on this iPhone. Your records are kept on this iPhone only.")
+                    }
+                }
                 Section("About") {
                     Link("Privacy Policy", destination: Self.site.appending(path: "privacy"))
                     Link("Terms of Use", destination: Self.site.appending(path: "terms"))

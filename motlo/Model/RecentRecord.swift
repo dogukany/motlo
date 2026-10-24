@@ -3,14 +3,14 @@
 //  motlo
 //
 //  What was written down for a car, in one list: its expenses and the readings
-//  typed on their own, newest first, and by month for the Records tab.
+//  entered on their own, newest first, and by month for the Records tab.
 //
 
 import Foundation
 
 nonisolated enum RecentRecord: Identifiable, Hashable {
     case expense(Expense)
-    case reading(OdometerReading)
+    case reading(OdometerEntry)
 
     var id: UUID {
         switch self {
@@ -37,7 +37,7 @@ nonisolated enum RecentRecord: Identifiable, Hashable {
 
 extension Vehicle {
     func recentRecords(limit: Int) -> [RecentRecord] {
-        Array(RecentRecord.newestFirst(expenses ?? [], odometerReadings ?? []).prefix(limit))
+        Array(RecentRecord.newestFirst(expenses ?? [], odometerEntries ?? []).prefix(limit))
     }
 }
 
@@ -56,7 +56,7 @@ struct RecordMonth {
 }
 
 nonisolated extension RecentRecord {
-    static func newestFirst(_ expenses: [Expense], _ readings: [OdometerReading]) -> [RecentRecord] {
+    static func newestFirst(_ expenses: [Expense], _ readings: [OdometerEntry]) -> [RecentRecord] {
         (expenses.map(RecentRecord.expense) + readings.map(RecentRecord.reading)).sorted { $0.order > $1.order }
     }
 }

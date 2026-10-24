@@ -3,9 +3,11 @@
 //  motlo
 //
 //  The ways a file reaches a record: scanned with the camera into a PDF,
-//  picked from Photos, or taken from Files. Whatever comes in is handed over as
-//  data with a name and a type; nothing is uploaded anywhere. And the way a
-//  kept file opens again: written out for Quick Look.
+//  picked from Photos, or taken from Files, up to a size that syncs well.
+//  Whatever comes in is handed over as data with a name and a type, and is
+//  kept in the store, which syncs through the owner's private iCloud; a file
+//  that cannot be read or is too large is turned away with a message. And the
+//  way a kept file opens again: written out for Quick Look.
 //
 
 import PDFKit
@@ -16,10 +18,21 @@ import VisionKit
 
 /// A file on its way into a record.
 struct NewFile: Identifiable {
+    /// The largest file motlo keeps: a multi-page scan or a large photo fits.
+    static let maxByteCount = 20_000_000
+
     let id = UUID()
     let name: String
     let typeIdentifier: String
     let data: Data
+
+    /// Nil when it is too large to keep.
+    init?(name: String, typeIdentifier: String, data: Data) {
+        guard data.count <= Self.maxByteCount else { return nil }
+        self.name = name
+        self.typeIdentifier = typeIdentifier
+        self.data = data
+    }
 }
 
 /// A menu offering a scan, Photos and Files, under any label.
@@ -31,6 +44,8 @@ struct FileAddMenu<MenuLabel: View>: View {
     @State private var photoItems: [PhotosPickerItem] = []
     @State private var importing = false
     @State private var scanning = false
+    /// Something picked could not be read, or was too large.
+    @State private var failed = false
 
     var body: some View {
         Menu {
@@ -47,21 +62,39 @@ struct FileAddMenu<MenuLabel: View>: View {
             guard !photoItems.isEmpty else { return }
             let items = photoItems
             photoItems = []
-            Task { onAdd(await Self.load(items)) }
+            Task { hand(await Self.load(items), of: items.count) }
         }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.pdf, .image],
                       allowsMultipleSelection: true) { result in
-            if case let .success(urls) = result { onAdd(urls.compactMap(Self.read)) }
+            switch result {
+            case let .success(urls): hand(urls.compactMap(Self.read), of: urls.count)
+            case .failure: failed = true
+            }
         }
         .fullScreenCover(isPresented: $scanning) {
             DocumentScanner { data in
                 scanning = false
-                if let data {
-                    onAdd([NewFile(name: String(localized: "Scan"), typeIdentifier: UTType.pdf.identifier, data: data)])
-                }
+                guard let data else { return }
+                hand([NewFile(name: String(localized: "Scan"), typeIdentifier: UTType.pdf.identifier, data: data)]
+                    .compactMap { $0 }, of: 1)
             }
             .ignoresSafeArea()
         }
+        .alert("Couldn't add the file", isPresented: $failed) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Photos and PDFs up to \(Self.limit) can be added.")
+        }
+    }
+
+    private static var limit: String {
+        ByteCountFormatter.string(fromByteCount: Int64(NewFile.maxByteCount), countStyle: .file)
+    }
+
+    /// Hands over what could be read, and says so when some of the `count` could not.
+    private func hand(_ files: [NewFile], of count: Int) {
+        if !files.isEmpty { onAdd(files) }
+        if files.count < count { failed = true }
     }
 
     private static func load(_ items: [PhotosPickerItem]) async -> [NewFile] {
@@ -69,7 +102,9 @@ struct FileAddMenu<MenuLabel: View>: View {
         for item in items {
             guard let data = try? await item.loadTransferable(type: Data.self) else { continue }
             let type = item.supportedContentTypes.first ?? .jpeg
-            files.append(NewFile(name: String(localized: "Photo"), typeIdentifier: type.identifier, data: data))
+            if let file = NewFile(name: String(localized: "Photo"), typeIdentifier: type.identifier, data: data) {
+                files.append(file)
+            }
         }
         return files
     }
@@ -77,6 +112,10 @@ struct FileAddMenu<MenuLabel: View>: View {
     private static func read(_ url: URL) -> NewFile? {
         let accessing = url.startAccessingSecurityScopedResource()
         defer { if accessing { url.stopAccessingSecurityScopedResource() } }
+        // Not read into memory at all when it is too large.
+        if let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize, size > NewFile.maxByteCount {
+            return nil
+        }
         guard let data = try? Data(contentsOf: url) else { return nil }
         let type = UTType(filenameExtension: url.pathExtension) ?? .data
         return NewFile(name: url.deletingPathExtension().lastPathComponent, typeIdentifier: type.identifier, data: data)

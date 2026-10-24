@@ -2,69 +2,52 @@
 //  DocumentsView.swift
 //  motlo
 //
-//  The selected car's papers: its current policies, then every file kept with
-//  its records (a policy document, a receipt, an inspection report), newest
-//  first, each under what it is kept with. A file opens in Quick Look; it is
-//  added from its policy or expense. With more than one car, the car button
-//  switches.
+//  A car's documents, behind the Garage's Documents card: its current papers
+//  (the registration first), its current insurance policies, then every file
+//  kept with its records (a scan, a policy document, a receipt, an inspection
+//  report), newest first, each under what it is kept with. A file opens in
+//  Quick Look; it is added from its document or expense. The + adds a document.
 //
 
 import QuickLook
 import SwiftData
 import SwiftUI
 
-struct DocumentsView: View {
-    @Query(sort: \Vehicle.createdAt) private var vehicles: [Vehicle]
-    @AppStorage("selectedVehicleID") private var selectedVehicleID = ""
-
-    var body: some View {
-        NavigationStack {
-            if let vehicle = vehicles.selected(selectedVehicleID) {
-                VehicleDocuments(vehicle: vehicle)
-                    .id(vehicle.id)
-                    .navigationTitle("Documents")
-                    .toolbar {
-                        ToolbarItem(placement: .topBarTrailing) {
-                            AddMenu(vehicle: vehicle) { Label("Add", systemImage: "plus") }
-                        }
-                        if vehicles.count > 1 {
-                            ToolbarItem(placement: .topBarLeading) {
-                                VehicleMenu(vehicles: vehicles, current: vehicle, selectedVehicleID: $selectedVehicleID)
-                            }
-                        }
-                    }
-            } else {
-                ContentUnavailableView("No vehicle yet", systemImage: "car",
-                                       description: Text("Add your car in the Garage first."))
-                    .navigationTitle("Documents")
-            }
-        }
-    }
-}
-
-private struct VehicleDocuments: View {
+struct DocumentsList: View {
     let vehicle: Vehicle
 
     @Environment(\.modelContext) private var context
     @State private var preview: URL?
+    @State private var adding = false
+    @State private var failure: PersistenceFailure?
 
     var body: some View {
-        let policies = vehicle.currentPolicies
+        let documents: [Document] = vehicle.currentDocuments
+        let papers = documents.filter { $0.kind != .insurance }
+        let policies = documents.filter { $0.kind == .insurance }
         let files = vehicle.files
 
         Group {
-            if policies.isEmpty && files.isEmpty {
+            if documents.isEmpty && files.isEmpty {
                 ContentUnavailableView {
                     Label("No documents yet", systemImage: "doc.text")
                 } description: {
-                    Text("Your policies, and the files you keep with them and with your expenses, appear here.")
+                    Text("Your registration and other papers, your policies, and the files you keep with your records appear here.")
                 }
             } else {
                 List {
+                    if !papers.isEmpty {
+                        Section("Papers") {
+                            ForEach(papers, id: \.id) { paper in
+                                NavigationLink(value: paper) { DocumentRow(document: paper) }
+                                    .listRowBackground(Color.surface)
+                            }
+                        }
+                    }
                     if !policies.isEmpty {
                         Section("Policies") {
-                            ForEach(policies) { policy in
-                                NavigationLink(value: policy) { PolicyRow(policy: policy) }
+                            ForEach(policies, id: \.id) { policy in
+                                NavigationLink(value: policy) { PeriodRow(document: policy) }
                                     .listRowBackground(Color.surface)
                             }
                         }
@@ -75,10 +58,7 @@ private struct VehicleDocuments: View {
                                 Button { preview = file.temporaryURL() } label: { FileRow(attachment: file) }
                                     .listRowBackground(Color.surface)
                                     .swipeActions(edge: .trailing) {
-                                        Button("Delete", systemImage: "trash", role: .destructive) {
-                                            context.delete(file)
-                                            try? context.save()
-                                        }
+                                        Button("Delete", systemImage: "trash", role: .destructive) { delete(file) }
                                     }
                             }
                         }
@@ -90,12 +70,29 @@ private struct VehicleDocuments: View {
             }
         }
         .quickLookPreview($preview)
-        .navigationDestination(for: Policy.self) { PolicyDetail(policy: $0) }
+        .persistenceAlert($failure)
+        .navigationTitle("Documents")
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Add Document", systemImage: "plus") { adding = true }
+            }
+        }
+        .sheet(isPresented: $adding) {
+            DocumentEditor(vehicle: vehicle, kind: vehicle.hasRegistration ? .other : .registration)
+        }
+    }
+
+    private func delete(_ file: Attachment) {
+        do {
+            try context.deleteAndSave(file)
+        } catch {
+            failure = PersistenceFailure(error, action: .delete)
+        }
     }
 }
 
 /// A file: what kind it is, its name, and what it is kept with and since when.
-private struct FileRow: View {
+struct FileRow: View {
     let attachment: Attachment
 
     var body: some View {
@@ -117,19 +114,38 @@ private struct FileRow: View {
     }
 
     private var owner: String? {
-        if let policy = attachment.policy { return policy.title }
+        if let document = attachment.document { return document.displayTitle }
         if let expense = attachment.expense {
-            return expense.notes ?? expense.policy?.title ?? String(localized: expense.category.title)
+            return expense.notes ?? expense.document?.displayTitle ?? String(localized: expense.category.title)
         }
         return nil
     }
 }
 
-extension Vehicle {
-    /// Every file kept with its policies and expenses, newest first.
-    var files: [Attachment] {
-        let fromPolicies = (policies ?? []).flatMap { $0.attachments ?? [] }
-        let fromExpenses = (expenses ?? []).flatMap { $0.attachments ?? [] }
-        return (fromPolicies + fromExpenses).sorted { $0.createdAt > $1.createdAt }
+/// A document: what it is, its number, and until when.
+struct DocumentRow: View {
+    let document: Document
+
+    var body: some View {
+        HStack(spacing: 12) {
+            RowIcon(systemName: document.systemImage)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: document.displayTitle)
+                    .font(.subheadline.weight(.semibold))
+                let detail = [document.number, document.validUntil.map { String(localized: "Until \($0.short)") }]
+                    .compactMap { $0 }
+                    .joined(separator: " · ")
+                if !detail.isEmpty {
+                    Text(verbatim: detail)
+                        .font(.footnote)
+                        .foregroundStyle(Color.inkMuted)
+                }
+            }
+            .lineLimit(1)
+            Spacer(minLength: 0)
+        }
+        .foregroundStyle(Color.ink)
+        .padding(.vertical, 2)
+        .contentShape(.rect)
     }
 }

@@ -2,7 +2,7 @@
 //  Records+Display.swift
 //  motlo
 //
-//  What policies, reminders and attachments are called and shown with, and how
+//  What documents, reminders and attachments are called and shown with, and how
 //  far away a date or a reading reads. The concepts are generic and translated
 //  in the String Catalog: "Liability Insurance" → "Trafik sigortası".
 //
@@ -10,7 +10,7 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-extension PolicyCoverage {
+extension InsuranceCoverage {
     var title: LocalizedStringResource {
         switch self {
         case .liability: "Liability Insurance"
@@ -26,6 +26,41 @@ extension PolicyCoverage {
         case .other: "shield.checkered"
         }
     }
+}
+
+extension DocumentKind {
+    var title: LocalizedStringResource {
+        switch self {
+        case .registration: "Registration"
+        case .insurance: "Insurance"
+        case .inspection: "Inspection"
+        case .other: "Other Document"
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .registration: "person.text.rectangle"
+        case .insurance: "shield"
+        case .inspection: "checkmark.seal"
+        case .other: "doc"
+        }
+    }
+}
+
+extension Document {
+    /// The owner's name for it, otherwise its cover's or its kind's in the
+    /// owner's language.
+    @MainActor var displayTitle: String {
+        if let title = title?.nonEmpty { return title }
+        if let coverage { return String(localized: coverage.title) }
+        return String(localized: kind.title)
+    }
+
+    /// What it is: its kind's, or for insurance its cover's.
+    @MainActor var typeTitle: LocalizedStringResource { coverage?.title ?? kind.title }
+
+    @MainActor var systemImage: String { coverage?.systemImage ?? kind.systemImage }
 }
 
 extension ReminderKind {
@@ -48,14 +83,6 @@ extension ReminderKind {
     }
 }
 
-extension Policy {
-    /// The owner's name for it, or its coverage's in the owner's language.
-    @MainActor var title: String {
-        if let name = name?.nonEmpty { return name }
-        return String(localized: coverage.title)
-    }
-}
-
 extension Reminder {
     /// The owner's name for it, or its kind's in the owner's language.
     @MainActor var title: String {
@@ -67,14 +94,14 @@ extension Reminder {
 extension UpcomingItem {
     @MainActor var title: String {
         switch self {
-        case let .policy(policy): policy.title
+        case let .document(document): document.displayTitle
         case let .reminder(reminder): reminder.title
         }
     }
 
     var systemImage: String {
         switch self {
-        case let .policy(policy): policy.coverage.systemImage
+        case let .document(document): document.systemImage
         case let .reminder(reminder): reminder.kind.systemImage
         }
     }
@@ -92,9 +119,9 @@ extension UpcomingItem {
             byDate = (Due.remainingText(daysLeft: days, until: date), Due.status(daysLeft: days))
         }
         var byDistance: (String, Due.Status)?
-        if let due = dueOdometer, let odometer {
+        if let due = dueOdometer, let odometer, let unit = vehicle?.distanceUnit {
             let left = due - odometer
-            byDistance = (Due.remainingText(distanceLeft: left), Due.status(distanceLeft: left))
+            byDistance = (Due.remainingText(distanceLeft: left, unit: unit), Due.status(distanceLeft: left))
         }
         switch (byDate, byDistance) {
         case let (date?, distance?): return distance.1 < date.1 ? distance : date
@@ -118,8 +145,8 @@ extension Due {
     }
 
     /// "1.200 km", "300 km over".
-    static func remainingText(distanceLeft left: Int) -> String {
-        left < 0 ? String(localized: "\(Distance.format(-left)) over") : Distance.format(left)
+    static func remainingText(distanceLeft left: Int, unit: DistanceUnit) -> String {
+        left < 0 ? String(localized: "\(unit.format(-left)) over") : unit.format(left)
     }
 }
 

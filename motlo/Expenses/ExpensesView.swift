@@ -49,8 +49,9 @@ private struct ExpenseHistory: View {
     @Environment(\.modelContext) private var context
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Query private var expenses: [Expense]
-    @Query private var readings: [OdometerReading]
+    @Query private var readings: [OdometerEntry]
     @State private var filter = Filter.all
+    @State private var failure: PersistenceFailure?
 
     /// What the chips narrow the list to.
     private enum Filter: Hashable {
@@ -62,7 +63,7 @@ private struct ExpenseHistory: View {
         self.vehicle = vehicle
         let id = vehicle.id
         _expenses = Query(filter: #Predicate<Expense> { $0.vehicle?.id == id })
-        _readings = Query(filter: #Predicate<OdometerReading> { $0.vehicle?.id == id })
+        _readings = Query(filter: #Predicate<OdometerEntry> { $0.vehicle?.id == id })
     }
 
     var body: some View {
@@ -78,6 +79,7 @@ private struct ExpenseHistory: View {
             }
         }
         .background(Color.canvas)
+        .persistenceAlert($failure)
         .navigationDestination(for: Expense.self) { ExpenseDetail(expense: $0) }
     }
 
@@ -91,7 +93,7 @@ private struct ExpenseHistory: View {
                 LazyVStack(spacing: 16) {
                     ForEach(records.byMonth(), id: \.start) { month in
                         CardSection(title: monthTitle(month.start)) {
-                            Text(verbatim: Money.format(month.totals, fallback: vehicle.currencyCode))
+                            Text(verbatim: Money.format(month.totals, fallback: vehicle.defaultCurrencyCode))
                                 .foregroundStyle(Color.ink)
                                 .figure()
                         } content: {
@@ -141,11 +143,14 @@ private struct ExpenseHistory: View {
 
     private func deleteButton(_ record: RecentRecord) -> some View {
         Button("Delete", systemImage: "trash", role: .destructive) {
-            switch record {
-            case let .expense(expense): context.delete(expense)
-            case let .reading(reading): context.delete(reading)
+            do {
+                switch record {
+                case let .expense(expense): try context.deleteAndSave(expense)
+                case let .reading(reading): try context.deleteAndSave(reading)
+                }
+            } catch {
+                failure = PersistenceFailure(error, action: .delete)
             }
-            try? context.save()
         }
     }
 

@@ -3,8 +3,8 @@
 //  motlo
 //
 //  One expense in full: what it was, what it cost, when, at what reading, what
-//  was written down, the policy it pays for and its receipts. Edited from here,
-//  and deleted from here.
+//  was written down, the trip it was paid on, the document it pays for and its
+//  receipts. Edited and deleted from here.
 //
 
 import SwiftData
@@ -17,6 +17,7 @@ struct ExpenseDetail: View {
     @Environment(\.dismiss) private var dismiss
     @State private var editing = false
     @State private var confirmingDelete = false
+    @State private var failure: PersistenceFailure?
 
     var body: some View {
         List {
@@ -30,7 +31,7 @@ struct ExpenseDetail: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
 
-                    Text(verbatim: Money.format(expense.amountMinor, currency: expense.vehicle?.currencyCode ?? ""))
+                    Text(verbatim: Money.format(expense.amountMinor, currency: expense.currencyCode))
                         .font(.largeTitle.weight(.semibold))
                         .figure()
                 }
@@ -40,14 +41,23 @@ struct ExpenseDetail: View {
 
             Section {
                 LabeledContent("Date", value: expense.date.formatted(date: .long, time: .omitted))
-                if let reading = expense.odometer {
-                    LabeledContent("Odometer", value: Distance.format(reading))
+                if let reading = expense.odometer, let unit = expense.vehicle?.distanceUnit {
+                    LabeledContent("Odometer", value: unit.format(reading))
                 }
-                if let policy = expense.policy {
+                if let trip = expense.trip {
                     NavigationLink {
-                        PolicyDetail(policy: policy)
+                        TripDetail(trip: trip)
                     } label: {
-                        LabeledContent("Policy") { Text(verbatim: policy.title) }
+                        LabeledContent("Trip") { Text(verbatim: trip.title) }
+                    }
+                }
+                if let document = expense.document {
+                    NavigationLink {
+                        DocumentDetail(document: document)
+                    } label: {
+                        LabeledContent(document.kind == .insurance ? LocalizedStringKey("Policy") : "Document") {
+                            Text(verbatim: document.displayTitle)
+                        }
                     }
                 }
             }
@@ -58,7 +68,7 @@ struct ExpenseDetail: View {
                 }
             }
 
-            AttachmentsSection(attachments: expense.attachments) { $0.expense = expense }
+            AttachmentsSection(attachments: expense.attachments, owner: .expense(expense))
 
             Section {
                 Button("Delete Expense", role: .destructive) { confirmingDelete = true }
@@ -76,10 +86,14 @@ struct ExpenseDetail: View {
         }
         .confirmationDialog("Delete this expense?", isPresented: $confirmingDelete, titleVisibility: .visible) {
             Button("Delete Expense", role: .destructive) {
-                context.delete(expense)
-                try? context.save()
-                dismiss()
+                do {
+                    try context.deleteAndSave(expense)
+                    dismiss()
+                } catch {
+                    failure = PersistenceFailure(error, action: .delete)
+                }
             }
         }
+        .persistenceAlert($failure)
     }
 }

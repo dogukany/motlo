@@ -3,9 +3,9 @@
 //  motlo
 //
 //  One reminder in full: how long is left, when and at what reading it is due,
-//  how often it comes back, and its note. Done from here by writing down what
-//  it cost: a repeating one then moves on to its next time, a one-off one is
-//  kept as done. Edited and deleted from here too.
+//  how often it comes back, and its note. Done from here, by writing down what
+//  it cost or without an expense: a repeating one then moves on to its next
+//  time, a one-off one is kept as done. Edited and deleted from here too.
 //
 
 import SwiftData
@@ -19,6 +19,7 @@ struct ReminderDetail: View {
     @State private var editing = false
     @State private var doing = false
     @State private var confirmingDelete = false
+    @State private var failure: PersistenceFailure?
 
     var body: some View {
         List {
@@ -47,11 +48,17 @@ struct ReminderDetail: View {
         }
         .confirmationDialog("Delete this reminder?", isPresented: $confirmingDelete, titleVisibility: .visible) {
             Button("Delete Reminder", role: .destructive) {
-                context.delete(reminder)
-                try? context.save()
-                dismiss()
+                do {
+                    try context.deleteAndSave(reminder)
+                    dismiss()
+                } catch {
+                    failure = PersistenceFailure(error, action: .delete)
+                }
             }
+        } message: {
+            Text("Expenses written down for it stay.")
         }
+        .persistenceAlert($failure)
     }
 
     /// Its kind, its name, and how long is left, or when it was done.
@@ -98,8 +105,8 @@ struct ReminderDetail: View {
             if let date = reminder.dueDate {
                 LabeledContent("Due Date", value: date.formatted(date: .long, time: .omitted))
             }
-            if let reading = reminder.dueOdometer {
-                LabeledContent("At Reading", value: Distance.format(reading))
+            if let reading = reminder.dueOdometer, let unit = reminder.vehicle?.distanceUnit {
+                LabeledContent("At Reading", value: unit.format(reading))
             }
             if let interval {
                 LabeledContent("Repeats", value: interval)
@@ -111,7 +118,9 @@ struct ReminderDetail: View {
     private var interval: String? {
         let parts = [
             reminder.repeatMonths.map { String(localized: "every \($0) months") },
-            reminder.repeatDistance.map { String(localized: "every \(Distance.format($0))") },
+            reminder.repeatDistance.flatMap { distance in
+                reminder.vehicle.map { String(localized: "every \($0.distanceUnit.format(distance))") }
+            },
         ]
         let text = parts.compactMap { $0 }.joined(separator: " · ")
         return text.isEmpty ? nil : text
@@ -122,6 +131,7 @@ struct ReminderDetail: View {
         if reminder.completedAt == nil {
             Section {
                 Button("Mark as Done", systemImage: "checkmark.circle") { doing = true }
+                Button("Done Without an Expense", systemImage: "checkmark") { completeWithoutExpense() }
             } footer: {
                 if reminder.repeats {
                     Text("Write down what it cost, with its receipt; the next one is set from that day and reading.")
@@ -133,9 +143,25 @@ struct ReminderDetail: View {
             Section {
                 Button("Not Done Yet", systemImage: "arrow.uturn.backward") {
                     reminder.completedAt = nil
-                    try? context.save()
+                    save()
                 }
             }
+        }
+    }
+
+    /// Done with nothing to write down: it moves on, or is kept as done, all the same.
+    private func completeWithoutExpense() {
+        reminder.complete(odometer: reminder.vehicle?.odometer)
+        save()
+    }
+
+    private func save() {
+        do {
+            try reminder.validate()
+            try context.save()
+        } catch {
+            context.rollback()
+            failure = PersistenceFailure(error)
         }
     }
 }

@@ -2,61 +2,73 @@
 //  MotloStore.swift
 //  motlo
 //
-//  The app's single store, kept in the App Group and synced through the
+//  The app's single store, in the app's own container and synced through the
 //  owner's private iCloud database:
 //
-//    Vehicle           the car
-//    Expense           something paid for it
-//    Policy            an insurance policy for one period; its premium is an expense
-//    Reminder          something to do by a date or a reading: inspection, tax, service
-//    OdometerReading   a reading written down without an expense
-//    Attachment        a photo, PDF or scan kept with an expense, a policy or a reminder
-//
-//  The schema is versioned from the start. Any change to a model once there is
-//  data worth keeping becomes a new `VersionedSchema` with a stage in
-//  `MotloMigrationPlan`, never an edit to V1. CloudKit's development schema
-//  must be deployed to production before a release.
+//    Vehicle         the car
+//    Expense         something paid for it, in the currency it was paid in
+//    Document        a paper: registration, an insurance policy for one period,
+//                    an inspection report, anything else
+//    Reminder        something to do by a date or a reading: inspection, tax, service
+//    OdometerEntry   a reading written down without an expense
+//    Trip            a journey: from where to where, when, and what it cost
+//    Attachment      a photo, PDF or scan kept with an expense or a document
 //
 //  Models follow CloudKit's rules: every attribute has a default or is
-//  optional, every relationship is optional and has an inverse, there are no
-//  unique constraints, and enums are stored as raw strings with typed accessors.
+//  optional, every relationship is optional with an inverse and an explicit
+//  delete rule, there are no unique constraints, and enums are stored as raw
+//  strings with typed accessors. Rules the store cannot hold (an expense's
+//  links belong to its vehicle, one registration per vehicle…) are checked in
+//  `DomainRules` before saving.
 //
 
 import Foundation
 import SwiftData
 
+/// The schema motlo starts from. Until the first App Store release it is
+/// edited in place: a development store from before simply starts again.
+/// Before that release it is frozen, and CloudKit's development schema is
+/// deployed to production; any change after it is a new `VersionedSchema`
+/// with a migration stage from this one.
 nonisolated enum MotloSchemaV1: VersionedSchema {
     static let versionIdentifier = Schema.Version(1, 0, 0)
 
     static var models: [any PersistentModel.Type] {
-        [Vehicle.self, Expense.self, Policy.self, Reminder.self, OdometerReading.self, Attachment.self]
+        [Vehicle.self, Expense.self, Document.self, Reminder.self, OdometerEntry.self, Trip.self, Attachment.self]
     }
 }
 
-nonisolated enum MotloMigrationPlan: SchemaMigrationPlan {
-    static var schemas: [any VersionedSchema.Type] { [MotloSchemaV1.self] }
-    static var stages: [MigrationStage] { [] }
-}
-
 enum MotloStore {
-    static let appGroup = "group.com.motlo.app"
     static let cloudKitContainer = "iCloud.com.motlo.app"
 
-    static func container() throws -> ModelContainer {
+    /// Whether the store syncs, and if not, why.
+    enum Sync: Equatable {
+        case iCloud
+        /// Kept on this device only; the reason, for a debug build to show.
+        case unavailable(reason: String)
+    }
+
+    struct Opened {
+        let container: ModelContainer
+        let sync: Sync
+    }
+
+    /// Opens the store with iCloud sync. If sync cannot be set up, the same file
+    /// opens without it, so nothing is lost or split, and the app says sync is
+    /// off. Throws only when the store cannot be opened at all.
+    static func open() throws -> Opened {
         let schema = Schema(versionedSchema: MotloSchemaV1.self)
         do {
-            return try container(schema, cloudKit: .private(cloudKitContainer))
+            return Opened(container: try container(schema, cloudKit: .private(cloudKitContainer)), sync: .iCloud)
         } catch {
-            // Sync could not be set up on this device. The same store file opens
-            // without it, so nothing written here is lost or split.
-            return try container(schema, cloudKit: .none)
+            let reason = String(describing: error)
+            return Opened(container: try container(schema, cloudKit: .none), sync: .unavailable(reason: reason))
         }
     }
 
     private static func container(_ schema: Schema,
                                   cloudKit: ModelConfiguration.CloudKitDatabase) throws -> ModelContainer {
-        let configuration = ModelConfiguration(schema: schema, groupContainer: .identifier(appGroup),
-                                               cloudKitDatabase: cloudKit)
-        return try ModelContainer(for: schema, migrationPlan: MotloMigrationPlan.self, configurations: [configuration])
+        let configuration = ModelConfiguration(schema: schema, cloudKitDatabase: cloudKit)
+        return try ModelContainer(for: schema, configurations: [configuration])
     }
 }

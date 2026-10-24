@@ -3,8 +3,9 @@
 //  motlo
 //
 //  The Garage's own rows. Something coming up: how long is left, coloured
-//  once it is close, and then its one action. A current policy: who it is with and until when. A reading typed on
-//  its own: the day and the reading.
+//  once it is close, and then its one action. A current insurance policy: who
+//  it is with and until when, and how much of its period has run. A reading
+//  entered on its own: the day and the reading.
 //
 
 import SwiftData
@@ -21,7 +22,7 @@ struct AttentionRow: View {
         HStack(spacing: 12) {
             link.buttonStyle(.plain)
 
-            if isUrgent {
+            if isUrgent && hasAction {
                 Button(action: act) {
                     actionTitle
                         .font(.subheadline.weight(.semibold))
@@ -38,10 +39,19 @@ struct AttentionRow: View {
         .accessibilityElement(children: .contain)
     }
 
+    /// A reminder is marked done; a document is renewed when it comes period
+    /// after period. A registration is only opened.
+    private var hasAction: Bool {
+        switch item {
+        case .reminder: true
+        case let .document(document): document.isRenewable
+        }
+    }
+
     private var actionTitle: Text {
         switch item {
         case .reminder: Text("Mark Done")
-        case .policy: Text("Renew")
+        case .document: Text("Renew")
         }
     }
 
@@ -57,16 +67,16 @@ struct AttentionRow: View {
 
     private var dueSummary: String {
         switch item {
-        case let .policy(policy):
-            policy.endDate.short
+        case let .document(document):
+            document.validUntil?.short ?? ""
         case let .reminder(reminder):
-            [reminder.dueDate?.short, reminder.dueOdometer.map(Distance.format)]
+            [reminder.dueDate?.short, reminder.dueOdometer.map { reminder.vehicle?.distanceUnit.format($0) ?? "" }]
                 .compactMap { $0 }
                 .joined(separator: " · ")
         }
     }
 
-    /// Opens the policy or the reminder; the Garage maps the item to its detail.
+    /// Opens the document or the reminder; the Garage maps the item to its detail.
     private var link: some View {
         NavigationLink(value: item) { label }
     }
@@ -88,16 +98,18 @@ struct AttentionRow: View {
     }
 }
 
-struct PolicyRow: View {
-    let policy: Policy
+/// A document that runs for a period, such as an insurance policy: its name,
+/// how long is left, how much of the period has run, and who issued it until when.
+struct PeriodRow: View {
+    let document: Document
 
     var body: some View {
-        let remaining = UpcomingItem.policy(policy).remaining(odometer: nil)
+        let remaining = UpcomingItem.document(document).remaining(odometer: nil)
         HStack(alignment: .top, spacing: 12) {
-            RowIcon(systemName: policy.coverage.systemImage)
+            RowIcon(systemName: document.systemImage)
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(verbatim: policy.title).font(.subheadline.weight(.semibold))
+                    Text(verbatim: document.displayTitle).font(.subheadline.weight(.semibold))
                     Spacer(minLength: 8)
                     if let remaining {
                         Text(verbatim: remaining.text)
@@ -117,9 +129,10 @@ struct PolicyRow: View {
 
     /// How much of the period has gone.
     private var elapsed: Double {
-        let total = policy.endDate.timeIntervalSince(policy.startDate)
+        guard let start = document.validFrom, let end = document.validUntil else { return 0 }
+        let total = end.timeIntervalSince(start)
         guard total > 0 else { return 1 }
-        return min(1, max(0, Date.now.timeIntervalSince(policy.startDate) / total))
+        return min(1, max(0, Date.now.timeIntervalSince(start) / total))
     }
 
     private func barTint(_ status: Due.Status?) -> Color {
@@ -132,8 +145,10 @@ struct PolicyRow: View {
 
     /// "Allianz · Until 12 Mar 2027".
     private var detail: String {
-        let until = String(localized: "Until \(policy.endDate.formatted(date: .abbreviated, time: .omitted))")
-        return [policy.insurer, until].compactMap { $0 }.joined(separator: " · ")
+        let until = document.validUntil.map {
+            String(localized: "Until \($0.formatted(date: .abbreviated, time: .omitted))")
+        }
+        return [document.issuer, until].compactMap { $0 }.joined(separator: " · ")
     }
 }
 
@@ -155,7 +170,7 @@ struct PeriodBar: View {
 }
 
 struct ReadingRow: View {
-    let reading: OdometerReading
+    let reading: OdometerEntry
 
     var body: some View {
         HStack(spacing: 12) {
@@ -165,7 +180,7 @@ struct ReadingRow: View {
                 Text(verbatim: reading.date.short).font(.footnote).foregroundStyle(Color.inkMuted)
             }
             Spacer(minLength: 8)
-            Text(verbatim: Distance.format(reading.value))
+            Text(verbatim: reading.vehicle?.distanceUnit.format(reading.value) ?? "")
                 .foregroundStyle(Color.inkMuted)
                 .figure()
                 .layoutPriority(1)

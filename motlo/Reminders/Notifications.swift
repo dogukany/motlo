@@ -2,12 +2,12 @@
 //  Notifications.swift
 //  motlo
 //
-//  Local notifications for what is dated: a current policy's end and an open
-//  reminder's due date. 30, 7 and 1 days before and on the day, at nine in the
+//  Local notifications for what is dated: the end of a current document that
+//  asks for them, and an open reminder's due date. 30, 7 and 1 days before and on the day, at nine in the
 //  morning, everything on one car due the same day in one notification. They
 //  are rebuilt from what is stored whenever that changes, so a renewed, done or
 //  deleted one never fires. A reminder due only by a reading has no date to
-//  fire on; the Garage shows it. Nothing leaves the phone.
+//  fire on; the Garage shows it. Notifications are scheduled on the phone.
 //
 
 import Foundation
@@ -31,9 +31,10 @@ enum Notifications {
         var titles: [UUID: String] = [:]
         var items: [Due.Item] = []
         for vehicle in vehicles {
-            for policy in vehicle.currentPolicies where policy.remindsBeforeEnd {
-                titles[policy.id] = policy.title
-                items.append(Due.Item(id: policy.id, vehicleID: vehicle.id, end: policy.endDate))
+            for document in vehicle.currentDocuments where document.remindsBeforeExpiry {
+                guard let end = document.validUntil else { continue }
+                titles[document.id] = document.displayTitle
+                items.append(Due.Item(id: document.id, vehicleID: vehicle.id, end: end))
             }
             for reminder in vehicle.openReminders {
                 guard let date = reminder.dueDate else { continue }

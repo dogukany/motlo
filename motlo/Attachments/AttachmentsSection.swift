@@ -14,11 +14,12 @@ import SwiftUI
 /// A detail screen's files, saved as soon as they are added or removed.
 struct AttachmentsSection: View {
     let attachments: [Attachment]?
-    /// Hands a new attachment to its record.
-    let attach: (Attachment) -> Void
+    /// The record a new file is kept with.
+    let owner: AttachmentOwner
 
     @Environment(\.modelContext) private var context
     @State private var preview: URL?
+    @State private var failure: PersistenceFailure?
 
     var body: some View {
         Section("Files") {
@@ -32,8 +33,11 @@ struct AttachmentsSection: View {
                 }
                 .swipeActions(edge: .trailing) {
                     Button("Delete", systemImage: "trash", role: .destructive) {
-                        context.delete(attachment)
-                        try? context.save()
+                        do {
+                            try context.deleteAndSave(attachment)
+                        } catch {
+                            failure = PersistenceFailure(error, action: .delete)
+                        }
                     }
                 }
             }
@@ -42,6 +46,7 @@ struct AttachmentsSection: View {
             }
         }
         .quickLookPreview($preview)
+        .persistenceAlert($failure)
     }
 
     private var sorted: [Attachment] {
@@ -49,12 +54,18 @@ struct AttachmentsSection: View {
     }
 
     private func add(_ files: [NewFile]) {
-        for file in files {
-            let attachment = Attachment(name: file.name, typeIdentifier: file.typeIdentifier, data: file.data)
-            context.insert(attachment)
-            attach(attachment)
+        do {
+            for file in files {
+                let attachment = Attachment(name: file.name, typeIdentifier: file.typeIdentifier, data: file.data,
+                                            owner: owner)
+                context.insert(attachment)
+                try attachment.validate()
+            }
+            try context.save()
+        } catch {
+            context.rollback()
+            failure = PersistenceFailure(error)
         }
-        try? context.save()
     }
 }
 
@@ -68,15 +79,14 @@ struct PendingFiles {
         (attachments ?? []).filter { !removed.contains($0.id) }.sorted { $0.createdAt < $1.createdAt }
     }
 
-    /// Deletes the removed attachments and makes new ones, each handed to `attach`.
-    func apply(to attachments: [Attachment]?, in context: ModelContext, attach: (Attachment) -> Void) {
+    /// Deletes the removed attachments and makes new ones kept with `owner`.
+    /// The form saves them with the rest.
+    func apply(to attachments: [Attachment]?, in context: ModelContext, owner: AttachmentOwner) {
         for attachment in attachments ?? [] where removed.contains(attachment.id) {
             context.delete(attachment)
         }
         for file in added {
-            let attachment = Attachment(name: file.name, typeIdentifier: file.typeIdentifier, data: file.data)
-            context.insert(attachment)
-            attach(attachment)
+            context.insert(Attachment(name: file.name, typeIdentifier: file.typeIdentifier, data: file.data, owner: owner))
         }
     }
 }

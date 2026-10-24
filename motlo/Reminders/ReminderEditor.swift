@@ -26,7 +26,7 @@ struct ReminderEditor: View {
     @State private var repeatMonths: String
     @State private var repeatDistance: String
     @State private var notes: String
-    @State private var saveFailed = false
+    @State private var failure: PersistenceFailure?
 
     private enum Field {
         case name, odometer, months, distance, notes
@@ -65,7 +65,7 @@ struct ReminderEditor: View {
                     if hasDate {
                         DatePicker("Due Date", selection: $date, displayedComponents: .date)
                     }
-                    FieldRow(title: "Odometer", suffix: Distance.symbol) {
+                    FieldRow(title: "Odometer", suffix: vehicle.distanceUnit.symbol) {
                         NumberField(title: "Odometer", text: $dueOdometer, prompt: Text("Optional"))
                             .focused($focus, equals: .odometer)
                     }
@@ -79,7 +79,7 @@ struct ReminderEditor: View {
                         NumberField(title: "Every", text: $repeatMonths, prompt: Text("Optional"))
                             .focused($focus, equals: .months)
                     }
-                    FieldRow(title: "Or Every", suffix: Distance.symbol) {
+                    FieldRow(title: "Or Every", suffix: vehicle.distanceUnit.symbol) {
                         NumberField(title: "Or Every", text: $repeatDistance, prompt: Text("Optional"))
                             .focused($focus, equals: .distance)
                     }
@@ -98,11 +98,7 @@ struct ReminderEditor: View {
             .navigationTitle(reminder == nil ? "New Reminder" : "Edit Reminder")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar }
-            .alert("Couldn't save", isPresented: $saveFailed) {
-                Button("OK", role: .cancel) {}
-            } message: {
-                Text("Please try again.")
-            }
+            .persistenceAlert($failure)
         }
     }
 
@@ -143,11 +139,12 @@ struct ReminderEditor: View {
         target.repeatDistance = positive(repeatDistance)
         target.notes = notes.nonEmpty
         do {
+            try target.validate()
             try context.save()
             dismiss()
         } catch {
             context.rollback()
-            saveFailed = true
+            failure = PersistenceFailure(error)
         }
     }
 }

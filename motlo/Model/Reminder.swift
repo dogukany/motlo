@@ -4,9 +4,10 @@
 //
 //  Something to be done for the car by a date, by a reading, or by whichever
 //  comes first: its inspection, a tax, a service. It is a job, not a record:
-//  it is done by writing down what it cost, an expense that keeps the receipt
-//  or the report. A repeating reminder then moves on by its interval; a
-//  one-off one is kept as done.
+//  it is done, usually by writing down what it cost (an expense that keeps the
+//  receipt or the report and points back to it), or simply marked done. A
+//  repeating reminder then moves on by its interval; a one-off one is kept as
+//  done.
 //
 
 import Foundation
@@ -21,16 +22,22 @@ final class Reminder {
     /// Stored at its noon (`Calendar.noon(of:)`).
     var dueDate: Date?
     var dueOdometer: Int?
-    /// When it repeats: every so many months, every so many km or miles, or both.
+    /// When it repeats: every so many months, every so many km or miles, or
+    /// both. Above zero when set.
     var repeatMonths: Int?
     var repeatDistance: Int?
     var completedAt: Date?
     var notes: String?
     var createdAt: Date = Date.now
 
+    // The inverse is declared on `Vehicle.reminders`.
+    @Relationship(deleteRule: .nullify)
     var vehicle: Vehicle?
+    /// The expenses that completed it. They stay if it goes.
+    @Relationship(deleteRule: .nullify, inverse: \Expense.reminder)
+    var completionExpenses: [Expense]? = []
 
-    init(kind: ReminderKind, vehicle: Vehicle? = nil) {
+    init(kind: ReminderKind, vehicle: Vehicle) {
         self.id = UUID()
         self.kindRaw = kind.rawValue
         self.vehicle = vehicle

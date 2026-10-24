@@ -9,7 +9,6 @@
 //  light screen is on top; the screen says so while it is visible.
 //
 
-import ObjectiveC
 import SwiftUI
 import UIKit
 

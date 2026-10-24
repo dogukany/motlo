@@ -2,8 +2,8 @@
 //  UpcomingRow.swift
 //  motlo
 //
-//  A policy's end or a reminder in the Garage: its tile, its name, who it is
-//  with or at what reading, the day, and on the right how long is left, orange
+//  A document's end or a reminder: its tile, its name, who issued it or at
+//  what reading, the day, and on the right how long is left, orange
 //  once it is close and red once it has passed.
 //
 
@@ -38,10 +38,10 @@ struct UpcomingRow: View {
 
     private var detail: String {
         switch item {
-        case let .policy(policy):
-            [policy.insurer, policy.endDate.short].compactMap { $0 }.joined(separator: " · ")
+        case let .document(document):
+            [document.issuer, document.validUntil?.short].compactMap { $0 }.joined(separator: " · ")
         case let .reminder(reminder):
-            [reminder.dueDate?.short, reminder.dueOdometer.map(Distance.format)]
+            [reminder.dueDate?.short, reminder.dueOdometer.map { reminder.vehicle?.distanceUnit.format($0) ?? "" }]
                 .compactMap { $0 }
                 .joined(separator: " · ")
         }
