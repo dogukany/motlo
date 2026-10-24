@@ -121,7 +121,7 @@ struct TripDetail: View {
         let records = (trip.records ?? []).sorted { ($0.date, $0.createdAt) > ($1.date, $1.createdAt) }
         return Section("Records") {
             ForEach(records, id: \.id) { record in
-                NavigationLink { RecordDetail(record: record) } label: {
+                NavigationLink(value: record) {
                     RecordRow(record: record)
                 }
             }

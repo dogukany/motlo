@@ -67,7 +67,7 @@ private struct TripList: View {
             }
         }
         .background(Color.canvas)
-        .navigationDestination(for: Trip.self) { TripDetail(trip: $0) }
+        .pushDestinations()
     }
 
     private func list(_ trips: [Trip]) -> some View {
@@ -106,9 +106,7 @@ private struct TripList: View {
 
     /// The trips found on the map, still and small; the whole card opens it.
     private func mapCard(_ trips: [Trip]) -> some View {
-        NavigationLink {
-            TripsMapScreen(trips: trips)
-        } label: {
+        NavigationLink(value: Route.tripsMap(vehicle)) {
             TripsMap(trips: trips)
                 .frame(height: 200)
                 .allowsHitTesting(false)

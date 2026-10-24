@@ -70,16 +70,6 @@ struct VehicleHome: View {
         .toolbarBackground(.visible, for: .navigationBar)
         .toolbarColorScheme(.dark, for: .navigationBar)
         .background(LightStatusBar())
-        .navigationDestination(for: VehicleRecord.self) { RecordDetail(record: $0) }
-        .navigationDestination(for: Document.self) { DocumentDetail(document: $0) }
-        .navigationDestination(for: Reminder.self) { ReminderDetail(reminder: $0) }
-        .navigationDestination(for: Trip.self) { TripDetail(trip: $0) }
-        .navigationDestination(for: UpcomingItem.self) { item in
-            switch item {
-            case let .document(document): DocumentDetail(document: document)
-            case let .reminder(reminder): ReminderDetail(reminder: reminder)
-            }
-        }
         .persistenceAlert($failure)
         .animation(reduceMotion ? nil : .default, value: records.map(\.id))
         .animation(reduceMotion ? nil : .default, value: upcoming.map(\.id))
@@ -126,7 +116,7 @@ struct VehicleHome: View {
         let shown = urgent + later.prefix(max(0, Self.comingUpCount - urgent.count))
         CardSection(title: "Coming Up") {
             if !items.isEmpty || !(vehicle.reminders ?? []).isEmpty {
-                NavigationLink("All") { RemindersList(vehicle: vehicle) }
+                NavigationLink("All", value: Route.reminders(vehicle))
             }
         } content: {
             if items.isEmpty {
@@ -159,7 +149,7 @@ struct VehicleHome: View {
     private var papersSection: some View {
         let papers = vehicle.currentDocuments.filter { $0.kind != .insurance }
         return CardSection(title: "Documents") {
-            NavigationLink("All") { DocumentsList(vehicle: vehicle) }
+            NavigationLink("All", value: Route.documents(vehicle))
         } content: {
             if papers.isEmpty {
                 EmptyRow(title: "No documents yet",
@@ -167,7 +157,7 @@ struct VehicleHome: View {
                          action: "Add Document") { sheet = .document(vehicle, .registration) }
             } else {
                 Rows(Array(papers.prefix(Self.paperCount))) { paper in
-                    NavigationLink { DocumentDetail(document: paper) } label: { PaperRow(document: paper) }
+                    NavigationLink(value: paper) { PaperRow(document: paper) }
                         .buttonStyle(.plain)
                 }
             }

@@ -74,7 +74,7 @@ private struct RecordHistory: View {
         }
         .background(Color.canvas)
         .persistenceAlert($failure)
-        .navigationDestination(for: VehicleRecord.self) { RecordDetail(record: $0) }
+        .pushDestinations()
     }
 
     /// The chips, then a card for each month: its name and what it cost on the

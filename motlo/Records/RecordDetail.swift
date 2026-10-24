@@ -52,25 +52,19 @@ struct RecordDetail: View {
                     LabeledContent("Odometer", value: unit.format(reading))
                 }
                 if let trip = record.trip {
-                    NavigationLink {
-                        TripDetail(trip: trip)
-                    } label: {
+                    NavigationLink(value: trip) {
                         LabeledContent("Trip") { Text(verbatim: trip.title) }
                     }
                 }
                 if let document = record.document {
-                    NavigationLink {
-                        DocumentDetail(document: document)
-                    } label: {
+                    NavigationLink(value: document) {
                         LabeledContent(document.kind == .insurance ? LocalizedStringKey("Policy") : "Document") {
                             Text(verbatim: document.displayTitle)
                         }
                     }
                 }
                 if let reminder = record.reminder {
-                    NavigationLink {
-                        ReminderDetail(reminder: reminder)
-                    } label: {
+                    NavigationLink(value: reminder) {
                         LabeledContent("Reminder") { Text(verbatim: reminder.title) }
                     }
                 }

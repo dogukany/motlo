@@ -31,10 +31,7 @@ struct SearchView: View {
         NavigationStack {
             results
                 .navigationTitle("Search")
-                .navigationDestination(for: VehicleRecord.self) { RecordDetail(record: $0) }
-                .navigationDestination(for: Trip.self) { TripDetail(trip: $0) }
-                .navigationDestination(for: Document.self) { DocumentDetail(document: $0) }
-                .navigationDestination(for: Reminder.self) { ReminderDetail(reminder: $0) }
+                .pushDestinations()
         }
     }
 

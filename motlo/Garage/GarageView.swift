@@ -60,6 +60,7 @@ struct GarageView: View {
                     EmptyGarage { sheet = .vehicle(nil) }
                 }
             }
+            .pushDestinations()
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: selectedVehicleID)
         }
         .sheet(item: $sheet) { sheet in

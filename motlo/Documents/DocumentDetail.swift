@@ -140,7 +140,7 @@ struct DocumentDetail: View {
         if !records.isEmpty {
             Section("Records") {
                 ForEach(records, id: \.id) { record in
-                    NavigationLink { RecordDetail(record: record) } label: { RecordRow(record: record) }
+                    NavigationLink(value: record) { RecordRow(record: record) }
                 }
             }
         }
@@ -160,9 +160,7 @@ struct DocumentDetail: View {
     private var history: some View {
         Section("Earlier Periods") {
             ForEach(document.earlierPeriods, id: \.id) { period in
-                NavigationLink {
-                    DocumentDetail(document: period)
-                } label: {
+                NavigationLink(value: period) {
                     HStack {
                         Text(verbatim: [period.validFrom?.short, period.validUntil?.short]
                             .compactMap { $0 }.joined(separator: " – "))

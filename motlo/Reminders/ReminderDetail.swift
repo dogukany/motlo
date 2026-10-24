@@ -33,7 +33,7 @@ struct ReminderDetail: View {
             if !records.isEmpty {
                 Section("Records") {
                     ForEach(records, id: \.id) { record in
-                        NavigationLink { RecordDetail(record: record) } label: { RecordRow(record: record) }
+                        NavigationLink(value: record) { RecordRow(record: record) }
                     }
                 }
             }
