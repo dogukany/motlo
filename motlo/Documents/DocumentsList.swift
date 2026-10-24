@@ -1,5 +1,5 @@
 //
-//  DocumentsView.swift
+//  DocumentsList.swift
 //  motlo
 //
 //  A car's documents, behind the Garage's Documents card: its current papers
@@ -119,33 +119,5 @@ struct FileRow: View {
             return record.notes ?? record.document?.displayTitle ?? String(localized: record.kind.title)
         }
         return nil
-    }
-}
-
-/// A document: what it is, its number, and until when.
-struct DocumentRow: View {
-    let document: Document
-
-    var body: some View {
-        HStack(spacing: 12) {
-            RowIcon(systemName: document.systemImage)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: document.displayTitle)
-                    .font(.subheadline.weight(.semibold))
-                let detail = [document.number, document.validUntil.map { String(localized: "Until \($0.short)") }]
-                    .compactMap { $0 }
-                    .joined(separator: " · ")
-                if !detail.isEmpty {
-                    Text(verbatim: detail)
-                        .font(.footnote)
-                        .foregroundStyle(Color.inkMuted)
-                }
-            }
-            .lineLimit(1)
-            Spacer(minLength: 0)
-        }
-        .foregroundStyle(Color.ink)
-        .padding(.vertical, 2)
-        .contentShape(.rect)
     }
 }

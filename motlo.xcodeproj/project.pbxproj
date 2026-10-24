@@ -11,11 +11,6 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		4D6F0B010000000000000003 /* Shared */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = Shared;
-			sourceTree = "<group>";
-		};
 		F3EF7CE330587BED00A9656F /* motlo */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = motlo;
@@ -38,7 +33,6 @@
 			isa = PBXGroup;
 			children = (
 				F3EF7CE330587BED00A9656F /* motlo */,
-				4D6F0B010000000000000003 /* Shared */,
 				F3EF7CE230587BED00A9656F /* Products */,
 			);
 			sourceTree = "<group>";
@@ -67,7 +61,6 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				4D6F0B010000000000000003 /* Shared */,
 				F3EF7CE330587BED00A9656F /* motlo */,
 			);
 			name = motlo;

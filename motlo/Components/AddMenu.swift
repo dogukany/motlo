@@ -14,11 +14,11 @@ struct AddMenu<MenuLabel: View>: View {
     /// Where what is picked is shown. Unset, the menu shows it itself; the
     /// Garage passes its own, since a sheet shown from inside its dark blue
     /// bar would take on the bar's dark appearance.
-    var presenter: Binding<GarageSheet?>?
+    var presenter: Binding<EditorSheet?>?
     @ViewBuilder let label: MenuLabel
 
     @AppStorage("selectedVehicleID") private var selectedVehicleID = ""
-    @State private var sheet: GarageSheet?
+    @State private var sheet: EditorSheet?
 
     /// In the owner's words, by what they want to do: write down what happened
     /// (something paid, a service done, the reading, a trip or the end of the
@@ -55,11 +55,11 @@ struct AddMenu<MenuLabel: View>: View {
         }
         .accessibilityLabel(Text("Add"))
         .sheet(item: $sheet) { sheet in
-            GarageSheetView(sheet: sheet) { selectedVehicleID = $0.id.uuidString }
+            EditorSheetView(sheet: sheet) { selectedVehicleID = $0.id.uuidString }
         }
     }
 
-    private func open(_ picked: GarageSheet) {
+    private func open(_ picked: EditorSheet) {
         if let presenter {
             presenter.wrappedValue = picked
         } else {

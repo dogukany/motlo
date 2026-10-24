@@ -18,7 +18,7 @@ struct SettingsView: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.storeSync) private var sync
-    @State private var editing: GarageSheet?
+    @State private var editing: EditorSheet?
     @State private var notificationsAllowed: Bool?
 
     private static let site = URL(string: "https://motlo.app")!
@@ -64,7 +64,7 @@ struct SettingsView: View {
             }
             .navigationTitle("Settings")
             .sheet(item: $editing) { sheet in
-                GarageSheetView(sheet: sheet) { selectedVehicleID = $0.id.uuidString }
+                EditorSheetView(sheet: sheet) { selectedVehicleID = $0.id.uuidString }
             }
             .task(id: scenePhase) { await readNotificationSettings() }
         }

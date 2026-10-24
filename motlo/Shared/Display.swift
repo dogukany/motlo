@@ -204,3 +204,18 @@ extension Attachment {
         return "doc"
     }
 }
+
+extension Trip {
+    /// "Since 12 Oct" while under way; "12 Oct", or "12–14 Oct", once over.
+    @MainActor var when: String {
+        guard let end = endDate else { return String(localized: "Since \(startDate.short)") }
+        let calendar = Calendar.current
+        if calendar.isDate(startDate, inSameDayAs: end) { return startDate.short }
+        let sameYear = calendar.isDate(startDate, equalTo: end, toGranularity: .year)
+            && calendar.isDate(startDate, equalTo: .now, toGranularity: .year)
+        let style: Date.IntervalFormatStyle = sameYear
+            ? .interval.day().month(.abbreviated)
+            : .interval.day().month(.abbreviated).year()
+        return (startDate..<max(end, startDate)).formatted(style)
+    }
+}

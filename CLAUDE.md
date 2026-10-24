@@ -1,30 +1,34 @@
 # motlo
 
-Araç sahiplerinin araçlarına ne harcadığını tuttuğu iOS uygulaması. **Her ülkede çalışır, hiçbir ülkeyi tanımadan:** ülke seçimi, plaka formatı ya da ülkeye özel kural yoktur. Ülkeye göre değişen üç şey dallanma olmadan çözülür: mesafe birimi araçta (`Vehicle.distanceUnitRaw`, km/mi; araç eklenirken kilometre alanının yanındaki menüden seçilir (başta cihazın ölçü sistemi) ve sonra değişmez; değer olduğu gibi saklanır, dönüştürülmez), para birimi araçta varsayılan olarak (`defaultCurrencyCode`, başlangıçta `Locale.current.currency`) ve tutarı olan her kayıtta ayrıca, adlandırma String Catalog'da ("Tax" → "Vergi"). Marka adı her yerde küçük harfle yazılır: **motlo**. Marka mavisi `#2E6FE8` (ikon degradesi `#4B9DFD → #1E6DE9`), ikon sağ alttan kadraja giren, göz kırpan beyaz araba (`motlo/AppIcon.icon`: onaylanan görselden izlenmiş katmanlar, renk geçişleri görselden ölçülü: canlı mavi zemin, beyaz gövde (altta çok hafif soğuk gölge), koyu lacivert cam (sol üstte yansıma) ve yüz; göz kırpan göz simetrik, kenara değmez; maskot `Mascot` asset'i. İkon kaynakları ve maketler `design/` klasöründeydi, `0a6d58c`'de git geçmişinde).
+Araç sahiplerinin araçlarına ne harcadığını tuttuğu iOS uygulaması. **Her ülkede çalışır, hiçbir ülkeyi tanımadan:** ülke seçimi, plaka formatı ya da ülkeye özel kural yoktur. Ülkeye göre değişen üç şey dallanma olmadan çözülür: mesafe birimi araçta (`Vehicle.distanceUnitRaw`, km/mi; araç eklenirken kilometre alanının yanındaki menüden seçilir (başta cihazın ölçü sistemi) ve sonra değişmez; değer olduğu gibi saklanır, dönüştürülmez), para birimi araçta varsayılan olarak (`defaultCurrencyCode`, başlangıçta `Locale.current.currency`) ve tutarı olan her kayıtta ayrıca, adlandırma String Catalog'da ("Tax" → "Vergi"). Marka adı her yerde küçük harfle yazılır: **motlo**. Marka mavisi `#2E6FE8` (ikon degradesi `#4B9DFD → #1E6DE9`), ikon sağ alttan kadraja giren, göz kırpan beyaz araba (`motlo/Resources/AppIcon.icon`: onaylanan görselden izlenmiş katmanlar, renk geçişleri görselden ölçülü: canlı mavi zemin, beyaz gövde (altta çok hafif soğuk gölge), koyu lacivert cam (sol üstte yansıma) ve yüz; göz kırpan göz simetrik, kenara değmez; maskot `Mascot` asset'i. İkon kaynakları ve maketler `design/` klasöründeydi, `0a6d58c`'de git geçmişinde).
 
 ## Mimari
 
 ```
-motlo/            Uygulama: giriş noktası, sekmeler (RootView), ekranlar, ikon ve asset'ler
+motlo/
+  App/            Giriş noktası (`MotloApp`: depo, bildirim zamanlayıcı), sekmeler (`RootView`), gezinme (`Navigation`: `Route`, `pushDestinations`), formların sheet yönlendirmesi (`EditorSheet`), yerel bildirimler (`Notifications`)
   Model/          Veri katmanı, görünümsüz
     Store/        MotloStore: şema (MotloSchemaV1) ve deponun açılışı
     Entities/     SwiftData modelleri: Vehicle, VehicleRecord, Document, Reminder, Trip, Attachment; her biri yalnızca kendi alanları, kendi türleri (RecordKind, DocumentKind…) ve kendi alanlarından okunanlarla
     Derived/      İlişkilerden hesaplananlar, saklanmayan: Vehicle+Records (kilometre, harcama), Vehicle+Trips, Vehicle+Files, DocumentSeries (güncel dönem, önceki dönemler), Upcoming, RecordMonths, RecordTotals, VehicleSelection
     Rules/        Saf kurallar: DomainRules (kaydetmeden önce denetim), Due (yaklaşma ve bildirim günleri), Amount (sabit ölçekli tutar)
     Support/      Dil yardımcıları: String+Stored (trimmed/nonEmpty), Calendar+Days (gün öğlende, ay sonu korunarak ay ekleme)
-  Garage/         Seçili aracın özeti (kilometre, dikkat, sigorta, son kayıtlar) ve ekle düğmesi; boş garaj
-  Vehicles/       Araç ekle/düzenle (marka ve model önerileri `VehicleCatalogue`), para birimi seçici, kilometre girişi
-  Records/        Kayıtlar listesi (masraflı ve masrafsız kayıtlar, okumalar, ay kartları, çip süzgeci), kayıt ayrıntısı, kayıt ekle/düzenle (`RecordEditor`: masraf, yapılan iş, hatırlatıcı tamamlama)
-  Trips/          Yolculuklar sekmesi (dünya haritası), yolculuk ayrıntısı (rota haritası), ekle/düzenle/bitir, yer arama
-  Documents/      Belgeler listesi (Garaj'daki Belgeler'in "Tümü"sü: evraklar, güncel poliçeler, dosyalar), tek belge formu (`DocumentEditor`: ekle/düzenle/yenile, sigortada prim) ve ayrıntısı (`DocumentDetail`: dönem geçmişi, yenile)
-  Settings/       Ayarlar sekmesi (araçlar, dil ve bildirimler iOS Ayarları'na, hakkında)
-  Search/         Arama sekmesi (bütün araçlarda yolculuk, kayıt, belge, hatırlatıcı)
-  Reminders/      Hatırlatıcı listesi, ayrıntısı ve ekle/düzenle; yerel bildirimler (`Notifications`)
+  Garage/         Garaj sekmesi: seçili aracın özeti (`VehicleHome`), yaklaşan satırı ve eylemi (`AttentionRow`), boş garaj
+  Records/        Kayıtlar sekmesi, kayıt ayrıntısı, kayıt formu (`RecordEditor`: masraf, yapılan iş, hatırlatıcı tamamlama)
+  Documents/      Belgeler listesi (`DocumentsList`: evraklar, poliçeler, dosyalar), belge ayrıntısı ve formu (ekle/düzenle/yenile), dönem satırı (`PeriodRow`)
+  Reminders/      Yaklaşanlar listesi, hatırlatıcı ayrıntısı ve formu
+  Trips/          Yolculuklar sekmesi (dünya haritası), yolculuk ayrıntısı (rota haritası), formu, yer arama
+  Vehicles/       Araç formu (marka ve model önerileri `VehicleCatalogue`), para birimi seçici, kilometre girişi
   Attachments/    Dosya ekleme (tara, Fotoğraflar, Dosyalar), Quick Look, ayrıntı ve form bölümleri
-  Components/     Plaka, kart, satır, form alanı
-Shared/           Biçimlendirme, renkler (`Palette`, nonisolated: SwiftUI renkleri çizim iş parçacığında çözer), adlar ve simgeler (`Display`), kayıt hatası gösterimi (`PersistenceErrorHandling`), String Catalog
+  Settings/       Ayarlar sekmesi
+  Search/         Arama sekmesi
+  Components/     Birden çok ekranın kullandığı görünümler: satırlar (`RecordRow`, `UpcomingRow`, `TripRow`, `DocumentRow`), kart (`CardSection`), + menüsü (`AddMenu`), araç menüsü (`VehicleMenu`), plaka, form alanları, çip, maskot, durum çubuğu
+  Shared/         Görünüm dışı ortak kod: renkler (`Palette`, nonisolated: SwiftUI renkleri çizim iş parçacığında çözer), adlar ve simgeler (`Display`), biçimlendirme (`Formatting`: para, mesafe, tarih), kayıt hatası gösterimi (`PersistenceErrorHandling`)
+  Resources/      Asset'ler (Mascot, AccentColor), uygulama ikonu (`AppIcon.icon`), String Catalog'lar (`Localizable.xcstrings`, `InfoPlist.xcstrings`)
 Config/           Entitlement'lar (iCloud/CloudKit, push), Info.plist eki (remote-notification)
 ```
+
+Bir dosya tek bir tipi taşır ve adı o tiptir. Bir ekran klasörü yalnızca kendi ekranlarını tutar; ikinci bir ekranın da kullandığı parça `Components/`'e taşınır. Model kodu (`Model/`) görünüm dosyalarına girmez, görünüm kodu modele girmez.
 
 - **MVP, adım adım büyür.** Şu an dört sekme (Garaj, Kayıtlar, Yolculuklar, Ayarlar) ve en sağda ayrı duran Arama, araç ekle/düzenle, kayıt (masraf, yapılan iş) ekle/düzenle, kilometre girişi, belgeler ve hatırlatmaları, iCloud ile eşitlenen depo. Kullanıcı projeyi parça parça büyütüp her adımı anlamak istiyor; yeni bir özelliği istenmeden eklemeyin. Daha önce yazılıp kaldırılanlar git geçmişinde (`0a6d58c` ve öncesi): motlo Pro (StoreKit, paywall), Pro'ya bağlı iCloud eşitleme, fiş fotoğrafı, yıl dökümü, ücretsiz plan sınırı, `MotloKit` paketi ve birim testleri.
 - **Ekranlar ayrı kavramlardır, ortak olan tasarım sistemidir** (gri zemin, beyaz kartlar, aynı satır ve kategori ikonları, renk yalnızca eylemde). Bir ekranın yerleşimi ötekine kopyalanmaz.
@@ -58,7 +62,7 @@ Config/           Entitlement'lar (iCloud/CloudKit, push), Info.plist eki (remot
 - **Gezinme yalnızca değerle:** bir sekmenin yığınına her ekran `NavigationLink(value:)` ile itilir (kayıt, belge, hatırlatıcı, yolculuk ya da `Route`: belgeler listesi, yaklaşanlar listesi, yolculuk haritası); hedefler her yığının kökünde bir kez `.pushDestinations()` ile tanımlanır (`Components/Navigation.swift`). `NavigationLink { Görünüm }` yalnızca kendi yığını olan bir sheet'in içinde kullanılır: aynı yığında ikisi karışınca SwiftUI değerle itileni görünümle itilenin altına koyar, ekranlar yanlış sırada açılır.
 - Yalnızca iPhone, iOS 18.0+, dikey. Standart bileşenler iOS 26'da Liquid Glass görünümünü kendiliğinden alır; iOS 26+ API'si ancak gerçekten gerekiyorsa `if #available` ile tek yerde sarılır ve eski sürüm için sade bir karşılığı olur.
 - Kod yorumları ve tanımlayıcılar İngilizce.
-- Metinler String Catalog'da (`Shared/Localizable.xcstrings`; Info.plist için `motlo/InfoPlist.xcstrings`). Kaynak dil İngilizce, çeviriler katalogda. Arayüzde metin doğal dille yazılır (`Text("Garage")`), anahtar listesi ya da uygulama içi dil değiştirici yok: dil seçimi iOS'un Ayarlar › motlo › Dil ekranından.
+- Metinler String Catalog'da (`motlo/Resources/Localizable.xcstrings`; Info.plist için `motlo/Resources/InfoPlist.xcstrings`). Kaynak dil İngilizce, çeviriler katalogda. Arayüzde metin doğal dille yazılır (`Text("Garage")`), anahtar listesi ya da uygulama içi dil değiştirici yok: dil seçimi iOS'un Ayarlar › motlo › Dil ekranından.
 - **Renk yalnızca eylemde ve uyarıda; listeler gri tonlarda.** Marka mavisi başlıkta ve eylemlerde; yaklaşan işler turuncu (`Color.attention`), geçmişler kırmızı (`Color.overdue`). Soğuk nötrler (`Color.canvas`, `surface`, `tile`, `ink`, `inkMuted`). Kartın etiketi kartın içinde küçük ve soluk, "Tümü" aynı satırda sağda mavi (`CardSection`). Satır ikonu gri kutuda koyu sembol (`RowIcon`); kategori renkleri yok. Dönemler ince mavi çubukla (`PeriodBar`). Kardeş uygulama walti'nin ölçülü havası örnek alınır ama renkli kategorileri ve sıcak paleti kopyalanmaz. Maskot yalnızca boş durumlarda.
 - Yeni kod eklemeden önce `swiftlint` temiz kalmalı.
 

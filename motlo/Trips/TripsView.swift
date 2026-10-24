@@ -15,7 +15,7 @@ import SwiftUI
 struct TripsView: View {
     @Query(sort: \Vehicle.createdAt) private var vehicles: [Vehicle]
     @AppStorage("selectedVehicleID") private var selectedVehicleID = ""
-    @State private var sheet: GarageSheet?
+    @State private var sheet: EditorSheet?
 
     var body: some View {
         NavigationStack {
@@ -40,7 +40,7 @@ struct TripsView: View {
             }
         }
         .sheet(item: $sheet) { sheet in
-            GarageSheetView(sheet: sheet) { selectedVehicleID = $0.id.uuidString }
+            EditorSheetView(sheet: sheet) { selectedVehicleID = $0.id.uuidString }
         }
     }
 }
@@ -135,55 +135,5 @@ private struct TripList: View {
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)
-    }
-}
-
-/// A trip: its name or route, when and how far, and what it cost.
-struct TripRow: View {
-    let trip: Trip
-
-    var body: some View {
-        HStack(spacing: 12) {
-            RowIcon(systemName: "location")
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: trip.title)
-                    .font(.subheadline.weight(.semibold))
-                Text(verbatim: detail)
-                    .font(.footnote)
-                    .foregroundStyle(Color.inkMuted)
-            }
-            Spacer(minLength: 8)
-            Text(verbatim: Money.format(trip.spent, fallback: trip.vehicle?.defaultCurrencyCode ?? ""))
-                .font(.subheadline.weight(.semibold))
-                .figure()
-                .layoutPriority(1)
-        }
-        .lineLimit(1)
-        .foregroundStyle(Color.ink)
-        .accessibilityElement(children: .combine)
-    }
-
-    /// The route when it has a name of its own, then when, then how far.
-    private var detail: String {
-        var parts: [String] = []
-        if trip.name?.nonEmpty != nil, !trip.route.isEmpty { parts.append(trip.route) }
-        parts.append(trip.when)
-        if let distance = trip.distance, let unit = trip.vehicle?.distanceUnit { parts.append(unit.format(distance)) }
-        return parts.joined(separator: " · ")
-    }
-}
-
-extension Trip {
-    /// "Since 12 Oct" while under way; "12 Oct", or "12–14 Oct", once over.
-    @MainActor var when: String {
-        guard let end = endDate else { return String(localized: "Since \(startDate.short)") }
-        let calendar = Calendar.current
-        if calendar.isDate(startDate, inSameDayAs: end) { return startDate.short }
-        let sameYear = calendar.isDate(startDate, equalTo: end, toGranularity: .year)
-            && calendar.isDate(startDate, equalTo: .now, toGranularity: .year)
-        let style: Date.IntervalFormatStyle = sameYear
-            ? .interval.day().month(.abbreviated)
-            : .interval.day().month(.abbreviated).year()
-        return (startDate..<max(end, startDate)).formatted(style)
     }
 }

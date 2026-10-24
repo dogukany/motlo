@@ -1,5 +1,5 @@
 //
-//  VehicleSwitcher.swift
+//  VehicleMenu.swift
 //  motlo
 //
 //  The vehicles in a menu, the current one checked, each with its plate under it.

@@ -21,7 +21,7 @@ struct VehicleHome: View {
     let vehicle: Vehicle
     let vehicles: [Vehicle]
     @Binding var selectedVehicleID: String
-    @Binding var sheet: GarageSheet?
+    @Binding var sheet: EditorSheet?
 
     @Environment(\.modelContext) private var context
     @Environment(\.accessibilityReduceMotion) private var reduceMotion

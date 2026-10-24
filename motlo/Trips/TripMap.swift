@@ -51,20 +51,7 @@ struct TripMap: View {
     }
 }
 
-extension Trip {
-    var originCoordinate: CLLocationCoordinate2D? {
-        guard let latitude = originLatitude, let longitude = originLongitude else { return nil }
-        return CLLocationCoordinate2D(latitude: latitude, longitude: longitude)
-    }
-
-    var destinationCoordinate: CLLocationCoordinate2D? {
-        guard let latitude = destinationLatitude, let longitude = destinationLongitude else { return nil }
-        return CLLocationCoordinate2D(latitude: latitude, longitude: longitude)
-    }
-
-    /// Whether there is anything to put on the map.
-    var isOnMap: Bool { originCoordinate != nil || destinationCoordinate != nil }
-
+private extension Trip {
     /// Changes when either end moves, so the road is looked up again.
     var routeKey: [Double?] { [originLatitude, originLongitude, destinationLatitude, destinationLongitude] }
 }
