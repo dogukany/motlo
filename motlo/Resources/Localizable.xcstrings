@@ -664,6 +664,16 @@
         }
       }
     },
+    "Enter a quantity above zero." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sıfırdan büyük bir miktar gir."
+          }
+        }
+      }
+    },
     "Enter an amount above zero." : {
       "localizations" : {
         "tr" : {
@@ -774,6 +784,26 @@
         }
       }
     },
+    "Full Charge" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tam şarj"
+          }
+        }
+      }
+    },
+    "Full Tank" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depo doldu"
+          }
+        }
+      }
+    },
     "Garage" : {
       "localizations" : {
         "tr" : {
@@ -800,6 +830,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu iPhone'da iCloud eşitleme kurulamadı. Kayıtların yalnızca bu iPhone'da tutuluyor."
+          }
+        }
+      }
+    },
+    "Imperial Gallons" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İngiliz galonu"
           }
         }
       }
@@ -874,6 +914,16 @@
         }
       }
     },
+    "Kilowatt-hours" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilovatsaat"
+          }
+        }
+      }
+    },
     "Language" : {
       "localizations" : {
         "tr" : {
@@ -930,6 +980,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trafik sigortası"
+          }
+        }
+      }
+    },
+    "Liters" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Litre"
           }
         }
       }
@@ -1090,6 +1150,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Takma ad"
+          }
+        }
+      }
+    },
+    "No" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hayır"
           }
         }
       }
@@ -1485,6 +1555,16 @@
         }
       }
     },
+    "Quantity" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miktar"
+          }
+        }
+      }
+    },
     "Recent Records" : {
       "localizations" : {
         "tr" : {
@@ -1875,6 +1955,36 @@
         }
       }
     },
+    "Unit" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Birim"
+          }
+        }
+      }
+    },
+    "Unit Price" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Birim fiyat"
+          }
+        }
+      }
+    },
+    "Unit price %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Birim fiyat %@"
+          }
+        }
+      }
+    },
     "Until %@" : {
       "localizations" : {
         "tr" : {
@@ -1901,6 +2011,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kilometreyi günceller"
+          }
+        }
+      }
+    },
+    "US Gallons" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ABD galonu"
           }
         }
       }
@@ -2001,6 +2121,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yıl"
+          }
+        }
+      }
+    },
+    "Yes" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evet"
           }
         }
       }

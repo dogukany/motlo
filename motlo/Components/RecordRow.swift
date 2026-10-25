@@ -4,7 +4,7 @@
 //
 //  A record in a list of them, the same on every screen: the kind's tile,
 //  what it was (the note when there is one, then the document it belongs to,
-//  otherwise the kind), when and at what reading, and on the right edge what
+//  otherwise the kind), when, at what reading and how much fuel, and on the right edge what
 //  it cost, when that is known. A bare reading shows the reading there
 //  instead. No chevron: the whole row opens it.
 //
@@ -57,6 +57,9 @@ struct RecordRow: View {
         parts.append(record.date.short)
         if showsVehicle, let vehicle = record.vehicle { parts.append(vehicle.displayName) }
         if record.kind != .odometer, let reading = record.odometer, let unit { parts.append(unit.format(reading)) }
+        if let quantity = record.quantity, let quantityUnit = record.quantityUnit {
+            parts.append(quantityUnit.format(quantity))
+        }
         return parts.joined(separator: " · ")
     }
 

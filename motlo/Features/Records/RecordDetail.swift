@@ -3,7 +3,7 @@
 //  motlo
 //
 //  One record in full: what it was, what it cost if that is known, when, at
-//  what reading, what was written down, the document it belongs to, the reminder it completed, and its receipts. Edited and
+//  what reading, how much fuel at what price, what was written down, the document it belongs to, the reminder it completed, and its receipts. Edited and
 //  deleted from here.
 //
 
@@ -61,6 +61,21 @@ struct RecordDetail: View {
                 if let reminder = record.reminder {
                     NavigationLink(value: reminder) {
                         LabeledContent("Reminder") { Text(verbatim: reminder.title) }
+                    }
+                }
+            }
+
+            if let quantity = record.quantity, let unit = record.quantityUnit {
+                Section {
+                    LabeledContent("Quantity", value: unit.format(quantity))
+                    if let amount = record.amount,
+                       let price = Money.unitPrice(amount: amount, quantity: quantity, unit: unit, currency: currency) {
+                        LabeledContent("Unit Price", value: price)
+                    }
+                    LabeledContent {
+                        Text(record.isFullTank ? "Yes" : "No")
+                    } label: {
+                        Text(unit.fullTitle)
                     }
                 }
             }

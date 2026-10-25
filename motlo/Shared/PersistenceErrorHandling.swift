@@ -54,6 +54,7 @@ extension DomainError {
         case .amountNotPositive: String(localized: "Enter an amount above zero.")
         case .readingMissing: String(localized: "Enter the odometer reading.")
         case .readingNotPositive: String(localized: "Odometer readings must be above zero.")
+        case .quantityNotPositive: String(localized: "Enter a quantity above zero.")
         case .otherVehicle: String(localized: "It's linked to a record of another vehicle.")
         case .attachmentOwner: String(localized: "A file must belong to one record or document.")
         case .secondRegistration: String(localized: "This vehicle already has a registration.")

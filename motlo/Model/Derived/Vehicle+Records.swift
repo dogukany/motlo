@@ -15,6 +15,11 @@ extension Vehicle {
         (records ?? []).sorted { ($0.date, $0.createdAt) > ($1.date, $1.createdAt) }
     }
 
+    /// The unit of the car's last fill, which the next one starts in.
+    var lastQuantityUnit: QuantityUnit? {
+        sortedRecords.lazy.compactMap(\.quantityUnit).first
+    }
+
     /// What the vehicle cost in the calendar month of `date`.
     func spent(inMonthOf date: Date) -> Int {
         spent(in: .month, of: date)

@@ -3,7 +3,8 @@
 //  motlo
 //
 //  The rules the store itself cannot hold, checked before a save: a cost, when
-//  there is one, above zero; readings above zero, and a
+//  there is one, above zero; a quantity, when there is one, above zero and in
+//  a unit; readings above zero, and a
 //  reading record with its reading; linked records on the same vehicle; a
 //  file kept with exactly one record or document; one registration per
 //  vehicle; and a repeat interval above zero.
@@ -17,6 +18,7 @@ nonisolated enum DomainError: Error, Equatable, Sendable {
     case noVehicle
     case amountNotPositive
     case readingNotPositive
+    case quantityNotPositive
     case readingMissing
     case otherVehicle
     case attachmentOwner
@@ -32,6 +34,7 @@ extension VehicleRecord {
         guard let vehicle else { throw .noVehicle }
         guard isPositiveIfSet(amount) else { throw .amountNotPositive }
         guard isPositiveIfSet(odometer) else { throw .readingNotPositive }
+        guard isPositiveIfSet(quantity), quantity == nil || quantityUnit != nil else { throw .quantityNotPositive }
         if kind == .odometer, odometer == nil { throw .readingMissing }
         let linked = [document?.vehicle, reminder?.vehicle]
         guard linked.allSatisfy({ $0 == nil || $0 == vehicle }) else { throw .otherVehicle }

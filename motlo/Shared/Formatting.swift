@@ -35,6 +35,15 @@ enum Money {
         NumberText.decimal(text).map { Amount.stored($0, currency: currency) } ?? 0
     }
 
+    /// What one litre, gallon or kilowatt-hour cost: "₺44,50 / L", with one
+    /// more digit than the currency's own, as pumps show.
+    static func unitPrice(amount: Int, quantity: Int, unit: QuantityUnit, currency: String) -> String? {
+        guard let price = Quantity.unitPrice(amount: amount, quantity: quantity) else { return nil }
+        let digits = Amount.fractionDigits(currency: currency)
+        let shown = Amount.decimal(price).formatted(.currency(code: currency).precision(.fractionLength(digits...digits + 1)))
+        return "\(shown) / \(unit.symbol)"
+    }
+
     /// "Turkish Lira (TRY)", for picking the currency.
     static func name(_ currency: String) -> String {
         let name = Locale.current.localizedString(forCurrencyCode: currency) ?? currency
@@ -78,5 +87,36 @@ extension Date {
         Calendar.current.isDate(self, equalTo: .now, toGranularity: .year)
             ? formatted(.dateTime.day().month(.abbreviated))
             : formatted(.dateTime.day().month(.abbreviated).year())
+    }
+}
+
+/// Fuel and charge are stored as typed; the unit only labels them.
+extension QuantityUnit {
+    var symbol: String {
+        switch self {
+        case .liters: "L"
+        case .usGallons, .imperialGallons: "gal"
+        case .kilowattHours: "kWh"
+        }
+    }
+
+    var title: LocalizedStringResource {
+        switch self {
+        case .liters: "Liters"
+        case .usGallons: "US Gallons"
+        case .imperialGallons: "Imperial Gallons"
+        case .kilowattHours: "Kilowatt-hours"
+        }
+    }
+
+    /// "Full Tank", or for a charge "Full Charge".
+    var fullTitle: LocalizedStringResource {
+        self == .kilowattHours ? "Full Charge" : "Full Tank"
+    }
+
+    /// "42,35 L", "12.345 gal".
+    func format(_ stored: Int) -> String {
+        let shown = Quantity.decimal(stored).formatted(.number.precision(.fractionLength(0...Quantity.fractionDigits)))
+        return "\(shown) \(symbol)"
     }
 }

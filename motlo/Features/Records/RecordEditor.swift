@@ -6,7 +6,10 @@
 //  amount large at the top with what this kind cost last time, then what it
 //  was and when, then the reading and a note, then its receipts. The amount is
 //  always optional: left blank, the cost isn't known (a service from before
-//  the app, one under warranty). A premium or an inspection fee belongs to
+//  the app, one under warranty). Fuel also asks how much was bought, in the
+//  unit of the car's last fill (litres, gallons or kilowatt-hours), with what
+//  one unit cost worked out below, and whether the tank was filled; also
+//  optional. A premium or an inspection fee belongs to
 //  one of the car's policies or inspections, picked in the form (the only one
 //  there is, to begin with); that is how instalments land on their policy.
 //  Opened for a reminder, it starts in what the reminder is written down as
@@ -34,6 +37,9 @@ struct RecordEditor: View {
     @State private var kind: RecordKind
     @State private var date: Date
     @State private var odometer: String
+    @State private var quantity: String
+    @State private var quantityUnit: QuantityUnit
+    @State private var isFullTank: Bool
     @State private var notes: String
     /// The policy or inspection a premium or fee belongs to.
     @State private var document: Document?
@@ -45,7 +51,7 @@ struct RecordEditor: View {
     @State private var failure: PersistenceFailure?
 
     private enum Field {
-        case amount, odometer, notes
+        case amount, quantity, odometer, notes
     }
 
     /// - Parameter kind: what a new record is; fuel unless said.
@@ -59,6 +65,11 @@ struct RecordEditor: View {
         _kind = State(initialValue: kind)
         _amount = State(initialValue: record?.amount.map { Money.text($0, currency: currency) } ?? "")
         _odometer = State(initialValue: record?.odometer.map(String.init) ?? "")
+        _quantity = State(initialValue: record?.quantity.map {
+            NumberText.text(Quantity.decimal($0), fractionDigits: Quantity.fractionDigits)
+        } ?? "")
+        _quantityUnit = State(initialValue: record?.quantityUnit ?? owner.lastQuantityUnit ?? .device)
+        _isFullTank = State(initialValue: record?.isFullTank ?? true)
         _date = State(initialValue: record?.date ?? .now)
         _notes = State(initialValue: record?.notes ?? reminder.flatMap(Self.note(for:)) ?? "")
         _document = State(initialValue: record == nil ? Self.onlyDocument(for: kind, of: owner) : record?.document)
@@ -71,6 +82,7 @@ struct RecordEditor: View {
         NavigationStack {
             Form {
                 amountSection
+                if kind == .fuel { fuelSection }
                 Section {
                     Picker(selection: $kind) {
                         ForEach(kindChoices, id: \.self) { option in
@@ -139,7 +151,10 @@ struct RecordEditor: View {
                 if record == nil && completing == nil { focus = .amount }
             }
             .onChange(of: kind) { followKindAndVehicle() }
-            .onChange(of: vehicle.id) { followKindAndVehicle() }
+            .onChange(of: vehicle.id) {
+                followKindAndVehicle()
+                if record == nil { quantityUnit = vehicle.lastQuantityUnit ?? .device }
+            }
         }
     }
 
@@ -222,7 +237,7 @@ struct RecordEditor: View {
         }
         // The number pads have no return key.
         ToolbarItemGroup(placement: .keyboard) {
-            if focus == .amount || focus == .odometer {
+            if focus == .amount || focus == .quantity || focus == .odometer {
                 Spacer()
                 Button("Done") { focus = nil }
             }
@@ -266,6 +281,54 @@ struct RecordEditor: View {
         Money.stored(amount, currency: currency)
     }
 
+    // MARK: - Fuel
+
+    /// How much was bought, in a unit picked beside it, and whether it filled the tank.
+    private var fuelSection: some View {
+        Section {
+            HStack(spacing: 8) {
+                Text("Quantity").layoutPriority(1)
+                NumberField(title: "Quantity", text: $quantity, fractionDigits: Quantity.fractionDigits,
+                            prompt: Text("Optional"))
+                    .multilineTextAlignment(.trailing)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .focused($focus, equals: .quantity)
+                quantityUnitMenu
+            }
+            Toggle(isOn: $isFullTank) { Text(quantityUnit.fullTitle) }
+        } footer: {
+            if let enteredQuantity, enteredAmount > 0,
+               let price = Money.unitPrice(amount: enteredAmount, quantity: enteredQuantity, unit: quantityUnit,
+                                           currency: currency) {
+                Text("Unit price \(price)")
+            }
+        }
+    }
+
+    private var quantityUnitMenu: some View {
+        Menu {
+            Picker("Unit", selection: $quantityUnit) {
+                ForEach(QuantityUnit.allCases, id: \.self) { Text($0.title).tag($0) }
+            }
+        } label: {
+            HStack(spacing: 3) {
+                Text(verbatim: quantityUnit.symbol)
+                Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.semibold))
+            }
+            .contentShape(.rect)
+        }
+        // Grey like the km beside the reading, not the tint a form gives a menu.
+        .tint(.secondary)
+        .accessibilityLabel(Text("Unit"))
+        .accessibilityValue(Text(quantityUnit.title))
+    }
+
+    /// What was typed, stored; nil when blank, zero or not fuel.
+    private var enteredQuantity: Int? {
+        guard kind == .fuel else { return nil }
+        return NumberText.decimal(quantity).flatMap(Quantity.stored)
+    }
+
     // MARK: - Save
 
     private func save() {
@@ -275,6 +338,9 @@ struct RecordEditor: View {
         target.date = Calendar.current.noon(of: date)
         target.odometer = NumberText.positiveInt(odometer)
         target.amount = enteredAmount > 0 ? enteredAmount : nil
+        target.quantity = enteredQuantity
+        target.quantityUnitRaw = enteredQuantity == nil ? nil : quantityUnit.rawValue
+        target.isFullTank = kind == .fuel ? isFullTank : true
         target.notes = notes.nonEmpty
         target.document = document.flatMap { documentChoices.contains($0) ? $0 : nil }
         files.apply(to: target.attachments, in: context, owner: .record(target))
