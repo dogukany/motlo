@@ -74,6 +74,34 @@
         }
       }
     },
+    "%lld papers" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld paper"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld papers"
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld belge"
+          }
+        }
+      }
+    },
     "+%@ this month" : {
       "localizations" : {
         "tr" : {
@@ -154,12 +182,22 @@
         }
       }
     },
-    "Add a policy or an inspection, or a reminder for a service or a tax: motlo reminds you before it's due." : {
+    "Add a policy, inspection or registration" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir poliçe ya da muayene, ya da bakım veya vergi için bir hatırlatıcı ekle: motlo zamanı gelmeden hatırlatır."
+            "value" : "Poliçe, muayene ya da ruhsat ekle"
+          }
+        }
+      }
+    },
+    "Add a reminder for a service or a tax: motlo reminds you before it's due." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bakım ya da vergi için hatırlatıcı ekle: motlo zamanı gelmeden hatırlatır."
           }
         }
       }
@@ -1064,6 +1102,16 @@
         }
       }
     },
+    "motlo reminds you before any of them ends." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "motlo, bitişi olanları zamanı gelmeden hatırlatır."
+          }
+        }
+      }
+    },
     "motlo uses the language and the notifications you choose for it in the iPhone's Settings." : {
       "localizations" : {
         "tr" : {
@@ -1100,6 +1148,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yeni masraf"
+          }
+        }
+      }
+    },
+    "New paper" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni belge"
+          }
+        }
+      }
+    },
+    "New Policy" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni poliçe"
           }
         }
       }
@@ -1170,6 +1238,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Henüz belge yok"
+          }
+        }
+      }
+    },
+    "No end" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Süresiz"
           }
         }
       }
@@ -1429,7 +1507,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Evraklar"
+            "value" : "Belgeler"
           }
         }
       }
@@ -1675,6 +1753,16 @@
         }
       }
     },
+    "Renew · ends %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yenile · bitişi %@"
+          }
+        }
+      }
+    },
     "Renew Document" : {
       "localizations" : {
         "tr" : {
@@ -1841,6 +1929,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Örneğin Egzoz emisyon belgesi"
+          }
+        }
+      }
+    },
+    "Such as Liability, Full coverage" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Örneğin Trafik sigortası, Kasko"
           }
         }
       }

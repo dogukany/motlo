@@ -3,9 +3,11 @@
 //  motlo
 //
 //  Adding a document, editing it, or renewing it, as an iOS form. What it is
-//  (a registration, an insurance policy with its cover, such as liability or
-//  comprehensive, an inspection, another paper) was picked from the add menu
-//  and is its title; the form does not ask again. Its name; for insurance, who it is with and its
+//  (a registration, an insurance policy, an inspection, another paper) was
+//  picked from the add menu and is its title; the form does not ask again. A
+//  policy is named by its owner ("Kasko", "Full coverage"): how cover is
+//  split into policies differs from country to country. Its name; for
+//  insurance, who it is with and its
 //  number; for the rest, its number. A policy or an inspection
 //  runs for a period: its start (the day the policy starts, the day the car
 //  was inspected) and end, and what was done for it (the premium, the
@@ -38,7 +40,7 @@ struct DocumentEditor: View {
     @Environment(\.currency) private var currency
     @FocusState private var focus: Field?
     let kind: DocumentKind
-    /// For insurance, what it covers; picked with the kind.
+    /// For an older policy, the cover it was added with; a new one has none.
     let coverage: InsuranceCoverage?
     @State private var title: String
     @State private var issuer: String
@@ -68,7 +70,7 @@ struct DocumentEditor: View {
         let editing = self.mode == .edit
         let kind = document?.kind ?? kind
         self.kind = kind
-        self.coverage = kind == .insurance ? document?.coverage ?? coverage ?? .other : nil
+        self.coverage = kind == .insurance ? document?.coverage ?? coverage : nil
         _title = State(initialValue: document?.title ?? "")
         _issuer = State(initialValue: document?.issuer ?? "")
         _number = State(initialValue: document?.number ?? "")
@@ -148,7 +150,11 @@ struct DocumentEditor: View {
     }
 
     private var titlePrompt: Text {
-        kind == .other ? Text("Such as Emissions report") : Text("Optional")
+        switch kind {
+        case .other: Text("Such as Emissions report")
+        case .insurance: Text("Such as Liability, Full coverage")
+        default: Text("Optional")
+        }
     }
 
     private var numberField: some View {
@@ -202,7 +208,8 @@ struct DocumentEditor: View {
 
     private var navigationTitle: Text {
         switch (mode, kind) {
-        case (.add, _): Text(coverage?.title ?? kind.title)
+        case (.add, .insurance): Text("New Policy")
+        case (.add, _): Text(kind.title)
         case (.edit, _) where isInsurance: Text("Edit Policy")
         case (.edit, _): Text("Edit Document")
         case (.renew, _) where isInsurance: Text("Renew Policy")

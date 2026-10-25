@@ -82,9 +82,10 @@ extension Document {
         set { kindRaw = newValue.rawValue }
     }
 
-    /// Its cover, for insurance only.
+    /// Its cover, for insurance only; none for a policy the owner names
+    /// themselves ("Kasko", "Full coverage"), as every new one is.
     var coverage: InsuranceCoverage? {
-        get { kind == .insurance ? InsuranceCoverage(rawValue: subtypeRaw ?? "") ?? .other : nil }
+        get { kind == .insurance ? subtypeRaw.flatMap(InsuranceCoverage.init) : nil }
         set { subtypeRaw = newValue?.rawValue }
     }
 

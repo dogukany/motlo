@@ -69,7 +69,7 @@ extension DocumentKind {
     var title: LocalizedStringResource {
         switch self {
         case .registration: "Registration"
-        case .insurance: "Insurance"
+        case .insurance: "Policy"
         case .inspection: "Inspection"
         case .other: "Other Document"
         }

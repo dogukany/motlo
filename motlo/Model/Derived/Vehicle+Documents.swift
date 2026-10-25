@@ -19,6 +19,14 @@ extension Vehicle {
         }
     }
 
+    /// Its papers of this kind that can be renewed, those with an end, the
+    /// one ending soonest first.
+    func renewable(_ kind: DocumentKind) -> [Document] {
+        (documents ?? [])
+            .filter { $0.kind == kind && $0.canRenew }
+            .sorted { ($0.validUntil ?? .distantPast) < ($1.validUntil ?? .distantPast) }
+    }
+
     /// Whether it has a registration; a car has at most one.
     var hasRegistration: Bool {
         (documents ?? []).contains { $0.kind == .registration }

@@ -5,7 +5,7 @@
 //  One vehicle under motlo's blue: its name and year (tap to switch, edit or
 //  add) and the add menu in the bar; its plate on the left and how far it has
 //  gone on the right, since when and how far this month (tap to update); then
-//  the papers it has, nearest end first, in equal columns (`PaperColumns`). As the page scrolls that part
+//  the papers it has as rings, nearest end first, in equal columns (`PaperColumns`). As the page scrolls that part
 //  goes up under the bar, which then shows the plate when there is room.
 //  Below, on the canvas, the cards: what it cost (`SpendingCard`), what is coming up (reminders and document
 //  ends, nearest first: all that are due or close, each with its one action,
@@ -95,7 +95,7 @@ struct VehicleHome: View {
                          action: "Add Reminder") { router.sheet = .reminder(vehicle, .maintenance) }
             } else if items.isEmpty {
                 EmptyRow(title: "Nothing to remind you of yet",
-                         detail: "Add a policy or an inspection, or a reminder for a service or a tax: motlo reminds you before it's due.",
+                         detail: "Add a reminder for a service or a tax: motlo reminds you before it's due.",
                          action: "Add Reminder") { router.sheet = .reminder(vehicle, .maintenance) }
             } else {
                 Rows(shown) { item in
@@ -201,12 +201,18 @@ extension VehicleHome {
     private var compactTitle: some View {
         Group {
             if let plate = vehicle.plate {
-                // Gone when a long name leaves no room beside it.
-                ViewThatFits(in: .horizontal) {
-                    PlateView(text: plate, height: 24, outlined: false)
-                        .accessibilityLabel(Text(verbatim: plate))
-                    Color.clear.frame(width: 0, height: 0)
-                }
+                // The plate's lettering in the bar's own white, on the same faint
+                // ground as the header's discs and the add button: a white plate
+                // stood out from the bar like a sticker. Not in a ViewThatFits:
+                // the bar offers it no width to measure, so it hid.
+                Text(verbatim: plate)
+                    .font(.custom(PlateView.fontName, size: 15, relativeTo: .subheadline))
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 4)
+                    .background(.white.opacity(0.16), in: .rect(cornerRadius: 6, style: .continuous))
+                    .accessibilityLabel(Text("Plate \(plate)"))
             } else {
                 Button { router.sheet = .odometer(vehicle) } label: {
                     Text(verbatim: vehicle.odometer.map(vehicle.distanceUnit.format) ?? "")
