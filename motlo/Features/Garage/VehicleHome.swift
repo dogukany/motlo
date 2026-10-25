@@ -4,13 +4,12 @@
 //
 //  One vehicle under motlo's blue: its name and year (tap to switch, edit or
 //  add) and the add menu in the bar; its plate on the left and how far it has
-//  gone on the right, since when and how far this month (tap to update); and
-//  under a hairline this month and last, and this year. As the page scrolls
-//  that part goes up under the bar, which then shows the reading.
-//  Below, on the canvas, the cards: what is coming up (reminders and document ends, nearest
-//  first: all that are due or close, each with its one action, then the next
-//  ones, and the way to the rest), the car's papers (the rest of its documents
-//  behind "All"), and what was last written down.
+//  gone on the right, since when and how far this month (tap to update); then
+//  the papers it has, nearest end first, in equal columns (`PaperColumns`). As the page scrolls that part
+//  goes up under the bar, which then shows the plate when there is room.
+//  Below, on the canvas, the cards: what it cost (`SpendingCard`), what is coming up (reminders and document
+//  ends, nearest first: all that are due or close, each with its one action,
+//  then the next ones, and the way to the rest), and what was last written down.
 //
 
 import SwiftData
@@ -29,8 +28,6 @@ struct VehicleHome: View {
     private static let plateHeight: CGFloat = 34
     /// What the Garage shows of what is coming up, when nothing more is due.
     private static let comingUpCount = 3
-    /// The papers the Garage shows; the rest are behind "All".
-    private static let paperCount = 3
 
     /// Where the scroll view starts, under the bar, and where the header is
     /// and how tall: from them, how far it has gone up under the bar.
@@ -48,8 +45,8 @@ struct VehicleHome: View {
                 // the add menu and, once it has gone, the reading.
                 header
                 VStack(spacing: 16) {
+                    SpendingCard(vehicle: vehicle)
                     comingUpSection(upcoming)
-                    papersSection
                     recentSection(records)
                 }
                 .padding(.vertical, 16)
@@ -76,18 +73,27 @@ struct VehicleHome: View {
     // MARK: - Coming up
 
     /// Everything due or close, each with its one action; then, up to
-    /// `comingUpCount` rows, what comes after.
+    /// `comingUpCount` rows, the reminders that come after. A paper further
+    /// off is already in the header's pills, so it waits there until it is close.
     @ViewBuilder
-    private func comingUpSection(_ items: [UpcomingItem]) -> some View {
+    private func comingUpSection(_ all: [UpcomingItem]) -> some View {
+        let items = all.filter { item in
+            if case .reminder = item { return true }
+            return item.status <= .soon
+        }
         let urgent = items.filter { $0.status <= .soon }
         let later = items.filter { $0.status == .upcoming }
         let shown = urgent + later.prefix(max(0, Self.comingUpCount - urgent.count))
         CardSection(title: "Coming Up") {
-            if !items.isEmpty || !(vehicle.reminders ?? []).isEmpty {
+            if !all.isEmpty || !(vehicle.reminders ?? []).isEmpty {
                 NavigationLink("All", value: Route.reminders(vehicle))
             }
         } content: {
-            if items.isEmpty {
+            if items.isEmpty && !all.isEmpty {
+                EmptyRow(title: "Nothing due in the next 30 days",
+                         detail: "Your papers' ends are in the header. Add a reminder for a service or a tax.",
+                         action: "Add Reminder") { router.sheet = .reminder(vehicle, .maintenance) }
+            } else if items.isEmpty {
                 EmptyRow(title: "Nothing to remind you of yet",
                          detail: "Add a policy or an inspection, or a reminder for a service or a tax: motlo reminds you before it's due.",
                          action: "Add Reminder") { router.sheet = .reminder(vehicle, .maintenance) }
@@ -105,33 +111,6 @@ struct VehicleHome: View {
         switch item {
         case let .reminder(reminder): router.sheet = .completing(reminder)
         case let .document(document): router.sheet = .renewing(document)
-        }
-    }
-
-    // MARK: - Papers
-
-    /// The car's papers, the registration first, then its policies, its
-    /// inspection and the rest, each with until when; the rest, and every file
-    /// kept with its records, are behind "All". Those coming up also show above.
-    private var papersSection: some View {
-        let papers = vehicle.sortedDocuments
-        return CardSection(title: "Documents") {
-            NavigationLink("All", value: Route.documents(vehicle))
-        } content: {
-            if papers.isEmpty {
-                EmptyRow(title: "No documents yet",
-                         detail: "Your registration and other papers, your policies, and the files you keep with your records appear here.",
-                         action: "Add Registration") { router.sheet = .document(vehicle, .registration) }
-            } else {
-                Rows(Array(papers.prefix(Self.paperCount))) { paper in
-                    NavigationLink(value: paper) {
-                        DocumentRow(document: paper)
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 11)
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
         }
     }
 
@@ -183,20 +162,16 @@ struct VehicleHome: View {
 extension VehicleHome {
     /// Under the bar (the name and year, which are the vehicle menu, and the
     /// add menu), the plate on the left and how far it has gone on the right,
-    /// with since when and how far this month; and under a hairline, this
-    /// month and last, and this year. It scrolls up under the bar and is let
+    /// with since when and how far this month; then the papers. It scrolls up under the bar and is let
     /// go only open or closed.
     private var header: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 20) {
             HStack(alignment: .center, spacing: 12) {
                 plate
                 Spacer(minLength: 12)
                 odometer
             }
-            VStack(alignment: .leading, spacing: 10) {
-                Rectangle().fill(.white.opacity(0.25)).frame(height: 1)
-                totals
-            }
+            PaperColumns(vehicle: vehicle)
         }
         // Fades as it goes under the bar.
         .opacity(1 - min(1, max(0, collapse) / max(1, headerFrame.height * 0.6)))
@@ -216,26 +191,40 @@ extension VehicleHome {
     /// closed, below 0 while the page is pulled down.
     private var collapse: CGFloat { scrollFrame.minY - headerFrame.minY }
 
-    /// Gone under the bar: the bar shows the reading instead.
+    /// Gone under the bar: the bar shows the plate instead.
     private var isCollapsed: Bool { headerFrame.height > 0 && collapse > headerFrame.height - 12 }
 
-    /// The reading, small in the middle of the bar once the header has gone.
-    private var compactOdometer: some View {
-        Button { router.sheet = .odometer(vehicle) } label: {
-            Text(verbatim: vehicle.odometer.map(vehicle.distanceUnit.format) ?? "")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.white)
-                .figure()
-                .lineLimit(1)
+    /// Once the header has gone, the plate, small in the middle of the bar:
+    /// which car this is reads at a glance. Without a plate, the reading,
+    /// which opens the odometer form.
+    @ViewBuilder
+    private var compactTitle: some View {
+        Group {
+            if let plate = vehicle.plate {
+                // Gone when a long name leaves no room beside it.
+                ViewThatFits(in: .horizontal) {
+                    PlateView(text: plate, height: 24, outlined: false)
+                        .accessibilityLabel(Text(verbatim: plate))
+                    Color.clear.frame(width: 0, height: 0)
+                }
+            } else {
+                Button { router.sheet = .odometer(vehicle) } label: {
+                    Text(verbatim: vehicle.odometer.map(vehicle.distanceUnit.format) ?? "")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.white)
+                        .figure()
+                        .lineLimit(1)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("Odometer"))
+                .accessibilityValue(Text(verbatim: vehicle.odometer.map(vehicle.distanceUnit.format) ?? ""))
+                .accessibilityHint(Text("Updates the reading"))
+            }
         }
-        .buttonStyle(.plain)
         .opacity(isCollapsed ? 1 : 0)
         .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: isCollapsed)
         .allowsHitTesting(isCollapsed)
         .accessibilityHidden(!isCollapsed)
-        .accessibilityLabel(Text("Odometer"))
-        .accessibilityValue(Text(verbatim: vehicle.odometer.map(vehicle.distanceUnit.format) ?? ""))
-        .accessibilityHint(Text("Updates the reading"))
     }
 
     /// The same bar as every tab's, on the blue: the vehicle menu where a back
@@ -248,13 +237,13 @@ extension VehicleHome {
             // back to the edge the plate and the cards share.
             ToolbarItem(placement: .topBarLeading) { switcher.padding(.leading, -10) }
                 .sharedBackgroundVisibility(.hidden)
-            ToolbarItem(placement: .principal) { compactOdometer }
+            ToolbarItem(placement: .principal) { compactTitle }
                 .sharedBackgroundVisibility(.hidden)
             ToolbarItem(placement: .topBarTrailing) { addButton.padding(.trailing, -10) }
                 .sharedBackgroundVisibility(.hidden)
         } else {
             ToolbarItem(placement: .topBarLeading) { switcher }
-            ToolbarItem(placement: .principal) { compactOdometer }
+            ToolbarItem(placement: .principal) { compactTitle }
             ToolbarItem(placement: .topBarTrailing) { addButton }
         }
     }
@@ -342,34 +331,6 @@ extension VehicleHome {
             .map { String(localized: "+\(vehicle.distanceUnit.format($0)) this month") }
         let parts = [vehicle.odometerDate?.short, driven].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
-    }
-
-    /// This month and last side by side on the left, under the plate; this
-    /// year on the right, under the reading. Each its name small over the amount.
-    private var totals: some View {
-        let now = Date.now
-        let lastMonth = Calendar.current.date(byAdding: .month, value: -1, to: now) ?? now
-        return HStack(alignment: .top, spacing: 24) {
-            total(now.formatted(.dateTime.month(.wide)), vehicle.spent(inMonthOf: now))
-            total(lastMonth.formatted(.dateTime.month(.wide)), vehicle.spent(inMonthOf: lastMonth))
-            Spacer(minLength: 0)
-            total(now.formatted(.dateTime.year()), vehicle.spent(inYearOf: now), alignment: .trailing)
-        }
-    }
-
-    private func total(_ title: String, _ amount: Int, alignment: HorizontalAlignment = .leading) -> some View {
-        VStack(alignment: alignment, spacing: 1) {
-            Text(verbatim: title)
-                .font(.caption)
-                .foregroundStyle(.white.opacity(0.75))
-            Text(verbatim: Money.format(amount, currency: currency))
-                .font(.headline)
-                .foregroundStyle(.white)
-                .figure()
-                .minimumScaleFactor(0.7)
-        }
-        .lineLimit(1)
-        .accessibilityElement(children: .combine)
     }
 
     /// The name with the switcher's chevrons, and under it the year (and the

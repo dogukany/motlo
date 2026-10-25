@@ -194,16 +194,6 @@
         }
       }
     },
-    "Add Registration" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ruhsat ekle"
-          }
-        }
-      }
-    },
     "Add Reminder" : {
       "localizations" : {
         "tr" : {
@@ -274,6 +264,16 @@
         }
       }
     },
+    "Car Wash" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yıkama"
+          }
+        }
+      }
+    },
     "Category" : {
       "localizations" : {
         "tr" : {
@@ -320,6 +320,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hatırlatıcıyı tamamla"
+          }
+        }
+      }
+    },
+    "Comprehensive" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kasko"
           }
         }
       }
@@ -734,6 +744,16 @@
         }
       }
     },
+    "Fine" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ceza"
+          }
+        }
+      }
+    },
     "Fuel" : {
       "localizations" : {
         "tr" : {
@@ -890,6 +910,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geçen sefer %@"
+          }
+        }
+      }
+    },
+    "Liability" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trafik"
           }
         }
       }
@@ -1130,6 +1160,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not"
+          }
+        }
+      }
+    },
+    "Nothing due in the next 30 days" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önümüzdeki 30 günde bir şey yok"
           }
         }
       }
@@ -1685,6 +1725,16 @@
         }
       }
     },
+    "Spending" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Harcama"
+          }
+        }
+      }
+    },
     "Starts" : {
       "localizations" : {
         "tr" : {
@@ -1961,6 +2011,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Garajın boş"
+          }
+        }
+      }
+    },
+    "Your papers' ends are in the header. Add a reminder for a service or a tax." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belgelerinin bitişleri yukarıda. Bakım ya da vergi için hatırlatıcı ekle."
           }
         }
       }

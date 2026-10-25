@@ -22,6 +22,8 @@ extension RecordKind {
         case .tax: "Tax"
         case .parking: "Parking"
         case .toll: "Toll"
+        case .wash: "Car Wash"
+        case .fine: "Fine"
         case .odometer: "Odometer"
         case .other: "Other"
         }
@@ -37,6 +39,8 @@ extension RecordKind {
         case .tax: "building.columns"
         case .parking: "parkingsign"
         case .toll: "road.lanes"
+        case .wash: "bubbles.and.sparkles"
+        case .fine: "exclamationmark.triangle"
         case .odometer: "gauge.with.dots.needle.33percent"
         case .other: "ellipsis"
         }
