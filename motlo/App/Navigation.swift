@@ -10,11 +10,13 @@
 
 import SwiftUI
 
-/// The screens behind the Garage's cards and Settings' currency, which are not
+/// The screens behind the Garage's cards (the report is Pro) and Settings'
+/// currency, which are not
 /// a single record.
 enum Route: Hashable {
     case documents(Vehicle)
     case reminders(Vehicle)
+    case report(Vehicle)
     case currency
 }
 
@@ -36,6 +38,7 @@ extension View {
                 switch route {
                 case let .documents(vehicle): DocumentsList(vehicle: vehicle)
                 case let .reminders(vehicle): RemindersList(vehicle: vehicle)
+                case let .report(vehicle): ReportView(vehicle: vehicle)
                 case .currency: CurrencyPicker()
                 }
             }

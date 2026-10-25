@@ -2,8 +2,8 @@
 //  MotloStore.swift
 //  motlo
 //
-//  The app's single store, in the app's own container and synced through the
-//  owner's private iCloud database:
+//  The app's single store, in the app's own container and, with Pro, synced
+//  through the owner's private iCloud database:
 //
 //    Vehicle         the car
 //    VehicleRecord   something that happened: fuel, a service, an inspection,
@@ -43,7 +43,9 @@ enum MotloStore {
     /// Whether the store syncs, and if not, why.
     enum Sync: Equatable {
         case iCloud
-        /// Kept on this device only; the reason, for a debug build to show.
+        /// The free plan: kept on this device (and in its iCloud Backup).
+        case off
+        /// Pro, but sync could not be set up; the reason, for a debug build to show.
         case unavailable(reason: String)
     }
 
@@ -52,11 +54,16 @@ enum MotloStore {
         let sync: Sync
     }
 
-    /// Opens the store with iCloud sync. If sync cannot be set up, the same file
-    /// opens without it, so nothing is lost or split, and the app says sync is
-    /// off. Throws only when the store cannot be opened at all.
-    static func open() throws -> Opened {
+    /// Opens the store, with iCloud sync for Pro. If sync cannot be set up, the
+    /// same file opens without it, so nothing is lost or split, and the app
+    /// says sync is off. Without Pro it opens without sync, said explicitly: a
+    /// CloudKit entitlement turns sync on by default. Throws only when the
+    /// store cannot be opened at all.
+    static func open(cloud: Bool) throws -> Opened {
         let schema = Schema(versionedSchema: MotloSchemaV1.self)
+        guard cloud else {
+            return Opened(container: try container(schema, cloudKit: .none), sync: .off)
+        }
         do {
             return Opened(container: try container(schema, cloudKit: .private(cloudKitContainer)), sync: .iCloud)
         } catch {

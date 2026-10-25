@@ -2,10 +2,10 @@
 //  SettingsView.swift
 //  motlo
 //
-//  The few things there are to set: the cars, each edited or added here; the
-//  currency every amount is in; the language and the notifications, which are
-//  iOS's own Settings for motlo; whether the records sync through iCloud; and
-//  where motlo's privacy policy, terms and support are.
+//  The few things there are to set: motlo Pro; the cars, each edited or added
+//  here; the currency every amount is in; the language and the notifications,
+//  which are iOS's own Settings for motlo; whether the records sync through
+//  iCloud (with Pro); and where motlo's privacy policy, terms and support are.
 //
 
 import SwiftData
@@ -19,6 +19,7 @@ struct SettingsView: View {
     @Environment(\.storeSync) private var sync
     @Environment(\.currency) private var currency
     @Environment(AppRouter.self) private var router
+    @Environment(ProStore.self) private var pro
     @State private var notificationsAllowed: Bool?
 
     private static let site = URL(string: "https://motlo.app")!
@@ -26,6 +27,7 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                proSection
                 Section("Vehicles") {
                     ForEach(vehicles) { vehicle in
                         Button { router.sheet = .vehicle(vehicle) } label: { vehicleRow(vehicle) }
@@ -52,12 +54,19 @@ struct SettingsView: View {
                 .tint(Color.ink)
                 Section {
                     LabeledContent("iCloud Sync") {
-                        if sync == .iCloud { Text("On") } else { Text("Unavailable") }
+                        switch sync {
+                        case .iCloud: Text("On")
+                        case .off: Text("With Pro")
+                        case .unavailable: Text("Unavailable")
+                        }
                     }
                 } footer: {
-                    if sync == .iCloud {
+                    switch sync {
+                    case .iCloud:
                         Text("Your vehicles, records and files sync through your private iCloud account. motlo's developer can't see them.")
-                    } else {
+                    case .off:
+                        Text("Your records are kept on this iPhone and in its iCloud Backup. With Pro they sync to all your iPhones.")
+                    case .unavailable:
                         Text("iCloud sync couldn't be set up on this iPhone. Your records are kept on this iPhone only.")
                     }
                 }
@@ -72,6 +81,32 @@ struct SettingsView: View {
             .navigationTitle("Settings")
             .pushDestinations()
             .task(id: scenePhase) { await readNotificationSettings() }
+        }
+    }
+
+    /// Pro and the plan it is on, or the way to it; restoring either way.
+    private var proSection: some View {
+        Section {
+            if pro.isPro {
+                LabeledContent {
+                    if let plan = pro.activePlan { Text(plan.title) } else { Text("On") }
+                } label: {
+                    Label { Text(verbatim: "motlo Pro") } icon: { Image(systemName: "checkmark.seal.fill") }
+                }
+                if pro.activePlan != .lifetime {
+                    Link("Manage Subscription", destination: URL(string: "https://apps.apple.com/account/subscriptions")!)
+                }
+            } else {
+                Button { router.sheet = .pro } label: {
+                    Label { Text("Get motlo Pro") } icon: { Image(systemName: "checkmark.seal") }
+                }
+                Button("Restore Purchases") { Task { await pro.restore() } }
+                    .disabled(pro.isWorking)
+            }
+        } footer: {
+            if !pro.isPro {
+                Text("Every car in the household, and iCloud sync to all your iPhones.")
+            }
         }
     }
 

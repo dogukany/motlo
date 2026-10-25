@@ -18,6 +18,26 @@
       },
       "shouldTranslate" : false
     },
+    "%@ a year. Renews automatically until you cancel in Settings." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yıllık %@. Ayarlar'dan iptal edene kadar kendiliğinden yenilenir."
+          }
+        }
+      }
+    },
+    "%@ once. No subscription." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tek seferlik %@. Abonelik yok."
+          }
+        }
+      }
+    },
     "%@ Reminder" : {
       "localizations" : {
         "tr" : {
@@ -34,6 +54,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld gün"
+          }
+        }
+      }
+    },
+    "%lld days free" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld gün ücretsiz"
+          }
+        }
+      }
+    },
+    "%lld days free, then %@ a year. Cancel anytime in Settings." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld gün ücretsiz, sonra yıllık %@. İstediğin zaman Ayarlar'dan iptal et."
           }
         }
       }
@@ -152,6 +192,16 @@
         }
       }
     },
+    "A service history PDF to hand on with the car, or a spreadsheet of every record." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Araçla birlikte verebileceğin bir bakım geçmişi PDF'i ya da bütün kayıtların tablosu."
+          }
+        }
+      }
+    },
     "ABC 123" : {
       "localizations" : {
         "tr" : {
@@ -168,6 +218,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hakkında"
+          }
+        }
+      }
+    },
+    "About %@ a month" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aylık yaklaşık %@"
           }
         }
       }
@@ -198,6 +258,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bakım ya da vergi için hatırlatıcı ekle: motlo zamanı gelmeden hatırlatır."
+          }
+        }
+      }
+    },
+    "Add as many vehicles as you have, each with its own records and papers." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaç aracın varsa ekle, her birinin kendi kayıtları ve belgeleriyle."
           }
         }
       }
@@ -292,12 +362,52 @@
         }
       }
     },
+    "All Time" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tüm zamanlar"
+          }
+        }
+      }
+    },
     "Amount" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tutar"
+          }
+        }
+      }
+    },
+    "Average Price" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ortalama fiyat"
+          }
+        }
+      }
+    },
+    "Bought" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alınan"
+          }
+        }
+      }
+    },
+    "By Category" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kategoriye göre"
           }
         }
       }
@@ -338,6 +448,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bunun için bir araç seç."
+          }
+        }
+      }
+    },
+    "Close" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kapat"
           }
         }
       }
@@ -392,12 +512,42 @@
         }
       }
     },
+    "Consumption" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tüketim"
+          }
+        }
+      }
+    },
+    "Consumption shows once two full tanks have their odometer readings." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tüketim, kilometresi girilmiş iki dolu depodan sonra görünür."
+          }
+        }
+      }
+    },
     "Contact Support" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Destekle iletişime geç"
+          }
+        }
+      }
+    },
+    "Continue" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devam"
           }
         }
       }
@@ -762,6 +912,26 @@
         }
       }
     },
+    "Every car" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her araç"
+          }
+        }
+      }
+    },
+    "Every car in the household, and iCloud sync to all your iPhones." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evdeki her araç ve bütün iPhone'larına iCloud eşitleme."
+          }
+        }
+      }
+    },
     "Everything written down for it is deleted too, on every device that syncs with it." : {
       "localizations" : {
         "tr" : {
@@ -788,6 +958,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Süresi doluyor"
+          }
+        }
+      }
+    },
+    "Export" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dışa aktar"
           }
         }
       }
@@ -858,6 +1038,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Garaj"
+          }
+        }
+      }
+    },
+    "Get motlo Pro" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "motlo Pro'ya geç"
+          }
+        }
+      }
+    },
+    "iCloud sync" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud eşitleme"
           }
         }
       }
@@ -1032,6 +1232,16 @@
         }
       }
     },
+    "Lifetime" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ömür boyu"
+          }
+        }
+      }
+    },
     "Liters" : {
       "localizations" : {
         "tr" : {
@@ -1058,6 +1268,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Marka"
+          }
+        }
+      }
+    },
+    "Manage Subscription" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aboneliği yönet"
           }
         }
       }
@@ -1262,6 +1482,16 @@
         }
       }
     },
+    "No Pro purchase was found for this Apple Account." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu Apple Hesabı'nda bir Pro satın alımı bulunamadı."
+          }
+        }
+      }
+    },
     "No vehicle yet" : {
       "localizations" : {
         "tr" : {
@@ -1452,6 +1682,16 @@
         }
       }
     },
+    "Once, no subscription" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tek seferlik, abonelik yok"
+          }
+        }
+      }
+    },
     "Opens it again. What was written down stays in the records." : {
       "localizations" : {
         "tr" : {
@@ -1528,6 +1768,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Otopark"
+          }
+        }
+      }
+    },
+    "Period" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dönem"
           }
         }
       }
@@ -1633,6 +1883,16 @@
         }
       }
     },
+    "Prices couldn't be loaded." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fiyatlar yüklenemedi."
+          }
+        }
+      }
+    },
     "Privacy Policy" : {
       "localizations" : {
         "tr" : {
@@ -1669,6 +1929,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kayıtlar"
+          }
+        }
+      }
+    },
+    "Records · %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kayıtlar · %@"
           }
         }
       }
@@ -1853,6 +2123,36 @@
         }
       }
     },
+    "Report" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rapor"
+          }
+        }
+      }
+    },
+    "Reports" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raporlar"
+          }
+        }
+      }
+    },
+    "Restore Purchases" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satın alımları geri yükle"
+          }
+        }
+      }
+    },
     "Save" : {
       "localizations" : {
         "tr" : {
@@ -1903,6 +2203,26 @@
         }
       }
     },
+    "Service History · %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bakım geçmişi · %@"
+          }
+        }
+      }
+    },
+    "Service History (PDF)" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bakım geçmişi (PDF)"
+          }
+        }
+      }
+    },
     "Settings" : {
       "localizations" : {
         "tr" : {
@@ -1919,6 +2239,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Harcama"
+          }
+        }
+      }
+    },
+    "Spending by period" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Döneme göre harcama"
+          }
+        }
+      }
+    },
+    "Spent" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Harcanan"
+          }
+        }
+      }
+    },
+    "Spreadsheet (CSV)" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tablo (CSV)"
+          }
+        }
+      }
+    },
+    "Start Free Trial" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ücretsiz denemeyi başlat"
           }
         }
       }
@@ -2013,12 +2373,32 @@
         }
       }
     },
+    "The App Store can't be reached right now. Try again later." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store'a şu an ulaşılamıyor. Sonra tekrar dene."
+          }
+        }
+      }
+    },
     "The odometer is kept in the records as the first reading." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kilometre, kayıtlara ilk okuma olarak eklenir."
+          }
+        }
+      }
+    },
+    "The purchase didn't go through. Try again." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satın alma gerçekleşmedi. Tekrar dene."
           }
         }
       }
@@ -2059,6 +2439,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yarın"
+          }
+        }
+      }
+    },
+    "Total" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toplam"
           }
         }
       }
@@ -2203,6 +2593,26 @@
         }
       }
     },
+    "Waiting for approval. Pro unlocks as soon as the purchase goes through." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onay bekleniyor. Satın alma gerçekleşince Pro açılır."
+          }
+        }
+      }
+    },
+    "What each year cost, by category and per kilometre, and how much fuel it burns." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her yılın maliyeti, kategoriye ve kilometreye göre; ne kadar yakıt yaktığı."
+          }
+        }
+      }
+    },
     "What you pay, what's done for the car and its odometer readings appear here." : {
       "localizations" : {
         "tr" : {
@@ -2219,6 +2629,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tamamlarken bir sonraki son tarihi aynı formda belirlersin."
+          }
+        }
+      }
+    },
+    "With Pro" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro ile"
           }
         }
       }
@@ -2253,12 +2673,32 @@
         }
       }
     },
+    "Yearly" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yıllık"
+          }
+        }
+      }
+    },
     "Yes" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Evet"
+          }
+        }
+      }
+    },
+    "Your first car and everything for it is free. Pro is for every car in the household, on every iPhone." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İlk aracın ve onun için her şey ücretsiz. Pro, evdeki her araç için, her iPhone'da."
           }
         }
       }
@@ -2289,6 +2729,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Poliçelerin, muayenen, ruhsatın ve kayıtlarına eklediğin dosyalar burada görünür."
+          }
+        }
+      }
+    },
+    "Your records and files on all your iPhones, in your own private iCloud." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kayıtların ve dosyaların bütün iPhone'larında, kendi özel iCloud'unda."
+          }
+        }
+      }
+    },
+    "Your records are kept on this iPhone and in its iCloud Backup. With Pro they sync to all your iPhones." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kayıtların bu iPhone'da ve onun iCloud Yedeklemesi'nde tutulur. Pro ile bütün iPhone'larına eşitlenir."
           }
         }
       }

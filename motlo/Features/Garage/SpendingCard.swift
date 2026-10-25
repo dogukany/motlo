@@ -4,7 +4,8 @@
 //
 //  What the car cost, the first card under the Garage's header: this month
 //  large, last month and this year under it, and the last six months as
-//  small grey bars, this month the dark one. "All" opens Records.
+//  small grey bars, this month the dark one. "Report" opens the year's report
+//  and the export (Pro; without it, motlo Pro).
 //
 
 import SwiftUI
@@ -13,6 +14,7 @@ struct SpendingCard: View {
     let vehicle: Vehicle
 
     @Environment(AppRouter.self) private var router
+    @Environment(ProStore.self) private var pro
     @Environment(\.currency) private var currency
 
     /// How many months the bars go back, this one included.
@@ -25,7 +27,11 @@ struct SpendingCard: View {
         let amounts = months.map { vehicle.spent(inMonthOf: $0) }
         let lastMonth = calendar.date(byAdding: .month, value: -1, to: now) ?? now
         CardSection(title: "Spending") {
-            Button("All") { router.tab = .records }
+            if pro.isPro {
+                NavigationLink("Report", value: Route.report(vehicle))
+            } else {
+                Button("Report") { router.sheet = .pro }
+            }
         } content: {
             HStack(alignment: .bottom, spacing: 16) {
                 VStack(alignment: .leading, spacing: 4) {

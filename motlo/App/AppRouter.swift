@@ -32,8 +32,10 @@ final class AppRouter {
     }
 
     /// Every form in the app: adding or editing a vehicle, a record, a
-    /// reminder or a document, and the steps that move one on.
+    /// reminder or a document, and the steps that move one on; and motlo Pro.
     enum Sheet: Identifiable {
+        case pro
+
         case vehicle(Vehicle?)
         case odometer(Vehicle)
 
@@ -54,6 +56,7 @@ final class AppRouter {
 
         var id: String {
             switch self {
+            case .pro: "pro"
             case let .vehicle(vehicle): "vehicle-\(vehicle?.id.uuidString ?? "new")"
             case let .odometer(vehicle): "odometer-\(vehicle.id)"
             case let .expense(vehicle): "expense-\(vehicle.id)"

@@ -28,7 +28,10 @@ struct CardSection<Content: View, Trailing: View>: View {
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(Color.inkMuted)
                 Spacer(minLength: 8)
+                // Plain, so the link reads as text on the label's baseline, in
+                // the label's size: a system button sets its own metrics.
                 trailing
+                    .buttonStyle(.plain)
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(Color.brand)
             }

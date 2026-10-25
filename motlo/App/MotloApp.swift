@@ -7,6 +7,9 @@
 //  store without it and says so in Settings (a debug build also shows why). If
 //  the store cannot be opened at all, a screen says so and offers to try again.
 //  On a new device the first import from iCloud is waited for (`CloudImport`).
+//  The store syncs only with Pro (`ProStore`): when Pro starts or ends it is
+//  let go and opened again the other way, the screens gone in between so the
+//  file is never open twice.
 //
 
 import SwiftData
@@ -15,7 +18,9 @@ import UserNotifications
 
 @main
 struct MotloApp: App {
-    @State private var store: Result<MotloStore.Opened, any Error>
+    /// Nil only for the moment the store is reopened.
+    @State private var store: Result<MotloStore.Opened, any Error>?
+    @State private var pro: ProStore
     @State private var cloudImport: CloudImport
     @State private var router: AppRouter
     @AppStorage(Money.currencyKey) private var currency = Money.localCurrency
@@ -23,9 +28,11 @@ struct MotloApp: App {
     private let notificationDelegate: NotificationDelegate
 
     init() {
-        let store = Result { try MotloStore.open() }
+        let pro = ProStore()
+        _pro = State(initialValue: pro)
+        let store = Result { try MotloStore.open(cloud: pro.isPro) }
         _store = State(initialValue: store)
-        _cloudImport = State(initialValue: CloudImport(sync: (try? store.get())?.sync ?? .unavailable(reason: "")))
+        _cloudImport = State(initialValue: CloudImport(sync: (try? store.get())?.sync ?? .off))
         let router = AppRouter()
         _router = State(initialValue: router)
         notificationDelegate = NotificationDelegate(router: router)
@@ -34,27 +41,51 @@ struct MotloApp: App {
 
     var body: some Scene {
         WindowGroup {
-            switch store {
-            case let .success(opened):
-                RootView(router: router)
-                    .modifier(ReminderScheduler())
-                    .environment(\.storeSync, opened.sync)
-                    .environment(cloudImport)
-                    .environment(\.currency, currency)
-                    .modifier(SyncProblemAlert(sync: opened.sync))
-                    .modelContainer(opened.container)
-            case let .failure(error):
-                StoreUnavailableView(error: error) {
-                    store = Result { try MotloStore.open() }
+            Group {
+                switch store {
+                case let .success(opened)?:
+                    RootView(router: router)
+                        .modifier(ReminderScheduler())
+                        .environment(\.storeSync, opened.sync)
+                        .environment(cloudImport)
+                        .environment(\.currency, currency)
+                        .modifier(SyncProblemAlert(sync: opened.sync))
+                        .modelContainer(opened.container)
+                case let .failure(error)?:
+                    StoreUnavailableView(error: error) {
+                        store = Result { try MotloStore.open(cloud: pro.isPro) }
+                    }
+                case nil:
+                    Color.canvas.ignoresSafeArea()
                 }
+            }
+            .environment(pro)
+            .task { await pro.start() }
+            .onChange(of: pro.isPro) { _, isPro in
+                Task { await reopenStore(cloud: isPro) }
             }
         }
     }
 }
 
+extension MotloApp {
+    /// Lets the store go and opens it again, synced or not. A frame for the
+    /// screens holding the old container to go away first.
+    @MainActor
+    private func reopenStore(cloud: Bool) async {
+        if case let .success(opened)? = store, (opened.sync == .off) == !cloud { return }
+        store = nil
+        try? await Task.sleep(for: .milliseconds(150))
+        let reopened = Result { try MotloStore.open(cloud: cloud) }
+        // Pro restored on a new phone: its data is only now coming down.
+        cloudImport = CloudImport(sync: (try? reopened.get())?.sync ?? .off)
+        store = reopened
+    }
+}
+
 extension EnvironmentValues {
     /// Whether the store syncs through iCloud.
-    @Entry var storeSync = MotloStore.Sync.iCloud
+    @Entry var storeSync = MotloStore.Sync.off
     /// The currency every amount is in, chosen in Settings.
     @Entry var currency = Money.localCurrency
 }

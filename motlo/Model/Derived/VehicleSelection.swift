@@ -13,4 +13,10 @@ extension Array where Element == Vehicle {
     func selected(_ id: String) -> Vehicle? {
         first { $0.id.uuidString == id } ?? first
     }
+
+    /// Without Pro only the oldest vehicle can change (`FreePlan`).
+    func isLocked(_ vehicle: Vehicle, isPro: Bool) -> Bool {
+        guard let position = firstIndex(where: { $0.id == vehicle.id }) else { return false }
+        return FreePlan.isLocked(position: position, isPro: isPro)
+    }
 }
