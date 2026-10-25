@@ -19,6 +19,6 @@ nonisolated enum PreferenceKey {
     static let isPro = "isPro"
     /// A first import from iCloud has finished on this device.
     static let cloudImportDone = "cloudImportDone"
-    /// The onboarding was seen (or there was no need for it) on this device.
+    /// The onboarding was seen on this device.
     static let onboardingDone = "onboardingDone"
 }

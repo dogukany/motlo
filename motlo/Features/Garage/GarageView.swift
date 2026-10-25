@@ -23,7 +23,10 @@ struct GarageView: View {
                         .id(vehicle.id)
                         .transition(.opacity)
                 } else {
-                    EmptyGarage { router.sheet = .vehicle(nil) }
+                    EmptyState(title: "Your garage is empty", systemImage: "car",
+                               detail: "Add your car to keep track of what it costs.") {
+                        Button("Add Vehicle") { router.sheet = .vehicle(nil) }.emptyStateAction()
+                    }
                 }
             }
             .pushDestinations()

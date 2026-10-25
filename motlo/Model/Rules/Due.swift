@@ -48,8 +48,8 @@ nonisolated enum Due {
     }
 
     /// One notification: everything on the same car that ends on the same day,
-    /// for one of the reminder days.
-    struct Reminder: Hashable, Sendable {
+    /// for one of the reminder days. Not a `Reminder`, the thing to be done.
+    struct Notice: Hashable, Sendable {
         let vehicleID: UUID
         let itemIDs: [UUID]
         let daysBefore: Int
@@ -60,8 +60,8 @@ nonisolated enum Due {
 
     /// Every reminder still ahead, nearest first, at most `limit`. Moments that
     /// have passed are skipped, so a date tomorrow only gets its remaining ones.
-    static func reminders(for items: [Item], now: Date, calendar: Calendar = .current,
-                          limit: Int = reminderLimit) -> [Reminder] {
+    static func notices(for items: [Item], now: Date, calendar: Calendar = .current,
+                        limit: Int = reminderLimit) -> [Notice] {
         var groups: [Key: [UUID]] = [:]
         for item in items {
             for days in reminderDays {
@@ -73,7 +73,7 @@ nonisolated enum Due {
             }
         }
         return groups
-            .map { Reminder(vehicleID: $0.key.vehicleID, itemIDs: $0.value, daysBefore: $0.key.daysBefore, date: $0.key.date) }
+            .map { Notice(vehicleID: $0.key.vehicleID, itemIDs: $0.value, daysBefore: $0.key.daysBefore, date: $0.key.date) }
             .sorted { ($0.date, $0.identifier) < ($1.date, $1.identifier) }
             .prefix(limit)
             .map { $0 }

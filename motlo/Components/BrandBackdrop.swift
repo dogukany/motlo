@@ -1,16 +1,16 @@
 //
-//  FloatingSymbols.swift
+//  BrandBackdrop.swift
 //  motlo
 //
-//  A faint field of what motlo is about (a car, fuel, a wrench, a policy's
-//  shield, a reminder's bell, the odometer, parking) in the brand blue,
-//  scattered and drifting slowly, fading out towards the bottom. Behind the
-//  onboarding and the top of motlo Pro; still when motion is reduced.
+//  The top of the onboarding and of motlo Pro: a wash of the brand blue
+//  fading into the page, and in it a faint field of what motlo is about (a
+//  car, fuel, a wrench, a policy's shield, a reminder's bell, the odometer,
+//  parking), scattered and drifting slowly. Still when motion is reduced.
 //
 
 import SwiftUI
 
-struct FloatingSymbols: View {
+struct BrandBackdrop: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var appeared = false
 
@@ -42,6 +42,17 @@ struct FloatingSymbols: View {
     ]
 
     var body: some View {
+        ZStack {
+            LinearGradient(colors: [Color.brand.opacity(0.16), Color.brand.opacity(0)],
+                           startPoint: .top, endPoint: .bottom)
+            symbols
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .onAppear { appeared = true }
+    }
+
+    private var symbols: some View {
         GeometryReader { geometry in
             ForEach(Self.items.indices, id: \.self) { index in
                 let item = Self.items[index]
@@ -61,8 +72,5 @@ struct FloatingSymbols: View {
             }
         }
         .mask(LinearGradient(colors: [.black, .black, .clear], startPoint: .top, endPoint: .bottom))
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-        .onAppear { appeared = true }
     }
 }

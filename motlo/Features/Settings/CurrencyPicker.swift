@@ -10,7 +10,7 @@
 import SwiftUI
 
 struct CurrencyPicker: View {
-    @AppStorage(Money.currencyKey) private var code = Money.localCurrency
+    @AppStorage(PreferenceKey.currency) private var code = Money.localCurrency
     @Environment(\.dismiss) private var dismiss
     @State private var search = ""
 

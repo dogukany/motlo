@@ -2,25 +2,13 @@
 //  DocumentEditor.swift
 //  motlo
 //
-//  Adding a document, editing it, or renewing it, as an iOS form. What it is
-//  (a registration, an insurance policy, an inspection, another paper) was
-//  picked from the add menu and is its title; the form does not ask again. A
-//  policy is named by its owner ("Kasko", "Full coverage"): how cover is
-//  split into policies differs from country to country. Its name; for
-//  insurance, who it is with and its number; for the rest, its number. A
-//  policy or an inspection runs for a period: its start (the day the policy starts, the day the car
-//  was inspected) and end, and what was done for it (the premium, the
-//  inspection's cost and reading), all optional. Any other paper only says
-//  until when it is valid, if it is. Then the reminder before it runs out, a
-//  note and its files: the policy, the report. No country's papers are built
-//  in, and nothing needs a cost: a paper from before the app is just written
-//  down. A period's end follows its start a year on until it is set by hand.
-//  Renewing moves the same document on to its next period: the new dates are
-//  written over the old ones. Adding or renewing a policy or an inspection with
-//  a premium, a cost or a reading also writes that down as a record linked to
-//  it, on the day the period starts or today if it starts later; after that
-//  the record is edited on its own. A new policy or inspection first offers
-//  the car's own to renew instead.
+//  Adding, editing or renewing a document as an iOS form. What it is was
+//  picked from the add menu and is its title. A policy is named by its owner
+//  ("Kasko", "Full coverage") and has an insurer; a policy or an inspection
+//  runs for a period whose end follows its start a year on until set by hand,
+//  and adding or renewing one with a premium, cost or reading also writes a
+//  record linked to it. Any other paper only says until when it is valid.
+//  A new policy or inspection first offers the car's own to renew instead.
 //
 
 import SwiftData

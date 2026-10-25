@@ -26,6 +26,24 @@
         }
       },
       "shouldTranslate" : false
+    },
+    "NSCameraUsageDescription" : {
+      "comment" : "Asked before the document scanner opens the camera.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "motlo scans receipts and papers with the camera into a PDF kept with the record."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "motlo fişleri ve belgeleri kamerayla tarayıp kayda PDF olarak ekler."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

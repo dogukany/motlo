@@ -21,6 +21,8 @@ struct SettingsView: View {
     @Environment(AppRouter.self) private var router
     @Environment(ProStore.self) private var pro
     @State private var notificationsAllowed: Bool?
+    /// What a restore from here came to, when it found nothing or failed.
+    @State private var restoreOutcome: ProStore.Outcome?
 
     private static let site = URL(string: "https://motlo.app")!
 
@@ -79,6 +81,13 @@ struct SettingsView: View {
                 .tint(Color.ink)
             }
             .navigationTitle("Settings")
+            .alert(Text(verbatim: "motlo Pro"), isPresented: Binding { restoreOutcome != nil } set: { _ in
+                restoreOutcome = nil
+            }) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                if let restoreOutcome { Text(restoreOutcome.message) }
+            }
             .pushDestinations()
             .task(id: scenePhase) { await readNotificationSettings() }
         }
@@ -100,7 +109,7 @@ struct SettingsView: View {
                 Button { router.sheet = .pro } label: {
                     Label { Text("Get motlo Pro") } icon: { Image(systemName: "checkmark.seal") }
                 }
-                Button("Restore Purchases") { Task { await pro.restore() } }
+                Button("Restore Purchases", action: restore)
                     .disabled(pro.isWorking)
             }
         } footer: {
@@ -146,6 +155,15 @@ struct SettingsView: View {
         let short = info?["CFBundleShortVersionString"] as? String ?? ""
         let build = info?["CFBundleVersion"] as? String ?? ""
         return "\(short) (\(build))"
+    }
+
+    /// Pro turning on says it worked; anything else is said here.
+    private func restore() {
+        Task {
+            await pro.restore()
+            restoreOutcome = pro.outcome
+            pro.outcome = nil
+        }
     }
 
     private func open(_ string: String) {

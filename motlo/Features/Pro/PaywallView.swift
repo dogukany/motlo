@@ -4,10 +4,9 @@
 //
 //  The one upgrade screen, shown where Pro is reached: after the onboarding,
 //  a second vehicle, a vehicle kept read-only after Pro ended, the report, and
-//  the Pro row in Settings. Light, like the onboarding: a wash of the brand
-//  blue at the top with the Pro mark and what it is for, what Pro adds as
-//  four lines, then the plans the App Store offers as cards to pick from (the
-//  picked one edged in blue, a badge for a free trial). Under the button the price, the period and how it renews, as App
+//  the Pro row in Settings. What Pro adds as four lines, then the plans the
+//  App Store offers as cards (the picked one edged in blue, a badge for a free
+//  trial). Under the button the price, the period and how it renews, as App
 //  Review asks, with restore and the terms.
 //
 
@@ -27,32 +26,28 @@ struct PaywallView: View {
     private static let site = URL(string: "https://motlo.app")!
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                header
-                features
-                plans
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 24) {
+                    header
+                    features
+                    plans
+                }
+                .padding(.horizontal, 24)
+                .padding(.top, 8)
+                .padding(.bottom, 16)
             }
-            .padding(.horizontal, 24)
-            .padding(.top, 52)
-            .padding(.bottom, 16)
-        }
-        .scrollBounceBehavior(.basedOnSize)
-        .background(alignment: .top) {
-            ZStack {
-                LinearGradient(colors: [Color.brand.opacity(0.16), Color.brand.opacity(0)],
-                               startPoint: .top, endPoint: .bottom)
-                FloatingSymbols()
+            .scrollBounceBehavior(.basedOnSize)
+            .background(alignment: .top) {
+                BrandBackdrop().frame(height: 380).ignoresSafeArea()
             }
-            .frame(height: 380)
-            .ignoresSafeArea()
-        }
-        .background(Color.surface)
-        .safeAreaInset(edge: .bottom) { purchaseArea }
-        // Top left, where the HIG puts a sheet's Close, as walti has it.
-        .overlay(alignment: .topLeading) {
-            CloseButton { dismiss() }
-                .padding(.horizontal, 8)
+            .background(Color.surface)
+            .safeAreaInset(edge: .bottom) { purchaseArea }
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Close", systemImage: "xmark", role: .cancel) { dismiss() }
+                }
+            }
         }
         .task {
             await pro.loadProducts()
@@ -94,11 +89,11 @@ struct PaywallView: View {
 
     private var features: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Feature(systemImage: "car.2.fill", title: "Every car", detail: "As many vehicles as you have.")
-            Feature(systemImage: "icloud.fill", title: "iCloud sync", detail: "On all your iPhones, in your own iCloud.")
-            Feature(systemImage: "chart.bar.fill", title: "Reports", detail: "Yearly cost, cost per kilometre, fuel use.")
-            Feature(systemImage: "square.and.arrow.up.fill", title: "Export",
-                    detail: "A service history PDF and a spreadsheet.")
+            FeatureRow(systemImage: "car.2.fill", title: "Every car", detail: "As many vehicles as you have.")
+            FeatureRow(systemImage: "icloud.fill", title: "iCloud sync", detail: "On all your iPhones, in your own iCloud.")
+            FeatureRow(systemImage: "chart.bar.fill", title: "Reports", detail: "Yearly cost, cost per kilometre, fuel use.")
+            FeatureRow(systemImage: "square.and.arrow.up.fill", title: "Export",
+                       detail: "A service history PDF and a spreadsheet.")
         }
     }
 
@@ -147,13 +142,8 @@ struct PaywallView: View {
                         Text("Continue")
                     }
                 }
-                .font(.headline)
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity, minHeight: 54)
-                .background(Color.brand, in: .capsule)
-                .contentShape(.capsule)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.primary)
             .disabled(pro.isWorking || pro.products[plan] == nil)
 
             if let terms {
@@ -191,32 +181,6 @@ struct PaywallView: View {
         case (.yearly, nil): String(localized: "\(price) a year. Renews automatically until you cancel in Settings.")
         case (.lifetime, _): String(localized: "\(price) once. No subscription.")
         }
-    }
-}
-
-/// What Pro adds: a blue symbol on its tint, a title and what it means.
-private struct Feature: View {
-    let systemImage: String
-    let title: LocalizedStringKey
-    let detail: LocalizedStringKey
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 14) {
-            Image(systemName: systemImage)
-                .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(Color.brand)
-                .frame(width: 40, height: 40)
-                .background(Color.brand.opacity(0.1), in: .rect(cornerRadius: 12, style: .continuous))
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.headline).foregroundStyle(Color.ink)
-                Text(detail)
-                    .font(.subheadline)
-                    .foregroundStyle(Color.inkMuted)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .accessibilityElement(children: .combine)
     }
 }
 

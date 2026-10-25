@@ -2,11 +2,11 @@
 //  OnboardingView.swift
 //  motlo
 //
-//  What motlo is, once, on the first launch: one light screen. At the top, on
-//  a wash of the brand blue with faint symbols drifting in it, motlo's car
-//  springs in; under it what motlo is for in a sentence and three short
-//  lines, together in the middle, and one blue button. Nothing to page through. Then motlo Pro, which can be closed;
-//  without Pro the app is whole for one car.
+//  What motlo is, once, on the first launch: one light screen, nothing to page
+//  through. motlo's car springs in over the brand backdrop; under it what
+//  motlo is for in a sentence and three lines coming in one after another,
+//  and one blue button. Then motlo Pro, which can be closed: without Pro the
+//  app is whole for one car.
 //
 
 import SwiftUI
@@ -42,39 +42,28 @@ struct OnboardingView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .rise(step >= 1)
             VStack(alignment: .leading, spacing: 20) {
-                Feature(systemImage: "creditcard.fill", title: "Every cost",
-                        detail: "Fuel, service, insurance: see what your car really costs.", isShown: step >= 2)
-                Feature(systemImage: "bell.fill", title: "Never miss a renewal",
-                        detail: "motlo reminds you before your policy or inspection ends.", isShown: step >= 3)
-                Feature(systemImage: "lock.fill", title: "Yours alone",
-                        detail: "No account, no ads, no tracking.", isShown: step >= 4)
+                FeatureRow(systemImage: "creditcard.fill", title: "Every cost",
+                           detail: "Fuel, service, insurance: see what your car really costs.", bounce: step >= 2)
+                    .rise(step >= 2)
+                FeatureRow(systemImage: "bell.fill", title: "Never miss a renewal",
+                           detail: "motlo reminds you before your policy or inspection ends.", bounce: step >= 3)
+                    .rise(step >= 3)
+                FeatureRow(systemImage: "lock.fill", title: "Yours alone",
+                           detail: "No account, no ads, no tracking.", bounce: step >= 4)
+                    .rise(step >= 4)
             }
             .padding(.top, 28)
             Spacer(minLength: 32)
 
-            Button(action: start) {
-                Text("Get Started")
-                    .font(.headline)
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity, minHeight: 54)
-                    .background(Color.brand, in: .capsule)
-                    .contentShape(.capsule)
-            }
-            .buttonStyle(.plain)
-            .padding(.bottom, 8)
+            Button("Get Started", action: start)
+                .buttonStyle(.primary)
+                .padding(.bottom, 8)
             .rise(step >= 5)
         }
         .padding(.horizontal, 24)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(alignment: .top) {
-            // The blue washes down into the white, with what motlo is about drifting in it.
-            ZStack {
-                LinearGradient(colors: [Color.brand.opacity(0.16), Color.brand.opacity(0)],
-                               startPoint: .top, endPoint: .bottom)
-                FloatingSymbols()
-            }
-            .frame(height: 480)
-            .ignoresSafeArea()
+            BrandBackdrop().frame(height: 480).ignoresSafeArea()
         }
         .background(Color.surface)
         .task {
@@ -112,35 +101,6 @@ struct OnboardingView: View {
         } else {
             withAnimation(reduceMotion ? nil : .smooth) { showsPaywall = true }
         }
-    }
-}
-
-/// One line of what motlo does: a blue symbol, a title and what it means.
-private struct Feature: View {
-    let systemImage: String
-    let title: LocalizedStringKey
-    let detail: LocalizedStringKey
-    let isShown: Bool
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 14) {
-            Image(systemName: systemImage)
-                .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(Color.brand)
-                .frame(width: 40, height: 40)
-                .background(Color.brand.opacity(0.1), in: .rect(cornerRadius: 12, style: .continuous))
-                .symbolEffect(.bounce, value: isShown)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.headline).foregroundStyle(Color.ink)
-                Text(detail)
-                    .font(.subheadline)
-                    .foregroundStyle(Color.inkMuted)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .accessibilityElement(children: .combine)
-        .rise(isShown)
     }
 }
 

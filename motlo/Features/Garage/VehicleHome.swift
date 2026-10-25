@@ -13,7 +13,6 @@
 //  the rest), and what was last written down.
 //
 
-import SwiftData
 import SwiftUI
 
 struct VehicleHome: View {
@@ -21,7 +20,6 @@ struct VehicleHome: View {
     let vehicles: [Vehicle]
     @Binding var selectedVehicleID: String
 
-    @Environment(\.modelContext) private var context
     @Environment(\.currency) private var currency
     @Environment(AppRouter.self) private var router
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -34,7 +32,6 @@ struct VehicleHome: View {
     /// and how tall: from them, how far it has gone up under the bar.
     @State private var scrollFrame: CGRect = .zero
     @State private var headerFrame: CGRect = .zero
-    @State private var failure: PersistenceFailure?
 
     var body: some View {
         let records = Array(vehicle.sortedRecords.prefix(5))
@@ -66,7 +63,6 @@ struct VehicleHome: View {
         .toolbarBackground(.visible, for: .navigationBar)
         .toolbarColorScheme(.dark, for: .navigationBar)
         .background(LightStatusBar())
-        .persistenceAlert($failure)
         .animation(reduceMotion ? nil : .default, value: records.map(\.id))
         .animation(reduceMotion ? nil : .default, value: upcoming.map(\.id))
     }
@@ -78,40 +74,27 @@ struct VehicleHome: View {
     /// off is already in the header's rings, so it waits there until it is close.
     @ViewBuilder
     private func comingUpSection(_ all: [UpcomingItem]) -> some View {
-        let items = all.filter { item in
-            if case .reminder = item { return true }
-            return item.status <= .soon
+        let urgent = all.filter { $0.status <= .soon }
+        let later = all.filter { item in
+            if case .reminder = item { item.status == .upcoming } else { false }
         }
-        let urgent = items.filter { $0.status <= .soon }
-        let later = items.filter { $0.status == .upcoming }
         let shown = urgent + later.prefix(max(0, Self.comingUpCount - urgent.count))
         CardSection(title: "Coming Up") {
             if !all.isEmpty || !(vehicle.reminders ?? []).isEmpty {
                 NavigationLink("All", value: Route.reminders(vehicle))
             }
         } content: {
-            if items.isEmpty && !all.isEmpty {
+            if shown.isEmpty && !all.isEmpty {
                 EmptyRow(title: "Nothing due in the next 30 days",
                          detail: "Your papers' ends are in the header. Add a reminder for a service or a tax.",
                          action: "Add Reminder") { router.sheet = .reminder(vehicle, .maintenance) }
-            } else if items.isEmpty {
+            } else if shown.isEmpty {
                 EmptyRow(title: "Nothing to remind you of yet",
                          detail: "Add a reminder for a service or a tax: motlo reminds you before it's due.",
                          action: "Add Reminder") { router.sheet = .reminder(vehicle, .maintenance) }
             } else {
-                Rows(shown) { item in
-                    AttentionRow(item: item, isUrgent: item.status <= .soon) { act(on: item) }
-                }
+                Rows(shown) { AttentionRow(item: $0) }
             }
-        }
-    }
-
-    /// A reminder is completed by writing down what was done; a policy or an
-    /// inspection is renewed.
-    private func act(on item: UpcomingItem) {
-        switch item {
-        case let .reminder(reminder): router.sheet = .completing(reminder)
-        case let .document(document): router.sheet = .renewing(document)
         }
     }
 
@@ -130,29 +113,7 @@ struct VehicleHome: View {
                          detail: "Fuel, service, insurance — everything you pay for and do for this car.",
                          action: "Add Expense") { router.sheet = .expense(vehicle) }
             } else {
-                Rows(records) { record in
-                    let label = RecordRow(record: record)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 11)
-                        .contentShape(.rect)
-                    if record.kind == .odometer {
-                        label.contextMenu { deleteButton(record) }
-                    } else {
-                        NavigationLink(value: record) { label }
-                            .buttonStyle(.plain)
-                            .contextMenu { deleteButton(record) }
-                    }
-                }
-            }
-        }
-    }
-
-    private func deleteButton(_ model: some PersistentModel) -> some View {
-        Button("Delete", systemImage: "trash", role: .destructive) {
-            do {
-                try context.deleteAndSave(model)
-            } catch {
-                failure = PersistenceFailure(error, action: .delete)
+                Rows(records) { RecordLink(record: $0) }
             }
         }
     }

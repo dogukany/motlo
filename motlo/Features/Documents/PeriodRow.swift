@@ -8,8 +8,6 @@
 
 import SwiftUI
 
-/// A document that runs for a period, such as an insurance policy: its name,
-/// how long is left, how much of the period has run, and who issued it until when.
 struct PeriodRow: View {
     let document: Document
 
@@ -63,7 +61,7 @@ struct PeriodRow: View {
 }
 
 /// A thin track and how far along it is: a period that has run, not a gauge to read.
-struct PeriodBar: View {
+private struct PeriodBar: View {
     let fraction: Double
     let tint: Color
 

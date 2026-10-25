@@ -1,8 +1,9 @@
 //
-//  VehicleMenu.swift
+//  VehicleSwitcher.swift
 //  motlo
 //
-//  The vehicles in a menu, the current one checked, each with its plate under it.
+//  The vehicles in a menu, the current one checked, each with its plate under
+//  it: the Garage's car menu and the car button of the Records tab.
 //
 
 import SwiftUI
@@ -23,22 +24,6 @@ struct VehicleSwitcher: View {
                 }
                 if let plate = vehicle.plate { Text(verbatim: plate) }
             }
-        }
-    }
-}
-
-/// The car button at the top left of the tabs other than the Garage, when
-/// there is more than one car.
-struct VehicleMenu: View {
-    let vehicles: [Vehicle]
-    let current: Vehicle
-    @Binding var selectedVehicleID: String
-
-    var body: some View {
-        Menu {
-            VehicleSwitcher(vehicles: vehicles, current: current, selectedVehicleID: $selectedVehicleID)
-        } label: {
-            Label(current.displayName, systemImage: "car")
         }
     }
 }

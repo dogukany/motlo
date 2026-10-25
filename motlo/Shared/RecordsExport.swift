@@ -63,11 +63,18 @@ nonisolated struct RecordsExport: Sendable {
     /// spreadsheet opens accented letters right.
     func writeCSV() throws -> URL {
         let lines = ([columns] + rows).map { fields in
-            fields.map { "\"\($0.replacingOccurrences(of: "\"", with: "\"\""))\"" }.joined(separator: ",")
+            fields.map(Self.csvField).joined(separator: ",")
         }
         let url = FileManager.default.temporaryDirectory.appending(path: "\(fileStem).csv")
         try ("\u{FEFF}" + lines.joined(separator: "\r\n")).write(to: url, atomically: true, encoding: .utf8)
         return url
+    }
+
+    /// Quoted, and a note that starts like a formula ("=", "+", "-", "@")
+    /// kept as text, so a spreadsheet never runs it.
+    private static func csvField(_ text: String) -> String {
+        let safe = text.first.map { "=+-@".contains($0) } == true ? "'" + text : text
+        return "\"\(safe.replacingOccurrences(of: "\"", with: "\"\""))\""
     }
 
     // MARK: - PDF
@@ -136,24 +143,26 @@ nonisolated struct RecordsExport: Sendable {
     }
 }
 
-/// The CSV, written when it is shared.
-nonisolated struct RecordsCSV: Transferable {
-    let export: RecordsExport
+nonisolated extension RecordsExport {
+    /// The CSV, written when it is shared.
+    struct CSV: Transferable {
+        let export: RecordsExport
 
-    static var transferRepresentation: some TransferRepresentation {
-        FileRepresentation(exportedContentType: .commaSeparatedText) { item in
-            SentTransferredFile(try item.export.writeCSV())
+        static var transferRepresentation: some TransferRepresentation {
+            FileRepresentation(exportedContentType: .commaSeparatedText) { item in
+                SentTransferredFile(try item.export.writeCSV())
+            }
         }
     }
-}
 
-/// The PDF service history, written when it is shared.
-nonisolated struct RecordsPDF: Transferable {
-    let export: RecordsExport
+    /// The PDF service history, written when it is shared.
+    struct PDF: Transferable {
+        let export: RecordsExport
 
-    static var transferRepresentation: some TransferRepresentation {
-        FileRepresentation(exportedContentType: .pdf) { item in
-            SentTransferredFile(try item.export.writePDF())
+        static var transferRepresentation: some TransferRepresentation {
+            FileRepresentation(exportedContentType: .pdf) { item in
+                SentTransferredFile(try item.export.writePDF())
+            }
         }
     }
 }

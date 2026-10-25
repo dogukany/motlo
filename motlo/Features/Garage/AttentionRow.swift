@@ -2,22 +2,31 @@
 //  AttentionRow.swift
 //  motlo
 //
-//  Something coming up on the Garage: the row, coloured once it is close,
-//  and then its one action: a reminder is completed, a document renewed
-//  (only a document with an end comes up, so every one can be).
+//  Something coming up on the Garage: the row, and once it is due or close,
+//  coloured, with its one action: a reminder is completed by writing down what
+//  was done, a document renewed (only a document with an end comes up, so
+//  every one can be).
 //
 
 import SwiftUI
 
 struct AttentionRow: View {
     let item: UpcomingItem
-    /// Due or close: coloured, with its action.
-    let isUrgent: Bool
-    let act: () -> Void
+
+    @Environment(AppRouter.self) private var router
+
+    private var isUrgent: Bool { item.status <= .soon }
 
     var body: some View {
         HStack(spacing: 12) {
-            link.buttonStyle(.plain)
+            // Opens the document or the reminder.
+            NavigationLink(value: item) {
+                UpcomingRow(item: item, colorsStatus: isUrgent)
+                    .padding(.leading, 16)
+                    .padding(.vertical, 11)
+                    .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
 
             if isUrgent {
                 Button(action: act) {
@@ -43,13 +52,10 @@ struct AttentionRow: View {
         }
     }
 
-    /// Opens the document or the reminder; the Garage maps the item to its detail.
-    private var link: some View {
-        NavigationLink(value: item) {
-            UpcomingRow(item: item, colorsStatus: isUrgent)
-                .padding(.leading, 16)
-                .padding(.vertical, 11)
-                .contentShape(.rect)
+    private func act() {
+        switch item {
+        case let .reminder(reminder): router.sheet = .completing(reminder)
+        case let .document(document): router.sheet = .renewing(document)
         }
     }
 }

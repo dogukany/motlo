@@ -10,9 +10,8 @@
 
 import SwiftUI
 
-/// The screens behind the Garage's cards (the report is Pro) and Settings'
-/// currency, which are not
-/// a single record.
+/// The screens that are not one record, document or reminder: behind the
+/// Garage's cards (the report is Pro) and Settings' currency.
 enum Route: Hashable {
     case documents(Vehicle)
     case reminders(Vehicle)

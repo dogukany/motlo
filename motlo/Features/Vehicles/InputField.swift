@@ -2,9 +2,9 @@
 //  InputField.swift
 //  motlo
 //
-//  A field the way motlo's forms ask for things: its name above, a large
+//  A field the way the vehicle form asks for things: its name above, a large
 //  white box on the canvas to type in, outlined in the brand blue while it has
-//  the keyboard. And the suggestions that can sit under one.
+//  the keyboard.
 //
 
 import SwiftUI
@@ -38,30 +38,5 @@ struct InputField<Field: View>: View {
                 }
                 .animation(.snappy(duration: 0.15), value: isFocused)
         }
-    }
-}
-
-/// Names to take instead of typing the rest, in one row that scrolls. Ignoring
-/// them keeps what was typed.
-struct SuggestionChips: View {
-    let options: [String]
-    let pick: (String) -> Void
-
-    var body: some View {
-        ScrollView(.horizontal) {
-            HStack(spacing: 6) {
-                ForEach(options, id: \.self) { option in
-                    Button { pick(option) } label: {
-                        EntryChip(title: Text(verbatim: option))
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-            .padding(.horizontal, 16)
-        }
-        .scrollIndicators(.hidden)
-        // Edge to edge, past the form's margins.
-        .padding(.horizontal, -16)
-        .transition(.opacity)
     }
 }

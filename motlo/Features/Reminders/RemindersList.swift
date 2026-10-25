@@ -3,8 +3,8 @@
 //  motlo
 //
 //  Everything coming up for a car, nearest first: the ends of its documents
-//  that come up (a policy, an inspection, a paper with a reminder)
-//  and its open reminders; then the reminders done. The Garage shows only what
+//  that come up (a policy, an inspection, a paper with a reminder) and its
+//  open reminders; then the reminders done. The Garage shows only what
 //  needs attention; this is the way to the rest.
 //
 
@@ -25,12 +25,7 @@ struct RemindersList: View {
             if !upcoming.isEmpty {
                 Section {
                     ForEach(upcoming) { item in
-                        switch item {
-                        case let .document(document):
-                            NavigationLink(value: document) { UpcomingRow(item: item) }
-                        case let .reminder(reminder):
-                            NavigationLink(value: reminder) { UpcomingRow(item: item) }
-                        }
+                        NavigationLink(value: item) { UpcomingRow(item: item) }
                     }
                 }
             }

@@ -11,14 +11,14 @@
 import Foundation
 import Observation
 
-enum RootTab: String {
-    case garage, records, settings, search
-}
-
 @Observable
 final class AppRouter {
+    enum Tab: String {
+        case garage, records, settings, search
+    }
+
     /// Kept for the next launch.
-    var tab: RootTab {
+    var tab: Tab {
         didSet { UserDefaults.standard.set(tab.rawValue, forKey: PreferenceKey.selectedTab) }
     }
 
@@ -26,7 +26,7 @@ final class AppRouter {
     var sheet: Sheet?
 
     init() {
-        tab = UserDefaults.standard.string(forKey: PreferenceKey.selectedTab).flatMap(RootTab.init) ?? .garage
+        tab = UserDefaults.standard.string(forKey: PreferenceKey.selectedTab).flatMap(Tab.init) ?? .garage
     }
 
     /// Every form in the app: adding or editing a vehicle, a record, a

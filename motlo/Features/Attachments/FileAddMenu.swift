@@ -1,13 +1,12 @@
 //
-//  FileAdder.swift
+//  FileAddMenu.swift
 //  motlo
 //
 //  The ways a file reaches a record: scanned with the camera into a PDF,
 //  picked from Photos, or taken from Files, up to a size that syncs well.
 //  Whatever comes in is handed over as data with a name and a type, and is
 //  kept in the store, which syncs through the owner's private iCloud; a file
-//  that cannot be read or is too large is turned away with a message. And the
-//  way a kept file opens again: written out for Quick Look.
+//  that cannot be read or is too large is turned away with a message.
 //
 
 import PDFKit
@@ -15,25 +14,6 @@ import PhotosUI
 import SwiftUI
 import UniformTypeIdentifiers
 import VisionKit
-
-/// A file on its way into a record.
-struct NewFile: Identifiable {
-    /// The largest file motlo keeps: a multi-page scan or a large photo fits.
-    static let maxByteCount = 20_000_000
-
-    let id = UUID()
-    let name: String
-    let typeIdentifier: String
-    let data: Data
-
-    /// Nil when it is too large to keep.
-    init?(name: String, typeIdentifier: String, data: Data) {
-        guard data.count <= Self.maxByteCount else { return nil }
-        self.name = name
-        self.typeIdentifier = typeIdentifier
-        self.data = data
-    }
-}
 
 /// "Add File": a scan, Photos or Files.
 struct FileAddMenu: View {
@@ -157,23 +137,6 @@ private struct DocumentScanner: UIViewControllerRepresentable {
 
         func documentCameraViewController(_ controller: VNDocumentCameraViewController, didFailWithError error: Error) {
             onFinish(nil)
-        }
-    }
-}
-
-extension Attachment {
-    /// The file written out under its own name, for Quick Look and sharing.
-    func temporaryURL() -> URL? {
-        guard let data else { return nil }
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(id.uuidString, isDirectory: true)
-        let fileName = contentType.preferredFilenameExtension.map { "\(name).\($0)" } ?? name
-        let url = folder.appendingPathComponent(fileName.isEmpty ? id.uuidString : fileName)
-        do {
-            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            try data.write(to: url, options: .atomic)
-            return url
-        } catch {
-            return nil
         }
     }
 }

@@ -9,7 +9,8 @@
 //  On a new device the first import from iCloud is waited for (`CloudImport`).
 //  The store syncs only with Pro (`ProStore`): when Pro starts or ends it is
 //  let go and opened again the other way, the screens gone in between so the
-//  file is never open twice.
+//  file is never open twice. The onboarding, on the first launch, sits over
+//  all of it.
 //
 
 import SwiftData
@@ -23,9 +24,13 @@ struct MotloApp: App {
     @State private var pro: ProStore
     @State private var cloudImport: CloudImport
     @State private var router: AppRouter
-    @AppStorage(Money.currencyKey) private var currency = Money.localCurrency
+    /// The onboarding is shown once, on the first launch, over everything, so
+    /// a store reopened underneath (Pro restored on a new phone) never takes
+    /// it away half read.
+    @AppStorage(PreferenceKey.onboardingDone) private var onboardingDone = false
+    @AppStorage(PreferenceKey.currency) private var currency = Money.localCurrency
     /// Held here: the notification centre keeps only a weak reference.
-    private let notificationDelegate: NotificationDelegate
+    private let notificationDelegate: Notifications.Delegate
 
     init() {
         let pro = ProStore()
@@ -35,7 +40,7 @@ struct MotloApp: App {
         _cloudImport = State(initialValue: CloudImport(sync: (try? store.get())?.sync ?? .off))
         let router = AppRouter()
         _router = State(initialValue: router)
-        notificationDelegate = NotificationDelegate(router: router)
+        notificationDelegate = Notifications.Delegate(router: router)
         UNUserNotificationCenter.current().delegate = notificationDelegate
     }
 
@@ -45,7 +50,7 @@ struct MotloApp: App {
                 switch store {
                 case let .success(opened)?:
                     RootView(router: router)
-                        .modifier(ReminderScheduler())
+                        .modifier(Notifications.Scheduler())
                         .environment(\.storeSync, opened.sync)
                         .environment(cloudImport)
                         .environment(\.currency, currency)
@@ -58,6 +63,9 @@ struct MotloApp: App {
                 case nil:
                     Color.canvas.ignoresSafeArea()
                 }
+            }
+            .fullScreenCover(isPresented: Binding { !onboardingDone } set: { onboardingDone = !$0 }) {
+                OnboardingView()
             }
             .environment(pro)
             .task { await pro.start() }

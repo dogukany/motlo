@@ -2,21 +2,13 @@
 //  RecordEditor.swift
 //  motlo
 //
-//  Writing down something that happened, the way iOS asks for something: the
-//  amount large at the top with what this kind cost last time, then what it
-//  was and when, then the reading and a note, then its receipts. The amount is
-//  always optional: left blank, the cost isn't known (a service from before
-//  the app, one under warranty). Fuel also asks how much was bought, in the
-//  unit of the car's last fill (litres, gallons or kilowatt-hours), with what
-//  one unit cost worked out below, and whether the tank was filled; also
-//  optional. A premium or an inspection fee belongs to one of the car's
-//  policies or inspections, picked in the form (the only one there is, to
-//  begin with); that is how instalments land on their policy.
-//  Opened for a reminder, it starts in what the reminder is written down as
-//  and links the record to it; a new record of a kind with an open reminder
-//  offers to complete it the same way, on to begin with when it is due or
-//  close. Completing a repeating one asks for its next due day, offered as
-//  its interval after the day it was due; a one-off one is closed.
+//  Writing down something that happened, as an iOS form: the amount large at
+//  the top (always optional), what it was and when, the reading and a note,
+//  then its receipts. Fuel also asks how much was bought and whether the tank
+//  was filled. A premium or an inspection fee is linked to one of the car's
+//  policies or inspections. Opened for a reminder, or for a kind with an open
+//  reminder, it completes it: a repeating one gets its next due day, a
+//  one-off one is closed.
 //
 
 import SwiftData

@@ -2,10 +2,10 @@
 //  DocumentsList.swift
 //  motlo
 //
-//  A car's documents, behind the Garage's Documents card: its papers
-//  (the registration first), its insurance policies, then every file
-//  kept with its records (a scan, a policy document, a receipt, an inspection
-//  report), newest first, each under what it is kept with. A file opens in
+//  A car's documents, behind the Garage's "All": its papers (the registration
+//  first), its insurance policies, then every file kept with its documents
+//  and records (a scan, a policy, a receipt, an inspection report), newest
+//  first, each under what it is kept with. A file opens in
 //  Quick Look; it is added from its document or record. The + adds a document.
 //
 
@@ -92,7 +92,7 @@ struct DocumentsList: View {
 }
 
 /// A file: what kind it is, its name, and what it is kept with and since when.
-struct FileRow: View {
+private struct FileRow: View {
     let attachment: Attachment
 
     var body: some View {

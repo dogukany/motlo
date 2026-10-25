@@ -13,8 +13,11 @@ struct RecordMonth {
     let start: Date
     let records: [VehicleRecord]
 
-    /// What the month cost; records without a cost count for nothing.
-    var total: Int { records.total }
+    /// What the month cost, from the records with a cost; nil when none has one,
+    /// so a month of readings and unpriced work does not read as free.
+    var total: Int? {
+        records.contains { $0.amount != nil } ? records.total : nil
+    }
 }
 
 extension Array where Element == VehicleRecord {

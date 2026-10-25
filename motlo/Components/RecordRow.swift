@@ -4,9 +4,9 @@
 //
 //  A record in a list of them, the same on every screen: the kind's tile,
 //  what it was (the note when there is one, then the document it belongs to,
-//  otherwise the kind), when, at what reading and how much fuel, and on the right edge what
-//  it cost, when that is known. A bare reading shows the reading there
-//  instead. No chevron: the whole row opens it.
+//  otherwise the kind), when, at what reading and how much fuel, and on the
+//  right edge what it cost, when that is known. A bare reading shows the
+//  reading there instead. No chevron: the whole row opens it.
 //
 
 import SwiftUI

@@ -1612,26 +1612,6 @@
         }
       }
     },
-    "Nothing here" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Burada bir şey yok"
-          }
-        }
-      }
-    },
-    "Nothing of this kind yet." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu türde henüz bir şey yok."
-          }
-        }
-      }
-    },
     "Nothing to remind you of yet" : {
       "localizations" : {
         "tr" : {

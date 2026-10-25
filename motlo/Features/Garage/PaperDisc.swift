@@ -5,7 +5,7 @@
 //  A paper as a disc on the blue: its symbol on a faint ground, in a ring.
 //  The ring fills with what is left of the paper's period, emptying from the
 //  top as the end comes; a bare track when there is no period, dashed for
-//  something to add. The Garage's papers and the onboarding draw the same one.
+//  something to add.
 //
 
 import SwiftUI

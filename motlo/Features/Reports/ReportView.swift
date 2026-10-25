@@ -62,13 +62,9 @@ struct ReportView: View {
     }
 
     private func chip(_ option: Int?, title: Text) -> some View {
-        Button {
+        Chip(title: title, isSelected: year == option) {
             withAnimation(reduceMotion ? nil : .snappy) { year = option }
-        } label: {
-            EntryChip(title: title, isSelected: year == option)
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(year == option ? .isSelected : [])
     }
 
     // MARK: - Cards
@@ -201,11 +197,11 @@ struct ReportView: View {
         let export = RecordsExport(vehicle: vehicle, currency: currency)
         let name = vehicle.displayName
         return Menu {
-            ShareLink(item: RecordsPDF(export: export),
+            ShareLink(item: RecordsExport.PDF(export: export),
                       preview: SharePreview(Text("Service History · \(name)"))) {
                 Label("Service History (PDF)", systemImage: "doc.richtext")
             }
-            ShareLink(item: RecordsCSV(export: export),
+            ShareLink(item: RecordsExport.CSV(export: export),
                       preview: SharePreview(Text("Records · \(name)"))) {
                 Label("Spreadsheet (CSV)", systemImage: "tablecells")
             }

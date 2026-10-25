@@ -3,18 +3,11 @@
 //  motlo
 //
 //  The car's papers at the foot of the Garage's blue header, as five equal
-//  columns, the way a bank's header sets its actions under the balance. Every
-//  column is built the same: one disc (the same size, ground and ring track),
-//  a name, and a line under it. A paper's ring fills with what is left of its
-//  period, emptying from the top as the end comes (orange when it is close,
-//  full and red once it has passed); a paper with no end keeps the bare track
-//  and says so. Then "Add", its track dashed, and "All", which counts them,
-//  so the row says what it holds without a label over it. Only the papers
-//  the owner has added, nearest end first (papers with no end last): three
-//  beside "Add" and "All", or four beside "All" once there are more. No fixed
-//  slots: a country without inspection or a separate comprehensive policy
-//  never sees one asked for. With none yet, the "Add" disc and a line saying
-//  what goes here. Pressed and held, a paper with an end offers to renew.
+//  columns of rings, nearest end first: a ring shows what is left of a
+//  paper's period (orange when close, full and red once passed; a bare track
+//  with no end). Then "Add" and "All". No fixed slots: only what the owner
+//  added, so no country's papers are ever asked for. Pressed and held, a
+//  paper with an end offers to renew.
 //
 
 import SwiftUI
@@ -26,9 +19,8 @@ struct PaperColumns: View {
 
     private static let columns = 5
 
-    private typealias Ring = PaperDisc.Ring
     var body: some View {
-        let papers = sortedPapers
+        let papers = vehicle.documentsByEnd
         Group {
             if papers.isEmpty {
                 emptyLine
@@ -76,7 +68,7 @@ struct PaperColumns: View {
     private var emptyLine: some View {
         addMenu {
             HStack(spacing: 12) {
-                disc(systemImage: "plus", ring: .dashed)
+                PaperDisc(systemImage: "plus", ring: .dashed)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Add a policy, inspection or registration")
                         .font(.subheadline.weight(.semibold))
@@ -97,22 +89,6 @@ struct PaperColumns: View {
         } label: {
             label()
         }
-    }
-
-    /// Nearest end first; papers with no end after them, in kind order.
-    private var sortedPapers: [Document] {
-        (vehicle.documents ?? []).sorted { lhs, rhs in
-            switch (lhs.validUntil, rhs.validUntil) {
-            case let (left?, right?): left < right
-            case (.some, nil): true
-            case (nil, .some): false
-            case (nil, nil): Self.order(lhs.kind) < Self.order(rhs.kind)
-            }
-        }
-    }
-
-    private static func order(_ kind: DocumentKind) -> Int {
-        DocumentKind.allCases.firstIndex(of: kind) ?? 0
     }
 
     private func paperSlot(_ document: Document) -> some View {
@@ -141,10 +117,10 @@ struct PaperColumns: View {
         return min(1, max(0, end.timeIntervalSinceNow / total))
     }
 
-    private func slot(systemImage: String, ring: Ring, name: String, detail: String,
+    private func slot(systemImage: String, ring: PaperDisc.Ring, name: String, detail: String,
                       detailColor: Color = .white.opacity(0.75)) -> some View {
         VStack(spacing: 6) {
-            disc(systemImage: systemImage, ring: ring)
+            PaperDisc(systemImage: systemImage, ring: ring)
             VStack(spacing: 1) {
                 Text(verbatim: name)
                     .font(.caption.weight(.semibold))
@@ -159,10 +135,6 @@ struct PaperColumns: View {
         .frame(maxWidth: .infinity)
         .contentShape(.rect)
         .accessibilityElement(children: .combine)
-    }
-
-    private func disc(systemImage: String, ring: Ring) -> some View {
-        PaperDisc(systemImage: systemImage, ring: ring)
     }
 
     /// The owner's own name for it ("Kasko"), otherwise its kind's, short.

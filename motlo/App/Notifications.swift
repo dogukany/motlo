@@ -15,18 +15,18 @@ import SwiftData
 import SwiftUI
 import UserNotifications
 
-/// A planned notification with its text resolved, so comparing two plans is
-/// enough to know whether anything needs rescheduling.
-struct ReminderNotification: Hashable {
-    let id: String
-    let vehicleID: UUID
-    let title: String
-    let body: String
-    let date: Date
-}
-
 enum Notifications {
-    static func plan(for vehicles: [Vehicle], now: Date = .now) -> [ReminderNotification] {
+    /// A planned notification with its text resolved, so comparing two plans
+    /// is enough to know whether anything needs rescheduling.
+    struct Planned: Hashable {
+        let id: String
+        let vehicleID: UUID
+        let title: String
+        let body: String
+        let date: Date
+    }
+
+    static func plan(for vehicles: [Vehicle], now: Date = .now) -> [Planned] {
         let names = Dictionary(vehicles.map { ($0.id, $0.displayName) }, uniquingKeysWith: { first, _ in first })
         var titles: [UUID: String] = [:]
         var items: [Due.Item] = []
@@ -41,13 +41,13 @@ enum Notifications {
                 items.append(Due.Item(id: reminder.id, vehicleID: vehicle.id, end: reminder.dueDate))
             }
         }
-        return Due.reminders(for: items, now: now).map { reminder in
-            ReminderNotification(
-                id: reminder.identifier,
-                vehicleID: reminder.vehicleID,
-                title: ListFormatter.localizedString(byJoining: reminder.itemIDs.compactMap { titles[$0] }),
-                body: body(daysBefore: reminder.daysBefore, vehicle: names[reminder.vehicleID] ?? ""),
-                date: reminder.date)
+        return Due.notices(for: items, now: now).map { notice in
+            Planned(
+                id: notice.identifier,
+                vehicleID: notice.vehicleID,
+                title: ListFormatter.localizedString(byJoining: notice.itemIDs.compactMap { titles[$0] }),
+                body: body(daysBefore: notice.daysBefore, vehicle: names[notice.vehicleID] ?? ""),
+                date: notice.date)
         }
     }
 
@@ -59,7 +59,7 @@ enum Notifications {
         }
     }
 
-    static func schedule(_ notifications: [ReminderNotification]) async {
+    static func schedule(_ notifications: [Planned]) async {
         let center = UNUserNotificationCenter.current()
         center.removeAllPendingNotificationRequests()
         guard !notifications.isEmpty else { return }
@@ -80,36 +80,40 @@ enum Notifications {
     }
 }
 
-/// Keeps the pending notifications in step with the store, from wherever it
-/// sits in the app.
-struct ReminderScheduler: ViewModifier {
-    @Query private var vehicles: [Vehicle]
+extension Notifications {
+    /// Keeps the pending notifications in step with the store, from wherever
+    /// it sits in the app.
+    struct Scheduler: ViewModifier {
+        @Query private var vehicles: [Vehicle]
 
-    func body(content: Content) -> some View {
-        let plan = Notifications.plan(for: vehicles)
-        content.task(id: plan) { await Notifications.schedule(plan) }
+        func body(content: Content) -> some View {
+            let plan = Notifications.plan(for: vehicles)
+            content.task(id: plan) { await Notifications.schedule(plan) }
+        }
     }
 }
 
-/// Opening a notification brings its car forward on the Garage tab. They show
-/// while motlo is open, too.
-nonisolated final class NotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
-    private let router: AppRouter
+extension Notifications {
+    /// Opening a notification brings its car forward on the Garage tab. They
+    /// show while motlo is open, too.
+    nonisolated final class Delegate: NSObject, UNUserNotificationCenterDelegate {
+        private let router: AppRouter
 
-    init(router: AppRouter) {
-        self.router = router
-    }
+        init(router: AppRouter) {
+            self.router = router
+        }
 
-    func userNotificationCenter(_ center: UNUserNotificationCenter,
-                                willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
-        [.banner, .list, .sound]
-    }
+        func userNotificationCenter(_ center: UNUserNotificationCenter,
+                                    willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
+            [.banner, .list, .sound]
+        }
 
-    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
-        guard let vehicleID = response.notification.request.content.userInfo["vehicleID"] as? String else { return }
-        // The key behind the tabs' @AppStorage.
-        UserDefaults.standard.set(vehicleID, forKey: PreferenceKey.selectedVehicleID)
-        let router = router
-        await MainActor.run { router.tab = .garage }
+        func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+            guard let vehicleID = response.notification.request.content.userInfo["vehicleID"] as? String else { return }
+            // The key behind the tabs' @AppStorage.
+            UserDefaults.standard.set(vehicleID, forKey: PreferenceKey.selectedVehicleID)
+            let router = router
+            await MainActor.run { router.tab = .garage }
+        }
     }
 }
