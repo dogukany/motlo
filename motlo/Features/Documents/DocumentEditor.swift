@@ -7,9 +7,8 @@
 //  picked from the add menu and is its title; the form does not ask again. A
 //  policy is named by its owner ("Kasko", "Full coverage"): how cover is
 //  split into policies differs from country to country. Its name; for
-//  insurance, who it is with and its
-//  number; for the rest, its number. A policy or an inspection
-//  runs for a period: its start (the day the policy starts, the day the car
+//  insurance, who it is with and its number; for the rest, its number. A
+//  policy or an inspection runs for a period: its start (the day the policy starts, the day the car
 //  was inspected) and end, and what was done for it (the premium, the
 //  inspection's cost and reading), all optional. Any other paper only says
 //  until when it is valid, if it is. Then the reminder before it runs out, a
@@ -20,7 +19,8 @@
 //  written over the old ones. Adding or renewing a policy or an inspection with
 //  a premium, a cost or a reading also writes that down as a record linked to
 //  it, on the day the period starts or today if it starts later; after that
-//  the record is edited on its own.
+//  the record is edited on its own. A new policy or inspection first offers
+//  the car's own to renew instead.
 //
 
 import SwiftData
@@ -38,10 +38,9 @@ struct DocumentEditor: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Environment(\.currency) private var currency
+    @Environment(AppRouter.self) private var router
     @FocusState private var focus: Field?
     let kind: DocumentKind
-    /// For an older policy, the cover it was added with; a new one has none.
-    let coverage: InsuranceCoverage?
     @State private var title: String
     @State private var issuer: String
     @State private var number: String
@@ -62,7 +61,7 @@ struct DocumentEditor: View {
     }
 
     init(vehicle: Vehicle, document: Document? = nil, kind: DocumentKind = .registration,
-         coverage: InsuranceCoverage? = nil, mode: Mode = .add) {
+         mode: Mode = .add) {
         self.vehicle = vehicle
         self.document = mode == .add ? nil : document
         self.mode = document == nil ? .add : mode
@@ -70,7 +69,6 @@ struct DocumentEditor: View {
         let editing = self.mode == .edit
         let kind = document?.kind ?? kind
         self.kind = kind
-        self.coverage = kind == .insurance ? document?.coverage ?? coverage : nil
         _title = State(initialValue: document?.title ?? "")
         _issuer = State(initialValue: document?.issuer ?? "")
         _number = State(initialValue: document?.number ?? "")
@@ -90,6 +88,7 @@ struct DocumentEditor: View {
     var body: some View {
         NavigationStack {
             Form {
+                if mode == .add, isPeriod { renewSection }
                 whatSection
                 if isInsurance {
                     Section {
@@ -133,10 +132,39 @@ struct DocumentEditor: View {
         }
     }
 
-    private var isInsurance: Bool { kind.isInsurance }
+    private var isInsurance: Bool { kind == .insurance }
 
     /// A policy or an inspection: valid for a period, renewed period after period.
     private var isPeriod: Bool { kind.hasPeriod }
+
+    /// The car's own policies or inspection, to renew rather than add another
+    /// beside them: the old one's end would otherwise come up as passed.
+    @ViewBuilder
+    private var renewSection: some View {
+        let renewable = vehicle.renewable(kind)
+        if !renewable.isEmpty {
+            Section {
+                ForEach(renewable, id: \.id) { document in
+                    Button { router.sheet = .renewing(document) } label: {
+                        LabeledContent {
+                            Text("Renew").foregroundStyle(Color.brand)
+                        } label: {
+                            Text(verbatim: document.displayTitle).foregroundStyle(Color.ink)
+                            if let end = document.validUntil {
+                                Text("Ends \(end.short)").foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                }
+            } footer: {
+                if kind == .insurance {
+                    Text("Renewing moves it on to its next period. Add a new one only for another policy.")
+                } else {
+                    Text("Renewing moves it on to its next period, instead of adding another beside it.")
+                }
+            }
+        }
+    }
 
     /// Its name; what it is is the form's title.
     private var whatSection: some View {
@@ -210,9 +238,9 @@ struct DocumentEditor: View {
         switch (mode, kind) {
         case (.add, .insurance): Text("New Policy")
         case (.add, _): Text(kind.title)
-        case (.edit, _) where isInsurance: Text("Edit Policy")
+        case (.edit, .insurance): Text("Edit Policy")
         case (.edit, _): Text("Edit Document")
-        case (.renew, _) where isInsurance: Text("Renew Policy")
+        case (.renew, .insurance): Text("Renew Policy")
         case (.renew, .inspection): Text("Renew Inspection")
         case (.renew, _): Text("Renew Document")
         }
@@ -258,7 +286,6 @@ struct DocumentEditor: View {
         let target = document ?? Document(kind: kind, vehicle: vehicle)
         if document == nil { context.insert(target) }
         target.kind = kind
-        target.coverage = coverage
         target.title = title.nonEmpty
         target.issuer = issuer.nonEmpty
         target.number = number.nonEmpty

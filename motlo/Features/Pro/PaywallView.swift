@@ -4,11 +4,10 @@
 //
 //  The one upgrade screen, shown where Pro is reached: a second vehicle, a
 //  vehicle kept read-only after Pro ended, the report, and the Pro row in
-//  Settings. What
-//  Pro adds on a white card, the plans the App Store offers as rows to pick
-//  from, and under the button the price, the period and how it renews, as
-//  App Review asks, with restore and the terms. In the app's own grey and
-//  blue; no mascot, no gradient.
+//  Settings. What Pro adds on a white card, the plans the App Store offers as
+//  rows to pick from, and under the button the price, the period and how it
+//  renews, as App Review asks, with restore and the terms. In the app's own
+//  grey and blue; no gradient.
 //
 
 import StoreKit

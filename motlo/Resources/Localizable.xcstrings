@@ -492,26 +492,6 @@
         }
       }
     },
-    "Comprehensive" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kasko"
-          }
-        }
-      }
-    },
-    "Comprehensive Insurance" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kasko"
-          }
-        }
-      }
-    },
     "Consumption" : {
       "localizations" : {
         "tr" : {
@@ -862,6 +842,16 @@
         }
       }
     },
+    "Ends %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitişi %@"
+          }
+        }
+      }
+    },
     "Enter a quantity above zero." : {
       "localizations" : {
         "tr" : {
@@ -1208,26 +1198,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geçen sefer %@"
-          }
-        }
-      }
-    },
-    "Liability" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trafik"
-          }
-        }
-      }
-    },
-    "Liability Insurance" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trafik sigortası"
           }
         }
       }
@@ -1742,16 +1712,6 @@
         }
       }
     },
-    "Other Insurance" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diğer sigorta"
-          }
-        }
-      }
-    },
     "Papers" : {
       "localizations" : {
         "tr" : {
@@ -2043,16 +2003,6 @@
         }
       }
     },
-    "Renew · ends %@" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yenile · bitişi %@"
-          }
-        }
-      }
-    },
     "Renew Document" : {
       "localizations" : {
         "tr" : {
@@ -2079,6 +2029,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Poliçeyi yenile"
+          }
+        }
+      }
+    },
+    "Renewing moves it on to its next period, instead of adding another beside it." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yenilemek onu bir sonraki dönemine taşır; yanına ikinci bir tane eklemene gerek kalmaz."
+          }
+        }
+      }
+    },
+    "Renewing moves it on to its next period. Add a new one only for another policy." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yenilemek onu bir sonraki dönemine taşır. Yeni poliçeyi yalnızca başka bir poliçe için ekle."
           }
         }
       }

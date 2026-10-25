@@ -50,7 +50,7 @@ struct EditorSheetView: View {
         switch sheet {
         case .pro: nil
         case let .vehicle(vehicle): vehicle
-        case let .odometer(vehicle), let .expense(vehicle), let .reminder(vehicle, _), let .document(vehicle, _, _): vehicle
+        case let .odometer(vehicle), let .expense(vehicle), let .reminder(vehicle, _), let .document(vehicle, _): vehicle
         case let .editingRecord(record): record.vehicle
         case let .editingReminder(reminder), let .completing(reminder): reminder.vehicle
         case let .editingDocument(document), let .renewing(document): document.vehicle
@@ -76,8 +76,8 @@ struct EditorSheetView: View {
             if let vehicle = reminder.vehicle { ReminderEditor(vehicle: vehicle, reminder: reminder) }
         case let .completing(reminder):
             if let vehicle = reminder.vehicle { RecordEditor(vehicle: vehicle, completing: reminder, currency: currency) }
-        case let .document(vehicle, kind, coverage):
-            DocumentEditor(vehicle: vehicle, kind: kind, coverage: coverage)
+        case let .document(vehicle, kind):
+            DocumentEditor(vehicle: vehicle, kind: kind)
         case let .editingDocument(document):
             if let vehicle = document.vehicle { DocumentEditor(vehicle: vehicle, document: document, mode: .edit) }
         case let .renewing(document):

@@ -4,10 +4,9 @@
 //
 //  The rules the store itself cannot hold, checked before a save: a cost, when
 //  there is one, above zero; a quantity, when there is one, above zero and in
-//  a unit; readings above zero, and a
-//  reading record with its reading; linked records on the same vehicle; a
-//  file kept with exactly one record or document; one registration per
-//  vehicle; and a repeat interval above zero.
+//  a unit; readings above zero, and a reading record with its reading; linked
+//  records on the same vehicle; a file kept with exactly one record or
+//  document; one registration per vehicle; and a repeat interval above zero.
 //  Each model's `validate()` checks what it holds.
 //
 

@@ -45,9 +45,8 @@ final class AppRouter {
         case editingReminder(Reminder)
         /// Writing down that a reminder was done, which moves it on.
         case completing(Reminder)
-
-        /// A new document of this kind; for insurance, with this cover.
-        case document(Vehicle, DocumentKind, InsuranceCoverage? = nil)
+        /// A new document of this kind.
+        case document(Vehicle, DocumentKind)
         case editingDocument(Document)
         /// The next period of a document, and the record of it.
         case renewing(Document)
@@ -62,7 +61,7 @@ final class AppRouter {
             case let .reminder(vehicle, kind): "reminder-\(vehicle.id)-\(kind.rawValue)"
             case let .editingReminder(reminder): "reminder-\(reminder.id)"
             case let .completing(reminder): "completing-\(reminder.id)"
-            case let .document(vehicle, kind, coverage): "document-\(vehicle.id)-\(kind.rawValue)-\(coverage?.rawValue ?? "")"
+            case let .document(vehicle, kind): "document-\(vehicle.id)-\(kind.rawValue)"
             case let .editingDocument(document): "document-\(document.id)"
             case let .renewing(document): "renewing-\(document.id)"
             }

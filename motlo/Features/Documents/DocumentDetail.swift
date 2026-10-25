@@ -21,7 +21,7 @@ struct DocumentDetail: View {
     @State private var confirmingDelete = false
     @State private var failure: PersistenceFailure?
 
-    private var isInsurance: Bool { document.kind.isInsurance }
+    private var isInsurance: Bool { document.kind == .insurance }
 
     // Typed, so either way the words are looked up in the String Catalog.
     private var deleteTitle: LocalizedStringKey { isInsurance ? "Delete Policy" : "Delete Document" }
@@ -72,9 +72,9 @@ struct DocumentDetail: View {
             // What it is is the title until the owner names it.
             Group {
                 if document.title?.nonEmpty != nil {
-                    Label { Text(document.typeTitle) } icon: { Image(systemName: document.systemImage) }
+                    Label { Text(document.kind.title) } icon: { Image(systemName: document.kind.systemImage) }
                 } else {
-                    Image(systemName: document.systemImage)
+                    Image(systemName: document.kind.systemImage)
                 }
             }
             .font(.subheadline)

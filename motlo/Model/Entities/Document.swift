@@ -20,9 +20,9 @@ import SwiftData
 final class Document {
     var id: UUID = UUID()
     var kindRaw: String = "other"
-    /// An `InsuranceCoverage` for insurance; unset for the other kinds.
-    var subtypeRaw: String?
-    /// The owner's own name for it; the only name an `.other` has.
+    /// The owner's own name for it: what a policy is ("Kasko", "Full
+    /// coverage"; how cover splits into policies differs by country), the
+    /// only name an `.other` has.
     var title: String?
     /// Who issued it: the insurer, the inspection station.
     var issuer: String?
@@ -62,18 +62,9 @@ final class Document {
 nonisolated enum DocumentKind: String, CaseIterable, Sendable {
     case registration, insurance, inspection, other
 
-    var isInsurance: Bool { self == .insurance }
-
     /// A policy or an inspection: a period with a start and an end, and what
     /// was paid or done for it.
     var hasPeriod: Bool { self == .insurance || self == .inspection }
-}
-
-/// What an insurance policy covers: the third-party cover the law asks for
-/// ("Trafik sigortası"), comprehensive cover of the car itself ("Kasko"), or
-/// anything else. The local names are only translations.
-nonisolated enum InsuranceCoverage: String, CaseIterable, Sendable {
-    case liability, comprehensive, other
 }
 
 extension Document {
@@ -82,18 +73,11 @@ extension Document {
         set { kindRaw = newValue.rawValue }
     }
 
-    /// Its cover, for insurance only; none for a policy the owner names
-    /// themselves ("Kasko", "Full coverage"), as every new one is.
-    var coverage: InsuranceCoverage? {
-        get { kind == .insurance ? subtypeRaw.flatMap(InsuranceCoverage.init) : nil }
-        set { subtypeRaw = newValue?.rawValue }
-    }
-
     /// Anything that runs out can be renewed, whatever its kind.
     var canRenew: Bool { validUntil != nil }
 
     /// What a period's record is written down as: the premium paid, the inspection passed.
-    var recordKind: RecordKind { kind.isInsurance ? .insurance : .inspection }
+    var recordKind: RecordKind { kind == .insurance ? .insurance : .inspection }
 
     /// Whether its end comes up, in the Garage and as notifications: when it
     /// has one and the owner asked to be reminded of it.

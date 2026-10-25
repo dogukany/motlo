@@ -16,7 +16,7 @@ struct PeriodRow: View {
     var body: some View {
         let remaining = UpcomingItem.document(document).remaining
         HStack(alignment: .top, spacing: 12) {
-            RowIcon(systemName: document.systemImage)
+            RowIcon(systemName: document.kind.systemImage)
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(verbatim: document.displayTitle).font(.subheadline.weight(.semibold))

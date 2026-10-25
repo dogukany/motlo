@@ -90,7 +90,7 @@ struct SearchView: View {
 
     private func matches(_ document: Document, _ query: String) -> Bool {
         let fields = [
-            document.displayTitle, String(localized: document.typeTitle), document.issuer, document.number, document.notes,
+            document.displayTitle, String(localized: document.kind.title), document.issuer, document.number, document.notes,
         ]
         return contains(fields, query)
     }

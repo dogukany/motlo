@@ -3,8 +3,9 @@
 //  motlo
 //
 //  One record in full: what it was, what it cost if that is known, when, at
-//  what reading, how much fuel at what price, what was written down, the document it belongs to, the reminder it completed, and its receipts. Edited and
-//  deleted from here.
+//  what reading, how much fuel at what price, what was written down, the
+//  document it belongs to, the reminder it completed, and its receipts.
+//  Edited and deleted from here.
 //
 
 import SwiftData
@@ -53,7 +54,7 @@ struct RecordDetail: View {
                 }
                 if let document = record.document {
                     NavigationLink(value: document) {
-                        LabeledContent(document.kind.isInsurance ? LocalizedStringKey("Policy") : "Document") {
+                        LabeledContent(document.kind == .insurance ? LocalizedStringKey("Policy") : "Document") {
                             Text(verbatim: document.displayTitle)
                         }
                     }

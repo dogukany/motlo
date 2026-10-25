@@ -4,8 +4,8 @@
 //
 //  What records, documents, reminders and attachments are called and shown
 //  with, and how far away a date reads. The concepts are generic
-//  and translated in the String Catalog: "Tax" → "Vergi", "Liability
-//  Insurance" → "Trafik sigortası".
+//  and translated in the String Catalog: "Tax" → "Vergi", "Policy" →
+//  "Poliçe".
 //
 
 import SwiftUI
@@ -47,24 +47,6 @@ extension RecordKind {
     }
 }
 
-extension InsuranceCoverage {
-    var title: LocalizedStringResource {
-        switch self {
-        case .liability: "Liability Insurance"
-        case .comprehensive: "Comprehensive Insurance"
-        case .other: "Other Insurance"
-        }
-    }
-
-    var systemImage: String {
-        switch self {
-        case .liability: "shield"
-        case .comprehensive: "shield.lefthalf.filled"
-        case .other: "shield.checkered"
-        }
-    }
-}
-
 extension DocumentKind {
     var title: LocalizedStringResource {
         switch self {
@@ -88,13 +70,8 @@ extension DocumentKind {
 extension Document {
     /// The owner's name for it, otherwise what it is in the owner's language.
     @MainActor var displayTitle: String {
-        title?.nonEmpty ?? String(localized: typeTitle)
+        title?.nonEmpty ?? String(localized: kind.title)
     }
-
-    /// What it is: its kind's name, or for insurance its cover's ("Kasko").
-    @MainActor var typeTitle: LocalizedStringResource { coverage?.title ?? kind.title }
-
-    @MainActor var systemImage: String { coverage?.systemImage ?? kind.systemImage }
 }
 
 extension ReminderKind {
@@ -133,7 +110,7 @@ extension UpcomingItem {
 
     var systemImage: String {
         switch self {
-        case let .document(document): document.systemImage
+        case let .document(document): document.kind.systemImage
         case let .reminder(reminder): reminder.kind.systemImage
         }
     }

@@ -4,8 +4,9 @@
 //
 //  A file kept with a record or a document: a receipt with what was paid; the
 //  policy, the registration or the inspection report with its document. It
-//  belongs to exactly one of them and goes with it. The data is stored beside the database and syncs, with
-//  the rest of the store, through the owner's private iCloud database.
+//  belongs to exactly one of them and goes with it. The data is stored beside
+//  the database and syncs, with the rest of the store, through the owner's
+//  private iCloud database.
 //
 
 import Foundation

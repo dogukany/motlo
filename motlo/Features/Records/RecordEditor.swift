@@ -9,9 +9,9 @@
 //  the app, one under warranty). Fuel also asks how much was bought, in the
 //  unit of the car's last fill (litres, gallons or kilowatt-hours), with what
 //  one unit cost worked out below, and whether the tank was filled; also
-//  optional. A premium or an inspection fee belongs to
-//  one of the car's policies or inspections, picked in the form (the only one
-//  there is, to begin with); that is how instalments land on their policy.
+//  optional. A premium or an inspection fee belongs to one of the car's
+//  policies or inspections, picked in the form (the only one there is, to
+//  begin with); that is how instalments land on their policy.
 //  Opened for a reminder, it starts in what the reminder is written down as
 //  and links the record to it; a new record of a kind with an open reminder
 //  offers to complete it the same way, on to begin with when it is due or
@@ -191,7 +191,7 @@ struct RecordEditor: View {
 
     private static func documents(for kind: RecordKind, of vehicle: Vehicle) -> [Document] {
         switch kind {
-        case .insurance: vehicle.sortedDocuments.filter(\.kind.isInsurance)
+        case .insurance: vehicle.sortedDocuments.filter { $0.kind == .insurance }
         case .inspection: vehicle.sortedDocuments.filter { $0.kind == .inspection }
         default: []
         }

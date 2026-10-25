@@ -13,7 +13,7 @@ struct DocumentRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            RowIcon(systemName: document.systemImage)
+            RowIcon(systemName: document.kind.systemImage)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: document.displayTitle)
                     .font(.subheadline.weight(.semibold))

@@ -3,7 +3,8 @@
 //  motlo
 //
 //  Something coming up on the Garage: the row, coloured once it is close,
-//  and then its one action: a reminder is completed, a document renewed.
+//  and then its one action: a reminder is completed, a document renewed
+//  (only a document with an end comes up, so every one can be).
 //
 
 import SwiftUI
@@ -18,7 +19,7 @@ struct AttentionRow: View {
         HStack(spacing: 12) {
             link.buttonStyle(.plain)
 
-            if isUrgent && hasAction {
+            if isUrgent {
                 Button(action: act) {
                     actionTitle
                         .font(.subheadline.weight(.semibold))
@@ -33,15 +34,6 @@ struct AttentionRow: View {
             }
         }
         .accessibilityElement(children: .contain)
-    }
-
-    /// A reminder is completed; a document is renewed when it comes period
-    /// after period. Any other document is only opened.
-    private var hasAction: Bool {
-        switch item {
-        case .reminder: true
-        case let .document(document): document.canRenew
-        }
     }
 
     private var actionTitle: Text {

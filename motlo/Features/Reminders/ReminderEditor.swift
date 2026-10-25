@@ -4,9 +4,9 @@
 //
 //  Adding or editing a reminder as an iOS form. What it is for (maintenance,
 //  a tax, anything else) was picked from the add menu and is its title; the
-//  form does not ask again. Its name; the day it is due; how many months it comes back after, if it repeats;
-//  and a note. Nothing about any country's rules is built in: the owner says
-//  when.
+//  form does not ask again. Its name; the day it is due; how many months it
+//  comes back after, if it repeats; and a note. Nothing about any country's
+//  rules is built in: the owner says when.
 //
 
 import SwiftData

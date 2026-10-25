@@ -62,8 +62,4 @@ extension Vehicle {
         (records ?? []).compactMap { record in record.odometer.map { (value: $0, date: record.date) } }
             .filter { $0.value > 0 }
     }
-
-    func recentRecords(limit: Int) -> [VehicleRecord] {
-        Array(sortedRecords.prefix(limit))
-    }
 }

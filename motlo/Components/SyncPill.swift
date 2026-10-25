@@ -2,11 +2,11 @@
 //  SyncPill.swift
 //  motlo
 //
-//  A small capsule above the tab bar while the owner's data
-//  is first coming down from iCloud on a new device: a spinner and what is
-//  happening, on a white capsule that reads on the grey canvas and on the
-//  Garage's blue alike. It stops nothing; the screen under it
-//  fills as the data arrives, the way Photos and Mail say they are syncing.
+//  A small capsule above the tab bar while the owner's data is first coming
+//  down from iCloud on a new device: a spinner and what is happening, on a
+//  white capsule that reads on the grey canvas and on the Garage's blue alike.
+//  It stops nothing; the screen under it fills as the data arrives, the way
+//  Photos and Mail say they are syncing.
 //
 
 import SwiftUI

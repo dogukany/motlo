@@ -22,8 +22,8 @@ struct DocumentsList: View {
 
     var body: some View {
         let documents: [Document] = vehicle.sortedDocuments
-        let papers = documents.filter { !$0.kind.isInsurance }
-        let policies = documents.filter(\.kind.isInsurance)
+        let papers = documents.filter { $0.kind != .insurance }
+        let policies = documents.filter { $0.kind == .insurance }
         let files = vehicle.files
 
         Group {

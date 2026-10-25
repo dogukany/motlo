@@ -14,13 +14,15 @@
 //  beside "Add" and "All", or four beside "All" once there are more. No fixed
 //  slots: a country without inspection or a separate comprehensive policy
 //  never sees one asked for. With none yet, the "Add" disc and a line saying
-//  what goes here.
+//  what goes here. Pressed and held, a paper with an end offers to renew.
 //
 
 import SwiftUI
 
 struct PaperColumns: View {
     let vehicle: Vehicle
+
+    @Environment(AppRouter.self) private var router
 
     private static let columns = 5
     private static let disc: CGFloat = 46
@@ -57,6 +59,13 @@ struct PaperColumns: View {
         return HStack(alignment: .top, spacing: 0) {
             ForEach(shown, id: \.id) { document in
                 NavigationLink(value: document) { paperSlot(document) }
+                    .contextMenu {
+                        if document.canRenew {
+                            Button("Renew", systemImage: "arrow.triangle.2.circlepath") {
+                                router.sheet = .renewing(document)
+                            }
+                        }
+                    }
             }
             if addsSlot {
                 addMenu {
@@ -119,7 +128,7 @@ struct PaperColumns: View {
 
     private func paperSlot(_ document: Document) -> some View {
         guard let end = document.validUntil else {
-            return slot(systemImage: document.systemImage, ring: .track, name: Self.shortName(document),
+            return slot(systemImage: document.kind.systemImage, ring: .track, name: Self.shortName(document),
                         detail: String(localized: "No end"))
         }
         let days = Due.daysLeft(until: end, now: .now)
@@ -130,7 +139,7 @@ struct PaperColumns: View {
         case .upcoming: .white
         }
         let left = status == .overdue ? 1 : Self.leftOfPeriod(document, end: end)
-        return slot(systemImage: document.systemImage, ring: .left(left, color), name: Self.shortName(document),
+        return slot(systemImage: document.kind.systemImage, ring: .left(left, color), name: Self.shortName(document),
                     detail: Due.remainingText(daysLeft: days, until: end),
                     detailColor: status == .upcoming ? .white.opacity(0.75) : color)
     }
@@ -189,17 +198,10 @@ struct PaperColumns: View {
             }
     }
 
-    /// The owner's own name for it ("Kasko"), otherwise the name that fits a
-    /// column: "Inspection", "Liability" rather than "Liability Insurance".
+    /// The owner's own name for it ("Kasko"), otherwise its kind's, short.
     private static func shortName(_ document: Document) -> String {
         if let title = document.title?.nonEmpty { return title }
-        switch (document.kind, document.coverage) {
-        case (.insurance, .liability?): return String(localized: "Liability")
-        case (.insurance, .comprehensive?): return String(localized: "Comprehensive")
-        case (.insurance, _): return String(localized: "Policy")
-        case (.inspection, _): return String(localized: "Inspection")
-        case (.registration, _): return String(localized: "Registration")
-        case (.other, _): return String(localized: "Other")
-        }
+        // "Other Document" is too long for a column.
+        return document.kind == .other ? String(localized: "Other") : String(localized: document.kind.title)
     }
 }

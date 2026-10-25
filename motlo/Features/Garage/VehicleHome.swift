@@ -5,11 +5,12 @@
 //  One vehicle under motlo's blue: its name and year (tap to switch, edit or
 //  add) and the add menu in the bar; its plate on the left and how far it has
 //  gone on the right, since when and how far this month (tap to update); then
-//  the papers it has as rings, nearest end first, in equal columns (`PaperColumns`). As the page scrolls that part
-//  goes up under the bar, which keeps only the name and the add menu.
-//  Below, on the canvas, the cards: what it cost (`SpendingCard`), what is coming up (reminders and document
-//  ends, nearest first: all that are due or close, each with its one action,
-//  then the next ones, and the way to the rest), and what was last written down.
+//  the papers it has as rings, nearest end first (`PaperColumns`). As the page
+//  scrolls that part goes up under the bar, which keeps only the name and the
+//  add menu. Below, on the canvas, the cards: what it cost (`SpendingCard`),
+//  what is coming up (reminders and document ends, nearest first: all that are
+//  due or close, each with its one action, then the next ones, and the way to
+//  the rest), and what was last written down.
 //
 
 import SwiftData
@@ -36,7 +37,7 @@ struct VehicleHome: View {
     @State private var failure: PersistenceFailure?
 
     var body: some View {
-        let records = vehicle.recentRecords(limit: 5)
+        let records = Array(vehicle.sortedRecords.prefix(5))
         let upcoming = vehicle.upcoming
 
         ScrollView {
@@ -74,7 +75,7 @@ struct VehicleHome: View {
 
     /// Everything due or close, each with its one action; then, up to
     /// `comingUpCount` rows, the reminders that come after. A paper further
-    /// off is already in the header's pills, so it waits there until it is close.
+    /// off is already in the header's rings, so it waits there until it is close.
     @ViewBuilder
     private func comingUpSection(_ all: [UpcomingItem]) -> some View {
         let items = all.filter { item in
@@ -162,8 +163,8 @@ struct VehicleHome: View {
 extension VehicleHome {
     /// Under the bar (the name and year, which are the vehicle menu, and the
     /// add menu), the plate on the left and how far it has gone on the right,
-    /// with since when and how far this month; then the papers. It scrolls up under the bar and is let
-    /// go only open or closed.
+    /// with since when and how far this month; then the papers. It scrolls up
+    /// under the bar and is let go only open or closed.
     private var header: some View {
         VStack(alignment: .leading, spacing: 20) {
             HStack(alignment: .center, spacing: 12) {
