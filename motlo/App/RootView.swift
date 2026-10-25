@@ -6,7 +6,9 @@
 //  Records for everything written down for it, Settings, and Search over
 //  everything. Search is the tab bar's own: on iOS 26 it stands apart from the
 //  bar and turns into the field when chosen.
-//  The forms the tabs open are shown over them, from here.
+//  The forms the tabs open are shown over them, from here, and while the
+//  owner's data first comes down from iCloud, a small pill above the tab bar
+//  says so on every tab (`CloudImport`, `SyncPill`).
 //
 
 import SwiftUI
@@ -16,6 +18,7 @@ struct RootView: View {
     @Bindable var router: AppRouter
     @AppStorage("selectedVehicleID") private var selectedVehicleID = ""
     @State private var search = ""
+    @Environment(CloudImport.self) private var cloudImport
 
     var body: some View {
         TabView(selection: $router.tab) {
@@ -31,6 +34,17 @@ struct RootView: View {
             }
         }
         .searchTabActivation()
+        // Just above the tab bar, where Photos says it is syncing: clear of
+        // every bar's buttons and a long car name, and nothing moves for it.
+        .overlay(alignment: .bottom) {
+            if cloudImport.isWaiting {
+                SyncPill()
+                    .padding(.bottom, 72)
+                    .transition(.opacity)
+                    .allowsHitTesting(false)
+            }
+        }
+        .animation(.default, value: cloudImport.isWaiting)
         // From here, over the tabs: a form opened from the Garage's blue bar
         // would otherwise take on the bar's dark appearance.
         .sheet(item: $router.sheet) { sheet in

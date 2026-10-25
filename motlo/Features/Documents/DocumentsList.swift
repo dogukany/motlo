@@ -28,10 +28,10 @@ struct DocumentsList: View {
 
         Group {
             if documents.isEmpty && files.isEmpty {
-                ContentUnavailableView {
-                    Label("No documents yet", systemImage: "doc.text")
-                } description: {
-                    Text("Your registration and other papers, your policies, and the files you keep with your records appear here.")
+                EmptyState(title: "No documents yet", systemImage: "doc.text",
+                           detail: "Your policies, inspection, registration and the files you keep with your records appear here.") {
+                    Menu("Add Document") { NewDocumentButtons(vehicle: vehicle, includesOthers: true) }
+                        .emptyStateAction()
                 }
             } else {
                 List {

@@ -38,10 +38,8 @@ struct SearchView: View {
     private var results: some View {
         let query = text.trimmed
         if query.isEmpty {
-            ContentUnavailableView("Search everything", systemImage: "magnifyingglass",
-                                   description: Text("Records, documents and reminders, on every car."))
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(Color.canvas)
+            EmptyState(title: "Search everything", systemImage: "magnifyingglass",
+                       detail: "Records, documents and reminders, on every car.")
         } else {
             let foundDocuments = documents.filter { matches($0, query) }
             let foundReminders = reminders.filter { matches($0, query) }

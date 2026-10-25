@@ -202,6 +202,16 @@
         }
       }
     },
+    "Add Document" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belge ekle"
+          }
+        }
+      }
+    },
     "Add Expense" : {
       "localizations" : {
         "tr" : {
@@ -252,22 +262,22 @@
         }
       }
     },
-    "Add your car in the Garage first." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Önce aracını Garaj'a ekle."
-          }
-        }
-      }
-    },
     "Add your car to keep track of what it costs." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aracını ekle, sana neye mal olduğunu takip et."
+          }
+        }
+      }
+    },
+    "Add your car, then what you pay and do for it." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önce aracını ekle, sonra ona ne ödediğini ve ne yaptığını."
           }
         }
       }
@@ -1252,16 +1262,6 @@
         }
       }
     },
-    "No reminders yet" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Henüz hatırlatıcı yok"
-          }
-        }
-      }
-    },
     "No vehicle yet" : {
       "localizations" : {
         "tr" : {
@@ -1308,6 +1308,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not"
+          }
+        }
+      }
+    },
+    "Nothing coming up" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yaklaşan bir şey yok"
           }
         }
       }
@@ -1733,6 +1743,16 @@
         }
       }
     },
+    "Reminders for a service or a tax, and the ends of your papers, appear here." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bakım ya da vergi hatırlatıcıların ve belgelerinin bitişleri burada görünür."
+          }
+        }
+      }
+    },
     "Remove" : {
       "localizations" : {
         "tr" : {
@@ -1959,6 +1979,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aracı değiştirir"
+          }
+        }
+      }
+    },
+    "Syncing from iCloud" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud'dan getiriliyor"
           }
         }
       }
@@ -2253,22 +2283,22 @@
         }
       }
     },
+    "Your policies, inspection, registration and the files you keep with your records appear here." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poliçelerin, muayenen, ruhsatın ve kayıtlarına eklediğin dosyalar burada görünür."
+          }
+        }
+      }
+    },
     "Your records weren't changed. Try again, or contact support if this keeps happening." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kayıtların değişmedi. Tekrar dene; sorun sürerse destekle iletişime geç."
-          }
-        }
-      }
-    },
-    "Your registration and other papers, your policies, and the files you keep with your records appear here." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ruhsatın ve öteki evrakların, poliçelerin ve kayıtlarına eklediğin dosyalar burada görünür."
           }
         }
       }

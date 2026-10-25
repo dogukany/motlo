@@ -13,6 +13,8 @@ import SwiftUI
 struct RemindersList: View {
     let vehicle: Vehicle
 
+    @Environment(AppRouter.self) private var router
+
     var body: some View {
         let upcoming = vehicle.upcoming
         let done = (vehicle.reminders ?? [])
@@ -20,10 +22,6 @@ struct RemindersList: View {
             .sorted { ($0.closedAt ?? .distantPast) > ($1.closedAt ?? .distantPast) }
 
         List {
-            if upcoming.isEmpty && done.isEmpty {
-                Text("No reminders yet")
-                    .foregroundStyle(Color.inkMuted)
-            }
             if !upcoming.isEmpty {
                 Section {
                     ForEach(upcoming) { item in
@@ -50,6 +48,14 @@ struct RemindersList: View {
                             .lineLimit(1)
                         }
                     }
+                }
+            }
+        }
+        .overlay {
+            if upcoming.isEmpty && done.isEmpty {
+                EmptyState(title: "Nothing coming up", systemImage: "bell",
+                           detail: "Reminders for a service or a tax, and the ends of your papers, appear here.") {
+                    Button("Add Reminder") { router.sheet = .reminder(vehicle, .maintenance) }.emptyStateAction()
                 }
             }
         }

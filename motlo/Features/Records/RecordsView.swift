@@ -16,14 +16,13 @@ import SwiftUI
 struct RecordsView: View {
     @Query(sort: \Vehicle.createdAt) private var vehicles: [Vehicle]
     @AppStorage("selectedVehicleID") private var selectedVehicleID = ""
+    @Environment(AppRouter.self) private var router
 
     var body: some View {
         NavigationStack {
             if let vehicle = vehicles.selected(selectedVehicleID) {
                 RecordHistory(vehicle: vehicle)
                     .id(vehicle.id)
-                    .navigationTitle("Records")
-                    .navigationBarTitleDisplayMode(.large)
                     .toolbar {
                         ToolbarItem(placement: .topBarTrailing) {
                             AddMenu(vehicle: vehicle) { Label("Add", systemImage: "plus") }
@@ -35,9 +34,10 @@ struct RecordsView: View {
                         }
                     }
             } else {
-                ContentUnavailableView("No vehicle yet", systemImage: "car",
-                                       description: Text("Add your car in the Garage first."))
-                    .navigationTitle("Records")
+                EmptyState(title: "No vehicle yet", systemImage: "car",
+                           detail: "Add your car, then what you pay and do for it.") {
+                    Button("Add Vehicle") { router.sheet = .vehicle(nil) }.emptyStateAction()
+                }
             }
         }
     }
@@ -49,6 +49,7 @@ private struct RecordHistory: View {
     @Environment(\.modelContext) private var context
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.currency) private var currency
+    @Environment(AppRouter.self) private var router
     @Query private var records: [VehicleRecord]
     /// Nil shows every kind.
     @State private var filter: RecordKind?
@@ -64,16 +65,19 @@ private struct RecordHistory: View {
     var body: some View {
         Group {
             if records.isEmpty {
-                ContentUnavailableView {
-                    Label("Nothing written down yet", systemImage: "list.bullet.rectangle")
-                } description: {
-                    Text("What you pay, what's done for the car and its odometer readings appear here.")
+                EmptyState(title: "Nothing written down yet", systemImage: "doc.text",
+                           detail: "What you pay, what's done for the car and its odometer readings appear here.") {
+                    Button("Add Expense") { router.sheet = .expense(vehicle) }.emptyStateAction()
                 }
             } else {
                 history
             }
         }
         .background(Color.canvas)
+        // A title over a list; with nothing to list, the empty screen says it
+        // alone and sits where the Garage's does.
+        .navigationTitle(records.isEmpty ? Text(verbatim: "") : Text("Records"))
+        .navigationBarTitleDisplayMode(records.isEmpty ? .inline : .large)
         .persistenceAlert($failure)
         .pushDestinations()
     }

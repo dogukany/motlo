@@ -17,7 +17,6 @@ nonisolated extension Color {
     /// The fixed brand value. The asset catalogue's accent is close to it,
     /// adjusted for dark mode.
     static let brand = Color(red: 0x2E / 255, green: 0x6F / 255, blue: 0xE8 / 255)
-    static let brandLight = Color(red: 0x4B / 255, green: 0x9D / 255, blue: 0xFD / 255)
 
     static let canvas = Color(light: 0xF2F4F7, dark: 0x0C0D10)
     /// What a card is on that canvas.
@@ -43,12 +42,5 @@ nonisolated extension UIColor {
     convenience init(hex: UInt32, alpha: CGFloat = 1) {
         self.init(red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
                   blue: CGFloat(hex & 0xFF) / 255, alpha: alpha)
-    }
-}
-
-extension LinearGradient {
-    /// The icon's blue, top to bottom. Only behind the mascot.
-    static var brand: LinearGradient {
-        LinearGradient(colors: [.brandLight, .brand], startPoint: .top, endPoint: .bottom)
     }
 }
