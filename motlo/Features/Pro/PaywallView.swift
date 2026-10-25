@@ -2,12 +2,13 @@
 //  PaywallView.swift
 //  motlo
 //
-//  The one upgrade screen, shown where Pro is reached: a second vehicle, a
-//  vehicle kept read-only after Pro ended, the report, and the Pro row in
-//  Settings. What Pro adds on a white card, the plans the App Store offers as
-//  rows to pick from, and under the button the price, the period and how it
-//  renews, as App Review asks, with restore and the terms. In the app's own
-//  grey and blue; no gradient.
+//  The one upgrade screen, shown where Pro is reached: after the onboarding,
+//  a second vehicle, a vehicle kept read-only after Pro ended, the report, and
+//  the Pro row in Settings. Light, like the onboarding: a wash of the brand
+//  blue at the top with the Pro mark and what it is for, what Pro adds as
+//  four lines, then the plans the App Store offers as cards to pick from (the
+//  picked one edged in blue, a badge for a free trial). Under the button the price, the period and how it renews, as App
+//  Review asks, with restore and the terms.
 //
 
 import StoreKit
@@ -19,35 +20,48 @@ struct PaywallView: View {
 
     @Environment(ProStore.self) private var pro
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var plan = ProStore.Plan.yearly
+    @State private var appeared = false
 
     private static let site = URL(string: "https://motlo.app")!
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    header
-                    features
-                    plans
-                }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                header
+                features
+                plans
             }
-            .scrollBounceBehavior(.basedOnSize)
-            .background(Color.canvas)
-            .safeAreaInset(edge: .bottom) { purchaseArea }
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Close", systemImage: "xmark", role: .cancel) { dismiss() }
-                }
+            .padding(.horizontal, 24)
+            .padding(.top, 52)
+            .padding(.bottom, 16)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .background(alignment: .top) {
+            ZStack {
+                LinearGradient(colors: [Color.brand.opacity(0.16), Color.brand.opacity(0)],
+                               startPoint: .top, endPoint: .bottom)
+                FloatingSymbols()
             }
+            .frame(height: 380)
+            .ignoresSafeArea()
+        }
+        .background(Color.surface)
+        .safeAreaInset(edge: .bottom) { purchaseArea }
+        // Top left, where the HIG puts a sheet's Close, as walti has it.
+        .overlay(alignment: .topLeading) {
+            CloseButton { dismiss() }
+                .padding(.horizontal, 8)
         }
         .task {
             await pro.loadProducts()
             if pro.products[plan] == nil, let first = offered.first { plan = first }
         }
-        .onAppear { pro.outcome = nil }
+        .onAppear {
+            pro.outcome = nil
+            withAnimation(reduceMotion ? nil : .spring(duration: 0.7, bounce: 0.35)) { appeared = true }
+        }
         .onChange(of: pro.isPro) { _, isPro in
             if isPro && closesOnUnlock { dismiss() }
         }
@@ -56,10 +70,21 @@ struct PaywallView: View {
     // MARK: - Content
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(verbatim: "motlo Pro")
-                .font(.largeTitle.weight(.bold))
-                .foregroundStyle(Color.ink)
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 12) {
+                Image(systemName: "checkmark.seal.fill")
+                    .font(.system(size: 22, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 48, height: 48)
+                    .background(Color.brand, in: .rect(cornerRadius: 14, style: .continuous))
+                    .shadow(color: Color.brand.opacity(0.35), radius: 12, y: 6)
+                    .scaleEffect(appeared ? 1 : 0.6)
+                    .rotationEffect(.degrees(appeared ? 0 : -12))
+                    .symbolEffect(.bounce, value: appeared)
+                (Text(verbatim: "motlo ") + Text(verbatim: "Pro").foregroundStyle(Color.brand))
+                    .font(.largeTitle.weight(.bold))
+                    .foregroundStyle(Color.ink)
+            }
             Text("Your first car and everything for it is free. Pro is for every car in the household, on every iPhone.")
                 .font(.subheadline)
                 .foregroundStyle(Color.inkMuted)
@@ -68,20 +93,13 @@ struct PaywallView: View {
     }
 
     private var features: some View {
-        VStack(spacing: 0) {
-            Feature(systemImage: "car.2", title: "Every car",
-                    detail: "Add as many vehicles as you have, each with its own records and papers.")
-            Rectangle().fill(Color.hairline).frame(height: 0.5).padding(.leading, 64)
-            Feature(systemImage: "icloud", title: "iCloud sync",
-                    detail: "Your records and files on all your iPhones, in your own private iCloud.")
-            Rectangle().fill(Color.hairline).frame(height: 0.5).padding(.leading, 64)
-            Feature(systemImage: "chart.bar", title: "Reports",
-                    detail: "What each year cost, by category and per kilometre, and how much fuel it burns.")
-            Rectangle().fill(Color.hairline).frame(height: 0.5).padding(.leading, 64)
-            Feature(systemImage: "square.and.arrow.up", title: "Export",
-                    detail: "A service history PDF to hand on with the car, or a spreadsheet of every record.")
+        VStack(alignment: .leading, spacing: 14) {
+            Feature(systemImage: "car.2.fill", title: "Every car", detail: "As many vehicles as you have.")
+            Feature(systemImage: "icloud.fill", title: "iCloud sync", detail: "On all your iPhones, in your own iCloud.")
+            Feature(systemImage: "chart.bar.fill", title: "Reports", detail: "Yearly cost, cost per kilometre, fuel use.")
+            Feature(systemImage: "square.and.arrow.up.fill", title: "Export",
+                    detail: "A service history PDF and a spreadsheet.")
         }
-        .background(Color.surface, in: .rect(cornerRadius: 16, style: .continuous))
     }
 
     /// The plans the App Store offers, in order.
@@ -100,11 +118,13 @@ struct PaywallView: View {
         } else if offered.isEmpty {
             ProgressView().frame(maxWidth: .infinity, minHeight: 120)
         } else {
-            VStack(spacing: 10) {
+            VStack(spacing: 12) {
                 ForEach(offered, id: \.self) { option in
                     if let product = pro.products[option] {
                         PlanRow(plan: option, product: product, trialDays: pro.trialDays[option],
-                                isSelected: plan == option) { plan = option }
+                                isSelected: plan == option) {
+                            withAnimation(reduceMotion ? nil : .snappy) { plan = option }
+                        }
                     }
                 }
             }
@@ -120,16 +140,20 @@ struct PaywallView: View {
             } label: {
                 Group {
                     if pro.isWorking {
-                        ProgressView()
+                        ProgressView().tint(.white)
                     } else if pro.trialDays[plan] != nil {
                         Text("Start Free Trial")
                     } else {
                         Text("Continue")
                     }
                 }
-                .frame(maxWidth: .infinity)
+                .font(.headline)
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity, minHeight: 54)
+                .background(Color.brand, in: .capsule)
+                .contentShape(.capsule)
             }
-            .emptyStateAction()
+            .buttonStyle(.plain)
             .disabled(pro.isWorking || pro.products[plan] == nil)
 
             if let terms {
@@ -150,12 +174,13 @@ struct PaywallView: View {
                 Link("Privacy Policy", destination: Self.site.appending(path: "privacy"))
             }
             .font(.caption)
+            .tint(Color.inkMuted)
             .disabled(pro.isWorking)
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, 24)
         .padding(.top, 12)
         .padding(.bottom, 4)
-        .background(Color.canvas)
+        .background(Color.surface)
     }
 
     /// The price, the period and how it renews, under the button.
@@ -169,27 +194,34 @@ struct PaywallView: View {
     }
 }
 
+/// What Pro adds: a blue symbol on its tint, a title and what it means.
 private struct Feature: View {
     let systemImage: String
     let title: LocalizedStringKey
     let detail: LocalizedStringKey
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            RowIcon(systemName: systemImage)
+        HStack(alignment: .top, spacing: 14) {
+            Image(systemName: systemImage)
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(Color.brand)
+                .frame(width: 40, height: 40)
+                .background(Color.brand.opacity(0.1), in: .rect(cornerRadius: 12, style: .continuous))
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(Color.ink)
-                Text(detail).font(.footnote).foregroundStyle(Color.inkMuted)
+                Text(title).font(.headline).foregroundStyle(Color.ink)
+                Text(detail)
+                    .font(.subheadline)
+                    .foregroundStyle(Color.inkMuted)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Spacer(minLength: 0)
         }
-        .padding(16)
+        .accessibilityElement(children: .combine)
     }
 }
 
 /// One plan to pick: its name and what it comes to, the price on the right,
-/// a blue edge when picked.
+/// edged and tinted blue when picked, with a badge for what sets it apart.
 private struct PlanRow: View {
     let plan: ProStore.Plan
     let product: Product
@@ -199,14 +231,14 @@ private struct PlanRow: View {
 
     var body: some View {
         Button(action: select) {
-            HStack(spacing: 12) {
+            HStack(spacing: 14) {
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                    .font(.title3)
-                    .foregroundStyle(isSelected ? Color.brand : Color.inkMuted)
+                    .font(.title2)
+                    .foregroundStyle(isSelected ? Color.brand : Color.ink.opacity(0.25))
+                    .contentTransition(.symbolEffect(.replace))
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(plan.title).font(.subheadline.weight(.semibold)).foregroundStyle(Color.ink)
-                    Text(detail).font(.footnote)
-                        .foregroundStyle(trialDays != nil ? Color.brand : Color.inkMuted)
+                    Text(plan.title).font(.headline).foregroundStyle(Color.ink)
+                    Text(detail).font(.footnote).foregroundStyle(Color.inkMuted)
                 }
                 Spacer(minLength: 8)
                 Text(product.displayPrice)
@@ -216,11 +248,24 @@ private struct PlanRow: View {
             }
             .lineLimit(1)
             .minimumScaleFactor(0.8)
-            .padding(16)
-            .background(Color.surface, in: .rect(cornerRadius: 16, style: .continuous))
+            .padding(.horizontal, 16)
+            .padding(.vertical, 18)
+            .background(isSelected ? Color.brand.opacity(0.07) : Color.canvas,
+                        in: .rect(cornerRadius: 18, style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
                     .strokeBorder(isSelected ? Color.brand : .clear, lineWidth: 2)
+            }
+            .overlay(alignment: .topTrailing) {
+                if let badge {
+                    Text(badge)
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 4)
+                        .background(Color.brand, in: .capsule)
+                        .offset(x: -14, y: -11)
+                }
             }
             .contentShape(.rect)
         }
@@ -228,9 +273,13 @@ private struct PlanRow: View {
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
+    /// The free trial, while this account can take it.
+    private var badge: String? {
+        trialDays.map { String(localized: "\($0) days free") }
+    }
+
     private var detail: String {
-        if let trialDays { return String(localized: "\(trialDays) days free") }
-        return switch plan {
+        switch plan {
         case .yearly: String(localized: "About \((product.price / 12).formatted(product.priceFormatStyle)) a month")
         case .lifetime: String(localized: "Once, no subscription")
         }

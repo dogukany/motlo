@@ -25,19 +25,8 @@ struct PaperColumns: View {
     @Environment(AppRouter.self) private var router
 
     private static let columns = 5
-    private static let disc: CGFloat = 46
-    private static let lineWidth: CGFloat = 2.5
 
-    /// What a disc's ring shows.
-    private enum Ring {
-        /// The bare track: no period to show.
-        case track
-        /// The track dashed: something to add.
-        case dashed
-        /// What is left of a period, 0 to 1, in the paper's status colour.
-        case left(Double, Color)
-    }
-
+    private typealias Ring = PaperDisc.Ring
     var body: some View {
         let papers = sortedPapers
         Group {
@@ -172,30 +161,8 @@ struct PaperColumns: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// The one disc every column has: a symbol on a faint ground, in a ring.
     private func disc(systemImage: String, ring: Ring) -> some View {
-        Image(systemName: systemImage)
-            .font(.body.weight(.semibold))
-            .frame(width: Self.disc, height: Self.disc)
-            .background(.white.opacity(0.12), in: .circle)
-            .overlay {
-                ZStack {
-                    switch ring {
-                    case .dashed:
-                        Circle().stroke(.white.opacity(0.6),
-                                        style: StrokeStyle(lineWidth: Self.lineWidth / 1.6, dash: [3, 3.5]))
-                    case .track:
-                        Circle().stroke(.white.opacity(0.22), lineWidth: Self.lineWidth)
-                    case let .left(left, color):
-                        Circle().stroke(.white.opacity(0.22), lineWidth: Self.lineWidth)
-                        Circle()
-                            .trim(from: 0, to: max(0.04, left))
-                            .stroke(color, style: StrokeStyle(lineWidth: Self.lineWidth, lineCap: .round))
-                            .rotationEffect(.degrees(-90))
-                    }
-                }
-                .padding(Self.lineWidth / 2)
-            }
+        PaperDisc(systemImage: systemImage, ring: ring)
     }
 
     /// The owner's own name for it ("Kasko"), otherwise its kind's, short.

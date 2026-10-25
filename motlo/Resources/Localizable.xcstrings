@@ -192,12 +192,12 @@
         }
       }
     },
-    "A service history PDF to hand on with the car, or a spreadsheet of every record." : {
+    "A service history PDF and a spreadsheet." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Araçla birlikte verebileceğin bir bakım geçmişi PDF'i ya da bütün kayıtların tablosu."
+            "value" : "Bakım geçmişi PDF'i ve tablo."
           }
         }
       }
@@ -258,16 +258,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bakım ya da vergi için hatırlatıcı ekle: motlo zamanı gelmeden hatırlatır."
-          }
-        }
-      }
-    },
-    "Add as many vehicles as you have, each with its own records and papers." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kaç aracın varsa ekle, her birinin kendi kayıtları ve belgeleriyle."
           }
         }
       }
@@ -378,6 +368,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tutar"
+          }
+        }
+      }
+    },
+    "As many vehicles as you have." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaç aracın varsa."
           }
         }
       }
@@ -922,12 +922,32 @@
         }
       }
     },
+    "Every cost" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her masraf"
+          }
+        }
+      }
+    },
     "Everything written down for it is deleted too, on every device that syncs with it." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Onun için yazılan her şey de silinir, eşitlenen bütün cihazlarda."
+          }
+        }
+      }
+    },
+    "Everything your car costs, " : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aracının bütün masrafları, "
           }
         }
       }
@@ -1002,6 +1022,16 @@
         }
       }
     },
+    "Fuel, service, insurance: see what your car really costs." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yakıt, bakım, sigorta: aracın sana gerçekte neye mal oluyor, gör."
+          }
+        }
+      }
+    },
     "Full Charge" : {
       "localizations" : {
         "tr" : {
@@ -1042,6 +1072,16 @@
         }
       }
     },
+    "Get Started" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başla"
+          }
+        }
+      }
+    },
     "iCloud sync" : {
       "localizations" : {
         "tr" : {
@@ -1078,6 +1118,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "İngiliz galonu"
+          }
+        }
+      }
+    },
+    "in one place." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tek yerde."
           }
         }
       }
@@ -1312,6 +1362,16 @@
         }
       }
     },
+    "motlo reminds you before your policy or inspection ends." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poliçen ya da muayenen bitmeden motlo hatırlatır."
+          }
+        }
+      }
+    },
     "motlo uses the language and the notifications you choose for it in the iPhone's Settings." : {
       "localizations" : {
         "tr" : {
@@ -1338,6 +1398,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ad"
+          }
+        }
+      }
+    },
+    "Never miss a renewal" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yenilemeyi kaçırma"
           }
         }
       }
@@ -1428,6 +1498,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hayır"
+          }
+        }
+      }
+    },
+    "No account, no ads, no tracking." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesap yok, reklam yok, takip yok."
           }
         }
       }
@@ -1648,6 +1728,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Açık"
+          }
+        }
+      }
+    },
+    "On all your iPhones, in your own iCloud." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bütün iPhone'larında, kendi iCloud'unda."
           }
         }
       }
@@ -2573,16 +2663,6 @@
         }
       }
     },
-    "What each year cost, by category and per kilometre, and how much fuel it burns." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Her yılın maliyeti, kategoriye ve kilometreye göre; ne kadar yakıt yaktığı."
-          }
-        }
-      }
-    },
     "What you pay, what's done for the car and its odometer readings appear here." : {
       "localizations" : {
         "tr" : {
@@ -2653,6 +2733,16 @@
         }
       }
     },
+    "Yearly cost, cost per kilometre, fuel use." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yıllık maliyet, kilometre başına maliyet, yakıt tüketimi."
+          }
+        }
+      }
+    },
     "Yes" : {
       "localizations" : {
         "tr" : {
@@ -2703,16 +2793,6 @@
         }
       }
     },
-    "Your records and files on all your iPhones, in your own private iCloud." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kayıtların ve dosyaların bütün iPhone'larında, kendi özel iCloud'unda."
-          }
-        }
-      }
-    },
     "Your records are kept on this iPhone and in its iCloud Backup. With Pro they sync to all your iPhones." : {
       "localizations" : {
         "tr" : {
@@ -2739,6 +2819,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Araçların, kayıtların ve dosyaların özel iCloud hesabınla eşitlenir. motlo'nun geliştiricisi bunları göremez."
+          }
+        }
+      }
+    },
+    "Yours alone" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yalnızca senin"
           }
         }
       }
