@@ -6,7 +6,7 @@
 //  add) and the add menu in the bar; its plate on the left and how far it has
 //  gone on the right, since when and how far this month (tap to update); then
 //  the papers it has as rings, nearest end first, in equal columns (`PaperColumns`). As the page scrolls that part
-//  goes up under the bar, which then shows the plate when there is room.
+//  goes up under the bar, which keeps only the name and the add menu.
 //  Below, on the canvas, the cards: what it cost (`SpendingCard`), what is coming up (reminders and document
 //  ends, nearest first: all that are due or close, each with its one action,
 //  then the next ones, and the way to the rest), and what was last written down.
@@ -41,8 +41,8 @@ struct VehicleHome: View {
 
         ScrollView {
             VStack(spacing: 0) {
-                // The header scrolls up under the bar, which keeps the name,
-                // the add menu and, once it has gone, the reading.
+                // The header scrolls up under the bar, which keeps the name
+                // and the add menu.
                 header
                 VStack(spacing: 16) {
                     SpendingCard(vehicle: vehicle)
@@ -191,48 +191,6 @@ extension VehicleHome {
     /// closed, below 0 while the page is pulled down.
     private var collapse: CGFloat { scrollFrame.minY - headerFrame.minY }
 
-    /// Gone under the bar: the bar shows the plate instead.
-    private var isCollapsed: Bool { headerFrame.height > 0 && collapse > headerFrame.height - 12 }
-
-    /// Once the header has gone, the plate, small in the middle of the bar:
-    /// which car this is reads at a glance. Without a plate, the reading,
-    /// which opens the odometer form.
-    @ViewBuilder
-    private var compactTitle: some View {
-        Group {
-            if let plate = vehicle.plate {
-                // The plate's lettering in the bar's own white, on the same faint
-                // ground as the header's discs and the add button: a white plate
-                // stood out from the bar like a sticker. Not in a ViewThatFits:
-                // the bar offers it no width to measure, so it hid.
-                Text(verbatim: plate)
-                    .font(.custom(PlateView.fontName, size: 15, relativeTo: .subheadline))
-                    .foregroundStyle(.white)
-                    .lineLimit(1)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 4)
-                    .background(.white.opacity(0.16), in: .rect(cornerRadius: 6, style: .continuous))
-                    .accessibilityLabel(Text("Plate \(plate)"))
-            } else {
-                Button { router.sheet = .odometer(vehicle) } label: {
-                    Text(verbatim: vehicle.odometer.map(vehicle.distanceUnit.format) ?? "")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.white)
-                        .figure()
-                        .lineLimit(1)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text("Odometer"))
-                .accessibilityValue(Text(verbatim: vehicle.odometer.map(vehicle.distanceUnit.format) ?? ""))
-                .accessibilityHint(Text("Updates the reading"))
-            }
-        }
-        .opacity(isCollapsed ? 1 : 0)
-        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: isCollapsed)
-        .allowsHitTesting(isCollapsed)
-        .accessibilityHidden(!isCollapsed)
-    }
-
     /// The same bar as every tab's, on the blue: the vehicle menu where a back
     /// button would be, the add menu where every tab has it, in a light circle
     /// rather than a blue bubble on the blue.
@@ -243,13 +201,10 @@ extension VehicleHome {
             // back to the edge the plate and the cards share.
             ToolbarItem(placement: .topBarLeading) { switcher.padding(.leading, -10) }
                 .sharedBackgroundVisibility(.hidden)
-            ToolbarItem(placement: .principal) { compactTitle }
-                .sharedBackgroundVisibility(.hidden)
             ToolbarItem(placement: .topBarTrailing) { addButton.padding(.trailing, -10) }
                 .sharedBackgroundVisibility(.hidden)
         } else {
             ToolbarItem(placement: .topBarLeading) { switcher }
-            ToolbarItem(placement: .principal) { compactTitle }
             ToolbarItem(placement: .topBarTrailing) { addButton }
         }
     }
