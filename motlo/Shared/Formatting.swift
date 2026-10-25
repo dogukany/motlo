@@ -11,7 +11,7 @@ import Foundation
 
 enum Money {
     /// The `UserDefaults` key of the currency chosen in Settings.
-    static let currencyKey = "currencyCode"
+    static let currencyKey = PreferenceKey.currency
 
     /// What the currency starts as: whatever the owner's region spends.
     static var localCurrency: String {

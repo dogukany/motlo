@@ -11,7 +11,7 @@ import SwiftUI
 
 struct GarageView: View {
     @Query(sort: \Vehicle.createdAt) private var vehicles: [Vehicle]
-    @AppStorage("selectedVehicleID") private var selectedVehicleID = ""
+    @AppStorage(PreferenceKey.selectedVehicleID) private var selectedVehicleID = ""
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(AppRouter.self) private var router
 

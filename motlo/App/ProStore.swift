@@ -39,7 +39,8 @@ final class ProStore {
     private(set) var isWorking = false
     var outcome: Outcome?
 
-    private static let cacheKey = "isPro"
+    /// The one listener for transactions that arrive on their own.
+    @ObservationIgnored private var updates: Task<Void, Never>?
 
     #if DEBUG
     /// Launching with `--pro` unlocks Pro without a purchase, to try it in the simulator.
@@ -49,14 +50,16 @@ final class ProStore {
     #endif
 
     init() {
-        isPro = UserDefaults.standard.bool(forKey: Self.cacheKey) || Self.forcesPro
+        isPro = UserDefaults.standard.bool(forKey: PreferenceKey.isPro) || Self.forcesPro
     }
 
     /// Called once at launch. Listens for transactions that arrive on their own
     /// (renewals, Ask to Buy, purchases on another device, refunds) and checks
     /// what is owned.
     func start() async {
-        Task {
+        // The scene may run its task again; one listener is enough.
+        guard updates == nil else { return }
+        updates = Task {
             for await result in Transaction.updates {
                 await result.unsafePayloadValue.finish()
                 await refresh()
@@ -129,7 +132,7 @@ final class ProStore {
         }
         activePlan = plan
         isPro = plan != nil || Self.forcesPro
-        UserDefaults.standard.set(plan != nil, forKey: Self.cacheKey)
+        UserDefaults.standard.set(plan != nil, forKey: PreferenceKey.isPro)
     }
 }
 

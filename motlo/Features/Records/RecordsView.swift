@@ -15,7 +15,7 @@ import SwiftUI
 
 struct RecordsView: View {
     @Query(sort: \Vehicle.createdAt) private var vehicles: [Vehicle]
-    @AppStorage("selectedVehicleID") private var selectedVehicleID = ""
+    @AppStorage(PreferenceKey.selectedVehicleID) private var selectedVehicleID = ""
     @Environment(AppRouter.self) private var router
 
     var body: some View {

@@ -108,7 +108,7 @@ nonisolated final class NotificationDelegate: NSObject, UNUserNotificationCenter
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
         guard let vehicleID = response.notification.request.content.userInfo["vehicleID"] as? String else { return }
         // The key behind the tabs' @AppStorage.
-        UserDefaults.standard.set(vehicleID, forKey: "selectedVehicleID")
+        UserDefaults.standard.set(vehicleID, forKey: PreferenceKey.selectedVehicleID)
         let router = router
         await MainActor.run { router.tab = .garage }
     }

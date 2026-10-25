@@ -19,16 +19,14 @@ enum RootTab: String {
 final class AppRouter {
     /// Kept for the next launch.
     var tab: RootTab {
-        didSet { UserDefaults.standard.set(tab.rawValue, forKey: Self.tabKey) }
+        didSet { UserDefaults.standard.set(tab.rawValue, forKey: PreferenceKey.selectedTab) }
     }
 
     /// The form shown over the tabs, or nil.
     var sheet: Sheet?
 
-    private static let tabKey = "selectedTab"
-
     init() {
-        tab = UserDefaults.standard.string(forKey: Self.tabKey).flatMap(RootTab.init) ?? .garage
+        tab = UserDefaults.standard.string(forKey: PreferenceKey.selectedTab).flatMap(RootTab.init) ?? .garage
     }
 
     /// Every form in the app: adding or editing a vehicle, a record, a

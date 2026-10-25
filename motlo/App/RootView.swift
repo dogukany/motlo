@@ -16,7 +16,7 @@ import SwiftUI
 struct RootView: View {
     /// Owned by the app, which hands it to notifications too.
     @Bindable var router: AppRouter
-    @AppStorage("selectedVehicleID") private var selectedVehicleID = ""
+    @AppStorage(PreferenceKey.selectedVehicleID) private var selectedVehicleID = ""
     @State private var search = ""
     @Environment(CloudImport.self) private var cloudImport
 

@@ -23,7 +23,6 @@ final class CloudImport {
     /// True while the first import may still bring vehicles down.
     private(set) var isWaiting: Bool
 
-    private static let doneKey = "cloudImportDone"
     /// Long enough for a first import on a slow connection to show its first
     /// vehicle; after it, an empty Garage is taken to be empty.
     private static let patience: Duration = .seconds(30)
@@ -37,7 +36,7 @@ final class CloudImport {
             return
         }
         #endif
-        isWaiting = sync == .iCloud && !UserDefaults.standard.bool(forKey: Self.doneKey)
+        isWaiting = sync == .iCloud && !UserDefaults.standard.bool(forKey: PreferenceKey.cloudImportDone)
         guard isWaiting else { return }
 
         observer = NotificationCenter.default.addObserver(
@@ -61,7 +60,7 @@ final class CloudImport {
 
     /// Stops waiting; remembered once an import has really finished.
     private func finish(remembered: Bool) {
-        if remembered { UserDefaults.standard.set(true, forKey: Self.doneKey) }
+        if remembered { UserDefaults.standard.set(true, forKey: PreferenceKey.cloudImportDone) }
         isWaiting = false
         if let observer { NotificationCenter.default.removeObserver(observer) }
         observer = nil
