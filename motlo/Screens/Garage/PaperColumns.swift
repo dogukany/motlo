@@ -66,7 +66,7 @@ struct PaperColumns: View {
                         }
                 case let .suggestion(kind):
                     Button { router.sheet = .document(vehicle, kind) } label: {
-                        column(PaperDisc(systemImage: kind.systemImage, ring: .dashed, addsBadge: true),
+                        column(PaperDisc(systemImage: kind.systemImage, ring: .dashed, badge: .add),
                                name: String(localized: kind.title), detail: String(localized: "Add"))
                     }
                 case .add:
@@ -121,15 +121,15 @@ struct PaperColumns: View {
         }
         let days = Due.daysLeft(until: end, now: .now)
         let status = Due.status(daysLeft: days)
-        let color: Color = switch status {
+        let badge: PaperDisc.Badge? = switch status {
         case .overdue: .overdue
-        case .soon: .attention
-        case .upcoming: .white
+        case .soon: .soon
+        case .upcoming: nil
         }
-        let left = status == .overdue ? 1 : Self.leftOfPeriod(document, end: end)
-        return column(PaperDisc(systemImage: document.kind.systemImage, ring: .left(left, color)),
+        return column(PaperDisc(systemImage: document.kind.systemImage,
+                                ring: .left(Self.leftOfPeriod(document, end: end)), badge: badge),
                       name: Self.shortName(document), detail: Due.remainingText(daysLeft: days, until: end),
-                      detailColor: status == .upcoming ? .white.opacity(0.75) : color)
+                      isUrgent: status != .upcoming)
     }
 
     /// 0 to 1; a period with no start is taken as a year.
@@ -140,8 +140,8 @@ struct PaperColumns: View {
         return min(1, max(0, end.timeIntervalSinceNow / total))
     }
 
-    private func column(_ disc: PaperDisc, name: String, detail: String,
-                        detailColor: Color = .white.opacity(0.75)) -> some View {
+    /// Urgent, the second line is white and bold: orange or red text would vanish on the blue.
+    private func column(_ disc: PaperDisc, name: String, detail: String, isUrgent: Bool = false) -> some View {
         VStack(spacing: 6) {
             disc
             // One line, as under the tab bar's icons: a long name shrinks a
@@ -151,8 +151,8 @@ struct PaperColumns: View {
                 Text(verbatim: name)
                     .font(.caption.weight(.semibold))
                 Text(verbatim: detail)
-                    .font(.caption2)
-                    .foregroundStyle(detailColor)
+                    .font(.caption2.weight(isUrgent ? .semibold : .regular))
+                    .foregroundStyle(.white.opacity(isUrgent ? 1 : 0.75))
                     .monospacedDigit()
             }
             .lineLimit(1)
@@ -180,17 +180,31 @@ private struct PaperDisc: View {
         case track
         /// Something to add.
         case dashed
-        /// What is left of a period, 0 to 1, in the paper's status colour.
-        case left(Double, Color)
+        /// What is left of a period, 0 to 1; empty once it has passed.
+        case left(Double)
+    }
+
+    /// One badge language at the disc's corner: a plus to add, bottom right;
+    /// a status, top right, as on an app icon.
+    enum Badge {
+        case add, soon, overdue
+
+        var symbol: String {
+            switch self {
+            case .add: "plus"
+            case .soon: "clock"
+            case .overdue: "exclamationmark"
+            }
+        }
     }
 
     let systemImage: String
     let ring: Ring
-    /// A kind the car doesn't have yet: the plus says it isn't one of its papers.
-    var addsBadge = false
+    var badge: Badge?
 
     private static let size: CGFloat = 46
     private static let lineWidth: CGFloat = 2.5
+    private static let badgeSize: CGFloat = 18
 
     var body: some View {
         Image(systemName: systemImage)
@@ -205,26 +219,43 @@ private struct PaperDisc: View {
                                         style: StrokeStyle(lineWidth: Self.lineWidth / 1.6, dash: [3, 3.5]))
                     case .track:
                         Circle().stroke(.white.opacity(0.22), lineWidth: Self.lineWidth)
-                    case let .left(left, color):
+                    case let .left(left):
                         Circle().stroke(.white.opacity(0.22), lineWidth: Self.lineWidth)
-                        Circle()
-                            .trim(from: 0, to: max(0.04, left))
-                            .stroke(color, style: StrokeStyle(lineWidth: Self.lineWidth, lineCap: .round))
-                            .rotationEffect(.degrees(-90))
+                        if left > 0 {
+                            Circle()
+                                .trim(from: 0, to: max(0.04, left))
+                                .stroke(.white, style: StrokeStyle(lineWidth: Self.lineWidth, lineCap: .round))
+                                .rotationEffect(.degrees(-90))
+                        }
                     }
                 }
                 .padding(Self.lineWidth / 2)
             }
-            .overlay(alignment: .bottomTrailing) {
-                if addsBadge {
-                    Image(systemName: "plus")
-                        .font(.system(size: 9, weight: .heavy))
-                        .foregroundStyle(Color.brand)
-                        .frame(width: 17, height: 17)
-                        .background(.white, in: .circle)
-                        .offset(x: 2, y: 2)
-                }
+            .overlay(alignment: badge == .add ? .bottomTrailing : .topTrailing) {
+                if let badge { badgeView(badge) }
             }
+    }
+
+    /// Orange and red have the brand blue's own lightness and vanish on it, so
+    /// a status sits in a dot ringed in white, never as coloured text or ring.
+    private func badgeView(_ badge: Badge) -> some View {
+        let fill: Color = switch badge {
+        case .add: .white
+        case .soon: .attention
+        case .overdue: .overdue
+        }
+        return Image(systemName: badge.symbol)
+            .font(.system(size: 9, weight: .heavy))
+            .foregroundStyle(badge == .add ? Color.brand : .white)
+            .frame(width: Self.badgeSize, height: Self.badgeSize)
+            .background(fill, in: .circle)
+            .overlay {
+                if badge != .add { Circle().strokeBorder(.white, lineWidth: 1.5) }
+            }
+            // The blue doesn't change with the appearance, so neither does the
+            // dot: always the vivid variant, not the deeper one made for white.
+            .environment(\.colorScheme, .dark)
+            .offset(x: 2, y: badge == .add ? 2 : -2)
     }
 
     private var ringIsDashed: Bool {

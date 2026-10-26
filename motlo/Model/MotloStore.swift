@@ -30,6 +30,9 @@ enum MotloStore {
     /// entitlement turns it on by default.
     static func open(cloud: Bool) throws -> Opened {
         let schema = Schema(versionedSchema: MotloSchemaV1.self)
+        #if DEBUG
+        if DemoData.isOn { return Opened(container: try DemoData.container(schema), sync: .off) }
+        #endif
         guard cloud else {
             return Opened(container: try container(schema, cloudKit: .none), sync: .off)
         }

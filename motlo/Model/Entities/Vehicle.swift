@@ -92,10 +92,18 @@ extension Vehicle {
         return datedReadings.filter { $0.value == odometer }.map(\.date).max()
     }
 
-    /// The highest reading less the highest from before the month; nil without one from before.
     func distance(inMonthOf date: Date) -> Int? {
+        distance(in: .month, of: date)
+    }
+
+    func distance(inYearOf date: Date) -> Int? {
+        distance(in: .year, of: date)
+    }
+
+    /// The highest reading less the highest from before the period; nil without one from before.
+    private func distance(in period: Calendar.Component, of date: Date) -> Int? {
         guard let odometer,
-              let start = Calendar.current.dateInterval(of: .month, for: date)?.start,
+              let start = Calendar.current.dateInterval(of: period, for: date)?.start,
               let before = datedReadings.filter({ $0.date < start }).map(\.value).max()
         else { return nil }
         return max(0, odometer - before)

@@ -87,7 +87,7 @@ extension View {
 /// Pro instead.
 struct EditorSheetView: View {
     let sheet: AppRouter.Sheet
-    let onVehicleSave: (Vehicle) -> Void
+    let onVehicleAdd: (Vehicle) -> Void
 
     @Environment(\.currency) private var currency
     @Environment(ProStore.self) private var pro
@@ -132,7 +132,7 @@ struct EditorSheetView: View {
         case .pro:
             EmptyView()
         case let .vehicle(vehicle):
-            VehicleEditor(vehicle: vehicle, onSave: onVehicleSave)
+            VehicleEditor(vehicle: vehicle, onAdd: onVehicleAdd)
         case let .odometer(vehicle):
             OdometerEditor(vehicle: vehicle)
         case let .expense(vehicle):

@@ -1,3 +1,4 @@
+import CloudKit
 import SwiftData
 import SwiftUI
 import UserNotifications
@@ -10,7 +11,11 @@ struct SettingsView: View {
     @Environment(\.currency) private var currency
     @Environment(AppRouter.self) private var router
     @Environment(ProStore.self) private var pro
+    @AppStorage(PreferenceKey.iCloudSync) private var iCloudSync = true
+    @State private var deleting: Vehicle?
     @State private var notificationsAllowed: Bool?
+    /// Sync on with no iCloud account signed in syncs nothing, so it is said.
+    @State private var iCloudAccount: CKAccountStatus?
     /// What a restore from here came to, when it found nothing or failed.
     @State private var restoreOutcome: ProStore.Outcome?
 
@@ -23,6 +28,14 @@ struct SettingsView: View {
                 Section("Vehicles") {
                     ForEach(vehicles) { vehicle in
                         Button { router.sheet = .vehicle(vehicle) } label: { vehicleRow(vehicle) }
+                            // Here as well as in its form: a car kept read-only
+                            // after Pro opens motlo Pro instead, and is still deleted.
+                            .swipeActions {
+                                Button("Delete", systemImage: "trash", role: .destructive) { deleting = vehicle }
+                            }
+                            .contextMenu {
+                                Button("Delete", systemImage: "trash", role: .destructive) { deleting = vehicle }
+                            }
                     }
                     Button("Add Vehicle", systemImage: "plus") { router.sheet = .vehicle(nil) }
                 }
@@ -45,22 +58,13 @@ struct SettingsView: View {
                 }
                 .tint(Color.ink)
                 Section {
-                    LabeledContent("iCloud Sync") {
-                        switch sync {
-                        case .iCloud: Text("On")
-                        case .off: Text("With Pro")
-                        case .unavailable: Text("Unavailable")
-                        }
-                    }
+                    Toggle("iCloud Sync", isOn: Binding { pro.isPro && iCloudSync } set: { isOn in
+                        iCloudSync = isOn
+                        // Without Pro it offers Pro, and sync starts with it.
+                        if !pro.isPro { router.sheet = .pro }
+                    })
                 } footer: {
-                    switch sync {
-                    case .iCloud:
-                        Text("Your vehicles, records and files sync through your private iCloud account. motlo's developer can't see them.")
-                    case .off:
-                        Text("Your records are kept on this iPhone and in its iCloud Backup. With Pro they sync to all your iPhones.")
-                    case .unavailable:
-                        Text("iCloud sync couldn't be set up on this iPhone. Your records are kept on this iPhone only.")
-                    }
+                    iCloudFooter
                 }
                 Section("About") {
                     Link("Privacy Policy", destination: Self.site.appending(path: "privacy"))
@@ -71,6 +75,9 @@ struct SettingsView: View {
                 .tint(Color.ink)
             }
             .navigationTitle("Settings")
+            .confirmsDelete($deleting, title: Text("Delete this vehicle?"),
+                            message: Text("Everything written down for it is deleted too, on every device that syncs with it."),
+                            button: Text("Delete Vehicle"))
             .alert(Text(verbatim: "motlo Pro"), isPresented: Binding { restoreOutcome != nil } set: { _ in
                 restoreOutcome = nil
             }) {
@@ -79,8 +86,36 @@ struct SettingsView: View {
                 if let restoreOutcome { Text(restoreOutcome.message) }
             }
             .pushDestinations()
-            .task(id: scenePhase) { await readNotificationSettings() }
+            .task(id: scenePhase) {
+                await readNotificationSettings()
+                iCloudAccount = try? await CKContainer(identifier: MotloStore.cloudKitContainer).accountStatus()
+            }
         }
+    }
+
+    /// What the switch means right now on this iPhone.
+    private var iCloudFooter: Text {
+        // The store opens syncing or not once a launch (MotloApp.store).
+        let wanted = pro.isPro && iCloudSync
+        if sync == .iCloud, !wanted {
+            return Text("Sync stops the next time you open motlo. Until then, changes still sync.")
+        }
+        if sync == .off, wanted {
+            return Text("Sync starts the next time you open motlo.")
+        }
+        if !pro.isPro {
+            return Text("Your records are kept on this iPhone and in its iCloud Backup. With Pro they sync to all your iPhones.")
+        }
+        if !iCloudSync {
+            return Text("Off on this iPhone. Your other iPhones keep syncing; turn it back on and changes from here sync too.")
+        }
+        if case .unavailable = sync {
+            return Text("iCloud sync couldn't be set up on this iPhone. Your records are kept on this iPhone only.")
+        }
+        if let iCloudAccount, iCloudAccount != .available {
+            return Text("Sign in to iCloud in the iPhone's Settings to sync. Until then, your records are kept on this iPhone.")
+        }
+        return Text("Your vehicles, records and files sync through your private iCloud account. motlo's developer can't see them.")
     }
 
     private var proSection: some View {

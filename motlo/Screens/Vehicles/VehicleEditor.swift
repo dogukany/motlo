@@ -3,7 +3,8 @@ import SwiftUI
 
 struct VehicleEditor: View {
     let vehicle: Vehicle?
-    let onSave: (Vehicle) -> Void
+    /// A new vehicle comes forward; editing one never changes which is shown.
+    let onAdd: (Vehicle) -> Void
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
@@ -27,9 +28,9 @@ struct VehicleEditor: View {
     /// Model years motlo accepts: from the first cars anyone still drives to next year's.
     private static let years = 1900...(Calendar.current.component(.year, from: .now) + 1)
 
-    init(vehicle: Vehicle?, onSave: @escaping (Vehicle) -> Void = { _ in }) {
+    init(vehicle: Vehicle?, onAdd: @escaping (Vehicle) -> Void = { _ in }) {
         self.vehicle = vehicle
-        self.onSave = onSave
+        self.onAdd = onAdd
         _plate = State(initialValue: vehicle?.plate ?? "")
         _make = State(initialValue: vehicle?.make ?? "")
         _model = State(initialValue: vehicle?.model ?? "")
@@ -49,6 +50,13 @@ struct VehicleEditor: View {
                     HStack(alignment: .top, spacing: 12) {
                         yearField
                         if vehicle == nil { odometerField }
+                    }
+                    if !yearFits {
+                        Text("The year goes from \(String(Self.years.lowerBound)) to \(String(Self.years.upperBound)).")
+                            .font(.footnote)
+                            .foregroundStyle(Color.overdue)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 4)
                     }
                     if vehicle == nil {
                         Text("The odometer is kept in the records as the first reading.")
@@ -93,7 +101,7 @@ struct VehicleEditor: View {
             Button("Cancel", role: .cancel) { dismiss() }
         }
         ToolbarItem(placement: .confirmationAction) {
-            Button("Save", action: save).disabled(make.nonEmpty == nil)
+            Button("Save", action: save).disabled(make.nonEmpty == nil || !yearFits)
         }
         // The number pad has no return key.
         ToolbarItemGroup(placement: .keyboard) {
@@ -258,6 +266,11 @@ struct VehicleEditor: View {
             .padding(.top, 8)
     }
 
+    /// Asked, not dropped on saving: "20250" says nothing without it.
+    private var yearFits: Bool {
+        modelYear.map(Self.years.contains) ?? true
+    }
+
     // MARK: - Moving down the form
 
     private var order: [Field] {
@@ -288,7 +301,7 @@ struct VehicleEditor: View {
         if vehicle == nil { context.insert(target) }
         target.make = make.trimmed
         target.model = model.nonEmpty
-        target.modelYear = modelYear.flatMap { Self.years.contains($0) ? $0 : nil }
+        target.modelYear = modelYear
         target.nickname = nickname.nonEmpty
         target.plate = cleanPlate.nonEmpty
         if vehicle == nil, let odometer, odometer > 0 {
@@ -298,7 +311,7 @@ struct VehicleEditor: View {
         }
         do {
             try context.saveOrRollback()
-            onSave(target)
+            if vehicle == nil { onAdd(target) }
             dismiss()
         } catch {
             failure = PersistenceFailure(error)

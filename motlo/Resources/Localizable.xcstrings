@@ -143,6 +143,34 @@
         }
       }
     },
+    "%lld records" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld record"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld records"
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld kayıt"
+          }
+        }
+      }
+    },
     "+%@ this month" : {
       "localizations" : {
         "tr" : {
@@ -1516,6 +1544,16 @@
         }
       }
     },
+    "Off on this iPhone. Your other iPhones keep syncing; turn it back on and changes from here sync too." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu iPhone'da kapalı. Diğer iPhone'ların eşitlemeye devam eder; yeniden açınca buradaki değişiklikler de eşitlenir."
+          }
+        }
+      }
+    },
     "OK" : {
       "localizations" : {
         "tr" : {
@@ -2060,6 +2098,16 @@
         }
       }
     },
+    "Sign in to iCloud in the iPhone's Settings to sync. Until then, your records are kept on this iPhone." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eşitlemek için iPhone Ayarları'nda iCloud'a giriş yap. O zamana kadar kayıtların bu iPhone'da tutulur."
+          }
+        }
+      }
+    },
     "Spending" : {
       "localizations" : {
         "tr" : {
@@ -2170,6 +2218,26 @@
         }
       }
     },
+    "Sync starts the next time you open motlo." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eşitleme motlo'yu bir sonraki açışında başlar."
+          }
+        }
+      }
+    },
+    "Sync stops the next time you open motlo. Until then, changes still sync." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eşitleme motlo'yu bir sonraki açışında durur. O zamana kadar değişiklikler eşitlenmeye devam eder."
+          }
+        }
+      }
+    },
     "Syncing from iCloud" : {
       "localizations" : {
         "tr" : {
@@ -2250,6 +2318,22 @@
         }
       }
     },
+    "The year goes from %@ to %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The year goes from %1$@ to %2$@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yıl %1$@ ile %2$@ arasında olmalı."
+          }
+        }
+      }
+    },
     "This reading doesn't fit the readings before and after this day." : {
       "localizations" : {
         "tr" : {
@@ -2306,16 +2390,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tekrar dene"
-          }
-        }
-      }
-    },
-    "Unavailable" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kullanılamıyor"
           }
         }
       }
@@ -2406,16 +2480,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ödediklerin, araç için yapılanlar ve kilometre okumaları burada görünür."
-          }
-        }
-      }
-    },
-    "With Pro" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pro ile"
           }
         }
       }

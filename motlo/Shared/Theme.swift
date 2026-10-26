@@ -13,7 +13,8 @@ nonisolated extension Color {
     static let hairline = Color(light: 0xE4E7EC, dark: 0x30333A)
     static let ink = Color(light: 0x1C1E22, dark: 0xECEDF0)
     static let inkMuted = Color(light: 0x1C1E22, dark: 0xECEDF0, opacity: 0.55)
-    static let attention = Color(light: 0xE07800, dark: 0xFF9F0A)
+    /// Darker than iOS's orange in light mode so small text reads on white (4.8:1).
+    static let attention = Color(light: 0xB05C00, dark: 0xFF9F0A)
     static let overdue = Color(light: 0xD7372B, dark: 0xFF6B5E)
 
     init(light: UInt32, dark: UInt32, opacity: CGFloat = 1) {

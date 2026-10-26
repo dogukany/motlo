@@ -7,6 +7,8 @@ nonisolated enum PreferenceKey {
     static let currency = "currencyCode"
     /// The last-known Pro state, so the right store opens on the first frame.
     static let isPro = "isPro"
+    /// Settings' iCloud switch, for this iPhone only; on unless turned off.
+    static let iCloudSync = "iCloudSync"
     static let cloudImportDone = "cloudImportDone"
     static let onboardingDone = "onboardingDone"
 }

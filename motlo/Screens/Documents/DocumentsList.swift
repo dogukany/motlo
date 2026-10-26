@@ -119,7 +119,7 @@ private struct PeriodRow: View {
                             .figure()
                     }
                 }
-                PeriodBar(fraction: elapsed, tint: barTint(remaining?.status))
+                PeriodBar(fraction: left(remaining?.status), tint: barTint(remaining?.status))
                 Text(verbatim: detail).font(.footnote).foregroundStyle(Color.inkMuted)
             }
         }
@@ -128,11 +128,13 @@ private struct PeriodRow: View {
         .accessibilityElement(children: .combine)
     }
 
-    private var elapsed: Double {
+    /// What is left of the period, as on the Garage's rings; empty once it has passed.
+    private func left(_ status: Due.Status?) -> Double {
+        guard status != .overdue else { return 0 }
         guard let start = document.validFrom, let end = document.validUntil else { return 0 }
         let total = end.timeIntervalSince(start)
-        guard total > 0 else { return 1 }
-        return min(1, max(0, Date.now.timeIntervalSince(start) / total))
+        guard total > 0 else { return 0 }
+        return min(1, max(0, end.timeIntervalSinceNow / total))
     }
 
     private func barTint(_ status: Due.Status?) -> Color {
@@ -152,7 +154,7 @@ private struct PeriodRow: View {
     }
 }
 
-/// A period that has run, not a gauge to read.
+/// What is left of a period, not a gauge to read.
 private struct PeriodBar: View {
     let fraction: Double
     let tint: Color
@@ -161,7 +163,9 @@ private struct PeriodBar: View {
         GeometryReader { proxy in
             ZStack(alignment: .leading) {
                 Capsule().fill(tint.opacity(0.15))
-                Capsule().fill(tint).frame(width: max(5, proxy.size.width * fraction))
+                if fraction > 0 {
+                    Capsule().fill(tint).frame(width: max(5, proxy.size.width * fraction))
+                }
             }
         }
         .frame(height: 5)

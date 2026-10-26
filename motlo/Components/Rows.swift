@@ -40,6 +40,8 @@ struct RecordRow: View {
     let record: VehicleRecord
     /// When the list mixes several cars.
     var showsVehicle = false
+    /// Off where the day is already written beside the row.
+    var showsDate = true
 
     @Environment(\.currency) private var currency
 
@@ -77,7 +79,7 @@ struct RecordRow: View {
     private var detail: String {
         var parts: [String] = []
         if record.notes != nil { parts.append(String(localized: record.kind.title)) }
-        parts.append(record.date.short)
+        if showsDate { parts.append(record.date.short) }
         if showsVehicle, let vehicle = record.vehicle { parts.append(vehicle.displayName) }
         if record.kind != .odometer, let reading = record.odometer, let unit { parts.append(unit.format(reading)) }
         return parts.joined(separator: " · ")
@@ -99,6 +101,8 @@ struct RecordRow: View {
 /// A bare reading has nothing more to open.
 struct RecordLink: View {
     let record: VehicleRecord
+    /// Off beside a day column, which also takes the leading margin.
+    var showsDate = true
 
     @State private var deleting: VehicleRecord?
 
@@ -119,8 +123,9 @@ struct RecordLink: View {
     }
 
     private var label: some View {
-        RecordRow(record: record)
-            .padding(.horizontal, 16)
+        RecordRow(record: record, showsDate: showsDate)
+            .padding(.leading, showsDate ? 16 : 0)
+            .padding(.trailing, 16)
             .padding(.vertical, 11)
             .contentShape(.rect)
     }

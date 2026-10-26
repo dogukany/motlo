@@ -58,6 +58,11 @@ struct VehicleHome: View {
                 }
                 .padding(.vertical, 16)
             }
+            // Its own height first: offered the minimum below as a height, the
+            // stack would squeeze the texts that may scale down (this month's
+            // amount to 60%), and they would jump back whenever the keyboard
+            // of a form over the Garage changed that minimum.
+            .fixedSize(horizontal: false, vertical: true)
             // Tall enough for the header to go all the way under the bar, so it
             // is never left halfway even when there are few cards.
             .frame(minHeight: scrollFrame.height + headerFrame.height, alignment: .top)
