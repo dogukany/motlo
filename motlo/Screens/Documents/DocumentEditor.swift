@@ -15,6 +15,7 @@ struct DocumentEditor: View {
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.currency) private var currency
     @Environment(AppRouter.self) private var router
     @FocusState private var focus: Field?
     @State private var title: String
@@ -25,13 +26,15 @@ struct DocumentEditor: View {
     @State private var end: Date
     /// Once the end is set by hand, a new start no longer moves it.
     @State private var endIsSet: Bool
+    @State private var amount = ""
+    @State private var odometer = ""
     @State private var reminds: Bool
     @State private var notes: String
     @State private var files = PendingFiles()
     @State private var failure: PersistenceFailure?
 
     private enum Field {
-        case title, issuer, number, notes
+        case title, issuer, number, amount, odometer, notes
     }
 
     init(vehicle: Vehicle, document: Document? = nil, kind: DocumentKind = .registration, mode: Mode = .add) {
@@ -81,6 +84,8 @@ struct DocumentEditor: View {
                         DatePicker(isInsurance ? "Ends" : "Valid Until", selection: endBinding, in: start...,
                                    displayedComponents: .date)
                     }
+                    // Once written, the expense is edited on its own screen.
+                    if mode != .edit { paymentSection }
                 } else {
                     Section {
                         Toggle("Expires", isOn: $expires.animation())
@@ -113,7 +118,14 @@ struct DocumentEditor: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     // Only motlo's own kinds have a name without one.
-                    Button("Save", action: save).disabled(kind == .other && title.nonEmpty == nil)
+                    Button("Save", action: save).disabled((kind == .other && title.nonEmpty == nil) || !readingFits)
+                }
+                // The number pads have no return key.
+                ToolbarItemGroup(placement: .keyboard) {
+                    if focus == .amount || focus == .odometer {
+                        Spacer()
+                        Button("Done") { focus = nil }
+                    }
                 }
             }
             .persistenceAlert($failure)
@@ -152,6 +164,41 @@ struct DocumentEditor: View {
                 }
             }
         }
+    }
+
+    /// What was paid for this period, written down as an ordinary expense:
+    /// not linked to the document, so each can change or go on its own.
+    private var paymentSection: some View {
+        Section {
+            FieldRow(title: isInsurance ? "Premium" : "Amount", suffix: Money.symbol(currency)) {
+                NumberField(title: isInsurance ? "Premium" : "Amount", text: $amount,
+                            fractionDigits: Amount.fractionDigits(currency: currency), prompt: Text("Optional"))
+                    .focused($focus, equals: .amount)
+            }
+            if !isInsurance {
+                FieldRow(title: "Odometer", suffix: vehicle.distanceUnit.symbol) {
+                    NumberField(title: "Odometer", text: $odometer, prompt: Text("Optional"))
+                        .focused($focus, equals: .odometer)
+                }
+            }
+        } footer: {
+            if !readingFits {
+                Text("This reading doesn't fit the readings before and after this day.")
+                    .foregroundStyle(Color.overdue)
+            } else if isInsurance {
+                Text("The premium goes into the records as an insurance expense.")
+            } else {
+                Text("The cost and reading go into the records as an inspection.")
+            }
+        }
+    }
+
+    /// The day the expense is written on: the period's start, or today if it starts later.
+    private var paidOn: Date { min(start, .now) }
+
+    private var readingFits: Bool {
+        guard mode != .edit, let reading = NumberText.positiveInt(odometer) else { return true }
+        return vehicle.readingFits(reading, on: paidOn)
     }
 
     private var titlePrompt: Text {
@@ -213,6 +260,15 @@ struct DocumentEditor: View {
         target.remindsBeforeExpiry = reminds
         target.notes = notes.nonEmpty
         files.apply(to: target.attachments, in: context, owner: .document(target))
+        let paid = Money.stored(amount, currency: currency)
+        let reading = isInsurance ? nil : NumberText.positiveInt(odometer)
+        if kind.hasPeriod, mode != .edit, paid > 0 || reading != nil {
+            let expense = VehicleRecord(vehicle: vehicle, kind: isInsurance ? .insurance : .inspection, date: paidOn)
+            expense.amount = paid > 0 ? paid : nil
+            expense.odometer = reading
+            expense.notes = title.nonEmpty
+            context.insert(expense)
+        }
         do {
             try context.saveOrRollback()
             dismiss()

@@ -120,7 +120,7 @@ extension Vehicle {
     }
 }
 
-// MARK: - Documents, reminders and files
+// MARK: - Documents and files
 
 extension Vehicle {
     /// For the documents list: by kind, then soonest end first.
@@ -151,18 +151,6 @@ extension Vehicle {
         (documents ?? []).contains { $0.kind == .registration }
     }
 
-    var openReminders: [Reminder] {
-        (reminders ?? []).filter(\.isOpen)
-    }
-
-    /// What comes up, nearest first: the end of each document the owner asked
-    /// to be reminded of, and every open reminder. The Garage and the
-    /// notifications both read this.
-    var upcoming: [UpcomingItem] {
-        let documents = (documents ?? []).filter(\.comesUp).map(UpcomingItem.document)
-        return (documents + openReminders.map(UpcomingItem.reminder)).sorted { $0.date < $1.date }
-    }
-
     var files: [Attachment] {
         let fromDocuments = (documents ?? []).flatMap { $0.attachments ?? [] }
         let fromRecords = (records ?? []).flatMap { $0.attachments ?? [] }
@@ -174,6 +162,11 @@ private extension DocumentKind {
     nonisolated var order: Int { Self.allCases.firstIndex(of: self) ?? 0 }
 }
 
+// MARK: - Coming up
+
+/// What comes up for a car, nearest first: the end of each document the owner
+/// asked to be reminded of, and every open reminder. Not stored; the Garage,
+/// Coming Up and the notifications all read it, so they never disagree.
 nonisolated enum UpcomingItem: Identifiable, Hashable {
     case document(Document)
     case reminder(Reminder)
@@ -190,6 +183,17 @@ nonisolated enum UpcomingItem: Identifiable, Hashable {
         case let .document(document): document.validUntil ?? .distantFuture
         case let .reminder(reminder): reminder.dueDate
         }
+    }
+}
+
+extension Vehicle {
+    var openReminders: [Reminder] {
+        (reminders ?? []).filter(\.isOpen)
+    }
+
+    var upcoming: [UpcomingItem] {
+        let documents = (documents ?? []).filter(\.comesUp).map(UpcomingItem.document)
+        return (documents + openReminders.map(UpcomingItem.reminder)).sorted { $0.date < $1.date }
     }
 }
 

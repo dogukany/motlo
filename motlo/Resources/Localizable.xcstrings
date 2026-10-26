@@ -1247,7 +1247,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir sonraki son tarihine, %lld ay sonraya geçirir."
+            "value" : "%lld ay sonraki son tarihine geçirir."
           }
         }
       }
@@ -1723,6 +1723,16 @@
         }
       }
     },
+    "Premium" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prim"
+          }
+        }
+      }
+    },
     "Prices couldn't be loaded." : {
       "localizations" : {
         "tr" : {
@@ -2193,12 +2203,32 @@
         }
       }
     },
+    "The cost and reading go into the records as an inspection." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ücret ve kilometre, kayıtlara muayene olarak girer."
+          }
+        }
+      }
+    },
     "The odometer is kept in the records as the first reading." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kilometre, kayıtlara ilk okuma olarak eklenir."
+          }
+        }
+      }
+    },
+    "The premium goes into the records as an insurance expense." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prim, kayıtlara sigorta masrafı olarak girer."
           }
         }
       }
