@@ -7,7 +7,6 @@ struct SpendingCard: View {
     @Environment(ProStore.self) private var pro
     @Environment(\.currency) private var currency
 
-    /// How many months the bars go back, this one included.
     private static let monthCount = 6
 
     var body: some View {
@@ -80,6 +79,7 @@ struct SpendingCard: View {
     }
 }
 
+/// What comes up; when it is due or close, with its one action.
 struct AttentionRow: View {
     let item: UpcomingItem
 
@@ -89,7 +89,6 @@ struct AttentionRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            // Opens the document or the reminder.
             NavigationLink(value: item) {
                 UpcomingRow(item: item, colorsStatus: isUrgent)
                     .padding(.leading, 16)
@@ -99,13 +98,13 @@ struct AttentionRow: View {
             .buttonStyle(.plain)
 
             if isUrgent {
-                Button(action: act) {
-                    actionTitle
-                        .font(.subheadline.weight(.semibold))
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 6)
-                        .background(Color.canvas, in: .capsule)
-                        .contentShape(.capsule)
+                Group {
+                    switch item {
+                    case let .reminder(reminder):
+                        CompleteButton(reminder: reminder) { actionLabel(Text("Complete")) }
+                    case let .document(document):
+                        Button { router.sheet = .renewing(document) } label: { actionLabel(Text("Renew")) }
+                    }
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(Color.brand)
@@ -115,21 +114,17 @@ struct AttentionRow: View {
         .accessibilityElement(children: .contain)
     }
 
-    private var actionTitle: Text {
-        switch item {
-        case .reminder: Text("Complete")
-        case .document: Text("Renew")
-        }
-    }
-
-    private func act() {
-        switch item {
-        case let .reminder(reminder): router.sheet = .completing(reminder)
-        case let .document(document): router.sheet = .renewing(document)
-        }
+    private func actionLabel(_ title: Text) -> some View {
+        title
+            .font(.subheadline.weight(.semibold))
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .background(Color.canvas, in: .capsule)
+            .contentShape(.capsule)
     }
 }
 
+/// An empty card: what goes here and the one action that adds it.
 struct EmptyRow: View {
     let title: LocalizedStringKey
     let detail: LocalizedStringKey

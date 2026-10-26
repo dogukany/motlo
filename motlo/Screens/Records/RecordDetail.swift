@@ -39,36 +39,9 @@ struct RecordDetail: View {
                 if let reading = record.odometer, let unit = record.vehicle?.distanceUnit {
                     LabeledContent("Odometer", value: unit.format(reading))
                 }
-                if let document = record.document {
-                    NavigationLink(value: document) {
-                        LabeledContent(document.kind == .insurance ? LocalizedStringKey("Policy") : "Document") {
-                            Text(verbatim: document.displayTitle)
-                        }
-                    }
-                }
-                if let reminder = record.reminder {
-                    NavigationLink(value: reminder) {
-                        LabeledContent("Reminder") { Text(verbatim: reminder.title) }
-                    }
-                }
             }
 
-            if let quantity = record.quantity, let unit = record.quantityUnit {
-                Section {
-                    LabeledContent("Quantity", value: unit.format(quantity))
-                    if let amount = record.amount,
-                       let price = Money.unitPrice(amount: amount, quantity: quantity, unit: unit, currency: currency) {
-                        LabeledContent("Unit Price", value: price)
-                    }
-                    LabeledContent {
-                        Text(record.isFullTank ? "Yes" : "No")
-                    } label: {
-                        Text(unit.fullTitle)
-                    }
-                }
-            }
-
-            if let notes = record.notes, !notes.isEmpty, record.amount != nil {
+            if let notes = record.notes, record.amount != nil {
                 Section("Note") {
                     Text(notes)
                 }
@@ -87,7 +60,7 @@ struct RecordDetail: View {
                 Button("Edit") { router.sheet = .editingRecord(record) }
             }
         }
-        .confirmsDelete($deleting, title: Text("Delete this record?"), message: record.deletionNote,
+        .confirmsDelete($deleting, title: Text("Delete this record?"), message: Text("Its files go with it."),
                         button: Text("Delete Record")) { dismiss() }
     }
 }

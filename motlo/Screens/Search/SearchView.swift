@@ -10,7 +10,6 @@ struct SearchView: View {
     private var records: [VehicleRecord]
     @Query(sort: \Document.createdAt, order: .reverse) private var documents: [Document]
     @Query(sort: \Reminder.createdAt, order: .reverse) private var reminders: [Reminder]
-    /// What is typed in the tab bar's search field.
     @Binding var text: String
 
     /// Enough to find a thing; Records has the whole history.
@@ -72,8 +71,7 @@ struct SearchView: View {
 
     private func matches(_ record: VehicleRecord, _ query: String) -> Bool {
         let fields = [
-            String(localized: record.kind.title), record.notes, record.document?.displayTitle,
-            record.reminder?.title, record.vehicle?.displayName,
+            String(localized: record.kind.title), record.notes, record.vehicle?.displayName,
         ]
         return contains(fields, query)
     }

@@ -3,9 +3,11 @@ import CoreData
 import Foundation
 import Observation
 
+/// On a new phone the store opens empty and fills in the background. Until the
+/// first import finishes a pill says so, so a car on its way isn't added again.
+/// Not waited for without sync or an iCloud account, and given up after a while.
 @MainActor @Observable
 final class CloudImport {
-    /// True while the first import may still bring vehicles down.
     private(set) var isWaiting: Bool
 
     /// Long enough for a first import on a slow connection to show its first
@@ -43,7 +45,7 @@ final class CloudImport {
         }
     }
 
-    /// Stops waiting; remembered once an import has really finished.
+    /// Remembered only once an import has really finished.
     private func finish(remembered: Bool) {
         if remembered { UserDefaults.standard.set(true, forKey: PreferenceKey.cloudImportDone) }
         isWaiting = false

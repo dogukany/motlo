@@ -6,7 +6,6 @@ import SwiftUI
 /// A detail screen's files, saved as soon as they are added or removed.
 struct AttachmentsSection: View {
     let attachments: [Attachment]?
-    /// What a new file is kept with.
     let owner: AttachmentOwner
 
     @Environment(\.modelContext) private var context
@@ -117,9 +116,9 @@ struct PendingFiles {
     }
 }
 
-/// A file on its way into a record.
+/// A file picked, not yet kept.
 struct NewFile: Identifiable {
-    /// The largest file motlo keeps: a multi-page scan or a large photo fits.
+    /// A multi-page scan or a large photo fits.
     static let maxByteCount = 20_000_000
 
     let id = UUID()
@@ -127,7 +126,6 @@ struct NewFile: Identifiable {
     let typeIdentifier: String
     let data: Data
 
-    /// Nil when it is too large to keep.
     init?(name: String, typeIdentifier: String, data: Data) {
         guard data.count <= Self.maxByteCount else { return nil }
         self.name = name

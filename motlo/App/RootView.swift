@@ -9,12 +9,10 @@ struct RootView: View {
 
     var body: some View {
         TabView(selection: $router.tab) {
-            // One family, filled in the bar: a car, a page, a gear.
             Tab("Garage", systemImage: "car", value: AppRouter.Tab.garage) { GarageView() }
             Tab("Records", systemImage: "doc.text", value: AppRouter.Tab.records) { RecordsView() }
             Tab("Settings", systemImage: "gearshape", value: AppRouter.Tab.settings) { SettingsView() }
-            // On the tab itself, not the TabView: there the field shows in
-            // every tab's navigation bar.
+            // On the tab, not the TabView: there the field shows in every tab's bar.
             Tab(value: AppRouter.Tab.search, role: .search) {
                 SearchView(text: $search)
                     .searchable(text: $search, prompt: Text("Records, documents, reminders"))
@@ -22,7 +20,7 @@ struct RootView: View {
         }
         .searchTabActivation()
         // Just above the tab bar, where Photos says it is syncing: clear of
-        // every bar's buttons and a long car name, and nothing moves for it.
+        // every bar's buttons and a long car name.
         .overlay(alignment: .bottom) {
             if cloudImport.isWaiting {
                 SyncPill()
@@ -42,8 +40,7 @@ struct RootView: View {
 }
 
 private extension View {
-    /// iOS 27 keeps Search in the bar, with a field in the navigation bar,
-    /// unless choosing the tab is what starts the search.
+    /// iOS 27 otherwise keeps Search in the bar, with a field in the navigation bar.
     @ViewBuilder
     func searchTabActivation() -> some View {
         if #available(iOS 27, *) {
@@ -54,7 +51,8 @@ private extension View {
     }
 }
 
-struct SyncPill: View {
+/// While the owner's data first comes down from iCloud on a new phone.
+private struct SyncPill: View {
     var body: some View {
         HStack(spacing: 6) {
             ProgressView().controlSize(.mini)

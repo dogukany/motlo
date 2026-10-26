@@ -15,17 +15,18 @@ struct ReminderDetail: View {
     var body: some View {
         List {
             Section { summary }
-            details
+            Section {
+                LabeledContent("Due Date", value: reminder.dueDate.formatted(date: .long, time: .omitted))
+                if let months = reminder.repeatMonths {
+                    LabeledContent("Repeats", value: String(localized: "every \(months) months"))
+                }
+                if reminder.isOpen, let last = reminder.completedAt {
+                    LabeledContent("Last Done", value: last.formatted(date: .long, time: .omitted))
+                }
+            }
             completeSection
             if let notes = reminder.notes {
                 Section("Note") { Text(notes) }
-            }
-            if !records.isEmpty {
-                Section("Records") {
-                    ForEach(records, id: \.id) { record in
-                        NavigationLink(value: record) { RecordRow(record: record) }
-                    }
-                }
             }
             Section {
                 Button("Delete Reminder", role: .destructive) { deleting = reminder }
@@ -39,12 +40,11 @@ struct ReminderDetail: View {
             }
         }
         .confirmsDelete($deleting, title: Text("Delete this reminder?"),
-                        message: Text("Records written down for it stay."),
+                        message: Text("You won't be reminded of it again."),
                         button: Text("Delete Reminder")) { dismiss() }
         .persistenceAlert($failure)
     }
 
-    /// Its kind, its name, and how long is left, or when it was done.
     private var summary: some View {
         VStack(alignment: .leading, spacing: 6) {
             // The kind is the title until the owner names it.
@@ -65,7 +65,7 @@ struct ReminderDetail: View {
             Text(verbatim: reminder.title)
                 .font(.title2.weight(.semibold))
 
-            if !reminder.isOpen, let done = reminder.lastCompletedAt {
+            if !reminder.isOpen, let done = reminder.completedAt {
                 Label("Done \(done.formatted(date: .long, time: .omitted))", systemImage: "checkmark.circle.fill")
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(.secondary)
@@ -83,48 +83,30 @@ struct ReminderDetail: View {
         .accessibilityElement(children: .combine)
     }
 
-    private var details: some View {
-        Section {
-            LabeledContent("Due Date", value: reminder.dueDate.formatted(date: .long, time: .omitted))
-            if let months = reminder.repeatMonths {
-                LabeledContent("Repeats", value: String(localized: "every \(months) months"))
-            }
-            if reminder.isOpen, let last = reminder.lastCompletedAt {
-                LabeledContent("Last Done", value: last.formatted(date: .long, time: .omitted))
-            }
-        }
-    }
-
-    /// The records that completed it, newest first.
-    private var records: [VehicleRecord] {
-        (reminder.completionRecords ?? []).sorted { ($0.date, $0.createdAt) > ($1.date, $1.createdAt) }
-    }
-
     @ViewBuilder
     private var completeSection: some View {
         if reminder.isOpen {
             Section {
-                Button("Complete", systemImage: "checkmark.circle") { router.sheet = .completing(reminder) }
+                CompleteButton(reminder: reminder) {
+                    Label("Complete", systemImage: "checkmark.circle")
+                }
             } footer: {
-                if reminder.repeats {
-                    Text("""
-                        Writes down what was done, with its cost and receipt if you have them, \
-                        and when it's next due.
-                        """)
+                if let months = reminder.repeatMonths, reminder.repeats {
+                    Text("Moves it on to its next due date, \(months) months later.")
                 } else {
-                    Text("Writes down what was done, with its cost and receipt if you have them.")
+                    Text("Marks it as done.")
                 }
             }
         } else if !isLocked {
             Section {
                 Button("Not Done Yet", systemImage: "arrow.uturn.backward", action: reopen)
             } footer: {
-                Text("Opens it again. Its record stays, no longer counted as doing it.")
+                Text("Opens it again.")
             }
         }
     }
 
-    /// A vehicle the free plan keeps read-only: its reminder is only looked at.
+    /// The free plan keeps this vehicle read-only.
     private var isLocked: Bool {
         reminder.vehicle.map { vehicles.isLocked($0, isPro: pro.isPro) } ?? false
     }

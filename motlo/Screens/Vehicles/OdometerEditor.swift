@@ -65,7 +65,6 @@ struct OdometerEditor: View {
         return String(value).count >= String(current).count
     }
 
-    /// The current reading while typing towards it, then how far past it.
     private var hint: String? {
         guard let current = vehicle.odometer else { return nil }
         let unit = vehicle.distanceUnit

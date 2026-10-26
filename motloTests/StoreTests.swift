@@ -1,16 +1,9 @@
-//
-//  StoreTests.swift
-//  motloTests
-//
-//  The model on an in-memory store: one fact in one place, the changes that
-//  touch more than one model, and the rules the forms ask before they write.
-//
-
 import Foundation
 import SwiftData
 import Testing
 @testable import motlo
 
+/// The model on an in-memory store, and the rules the forms ask before they write.
 @MainActor
 struct StoreTests {
     private let container: ModelContainer
@@ -29,41 +22,41 @@ struct StoreTests {
 
     // MARK: - Reminders
 
-    @Test func aOneOffReminderIsDoneWhileItsRecordSaysSo() throws {
+    @Test func completingAOneOffReminderClosesIt() throws {
         let tax = Reminder(kind: .tax, vehicle: car)
         context.insert(tax)
-        let paid = record(.tax)
-        tax.complete(by: paid, nextDue: .now)
+        tax.complete()
         try context.saveOrRollback()
         #expect(!tax.isOpen)
-
-        try context.deleteAndSave(paid)
-        #expect(tax.isOpen)
-    }
-
-    @Test func notDoneYetKeepsTheRecordButLetsItGo() throws {
-        let tax = Reminder(kind: .tax, vehicle: car)
-        context.insert(tax)
-        let paid = record(.tax)
-        tax.complete(by: paid, nextDue: .now)
-        try context.saveOrRollback()
+        #expect(car.openReminders.isEmpty)
 
         tax.reopen()
         try context.saveOrRollback()
         #expect(tax.isOpen)
-        #expect(paid.reminder == nil)
-        #expect(car.records?.contains(paid) == true)
     }
 
-    @Test func aRepeatingReminderMovesToItsNextDay() throws {
+    @Test func completingARepeatingReminderMovesItOn() throws {
         let service = Reminder(kind: .maintenance, vehicle: car)
         service.repeatMonths = 6
+        let due = try day(2026, 4, 30)
+        service.dueDate = due
         context.insert(service)
-        let next = try #require(Calendar.current.date(byAdding: .month, value: 6, to: .now))
-        service.complete(by: record(.maintenance), nextDue: next)
+
+        service.complete(now: due)
         try context.saveOrRollback()
         #expect(service.isOpen)
-        #expect(Calendar.current.isDate(service.dueDate, inSameDayAs: next))
+        #expect(service.completedAt == due)
+        #expect(Calendar.current.isDate(service.dueDate, inSameDayAs: try day(2026, 10, 31)))
+    }
+
+    @Test func aLateRepeatingReminderMovesPastToday() throws {
+        let service = Reminder(kind: .maintenance, vehicle: car)
+        service.repeatMonths = 1
+        service.dueDate = try day(2026, 1, 15)
+        context.insert(service)
+
+        service.complete(now: try day(2026, 3, 20))
+        #expect(Calendar.current.isDate(service.dueDate, inSameDayAs: try day(2026, 4, 15)))
     }
 
     // MARK: - Readings
@@ -100,55 +93,48 @@ struct StoreTests {
         try context.deleteAndSave(second)
     }
 
-    // MARK: - Documents
+    // MARK: - Deleting
 
-    @Test func everyPeriodLeavesARecordEvenWithoutACost() throws {
+    @Test func aVehicleTakesEverythingWithIt() throws {
         let policy = Document(kind: .insurance, vehicle: car)
-        policy.validFrom = .now
-        policy.validUntil = Calendar.current.date(byAdding: .year, value: 1, to: .now)
         context.insert(policy)
-        policy.recordPeriod(starting: .now, amount: nil, odometer: nil, in: context)
+        context.insert(Reminder(kind: .tax, vehicle: car))
+        let paid = record(.insurance)
+        context.insert(motlo.Attachment(name: "Receipt", typeIdentifier: "com.adobe.pdf", data: Data([1]), owner: .record(paid)))
         try context.saveOrRollback()
-        let period = try #require(policy.records?.first)
-        #expect(period.kind == .insurance)
-        #expect(period.amount == nil)
 
-        // Deleted, the policy leaves its periods in the records.
-        try context.deleteAndSave(policy)
-        #expect(car.records?.contains(period) == true)
+        try context.deleteAndSave(car)
+        #expect(try context.fetchCount(FetchDescriptor<VehicleRecord>()) == 0)
+        #expect(try context.fetchCount(FetchDescriptor<Document>()) == 0)
+        #expect(try context.fetchCount(FetchDescriptor<Reminder>()) == 0)
+        #expect(try context.fetchCount(FetchDescriptor<motlo.Attachment>()) == 0)
     }
 
     // MARK: - Report
 
-    @Test func theReportCountsFuelInTheUnitOfItsOwnYear() throws {
-        let lastYear = Calendar.current.component(.year, from: .now) - 1
-        for month in 1...3 {
-            fill(.liters, on: try day(lastYear, month))
-        }
-        fill(.kilowattHours, on: .now)
-        let report = VehicleReport(vehicle: car, year: Calendar.current.component(.year, from: .now))
-        #expect(report.fuel?.unit == .kilowattHours)
+    @Test func theReportCountsOnlyWhatHasACost() throws {
+        let year = Calendar.current.component(.year, from: .now)
+        record(.fuel, amount: 1_000 * Amount.scale)
+        record(.maintenance, amount: 3_000 * Amount.scale)
+        record(.odometer, reading: 10_000)
+        let report = VehicleReport(vehicle: car, year: year)
+        #expect(report.total == 4_000 * Amount.scale)
+        #expect(report.byKind.map(\.kind) == [.maintenance, .fuel])
     }
 
     // MARK: - Helpers
 
     @discardableResult
-    private func record(_ kind: RecordKind, reading: Int? = nil, daysAgo: Int = 0) -> VehicleRecord {
+    private func record(_ kind: RecordKind, reading: Int? = nil, amount: Int? = nil, daysAgo: Int = 0) -> VehicleRecord {
         let date = Calendar.current.date(byAdding: .day, value: -daysAgo, to: .now) ?? .now
         let record = VehicleRecord(vehicle: car, kind: kind, date: date)
         record.odometer = reading
+        record.amount = amount
         context.insert(record)
         return record
     }
 
-    private func fill(_ unit: QuantityUnit, on date: Date) {
-        let fill = VehicleRecord(vehicle: car, kind: .fuel, date: date)
-        fill.quantity = 40 * Quantity.scale
-        fill.quantityUnitRaw = unit.rawValue
-        context.insert(fill)
-    }
-
-    private func day(_ year: Int, _ month: Int) throws -> Date {
-        try #require(Calendar.current.date(from: DateComponents(year: year, month: month, day: 15, hour: 12)))
+    private func day(_ year: Int, _ month: Int, _ day: Int) throws -> Date {
+        try #require(Calendar.current.date(from: DateComponents(year: year, month: month, day: day, hour: 12)))
     }
 }

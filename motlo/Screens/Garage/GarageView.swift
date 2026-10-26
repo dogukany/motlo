@@ -40,8 +40,6 @@ struct VehicleHome: View {
     /// What the Garage shows of what is coming up, when nothing more is due.
     private static let comingUpCount = 3
 
-    /// Where the scroll view starts, under the bar, and where the header is
-    /// and how tall: from them, how far it has gone up under the bar.
     @State private var scrollFrame: CGRect = .zero
     @State private var headerFrame: CGRect = .zero
 
@@ -51,8 +49,7 @@ struct VehicleHome: View {
 
         ScrollView {
             VStack(spacing: 0) {
-                // The header scrolls up under the bar, which keeps the name
-                // and the add menu.
+                // Scrolls up under the bar, which keeps the name and the add menu.
                 header
                 VStack(spacing: 16) {
                     SpendingCard(vehicle: vehicle)
@@ -81,9 +78,8 @@ struct VehicleHome: View {
 
     // MARK: - Coming up
 
-    /// Everything due or close, each with its one action; then, up to
-    /// `comingUpCount` rows, the reminders that come after. A paper further
-    /// off is already in the header's rings, so it waits there until it is close.
+    /// Everything due or close, then the reminders after it up to
+    /// `comingUpCount` rows. A paper further off is already in the header's rings.
     @ViewBuilder
     private func comingUpSection(_ all: [UpcomingItem]) -> some View {
         let urgent = all.filter { $0.status <= .soon }
@@ -112,7 +108,6 @@ struct VehicleHome: View {
 
     // MARK: - Recent
 
-    /// Everything written down, newest first. A bare reading has nothing more to open.
     @ViewBuilder
     private func recentSection(_ records: [VehicleRecord]) -> some View {
         CardSection(title: "Recent Records") {
@@ -134,10 +129,6 @@ struct VehicleHome: View {
 // MARK: - The header
 
 extension VehicleHome {
-    /// Under the bar (the name and year, which are the vehicle menu, and the
-    /// add menu), the plate on the left and how far it has gone on the right,
-    /// with since when and how far this month; then the papers. It scrolls up
-    /// under the bar and is let go only open or closed.
     private var header: some View {
         VStack(alignment: .leading, spacing: 20) {
             HStack(alignment: .center, spacing: 12) {
@@ -165,9 +156,7 @@ extension VehicleHome {
     /// closed, below 0 while the page is pulled down.
     private var collapse: CGFloat { scrollFrame.minY - headerFrame.minY }
 
-    /// The same bar as every tab's, on the blue: the vehicle menu where a back
-    /// button would be, the add menu where every tab has it, in a light circle
-    /// rather than a blue bubble on the blue.
+    /// The add menu in a light circle rather than a blue bubble on the blue.
     @ToolbarContentBuilder
     private var bar: some ToolbarContent {
         if #available(iOS 26, *) {
@@ -215,9 +204,6 @@ extension VehicleHome {
         }
     }
 
-    /// "Odometer ✎", the reading large with its unit muted, and under it the
-    /// day of the reading and how far it went this month. The whole of it
-    /// opens the odometer form.
     private var odometer: some View {
         Button { router.sheet = .odometer(vehicle) } label: {
             VStack(alignment: .trailing, spacing: 2) {
@@ -258,8 +244,7 @@ extension VehicleHome {
         .accessibilityHint(Text("Updates the reading"))
     }
 
-    /// "23 Oct · +1,240 km this month": how current the reading is, and how far
-    /// the car went this month when there is a reading from before it.
+    /// "23 Oct · +1,240 km this month".
     private var odometerSince: String? {
         let now = Date.now
         let driven = vehicle.distance(inMonthOf: now).flatMap { $0 > 0 ? $0 : nil }
@@ -268,8 +253,6 @@ extension VehicleHome {
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
-    /// The name with the switcher's chevrons, and under it the year (and the
-    /// make and model when the name is a nickname): the vehicles, edit and add.
     private var switcher: some View {
         Menu {
             VehicleSwitcher(vehicles: vehicles, current: vehicle, selectedVehicleID: $selectedVehicleID)

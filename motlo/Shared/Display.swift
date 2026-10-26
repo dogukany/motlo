@@ -1,6 +1,9 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
+// What things are called and shown with. The concepts are generic and
+// translated in the String Catalog: "Tax" → "Vergi", "Policy" → "Poliçe".
+
 extension RecordKind {
     var title: LocalizedStringResource {
         switch self {
@@ -58,20 +61,8 @@ extension DocumentKind {
 }
 
 extension Document {
-    /// The owner's name for it, otherwise what it is in the owner's language.
     @MainActor var displayTitle: String {
         title?.nonEmpty ?? String(localized: kind.title)
-    }
-}
-
-extension VehicleRecord {
-    /// What deleting it takes with it, said before it goes: its receipts, and
-    /// for a one-off reminder it did, the reminder is to do again.
-    @MainActor var deletionNote: Text {
-        if let reminder, !reminder.repeats {
-            return Text("Its files go with it, and \(reminder.title) is to do again.")
-        }
-        return Text("Its files go with it.")
     }
 }
 
@@ -94,10 +85,8 @@ extension ReminderKind {
 }
 
 extension Reminder {
-    /// The owner's name for it, or its kind's in the owner's language.
     @MainActor var title: String {
-        if let name = name?.nonEmpty { return name }
-        return String(localized: kind.title)
+        name?.nonEmpty ?? String(localized: kind.title)
     }
 }
 
@@ -116,10 +105,10 @@ extension UpcomingItem {
         }
     }
 
-    /// How close it is; a document with no end is not close.
+    /// A document with no end is never close.
     @MainActor var status: Due.Status { remaining?.status ?? .upcoming }
 
-    /// How close it is, and how that reads; nil for a document with no end.
+    /// Nil for a document with no end.
     @MainActor var remaining: (text: String, status: Due.Status)? {
         if case let .document(document) = self, document.validUntil == nil { return nil }
         let days = Due.daysLeft(until: date, now: .now)
@@ -141,7 +130,6 @@ extension Due {
 }
 
 extension Due.Status {
-    /// Deep terracotta once it has passed, terracotta when it is close; otherwise muted ink.
     var style: AnyShapeStyle {
         switch self {
         case .overdue: AnyShapeStyle(Color.overdue)

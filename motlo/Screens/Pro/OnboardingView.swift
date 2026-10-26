@@ -68,7 +68,6 @@ struct OnboardingView: View {
         }
     }
 
-    /// motlo's car on its blue, springing in and glowing.
     private var mark: some View {
         Image(systemName: "car.fill")
             .font(.system(size: 40, weight: .semibold))
@@ -94,7 +93,6 @@ struct OnboardingView: View {
 }
 
 private extension View {
-    /// Comes up into place once it is shown.
     func rise(_ isShown: Bool) -> some View {
         opacity(isShown ? 1 : 0)
             .offset(y: isShown ? 0 : 16)

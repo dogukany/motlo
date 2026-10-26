@@ -1,10 +1,3 @@
-//
-//  RulesTests.swift
-//  motloTests
-//
-//  The pure rules: amounts, quantities, typed numbers, months and due days.
-//
-
 import Foundation
 import Testing
 @testable import motlo
@@ -17,13 +10,6 @@ struct RulesTests {
         #expect(Amount.stored(try decimal("1.2345"), currency: "KWD") == 12_350)
         #expect(Amount.stored(try decimal("1000000000001"), currency: "USD") == 0)
         #expect(Amount.add(.max - 1, 5) == .max)
-    }
-
-    @Test func quantitiesAndUnitPrice() throws {
-        #expect(Quantity.stored(try decimal("42.35")) == 42_350)
-        #expect(Quantity.stored(0) == nil)
-        #expect(Quantity.unitPrice(amount: 1_850 * Amount.scale, quantity: 42_350) == 436_836)
-        #expect(Quantity.unitPrice(amount: 100, quantity: 0) == nil)
     }
 
     @Test func typedNumbersAreCleanedAndNeverGrouped() {

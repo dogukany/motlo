@@ -95,7 +95,6 @@ struct VehicleEditor: View {
 
     // MARK: - The preview
 
-    /// The plate and name as they will read in the Garage, filling in as you type.
     private var preview: some View {
         VStack(spacing: 10) {
             PlateView(text: cleanPlate.nonEmpty ?? String(localized: "ABC 123"), height: 44)
@@ -185,7 +184,6 @@ struct VehicleEditor: View {
         }
     }
 
-    /// A new vehicle's first reading, its unit picked beside it.
     private var odometerField: some View {
         InputField(title: "Odometer", isFocused: focus == .odometer) {
             HStack(spacing: 8) {
@@ -308,7 +306,7 @@ struct VehicleEditor: View {
     }
 }
 
-struct InputField<Field: View>: View {
+private struct InputField<Field: View>: View {
     let label: Text
     var isFocused = false
     @ViewBuilder let field: Field
@@ -342,7 +340,7 @@ struct InputField<Field: View>: View {
 
 /// Names to take instead of typing the rest, in one row that scrolls. Ignoring
 /// them keeps what was typed.
-struct SuggestionChips: View {
+private struct SuggestionChips: View {
     let options: [String]
     let pick: (String) -> Void
 

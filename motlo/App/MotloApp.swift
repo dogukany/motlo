@@ -4,14 +4,13 @@ import UserNotifications
 
 @main
 struct MotloApp: App {
-    /// Nil only for the moment the store is reopened.
+    /// Nil only while the store is reopened.
     @State private var store: Result<MotloStore.Opened, any Error>?
     @State private var pro: ProStore
     @State private var cloudImport: CloudImport
     @State private var router: AppRouter
-    /// The onboarding is shown once, on the first launch, over everything, so
-    /// a store reopened underneath (Pro restored on a new phone) never takes
-    /// it away half read.
+    /// Over everything, so a store reopened underneath (Pro restored on a new
+    /// phone) never takes the onboarding away half read.
     @AppStorage(PreferenceKey.onboardingDone) private var onboardingDone = false
     @AppStorage(PreferenceKey.currency) private var currency = Money.localCurrency
     /// Held here: the notification centre keeps only a weak reference.
@@ -62,8 +61,9 @@ struct MotloApp: App {
 }
 
 extension MotloApp {
-    /// Lets the store go and opens it again, synced or not. A frame for the
-    /// screens holding the old container to go away first.
+    /// Pro syncs, the free plan doesn't: when Pro starts or ends the store is
+    /// let go and opened the other way, the screens gone in between so the
+    /// file is never open twice.
     @MainActor
     private func reopenStore(cloud: Bool) async {
         if case let .success(opened)? = store, (opened.sync == .off) == !cloud { return }
@@ -77,9 +77,7 @@ extension MotloApp {
 }
 
 extension EnvironmentValues {
-    /// Whether the store syncs through iCloud.
     @Entry var storeSync = MotloStore.Sync.off
-    /// The currency every amount is in, chosen in Settings.
     @Entry var currency = Money.localCurrency
 }
 
@@ -106,8 +104,6 @@ private struct SyncProblemAlert: ViewModifier {
     }
 }
 
-/// The store could not be opened: nothing to show but the way to try again,
-/// or to ask for help.
 private struct StoreUnavailableView: View {
     let error: any Error
     let retry: () -> Void

@@ -2,6 +2,8 @@ import Foundation
 import Observation
 import StoreKit
 
+/// A yearly subscription or a lifetime unlock; either turns on Pro. The last
+/// known state is kept so the right store opens before the App Store answers.
 @MainActor
 @Observable
 final class ProStore {
@@ -10,24 +12,20 @@ final class ProStore {
         case lifetime = "com.motlo.app.pro.lifetime"
     }
 
-    /// What the paywall says after an attempt.
     enum Outcome {
         case pending, failed, unavailable, nothingToRestore
     }
 
     private(set) var isPro: Bool
-    /// The plan that unlocks Pro, when known.
     private(set) var activePlan: Plan?
     private(set) var products: [Plan: Product] = [:]
     /// The App Store gave no products: offline, or not set up yet.
     private(set) var productsUnavailable = false
     /// A subscription's free trial, while this Apple Account can still take it.
     private(set) var trialDays: [Plan: Int] = [:]
-    /// A purchase or restore is in flight.
     private(set) var isWorking = false
     var outcome: Outcome?
 
-    /// The one listener for transactions that arrive on their own.
     @ObservationIgnored private var updates: Task<Void, Never>?
 
     #if DEBUG
@@ -41,9 +39,8 @@ final class ProStore {
         isPro = UserDefaults.standard.bool(forKey: PreferenceKey.isPro) || Self.forcesPro
     }
 
-    /// Called once at launch. Listens for transactions that arrive on their own
-    /// (renewals, Ask to Buy, purchases on another device, refunds) and checks
-    /// what is owned.
+    /// Listens for transactions that arrive on their own: renewals, Ask to
+    /// Buy, purchases on another device, refunds.
     func start() async {
         // The scene may run its task again; one listener is enough.
         guard updates == nil else { return }
@@ -101,7 +98,6 @@ final class ProStore {
         }
     }
 
-    /// Asks the App Store for this account's purchases.
     func restore() async {
         isWorking = true
         defer { isWorking = false }

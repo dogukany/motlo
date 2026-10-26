@@ -43,7 +43,6 @@ private struct DeleteConfirmation<Model: PersistentModel>: ViewModifier {
     }
 }
 
-/// A save or delete that did not go through, as the owner reads it.
 struct PersistenceFailure: Identifiable {
     enum Action {
         case save, delete
@@ -64,7 +63,6 @@ struct PersistenceFailure: Identifiable {
 }
 
 extension View {
-    /// Says why a save or delete did not go through.
     func persistenceAlert(_ failure: Binding<PersistenceFailure?>) -> some View {
         let isPresented = Binding { failure.wrappedValue != nil } set: { if !$0 { failure.wrappedValue = nil } }
         let title = failure.wrappedValue?.action == .delete ? Text("Couldn't delete") : Text("Couldn't save")

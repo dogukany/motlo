@@ -1,5 +1,8 @@
 import SwiftUI
 
+/// The car's papers under the Garage header, soonest end first: each ring is
+/// what is left of its period. No fixed slots, since no two countries have the
+/// same papers.
 struct PaperColumns: View {
     let vehicle: Vehicle
 
@@ -133,8 +136,7 @@ struct PaperColumns: View {
     }
 }
 
-struct PaperDisc: View {
-    /// What the ring shows.
+private struct PaperDisc: View {
     enum Ring {
         /// The bare track: no period to show.
         case track

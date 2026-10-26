@@ -1,23 +1,16 @@
 import SwiftUI
 
+/// The same + everywhere; it only adds. Renewing is done from the document itself.
 struct AddMenu<MenuLabel: View>: View {
     let vehicle: Vehicle
     @ViewBuilder let label: MenuLabel
 
     @Environment(AppRouter.self) private var router
 
-    /// In the owner's words, by what they want to do: write down what happened
-    /// (something paid or done, the reading), add a policy, an inspection or
-    /// the registration, or be reminded of something to do. A tax such as a
-    /// road tax is a reminder of the tax kind; paying it is a record. An
-    /// inspection is a document: its validity end is what comes up, so it is
-    /// no reminder.
     var body: some View {
         Menu {
             Button("Expense", systemImage: "creditcard") { router.sheet = .expense(vehicle) }
             Button("Odometer", systemImage: "gauge.with.dots.needle.33percent") { router.sheet = .odometer(vehicle) }
-            // What is added is the policy, the inspection, the registration;
-            // its document is a file kept in that form.
             Section {
                 NewDocumentButtons(vehicle: vehicle)
             }
@@ -52,7 +45,6 @@ struct NewDocumentButtons: View {
         }
     }
 
-    /// A new paper of this kind.
     private func button(_ kind: DocumentKind) -> some View {
         Button { router.sheet = .document(vehicle, kind) } label: {
             Label {

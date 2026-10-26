@@ -1,6 +1,9 @@
 import SwiftUI
 import UIKit
 
+/// A white status bar over the Garage's blue. From iOS 26 SwiftUI no longer
+/// applies a status bar style, so the root controller's is set while the
+/// Garage shows.
 struct LightStatusBar: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> Controller { Controller() }
     func updateUIViewController(_ controller: Controller, context: Context) {}

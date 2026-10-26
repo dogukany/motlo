@@ -1,6 +1,8 @@
 import SwiftData
 import SwiftUI
 
+/// Adding, editing or renewing a document. Its kind was picked from the add
+/// menu and is the form's title, so the form never asks it again.
 struct DocumentEditor: View {
     enum Mode {
         case add, edit, renew
@@ -9,53 +11,46 @@ struct DocumentEditor: View {
     let vehicle: Vehicle
     let document: Document?
     let mode: Mode
+    let kind: DocumentKind
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.currency) private var currency
     @Environment(AppRouter.self) private var router
     @FocusState private var focus: Field?
-    let kind: DocumentKind
     @State private var title: String
     @State private var issuer: String
     @State private var number: String
     @State private var start: Date
     @State private var expires: Bool
     @State private var end: Date
-    /// Once a period's end is set by hand, a new start no longer moves it.
+    /// Once the end is set by hand, a new start no longer moves it.
     @State private var endIsSet: Bool
-    @State private var amount: String
-    @State private var odometer: String
     @State private var reminds: Bool
     @State private var notes: String
     @State private var files = PendingFiles()
     @State private var failure: PersistenceFailure?
 
     private enum Field {
-        case title, issuer, number, amount, odometer, notes
+        case title, issuer, number, notes
     }
 
-    init(vehicle: Vehicle, document: Document? = nil, kind: DocumentKind = .registration,
-         mode: Mode = .add) {
+    init(vehicle: Vehicle, document: Document? = nil, kind: DocumentKind = .registration, mode: Mode = .add) {
         self.vehicle = vehicle
         self.document = mode == .add ? nil : document
         self.mode = document == nil ? .add : mode
         let renewing = self.mode == .renew
-        let editing = self.mode == .edit
         let kind = document?.kind ?? kind
         self.kind = kind
         _title = State(initialValue: document?.title ?? "")
         _issuer = State(initialValue: document?.issuer ?? "")
         _number = State(initialValue: document?.number ?? "")
-        // Renewed, the next period starts the day this one ends.
+        // Renewed, the next period starts the day this one ends and runs a year.
         let start = (renewing ? document?.validUntil : document?.validFrom) ?? .now
-        let setEnd = editing ? document?.validUntil : nil
+        let setEnd = self.mode == .edit ? document?.validUntil : nil
         _start = State(initialValue: start)
         _expires = State(initialValue: renewing || document?.validUntil != nil)
-        _end = State(initialValue: setEnd ?? Self.yearAfter(renewing ? document?.validUntil ?? start : start))
+        _end = State(initialValue: setEnd ?? Self.yearAfter(start))
         _endIsSet = State(initialValue: setEnd != nil)
-        _amount = State(initialValue: "")
-        _odometer = State(initialValue: "")
         _reminds = State(initialValue: document?.remindsBeforeExpiry ?? kind.hasPeriod)
         _notes = State(initialValue: document?.notes ?? "")
     }
@@ -63,26 +58,39 @@ struct DocumentEditor: View {
     var body: some View {
         NavigationStack {
             Form {
-                if mode == .add, isPeriod { renewSection }
-                whatSection
-                if isInsurance {
-                    Section {
+                if mode == .add, kind.hasPeriod { renewSection }
+                Section {
+                    FieldRow(title: "Name") {
+                        TextField("Name", text: $title, prompt: titlePrompt)
+                            .focused($focus, equals: .title)
+                    }
+                }
+                Section {
+                    if isInsurance {
                         FieldRow(title: "Insurer") {
                             TextField("Insurer", text: $issuer, prompt: Text("Optional"))
                                 .focused($focus, equals: .issuer)
                         }
-                        numberField
+                    }
+                    numberField
+                }
+                if kind.hasPeriod {
+                    Section {
+                        DatePicker(isInsurance ? "Starts" : "Inspection Date", selection: $start,
+                                   displayedComponents: .date)
+                        DatePicker(isInsurance ? "Ends" : "Valid Until", selection: endBinding, in: start...,
+                                   displayedComponents: .date)
                     }
                 } else {
-                    Section { numberField }
-                }
-                if isPeriod {
-                    periodSection
-                } else {
-                    expirySection
+                    Section {
+                        Toggle("Expires", isOn: $expires.animation())
+                        if expires {
+                            DatePicker("Valid Until", selection: $end, displayedComponents: .date)
+                        }
+                    }
                 }
                 // Nothing to remind about without an end.
-                if isPeriod || expires {
+                if kind.hasPeriod || expires {
                     Section {
                         Toggle("Remind Me", isOn: $reminds)
                     } footer: {
@@ -99,7 +107,15 @@ struct DocumentEditor: View {
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle(navigationTitle)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { toolbar }
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel", role: .cancel) { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    // Only motlo's own kinds have a name without one.
+                    Button("Save", action: save).disabled(kind == .other && title.nonEmpty == nil)
+                }
+            }
             .persistenceAlert($failure)
             .onChange(of: start) {
                 if !endIsSet { end = Self.yearAfter(start) }
@@ -109,11 +125,8 @@ struct DocumentEditor: View {
 
     private var isInsurance: Bool { kind == .insurance }
 
-    /// A policy or an inspection: valid for a period, renewed period after period.
-    private var isPeriod: Bool { kind.hasPeriod }
-
-    /// The car's own policies or inspection, to renew rather than add another
-    /// beside them: the old one's end would otherwise come up as passed.
+    /// Renewing beats adding a second one beside it: the old one's end would
+    /// otherwise come up as passed.
     @ViewBuilder
     private var renewSection: some View {
         let renewable = vehicle.renewable(kind)
@@ -132,22 +145,11 @@ struct DocumentEditor: View {
                     }
                 }
             } footer: {
-                if kind == .insurance {
+                if isInsurance {
                     Text("Renewing moves it on to its next period. Add a new one only for another policy.")
                 } else {
                     Text("Renewing moves it on to its next period, instead of adding another beside it.")
                 }
-            }
-        }
-    }
-
-    /// Its name; what it is is the form's title.
-    private var whatSection: some View {
-        Section {
-            // Every field says what it is; the prompt only what goes in it.
-            FieldRow(title: "Name") {
-                TextField("Name", text: $title, prompt: titlePrompt)
-                    .focused($focus, equals: .title)
             }
         }
     }
@@ -170,51 +172,6 @@ struct DocumentEditor: View {
         }
     }
 
-    /// A policy's or an inspection's period, and what was done for it.
-    private var periodSection: some View {
-        Section {
-            DatePicker(isInsurance ? "Starts" : "Inspection Date", selection: $start, displayedComponents: .date)
-            DatePicker(isInsurance ? "Ends" : "Valid Until", selection: endBinding, in: start...,
-                       displayedComponents: .date)
-            // The period's record is written down once; after that it is edited on its own.
-            if mode != .edit {
-                if !isInsurance {
-                    FieldRow(title: "Odometer", suffix: vehicle.distanceUnit.symbol) {
-                        NumberField(title: "Odometer", text: $odometer, prompt: Text("Optional"))
-                            .focused($focus, equals: .odometer)
-                    }
-                }
-                FieldRow(title: isInsurance ? "Premium" : "Amount", suffix: Money.symbol(currency)) {
-                    NumberField(title: isInsurance ? "Premium" : "Amount", text: $amount,
-                                fractionDigits: Amount.fractionDigits(currency: currency),
-                                prompt: Text("Optional"))
-                        .focused($focus, equals: .amount)
-                }
-            }
-        } footer: {
-            if mode != .edit && isInsurance {
-                Text("""
-                    The policy goes into the records on the day it starts, or today if it starts later, \
-                    with its premium if you enter it.
-                    """)
-            } else if !readingFits {
-                Text("This reading doesn't fit the readings before and after this day.")
-                    .foregroundStyle(Color.overdue)
-            } else if mode != .edit {
-                Text("The inspection goes into the records on its date, with its cost and reading if you enter them.")
-            }
-        }
-    }
-
-    private var expirySection: some View {
-        Section {
-            Toggle("Expires", isOn: $expires.animation())
-            if expires {
-                DatePicker("Valid Until", selection: $end, displayedComponents: .date)
-            }
-        }
-    }
-
     private var navigationTitle: Text {
         switch (mode, kind) {
         case (.add, .insurance): Text("New Policy")
@@ -225,32 +182,6 @@ struct DocumentEditor: View {
         case (.renew, .inspection): Text("Renew Inspection")
         case (.renew, _): Text("Renew Document")
         }
-    }
-
-    @ToolbarContentBuilder
-    private var toolbar: some ToolbarContent {
-        ToolbarItem(placement: .cancellationAction) {
-            Button("Cancel", role: .cancel) { dismiss() }
-        }
-        ToolbarItem(placement: .confirmationAction) {
-            Button("Save", action: save).disabled(!canSave || !readingFits)
-        }
-        // The number pads have no return key.
-        ToolbarItemGroup(placement: .keyboard) {
-            if focus == .amount || focus == .odometer {
-                Spacer()
-                Button("Done") { focus = nil }
-            }
-        }
-    }
-
-    /// Something other than the kinds motlo names needs a name.
-    private var canSave: Bool { kind != .other || title.nonEmpty != nil }
-
-    /// An inspection's reading, in order with the car's others.
-    private var readingFits: Bool {
-        guard isPeriod, !isInsurance, mode != .edit, let reading = NumberText.positiveInt(odometer) else { return true }
-        return vehicle.readingFits(reading, on: min(start, .now))
     }
 
     private var endBinding: Binding<Date> {
@@ -266,31 +197,21 @@ struct DocumentEditor: View {
         Calendar.current.date(byAdding: .year, value: 1, to: date) ?? date
     }
 
-    // MARK: - Save
-
     private func save() {
         let target = document ?? Document(kind: kind, vehicle: vehicle)
         if document == nil { context.insert(target) }
-        target.kind = kind
         target.title = title.nonEmpty
         target.issuer = issuer.nonEmpty
         target.number = number.nonEmpty
-        if isPeriod {
+        if kind.hasPeriod {
             target.validFrom = start
             target.validUntil = max(end, start)
         } else {
-            // Any other paper only says until when it is valid.
             target.validFrom = nil
             target.validUntil = expires ? end : nil
         }
         target.remindsBeforeExpiry = reminds
         target.notes = notes.nonEmpty
-        // A new or renewed period always leaves its record; an edit does not.
-        if isPeriod && mode != .edit {
-            let stored = Money.stored(amount, currency: currency)
-            target.recordPeriod(starting: start, amount: stored > 0 ? stored : nil,
-                                odometer: isInsurance ? nil : NumberText.positiveInt(odometer), in: context)
-        }
         files.apply(to: target.attachments, in: context, owner: .document(target))
         do {
             try context.saveOrRollback()

@@ -3,44 +3,34 @@ import Observation
 import SwiftData
 import SwiftUI
 
+/// The tab that is up and the form shown over the tabs. One `sheet` drives a
+/// single `.sheet(item:)` in `RootView`, so every form opens the same way.
 @Observable
 final class AppRouter {
     enum Tab: String {
         case garage, records, settings, search
     }
 
-    /// Kept for the next launch.
     var tab: Tab {
         didSet { UserDefaults.standard.set(tab.rawValue, forKey: PreferenceKey.selectedTab) }
     }
 
-    /// The form shown over the tabs, or nil.
     var sheet: Sheet?
 
     init() {
         tab = UserDefaults.standard.string(forKey: PreferenceKey.selectedTab).flatMap(Tab.init) ?? .garage
     }
 
-    /// Every form in the app: adding or editing a vehicle, a record, a
-    /// reminder or a document, and the steps that move one on; and motlo Pro.
     enum Sheet: Identifiable {
         case pro
-
         case vehicle(Vehicle?)
         case odometer(Vehicle)
-
-        /// Something paid or done; what it cost is optional.
         case expense(Vehicle)
         case editingRecord(VehicleRecord)
-
         case reminder(Vehicle, ReminderKind)
         case editingReminder(Reminder)
-        /// Writing down that a reminder was done, which moves it on.
-        case completing(Reminder)
-        /// A new document of this kind.
         case document(Vehicle, DocumentKind)
         case editingDocument(Document)
-        /// The next period of a document, and the record of it.
         case renewing(Document)
 
         var id: String {
@@ -52,7 +42,6 @@ final class AppRouter {
             case let .editingRecord(record): "record-\(record.id)"
             case let .reminder(vehicle, kind): "reminder-\(vehicle.id)-\(kind.rawValue)"
             case let .editingReminder(reminder): "reminder-\(reminder.id)"
-            case let .completing(reminder): "completing-\(reminder.id)"
             case let .document(vehicle, kind): "document-\(vehicle.id)-\(kind.rawValue)"
             case let .editingDocument(document): "document-\(document.id)"
             case let .renewing(document): "renewing-\(document.id)"
@@ -61,8 +50,7 @@ final class AppRouter {
     }
 }
 
-/// The screens that are not one record, document or reminder: behind the
-/// Garage's cards (the report is Pro) and Settings' currency.
+/// Pushed screens that aren't one record, document or reminder.
 enum Route: Hashable {
     case documents(Vehicle)
     case reminders(Vehicle)
@@ -71,9 +59,8 @@ enum Route: Hashable {
 }
 
 extension View {
-    /// Every screen a tab's stack can push. Applied once, at the stack's root:
-    /// details link to each other (a record to its document, a document to its
-    /// records), so every stack can show every detail.
+    /// Applied once at each tab stack's root. Screens are pushed only by value:
+    /// a stack that mixes value and view pushes shows them in the wrong order.
     func pushDestinations() -> some View {
         navigationDestination(for: VehicleRecord.self) { RecordDetail(record: $0) }
             .navigationDestination(for: Document.self) { DocumentDetail(document: $0) }
@@ -95,11 +82,11 @@ extension View {
     }
 }
 
-/// What each sheet shows. One that belongs to a vehicle shows nothing once the
-/// vehicle is gone.
+/// The form for each sheet. The free plan is enforced here, in one place: a
+/// second vehicle, or any form for a vehicle it keeps read-only, shows motlo
+/// Pro instead.
 struct EditorSheetView: View {
     let sheet: AppRouter.Sheet
-    /// A vehicle just added or edited, to bring forward.
     let onVehicleSave: (Vehicle) -> Void
 
     @Environment(\.currency) private var currency
@@ -108,8 +95,7 @@ struct EditorSheetView: View {
 
     var body: some View {
         if needsPro {
-            // Asked for, it closes once Pro is on; reached from a form, the
-            // form takes its place.
+            // Reached from a form, the form takes its place once Pro is on.
             PaywallView(closesOnUnlock: isProSheet)
         } else {
             form
@@ -120,7 +106,6 @@ struct EditorSheetView: View {
         if case .pro = sheet { true } else { false }
     }
 
-    /// A vehicle the free plan has no room for, or one it keeps read-only.
     private var needsPro: Bool {
         switch sheet {
         case .pro: true
@@ -129,18 +114,18 @@ struct EditorSheetView: View {
         }
     }
 
-    /// The vehicle the form is for.
     private var vehicle: Vehicle? {
         switch sheet {
         case .pro: nil
         case let .vehicle(vehicle): vehicle
         case let .odometer(vehicle), let .expense(vehicle), let .reminder(vehicle, _), let .document(vehicle, _): vehicle
         case let .editingRecord(record): record.vehicle
-        case let .editingReminder(reminder), let .completing(reminder): reminder.vehicle
+        case let .editingReminder(reminder): reminder.vehicle
         case let .editingDocument(document), let .renewing(document): document.vehicle
         }
     }
 
+    /// Shows nothing once its vehicle is gone.
     @ViewBuilder
     private var form: some View {
         switch sheet {
@@ -158,8 +143,6 @@ struct EditorSheetView: View {
             ReminderEditor(vehicle: vehicle, kind: kind)
         case let .editingReminder(reminder):
             if let vehicle = reminder.vehicle { ReminderEditor(vehicle: vehicle, reminder: reminder) }
-        case let .completing(reminder):
-            if let vehicle = reminder.vehicle { RecordEditor(vehicle: vehicle, completing: reminder, currency: currency) }
         case let .document(vehicle, kind):
             DocumentEditor(vehicle: vehicle, kind: kind)
         case let .editingDocument(document):

@@ -1,13 +1,16 @@
 import Foundation
 
+/// A day with no time, such as a record's or a policy's end, kept the same on
+/// every device. Stored at noon where it was written, a synced phone more than
+/// twelve hours west would read the day before; so it is stored as noon UTC of
+/// its year, month and day, and read back as noon of that day here. The models
+/// convert in their own accessors; nothing else does.
 nonisolated enum StoredDay {
-    /// The day `date` falls on here, as it is stored.
     static func store(_ date: Date, in timeZone: TimeZone = .current) -> Date {
         let day = gregorian(timeZone).dateComponents([.year, .month, .day], from: date)
         return noon(of: day, in: utc) ?? date
     }
 
-    /// A stored day as noon of that same day here.
     static func read(_ stored: Date, in timeZone: TimeZone = .current) -> Date {
         let day = gregorian(utc).dateComponents([.year, .month, .day], from: stored)
         return noon(of: day, in: timeZone) ?? stored
@@ -15,8 +18,7 @@ nonisolated enum StoredDay {
 
     private static let utc = TimeZone(identifier: "UTC") ?? .gmt
 
-    /// Gregorian whatever calendar the phone shows: the stored day must not
-    /// depend on it.
+    /// Whatever calendar the phone shows, the stored day must not depend on it.
     private static func gregorian(_ timeZone: TimeZone) -> Calendar {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone
@@ -31,8 +33,8 @@ nonisolated enum StoredDay {
 }
 
 nonisolated extension Calendar {
-    /// `months` after `date`, a month's last day staying the last day: 31
-    /// December is followed by 30 June, and that by 31 December, not 30.
+    /// A month's last day stays the last day: 31 December is followed by 30
+    /// June, and that by 31 December, not 30.
     func date(byAddingMonths months: Int, keepingMonthEnd date: Date) -> Date {
         guard let moved = self.date(byAdding: .month, value: months, to: date) else { return date }
         guard let days = range(of: .day, in: .month, for: date),
@@ -45,12 +47,12 @@ nonisolated extension Calendar {
     }
 }
 
+/// How close a date is, and when the owner hears about it. Pure, so the
+/// Garage, the details and the notifications never disagree.
 nonisolated enum Due {
-    /// Within this many days a date is close. Matches the first reminder.
+    /// Matches the first notification.
     static let soonWithin = 30
-    /// The reminders, in days before the end date; 0 is the day itself.
     static let reminderDays = [30, 7, 1, 0]
-    /// The hour they arrive at.
     static let reminderHour = 9
     /// iOS keeps 64 pending notifications per app; only the nearest are scheduled.
     static let reminderLimit = 64
@@ -61,7 +63,7 @@ nonisolated enum Due {
         static func < (lhs: Self, rhs: Self) -> Bool { lhs.rawValue < rhs.rawValue }
     }
 
-    /// Whole days from today to the end date; negative once it has passed.
+    /// Negative once it has passed.
     static func daysLeft(until end: Date, now: Date, calendar: Calendar = .current) -> Int {
         calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: end)).day ?? 0
     }
@@ -71,20 +73,18 @@ nonisolated enum Due {
         return daysLeft <= soonWithin ? .soon : .upcoming
     }
 
-    /// Whole months from today to the end date, at least one.
+    /// At least one.
     static func monthsLeft(until end: Date, now: Date, calendar: Calendar = .current) -> Int {
         max(1, calendar.dateComponents([.month], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: end)).month ?? 1)
     }
 
-    /// One end date to remind about.
     struct Item: Hashable, Sendable {
         let id: UUID
         let vehicleID: UUID
         let end: Date
     }
 
-    /// One notification: everything on the same car that ends on the same day,
-    /// for one of the reminder days. Not a `Reminder`, the thing to be done.
+    /// One notification: everything on one car ending the same day, for one of the reminder days.
     struct Notice: Hashable, Sendable {
         let vehicleID: UUID
         let itemIDs: [UUID]
@@ -94,8 +94,7 @@ nonisolated enum Due {
         var identifier: String { "\(vehicleID.uuidString)-\(daysBefore)-\(Int(date.timeIntervalSinceReferenceDate))" }
     }
 
-    /// Every reminder still ahead, nearest first, at most `limit`. Moments that
-    /// have passed are skipped, so a date tomorrow only gets its remaining ones.
+    /// Nearest first, at most `limit`; moments already passed are skipped.
     static func notices(for items: [Item], now: Date, calendar: Calendar = .current,
                         limit: Int = reminderLimit) -> [Notice] {
         var groups: [Key: [UUID]] = [:]

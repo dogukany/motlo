@@ -69,8 +69,7 @@ enum Notifications {
 }
 
 extension Notifications {
-    /// Keeps the pending notifications in step with the store, from wherever
-    /// it sits in the app.
+    /// Rebuilt whenever the store changes, so a renewed, done or deleted one never fires.
     struct Scheduler: ViewModifier {
         @Query private var vehicles: [Vehicle]
 
@@ -82,8 +81,7 @@ extension Notifications {
 }
 
 extension Notifications {
-    /// Opening a notification brings its car forward on the Garage tab. They
-    /// show while motlo is open, too.
+    /// Opening one brings its car forward on the Garage tab.
     nonisolated final class Delegate: NSObject, UNUserNotificationCenterDelegate {
         private let router: AppRouter
 

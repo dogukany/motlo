@@ -9,7 +9,7 @@ struct RemindersList: View {
         let upcoming = vehicle.upcoming
         let done = (vehicle.reminders ?? [])
             .filter { !$0.isOpen }
-            .sorted { ($0.lastCompletedAt ?? .distantPast) > ($1.lastCompletedAt ?? .distantPast) }
+            .sorted { ($0.completedAt ?? .distantPast) > ($1.completedAt ?? .distantPast) }
 
         List {
             if !upcoming.isEmpty {
@@ -27,7 +27,7 @@ struct RemindersList: View {
                                 RowIcon(systemName: reminder.kind.systemImage)
                                 Text(verbatim: reminder.title).font(.subheadline.weight(.semibold))
                                 Spacer(minLength: 8)
-                                Text(verbatim: reminder.lastCompletedAt?.short ?? "")
+                                Text(verbatim: reminder.completedAt?.short ?? "")
                                     .foregroundStyle(Color.inkMuted)
                             }
                             .lineLimit(1)

@@ -65,8 +65,6 @@ private struct RecordHistory: View {
         .pushDestinations()
     }
 
-    /// The chips, then a card for each month: its name and what it cost on the
-    /// card's label line, its records under it, as the Garage shows its own.
     private func history(_ records: [VehicleRecord]) -> some View {
         let shown = filter.map { kind in records.filter { $0.kind == kind } } ?? records
         return ScrollView {
@@ -102,7 +100,6 @@ private struct RecordHistory: View {
         return Text(start, format: thisYear ? .dateTime.month(.wide) : .dateTime.month(.wide).year())
     }
 
-    /// All, then each kind this car has, in the kinds' own order.
     private func chips(_ records: [VehicleRecord]) -> some View {
         let present = Set(records.map(\.kind))
         let kinds = RecordKind.allCases.filter(present.contains)

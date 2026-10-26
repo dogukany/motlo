@@ -71,7 +71,6 @@ struct DocumentsList: View {
     }
 }
 
-/// A file: what kind it is, its name, and what it is kept with and since when.
 private struct FileRow: View {
     let attachment: Attachment
 
@@ -96,13 +95,13 @@ private struct FileRow: View {
     private var owner: String? {
         if let document = attachment.document { return document.displayTitle }
         if let record = attachment.record {
-            return record.notes ?? record.document?.displayTitle ?? String(localized: record.kind.title)
+            return record.notes ?? String(localized: record.kind.title)
         }
         return nil
     }
 }
 
-struct PeriodRow: View {
+private struct PeriodRow: View {
     let document: Document
 
     var body: some View {
@@ -129,7 +128,6 @@ struct PeriodRow: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// How much of the period has gone.
     private var elapsed: Double {
         guard let start = document.validFrom, let end = document.validUntil else { return 0 }
         let total = end.timeIntervalSince(start)
@@ -154,7 +152,7 @@ struct PeriodRow: View {
     }
 }
 
-/// A thin track and how far along it is: a period that has run, not a gauge to read.
+/// A period that has run, not a gauge to read.
 private struct PeriodBar: View {
     let fraction: Double
     let tint: Color

@@ -79,13 +79,12 @@ struct PaywallView: View {
         VStack(alignment: .leading, spacing: 14) {
             FeatureRow(systemImage: "car.2.fill", title: "Every car", detail: "As many vehicles as you have.")
             FeatureRow(systemImage: "icloud.fill", title: "iCloud sync", detail: "On all your iPhones, in your own iCloud.")
-            FeatureRow(systemImage: "chart.bar.fill", title: "Reports", detail: "Yearly cost, cost per kilometre, fuel use.")
+            FeatureRow(systemImage: "chart.bar.fill", title: "Reports", detail: "Yearly cost, cost per kilometre, by category.")
             FeatureRow(systemImage: "square.and.arrow.up.fill", title: "Export",
                        detail: "A service history PDF and a spreadsheet.")
         }
     }
 
-    /// The plans the App Store offers, in order.
     private var offered: [ProStore.Plan] {
         ProStore.Plan.allCases.filter { pro.products[$0] != nil }
     }
@@ -161,7 +160,6 @@ struct PaywallView: View {
         .background(Color.surface)
     }
 
-    /// The price, the period and how it renews, under the button.
     private var terms: String? {
         guard let price = pro.products[plan]?.displayPrice else { return nil }
         return switch (plan, pro.trialDays[plan]) {
@@ -172,8 +170,6 @@ struct PaywallView: View {
     }
 }
 
-/// One plan to pick: its name and what it comes to, the price on the right,
-/// edged and tinted blue when picked, with a badge for what sets it apart.
 private struct PlanRow: View {
     let plan: ProStore.Plan
     let product: Product

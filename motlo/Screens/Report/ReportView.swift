@@ -16,7 +16,6 @@ struct ReportView: View {
                 chips
                 totalCard(report)
                 if !report.byKind.isEmpty { kindsCard(report) }
-                if let fuel = report.fuel { fuelCard(fuel) }
             }
             .padding(.bottom, 24)
         }
@@ -29,7 +28,6 @@ struct ReportView: View {
 
     // MARK: - Years
 
-    /// Every year the car has records in, newest first, then all of them.
     private var years: [Int] {
         let calendar = Calendar.current
         let present = Set((vehicle.records ?? []).map { calendar.component(.year, from: $0.date) })
@@ -137,48 +135,6 @@ struct ReportView: View {
         return (Double(amount) / Double(total)).formatted(.percent.precision(.fractionLength(0)))
     }
 
-    private func fuelCard(_ fuel: VehicleReport.Fuel) -> some View {
-        CardSection(title: "Fuel") {
-            VStack(spacing: 0) {
-                if let consumption = fuel.consumption {
-                    figure("Consumption", value: consumptionText(consumption, unit: fuel.unit))
-                } else {
-                    Text("Consumption shows once two full tanks have their odometer readings.")
-                        .font(.footnote)
-                        .foregroundStyle(Color.inkMuted)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 6)
-                }
-                figure("Bought", value: fuel.unit.format(fuel.quantity))
-                if let price = fuel.unitPrice {
-                    figure("Average Price",
-                           value: "\(Money.format(price, currency: currency)) / \(fuel.unit.symbol)")
-                }
-            }
-            .padding(.bottom, 4)
-        }
-    }
-
-    private func figure(_ title: LocalizedStringKey, value: String) -> some View {
-        HStack {
-            Text(title).foregroundStyle(Color.inkMuted)
-            Spacer(minLength: 8)
-            Text(verbatim: value).fontWeight(.semibold).foregroundStyle(Color.ink).figure()
-        }
-        .font(.subheadline)
-        .padding(.horizontal, 16)
-        .padding(.vertical, 9)
-    }
-
-    /// "6,4 L/100 km", "32,5 mpg".
-    private func consumptionText(_ value: Double, unit: QuantityUnit) -> String {
-        let number = value.formatted(.number.precision(.fractionLength(1)))
-        let distance = vehicle.distanceUnit.symbol
-        if unit.isGallon { return vehicle.distanceUnit == .miles ? "\(number) mpg" : "\(number) \(distance)/gal" }
-        return "\(number) \(unit.symbol)/100 \(distance)"
-    }
-
     // MARK: - Export
 
     private var exportMenu: some View {
@@ -199,7 +155,6 @@ struct ReportView: View {
     }
 }
 
-/// A kind's share, identified for the rows.
 private struct KindShare: Identifiable {
     let kind: RecordKind
     let amount: Int

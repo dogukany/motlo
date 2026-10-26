@@ -29,7 +29,7 @@ struct DocumentDetail: View {
                 Section {
                     Button("Renew", systemImage: "arrow.triangle.2.circlepath") { router.sheet = .renewing(document) }
                 } footer: {
-                    Text("Moves it on to its next period, starting the day this one ends. Each period stays in its records.")
+                    Text("Moves it on to its next period, starting the day this one ends.")
                 }
             }
             Section {
@@ -44,11 +44,10 @@ struct DocumentDetail: View {
             }
         }
         .confirmsDelete($deleting, title: isInsurance ? Text("Delete this policy?") : Text("Delete this document?"),
-                        message: Text("Its files go with it. Records written down for it stay."),
+                        message: Text("Its files go with it."),
                         button: Text(deleteTitle)) { dismiss() }
     }
 
-    /// What it is, its name, and how long is left.
     private var summary: some View {
         VStack(alignment: .leading, spacing: 6) {
             // What it is is the title until the owner names it.
@@ -101,17 +100,5 @@ struct DocumentDetail: View {
                 }
             }
         }
-        if !records.isEmpty {
-            Section("Records") {
-                ForEach(records, id: \.id) { record in
-                    NavigationLink(value: record) { RecordRow(record: record) }
-                }
-            }
-        }
-    }
-
-    /// What was written down for it, newest first.
-    private var records: [VehicleRecord] {
-        (document.records ?? []).sorted { ($0.date, $0.createdAt) > ($1.date, $1.createdAt) }
     }
 }

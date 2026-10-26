@@ -1,8 +1,3 @@
-//
-//  StoredDayTests.swift
-//  motloTests
-//
-
 import Foundation
 import Testing
 @testable import motlo

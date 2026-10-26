@@ -45,7 +45,7 @@ struct ReminderEditor: View {
                             .focused($focus, equals: .months)
                     }
                 } footer: {
-                    Text("When it's done, you set the next due date in the same form.")
+                    Text("Completing it moves it on to its next due date.")
                 }
                 Section {
                     TextField("Note", text: $notes, axis: .vertical)
@@ -61,7 +61,6 @@ struct ReminderEditor: View {
         }
     }
 
-    /// "Maintenance Reminder"; plainly "New Reminder" for anything else.
     private var title: Text {
         if reminder != nil { return Text("Edit Reminder") }
         return kind == .other ? Text("New Reminder") : Text("\(Text(kind.title)) Reminder")

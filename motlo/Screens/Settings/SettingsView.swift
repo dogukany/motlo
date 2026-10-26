@@ -83,7 +83,6 @@ struct SettingsView: View {
         }
     }
 
-    /// Pro and the plan it is on, or the way to it; restoring either way.
     private var proSection: some View {
         Section {
             if pro.isPro {

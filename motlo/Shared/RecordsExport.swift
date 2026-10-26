@@ -2,7 +2,8 @@ import CoreTransferable
 import UIKit
 import UniformTypeIdentifiers
 
-/// What is exported, as text, ready to write.
+/// A car's records as a CSV or a PDF service history. A snapshot of plain
+/// strings, so the file can be written off the main actor, and only when shared.
 nonisolated struct RecordsExport: Sendable {
     let vehicleName: String
     let subtitle: String
@@ -26,15 +27,14 @@ nonisolated struct RecordsExport: Sendable {
         self.summary = summary
         columns = [
             String(localized: "Date"), String(localized: "Category"), String(localized: "Amount"),
-            String(localized: "Odometer"), String(localized: "Quantity"), String(localized: "Note"),
+            String(localized: "Odometer"), String(localized: "Note"),
         ]
         rows = records.map { record in
             [
                 record.date.formatted(date: .numeric, time: .omitted),
-                record.document?.displayTitle ?? String(localized: record.kind.title),
+                String(localized: record.kind.title),
                 record.amount.map { Money.format($0, currency: currency) } ?? "",
                 record.odometer.map(unit.format) ?? "",
-                record.quantity.flatMap { quantity in record.quantityUnit.map { $0.format(quantity) } } ?? "",
                 record.notes ?? "",
             ]
         }
@@ -80,7 +80,7 @@ nonisolated struct RecordsExport: Sendable {
     func writePDF() throws -> URL {
         let page = CGRect(x: 0, y: 0, width: 595, height: 842)
         let margin: CGFloat = 40
-        let widths: [CGFloat] = [70, 110, 80, 75, 60, 120]
+        let widths: [CGFloat] = [70, 120, 90, 85, 150]
         let url = FileManager.default.temporaryDirectory.appending(path: "\(fileStem).pdf")
 
         let (title, muted, head, body) = (Self.title, Self.muted, Self.head, Self.body)

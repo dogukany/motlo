@@ -352,26 +352,6 @@
         }
       }
     },
-    "Average Price" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ortalama fiyat"
-          }
-        }
-      }
-    },
-    "Bought" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alınan"
-          }
-        }
-      }
-    },
     "By Category" : {
       "localizations" : {
         "tr" : {
@@ -442,32 +422,12 @@
         }
       }
     },
-    "Complete Reminder" : {
+    "Completing it moves it on to its next due date." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hatırlatıcıyı tamamla"
-          }
-        }
-      }
-    },
-    "Consumption" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tüketim"
-          }
-        }
-      }
-    },
-    "Consumption shows once two full tanks have their odometer readings." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tüketim, kilometresi girilmiş iki dolu depodan sonra görünür."
+            "value" : "Tamamlayınca bir sonraki son tarihine geçer."
           }
         }
       }
@@ -678,16 +638,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mesafe birimi"
-          }
-        }
-      }
-    },
-    "Document" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Belge"
           }
         }
       }
@@ -982,26 +932,6 @@
         }
       }
     },
-    "Full Charge" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tam şarj"
-          }
-        }
-      }
-    },
-    "Full Tank" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Depo doldu"
-          }
-        }
-      }
-    },
     "Garage" : {
       "localizations" : {
         "tr" : {
@@ -1058,16 +988,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu iPhone'da iCloud eşitleme kurulamadı. Kayıtların yalnızca bu iPhone'da tutuluyor."
-          }
-        }
-      }
-    },
-    "Imperial Gallons" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İngiliz galonu"
           }
         }
       }
@@ -1132,16 +1052,6 @@
         }
       }
     },
-    "Its files go with it, and %@ is to do again." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dosyaları da silinir ve %@ yeniden yapılacaklara döner."
-          }
-        }
-      }
-    },
     "Its files go with it." : {
       "localizations" : {
         "tr" : {
@@ -1152,32 +1062,12 @@
         }
       }
     },
-    "Its files go with it. Records written down for it stay." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dosyaları da silinir. Onun için yazılan kayıtlar kalır."
-          }
-        }
-      }
-    },
     "Kilometers" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kilometre"
-          }
-        }
-      }
-    },
-    "Kilowatt-hours" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kilovatsaat"
           }
         }
       }
@@ -1232,16 +1122,6 @@
         }
       }
     },
-    "Liters" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Litre"
-          }
-        }
-      }
-    },
     "Maintenance" : {
       "localizations" : {
         "tr" : {
@@ -1268,6 +1148,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aboneliği yönet"
+          }
+        }
+      }
+    },
+    "Marks it as done." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yapıldı olarak işaretler."
           }
         }
       }
@@ -1352,12 +1242,22 @@
         }
       }
     },
-    "Moves it on to its next period, starting the day this one ends. Each period stays in its records." : {
+    "Moves it on to its next due date, %lld months later." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir sonraki döneme geçirir; yeni dönem bu dönemin bittiği gün başlar. Her dönem kayıtlarında kalır."
+            "value" : "Bir sonraki son tarihine, %lld ay sonraya geçirir."
+          }
+        }
+      }
+    },
+    "Moves it on to its next period, starting the day this one ends." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir sonraki döneme geçirir; yeni dönem bu dönemin bittiği gün başlar."
           }
         }
       }
@@ -1442,32 +1342,12 @@
         }
       }
     },
-    "Next Due Date" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sonraki son tarih"
-          }
-        }
-      }
-    },
     "Nickname" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Takma ad"
-          }
-        }
-      }
-    },
-    "No" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hayır"
           }
         }
       }
@@ -1518,16 +1398,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Henüz araç yok"
-          }
-        }
-      }
-    },
-    "None" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yok"
           }
         }
       }
@@ -1642,16 +1512,6 @@
         }
       }
     },
-    "Offered as the next one after today, every %lld months from its due date. Change it if need be." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Son tarihten her %lld ayda bir gelen, bugünden sonraki ilk tarih önerildi. Gerekirse değiştir."
-          }
-        }
-      }
-    },
     "OK" : {
       "localizations" : {
         "tr" : {
@@ -1692,12 +1552,12 @@
         }
       }
     },
-    "Opens it again. Its record stays, no longer counted as doing it." : {
+    "Opens it again." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yeniden açar. Kaydı kalır ama artık onu tamamlamış sayılmaz."
+            "value" : "Yeniden açar."
           }
         }
       }
@@ -1863,16 +1723,6 @@
         }
       }
     },
-    "Premium" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prim"
-          }
-        }
-      }
-    },
     "Prices couldn't be loaded." : {
       "localizations" : {
         "tr" : {
@@ -1889,16 +1739,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gizlilik Politikası"
-          }
-        }
-      }
-    },
-    "Quantity" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Miktar"
           }
         }
       }
@@ -1929,16 +1769,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kayıtlar · %@"
-          }
-        }
-      }
-    },
-    "Records written down for it stay." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Onun için yazılan kayıtlar kalır."
           }
         }
       }
@@ -1979,16 +1809,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hatırlat"
-          }
-        }
-      }
-    },
-    "Reminder" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hatırlatıcı"
           }
         }
       }
@@ -2373,32 +2193,12 @@
         }
       }
     },
-    "The inspection goes into the records on its date, with its cost and reading if you enter them." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Muayene, tarihinde kayıtlara eklenir; girersen ücreti ve kilometresiyle."
-          }
-        }
-      }
-    },
     "The odometer is kept in the records as the first reading." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kilometre, kayıtlara ilk okuma olarak eklenir."
-          }
-        }
-      }
-    },
-    "The policy goes into the records on the day it starts, or today if it starts later, with its premium if you enter it." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Poliçe, başladığı gün kayıtlara eklenir (daha sonra başlıyorsa bugün); girersen primiyle."
           }
         }
       }
@@ -2483,36 +2283,6 @@
         }
       }
     },
-    "Unit" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Birim"
-          }
-        }
-      }
-    },
-    "Unit Price" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Birim fiyat"
-          }
-        }
-      }
-    },
-    "Unit price %@" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Birim fiyat %@"
-          }
-        }
-      }
-    },
     "Until %@" : {
       "localizations" : {
         "tr" : {
@@ -2543,32 +2313,12 @@
         }
       }
     },
-    "US Gallons" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ABD galonu"
-          }
-        }
-      }
-    },
     "Valid Until" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geçerlilik"
-          }
-        }
-      }
-    },
-    "Vehicle" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Araç"
           }
         }
       }
@@ -2623,42 +2373,12 @@
         }
       }
     },
-    "When it's done, you set the next due date in the same form." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tamamlarken bir sonraki son tarihi aynı formda belirlersin."
-          }
-        }
-      }
-    },
     "With Pro" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pro ile"
-          }
-        }
-      }
-    },
-    "Writes down what was done, with its cost and receipt if you have them, and when it's next due." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yapılanı, varsa tutarı ve fişiyle kaydeder; bir sonraki son tarihi de sorar."
-          }
-        }
-      }
-    },
-    "Writes down what was done, with its cost and receipt if you have them." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yapılanı, varsa tutarı ve fişiyle yazar."
           }
         }
       }
@@ -2683,22 +2403,22 @@
         }
       }
     },
-    "Yearly cost, cost per kilometre, fuel use." : {
+    "Yearly cost, cost per kilometre, by category." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yıllık maliyet, kilometre başına maliyet, yakıt tüketimi."
+            "value" : "Yıllık maliyet, kilometre başına maliyet, kategoriler."
           }
         }
       }
     },
-    "Yes" : {
+    "You won't be reminded of it again." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Evet"
+            "value" : "Bir daha hatırlatılmaz."
           }
         }
       }

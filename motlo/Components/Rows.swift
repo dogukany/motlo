@@ -20,8 +20,7 @@ struct Rows<Element: Identifiable, Row: View>: View {
     }
 }
 
-/// A row's leading symbol in a grey tile: an anchor for the eye down a list,
-/// without colour, since it only says what kind of thing a row is.
+/// A row's leading symbol in a grey tile. No colour: it only says what kind of thing a row is.
 struct RowIcon: View {
     let systemName: String
 
@@ -39,7 +38,7 @@ struct RowIcon: View {
 
 struct RecordRow: View {
     let record: VehicleRecord
-    /// Which car it was for, when the list mixes several.
+    /// When the list mixes several cars.
     var showsVehicle = false
 
     @Environment(\.currency) private var currency
@@ -57,21 +56,19 @@ struct RecordRow: View {
             if let trailing {
                 trailing
                     .figure()
-                    // The amount is never the part that gets cut short.
+                    // The amount is never the part cut short.
                     .layoutPriority(1)
             }
         }
         .lineLimit(1)
-        // Ink, not the tint, even as a button's label: a colour, since `.primary`
-        // would resolve to the button's tint.
+        // A colour, not `.primary`, which resolves to the tint inside a button.
         .foregroundStyle(Color.ink)
         .accessibilityElement(children: .combine)
     }
 
-    /// The note, or the document, says more than the kind the tile already shows.
+    /// The note says more than the kind the tile already shows.
     private var title: Text {
         if let notes = record.notes { return Text(verbatim: notes) }
-        if let document = record.document { return Text(verbatim: document.displayTitle) }
         return Text(record.kind.title)
     }
 
@@ -79,17 +76,14 @@ struct RecordRow: View {
 
     private var detail: String {
         var parts: [String] = []
-        if record.notes != nil || record.document != nil { parts.append(String(localized: record.kind.title)) }
+        if record.notes != nil { parts.append(String(localized: record.kind.title)) }
         parts.append(record.date.short)
         if showsVehicle, let vehicle = record.vehicle { parts.append(vehicle.displayName) }
         if record.kind != .odometer, let reading = record.odometer, let unit { parts.append(unit.format(reading)) }
-        if let quantity = record.quantity, let quantityUnit = record.quantityUnit {
-            parts.append(quantityUnit.format(quantity))
-        }
         return parts.joined(separator: " · ")
     }
 
-    /// What it cost; for a bare reading, the reading, muted.
+    /// The cost; for a bare reading, the reading, muted.
     private var trailing: Text? {
         if let amount = record.amount {
             return Text(Money.format(amount, currency: currency)).font(.subheadline.weight(.semibold))
@@ -101,6 +95,8 @@ struct RecordRow: View {
     }
 }
 
+/// A record row in a card: opens the record, deletes from its context menu.
+/// A bare reading has nothing more to open.
 struct RecordLink: View {
     let record: VehicleRecord
 
@@ -118,7 +114,7 @@ struct RecordLink: View {
         .contextMenu {
             Button("Delete", systemImage: "trash", role: .destructive) { deleting = record }
         }
-        .confirmsDelete($deleting, title: Text("Delete this record?"), message: record.deletionNote,
+        .confirmsDelete($deleting, title: Text("Delete this record?"), message: Text("Its files go with it."),
                         button: Text("Delete Record"))
     }
 
@@ -180,22 +176,14 @@ struct UpcomingRow: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// "18 days · 10 Nov": how long is left, then when.
+    /// "18 days · 10 Nov".
     private var subtitle: Text {
-        let due = dueSummary
+        let due = item.date == .distantFuture ? "" : item.date.short
         guard let remaining = item.remaining else {
             return Text(verbatim: due).foregroundStyle(Color.inkMuted)
         }
         let left = Text(verbatim: remaining.text)
             .foregroundStyle(colorsStatus ? remaining.status.style : AnyShapeStyle(Color.inkMuted))
         return due.isEmpty ? left : left + Text(verbatim: " · \(due)").foregroundStyle(Color.inkMuted)
-    }
-
-    /// The day it is due.
-    private var dueSummary: String {
-        switch item {
-        case let .document(document): document.validUntil?.short ?? ""
-        case let .reminder(reminder): reminder.dueDate.short
-        }
     }
 }
