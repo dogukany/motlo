@@ -1,15 +1,3 @@
-//
-//  Notifications.swift
-//  motlo
-//
-//  Local notifications for what comes up: the end of a document that asks for
-//  them (the same ones the Garage shows), and an open reminder's due date.
-//  30, 7 and 1 days before and on the day, at nine in the morning, everything
-//  on one car due the same day in one notification. They are rebuilt from what
-//  is stored whenever that changes, so a renewed, done or deleted one never
-//  fires. Notifications are scheduled on the phone.
-//
-
 import Foundation
 import SwiftData
 import SwiftUI

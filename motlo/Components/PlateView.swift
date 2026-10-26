@@ -1,13 +1,3 @@
-//
-//  PlateView.swift
-//  motlo
-//
-//  The vehicle's plate, drawn as the plate it is: white, black lettering, the
-//  proportions of a European plate. No country band — plates differ from
-//  country to country and motlo only shows what the owner typed. The width
-//  follows from the height, so every plate comes out the same size.
-//
-
 import SwiftUI
 
 struct PlateView: View {

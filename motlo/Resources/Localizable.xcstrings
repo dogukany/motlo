@@ -162,36 +162,6 @@
         }
       }
     },
-    "A cost or reading you enter is kept in the records on the inspection date." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Girdiğin tutar ya da kilometre, muayene tarihinde kayıtlara eklenir."
-          }
-        }
-      }
-    },
-    "A file must belong to one record or document." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bir dosya tek bir kayda ya da belgeye ait olmalı."
-          }
-        }
-      }
-    },
-    "A premium you enter is kept in the records, on the day the policy starts or today if it starts later." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Girdiğin prim, poliçenin başladığı gün kayıtlara eklenir; poliçe daha sonra başlıyorsa bugün."
-          }
-        }
-      }
-    },
     "A service history PDF and a spreadsheet." : {
       "localizations" : {
         "tr" : {
@@ -442,16 +412,6 @@
         }
       }
     },
-    "Choose a vehicle for it." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bunun için bir araç seç."
-          }
-        }
-      }
-    },
     "Close" : {
       "localizations" : {
         "tr" : {
@@ -602,6 +562,16 @@
         }
       }
     },
+    "Delete File" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dosyayı sil"
+          }
+        }
+      }
+    },
     "Delete Policy" : {
       "localizations" : {
         "tr" : {
@@ -638,6 +608,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu belge silinsin mi?"
+          }
+        }
+      }
+    },
+    "Delete this file?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu dosya silinsin mi?"
           }
         }
       }
@@ -848,36 +828,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bitişi %@"
-          }
-        }
-      }
-    },
-    "Enter a quantity above zero." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sıfırdan büyük bir miktar gir."
-          }
-        }
-      }
-    },
-    "Enter an amount above zero." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sıfırdan büyük bir tutar gir."
-          }
-        }
-      }
-    },
-    "Enter the odometer reading." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kilometreyi yaz."
           }
         }
       }
@@ -1172,12 +1122,32 @@
         }
       }
     },
-    "It's linked to a record of another vehicle." : {
+    "It can't be brought back." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Başka bir aracın kaydına bağlı."
+            "value" : "Geri getirilemez."
+          }
+        }
+      }
+    },
+    "Its files go with it, and %@ is to do again." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dosyaları da silinir ve %@ yeniden yapılacaklara döner."
+          }
+        }
+      }
+    },
+    "Its files go with it." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dosyaları da silinir."
           }
         }
       }
@@ -1382,12 +1352,12 @@
         }
       }
     },
-    "Moves it on to its next period, starting the day this one ends. What was paid stays in its records." : {
+    "Moves it on to its next period, starting the day this one ends. Each period stays in its records." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir sonraki döneme geçirir; yeni dönem bu dönemin bittiği gün başlar. Ödenenler kayıtlarında kalır."
+            "value" : "Bir sonraki döneme geçirir; yeni dönem bu dönemin bittiği gün başlar. Her dönem kayıtlarında kalır."
           }
         }
       }
@@ -1662,16 +1632,6 @@
         }
       }
     },
-    "Odometer readings must be above zero." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kilometre değerleri sıfırdan büyük olmalı."
-          }
-        }
-      }
-    },
     "Off" : {
       "localizations" : {
         "tr" : {
@@ -1732,12 +1692,12 @@
         }
       }
     },
-    "Opens it again. What was written down stays in the records." : {
+    "Opens it again. Its record stays, no longer counted as doing it." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yeniden açar. Yazılanlar kayıtlarda kalır."
+            "value" : "Yeniden açar. Kaydı kalır ama artık onu tamamlamış sayılmaz."
           }
         }
       }
@@ -2133,16 +2093,6 @@
         }
       }
     },
-    "Repeat intervals must be above zero." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tekrar aralıkları sıfırdan büyük olmalı."
-          }
-        }
-      }
-    },
     "Repeats" : {
       "localizations" : {
         "tr" : {
@@ -2423,12 +2373,32 @@
         }
       }
     },
+    "The inspection goes into the records on its date, with its cost and reading if you enter them." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muayene, tarihinde kayıtlara eklenir; girersen ücreti ve kilometresiyle."
+          }
+        }
+      }
+    },
     "The odometer is kept in the records as the first reading." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kilometre, kayıtlara ilk okuma olarak eklenir."
+          }
+        }
+      }
+    },
+    "The policy goes into the records on the day it starts, or today if it starts later, with its premium if you enter it." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poliçe, başladığı gün kayıtlara eklenir (daha sonra başlıyorsa bugün); girersen primiyle."
           }
         }
       }
@@ -2443,12 +2413,12 @@
         }
       }
     },
-    "This vehicle already has a registration." : {
+    "This reading doesn't fit the readings before and after this day." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu aracın zaten bir ruhsatı var."
+            "value" : "Bu okuma, bu günden önceki ve sonraki okumalarla uyuşmuyor."
           }
         }
       }

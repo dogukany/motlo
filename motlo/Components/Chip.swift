@@ -1,11 +1,3 @@
-//
-//  Chip.swift
-//  motlo
-//
-//  A capsule to pick from a row of them: a category to filter by, a year, a
-//  name to take. White on the canvas like the cards; the chosen one inverted.
-//
-
 import SwiftUI
 
 struct Chip: View {

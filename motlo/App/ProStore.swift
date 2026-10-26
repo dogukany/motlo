@@ -1,15 +1,3 @@
-//
-//  ProStore.swift
-//  motlo
-//
-//  motlo Pro with StoreKit 2: a yearly subscription (a week free while the
-//  account can take it) or a one-time lifetime unlock, as they are set up in
-//  App Store Connect; either unlocks Pro. Pro lifts the one-vehicle limit
-//  (`FreePlan`) and turns on iCloud sync (`MotloStore`). Plans the App Store
-//  does not offer are simply not shown. The last known state is kept so the
-//  right store opens on the first frame, before the App Store answers.
-//
-
 import Foundation
 import Observation
 import StoreKit

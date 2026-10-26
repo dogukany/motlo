@@ -6,8 +6,19 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXContainerItemProxy section */
+		F3EF7D0630587BEE00A9656F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = F3EF7CD930587BED00A9656F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = F3EF7CE030587BED00A9656F;
+			remoteInfo = motlo;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		F3EF7CE130587BED00A9656F /* motlo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = motlo.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F3EF7D0130587BEE00A9656F /* motloTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = motloTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -16,10 +27,22 @@
 			path = motlo;
 			sourceTree = "<group>";
 		};
+		F3EF7D0230587BEE00A9656F /* motloTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = motloTests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		F3EF7CDE30587BED00A9656F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F3EF7D0330587BEE00A9656F /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -33,6 +56,7 @@
 			isa = PBXGroup;
 			children = (
 				F3EF7CE330587BED00A9656F /* motlo */,
+				F3EF7D0230587BEE00A9656F /* motloTests */,
 				F3EF7CE230587BED00A9656F /* Products */,
 			);
 			sourceTree = "<group>";
@@ -41,6 +65,7 @@
 			isa = PBXGroup;
 			children = (
 				F3EF7CE130587BED00A9656F /* motlo.app */,
+				F3EF7D0130587BEE00A9656F /* motloTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -68,6 +93,27 @@
 			productReference = F3EF7CE130587BED00A9656F /* motlo.app */;
 			productType = "com.apple.product-type.application";
 		};
+		F3EF7D0030587BEE00A9656F /* motloTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F3EF7D0830587BEE00A9656F /* Build configuration list for PBXNativeTarget "motloTests" */;
+			buildPhases = (
+				F3EF7D0430587BEE00A9656F /* Sources */,
+				F3EF7D0330587BEE00A9656F /* Frameworks */,
+				F3EF7D0530587BEE00A9656F /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				F3EF7D0730587BEE00A9656F /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				F3EF7D0230587BEE00A9656F /* motloTests */,
+			);
+			name = motloTests;
+			productName = motloTests;
+			productReference = F3EF7D0130587BEE00A9656F /* motloTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -80,6 +126,10 @@
 				TargetAttributes = {
 					F3EF7CE030587BED00A9656F = {
 						CreatedOnToolsVersion = 26.6;
+					};
+					F3EF7D0030587BEE00A9656F = {
+						CreatedOnToolsVersion = 26.6;
+						TestTargetID = F3EF7CE030587BED00A9656F;
 					};
 				};
 			};
@@ -99,12 +149,20 @@
 			projectRoot = "";
 			targets = (
 				F3EF7CE030587BED00A9656F /* motlo */,
+				F3EF7D0030587BEE00A9656F /* motloTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		F3EF7CDF30587BED00A9656F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F3EF7D0530587BEE00A9656F /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -121,7 +179,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		F3EF7D0430587BEE00A9656F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		F3EF7D0730587BEE00A9656F /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = F3EF7CE030587BED00A9656F /* motlo */;
+			targetProxy = F3EF7D0630587BEE00A9656F /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		F3EF7CEC30587BEE00A9656F /* Debug */ = {
@@ -320,6 +393,44 @@
 			};
 			name = Release;
 		};
+		F3EF7D0930587BEE00A9656F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = NKULW643BF;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.motlo.app.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/motlo.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/motlo";
+			};
+			name = Debug;
+		};
+		F3EF7D0A30587BEE00A9656F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = NKULW643BF;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.motlo.app.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/motlo.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/motlo";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -337,6 +448,15 @@
 			buildConfigurations = (
 				F3EF7CEF30587BEE00A9656F /* Debug */,
 				F3EF7CF030587BEE00A9656F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F3EF7D0830587BEE00A9656F /* Build configuration list for PBXNativeTarget "motloTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F3EF7D0930587BEE00A9656F /* Debug */,
+				F3EF7D0A30587BEE00A9656F /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

@@ -1,13 +1,3 @@
-//
-//  Display.swift
-//  motlo
-//
-//  What records, documents, reminders and attachments are called and shown
-//  with, and how far away a date reads. The concepts are generic
-//  and translated in the String Catalog: "Tax" → "Vergi", "Policy" →
-//  "Poliçe".
-//
-
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -71,6 +61,17 @@ extension Document {
     /// The owner's name for it, otherwise what it is in the owner's language.
     @MainActor var displayTitle: String {
         title?.nonEmpty ?? String(localized: kind.title)
+    }
+}
+
+extension VehicleRecord {
+    /// What deleting it takes with it, said before it goes: its receipts, and
+    /// for a one-off reminder it did, the reminder is to do again.
+    @MainActor var deletionNote: Text {
+        if let reminder, !reminder.repeats {
+            return Text("Its files go with it, and \(reminder.title) is to do again.")
+        }
+        return Text("Its files go with it.")
     }
 }
 

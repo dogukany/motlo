@@ -1,14 +1,3 @@
-//
-//  RecordsExport.swift
-//  motlo
-//
-//  A car's records to take out of motlo, as a spreadsheet (CSV) or as a
-//  service history to hand on with the car (PDF): every record, newest
-//  first, with its kind, cost, reading, fuel and note. Taken as a snapshot
-//  of plain strings when the screen draws, so the file can be written away
-//  from the main actor when it is shared, and written only then.
-//
-
 import CoreTransferable
 import UIKit
 import UniformTypeIdentifiers

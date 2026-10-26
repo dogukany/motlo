@@ -1,11 +1,3 @@
-//
-//  CardSection.swift
-//  motlo
-//
-//  A card on the canvas with its label inside it, small and muted, and on the
-//  label's line the way to everything behind it. Then its rows (`Rows`).
-//
-
 import SwiftUI
 
 struct CardSection<Content: View, Trailing: View>: View {

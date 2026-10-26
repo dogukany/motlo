@@ -1,15 +1,3 @@
-//
-//  EmptyState.swift
-//  motlo
-//
-//  A whole screen with nothing on it yet, the same everywhere: iOS's own empty
-//  view on the canvas, a system symbol from the tabs' family, what goes here
-//  in a title and a line, and, when something can be added, the one action
-//  that adds it as a blue capsule. No mascot or app icon: the screen is about
-//  the owner's car, not about motlo. Empty cards on the Garage use
-//  `EmptyRow` instead.
-//
-
 import SwiftUI
 
 struct EmptyState<Actions: View>: View {

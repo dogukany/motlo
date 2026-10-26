@@ -1,12 +1,4 @@
-//
-//  PreferenceKey.swift
-//  motlo
-//
-//  Every key motlo keeps in `UserDefaults`, in one place, so two screens never
-//  spell one differently and moving them to a shared App Group container
-//  (when widgets come) is one change. Only small per-device preferences live
-//  here; everything the owner writes down is in the store.
-//
+
 
 nonisolated enum PreferenceKey {
     /// The car the tabs show (`@AppStorage`); an opened notification sets it too.

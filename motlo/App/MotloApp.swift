@@ -1,18 +1,3 @@
-//
-//  MotloApp.swift
-//  motlo
-//
-//  Entry point: opens the store, shows the tabs and keeps the reminders in
-//  step with it. If iCloud sync could not be set up, the app runs on the same
-//  store without it and says so in Settings (a debug build also shows why). If
-//  the store cannot be opened at all, a screen says so and offers to try again.
-//  On a new device the first import from iCloud is waited for (`CloudImport`).
-//  The store syncs only with Pro (`ProStore`): when Pro starts or ends it is
-//  let go and opened again the other way, the screens gone in between so the
-//  file is never open twice. The onboarding, on the first launch, sits over
-//  all of it.
-//
-
 import SwiftData
 import SwiftUI
 import UserNotifications

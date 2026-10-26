@@ -1,18 +1,3 @@
-//
-//  CloudImport.swift
-//  motlo
-//
-//  Whether motlo is still bringing the owner's data down from iCloud for the
-//  first time on this device. Installed afresh on a new phone, the store opens
-//  empty and fills in the background, in seconds or minutes; until the first
-//  import has finished, a pill above the tab bar says the data is on its way
-//  (`SyncPill`), so a car about to arrive is not added again.
-//  Not waited for when the store does not sync or there is no iCloud account,
-//  and given up after a while, so someone new to motlo is never kept waiting.
-//  Once an import has finished it is not waited for again on this device.
-//  A debug build launched with `--waiting-for-icloud` shows the wait.
-//
-
 import CloudKit
 import CoreData
 import Foundation

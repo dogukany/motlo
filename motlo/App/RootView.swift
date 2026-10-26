@@ -1,16 +1,3 @@
-//
-//  RootView.swift
-//  motlo
-//
-//  The tabs: the Garage for the selected vehicle (with its documents),
-//  Records for everything written down for it, Settings, and Search over
-//  everything. Search is the tab bar's own: on iOS 26 it stands apart from the
-//  bar and turns into the field when chosen.
-//  The forms the tabs open are shown over them, from here, and while the
-//  owner's data first comes down from iCloud, a small pill above the tab bar
-//  says so on every tab (`CloudImport`, `SyncPill`).
-//
-
 import SwiftUI
 
 struct RootView: View {
@@ -64,5 +51,21 @@ private extension View {
         } else {
             self
         }
+    }
+}
+
+struct SyncPill: View {
+    var body: some View {
+        HStack(spacing: 6) {
+            ProgressView().controlSize(.mini)
+            Text("Syncing from iCloud")
+                .font(.caption.weight(.semibold))
+        }
+        .foregroundStyle(Color.inkMuted)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .background(Color.surface, in: .capsule)
+        .shadow(color: .black.opacity(0.08), radius: 6, y: 2)
+        .accessibilityElement(children: .combine)
     }
 }
