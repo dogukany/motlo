@@ -3,18 +3,19 @@ import SwiftUI
 
 struct VehicleEditor: View {
     let vehicle: Vehicle?
-    var onSave: (Vehicle) -> Void = { _ in }
+    let onSave: (Vehicle) -> Void
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
-    @State private var plate = ""
-    @State private var make = ""
-    @State private var model = ""
+    @State private var plate: String
+    @State private var make: String
+    @State private var model: String
     @State private var modelYear: Int?
     @State private var odometer: Int?
-    @State private var nickname = ""
+    @State private var nickname: String
     @State private var unit = DistanceUnit.device
-    @State private var showsMore = false
+    /// The nickname is rarely set, so it waits behind "More Details".
+    @State private var showsMore: Bool
     @State private var deleting: Vehicle?
     @State private var failure: PersistenceFailure?
     @FocusState private var focus: Field?
@@ -25,6 +26,17 @@ struct VehicleEditor: View {
 
     /// Model years motlo accepts: from the first cars anyone still drives to next year's.
     private static let years = 1900...(Calendar.current.component(.year, from: .now) + 1)
+
+    init(vehicle: Vehicle?, onSave: @escaping (Vehicle) -> Void = { _ in }) {
+        self.vehicle = vehicle
+        self.onSave = onSave
+        _plate = State(initialValue: vehicle?.plate ?? "")
+        _make = State(initialValue: vehicle?.make ?? "")
+        _model = State(initialValue: vehicle?.model ?? "")
+        _modelYear = State(initialValue: vehicle?.modelYear)
+        _nickname = State(initialValue: vehicle?.nickname ?? "")
+        _showsMore = State(initialValue: vehicle?.nickname?.nonEmpty != nil)
+    }
 
     var body: some View {
         NavigationStack {
@@ -61,7 +73,6 @@ struct VehicleEditor: View {
                             message: Text("Everything written down for it is deleted too, on every device that syncs with it."),
                             button: Text("Delete Vehicle")) { dismiss() }
             .persistenceAlert($failure)
-            .onAppear(perform: load)
             // Tidied once the plate is left, when nothing is being typed into it.
             .onChange(of: focus) { old, _ in
                 if old == .plate { plate = cleanPlate }
@@ -212,7 +223,6 @@ struct VehicleEditor: View {
         .accessibilityValue(Text(unit.title))
     }
 
-    /// The nickname: rarely set, so out of the way until asked for.
     private var moreDetails: some View {
         VStack(alignment: .leading, spacing: 18) {
             Button {
@@ -271,17 +281,7 @@ struct VehicleEditor: View {
             .split(whereSeparator: \.isWhitespace).joined(separator: " ")
     }
 
-    // MARK: - Load and save
-
-    private func load() {
-        guard let vehicle else { return }
-        plate = vehicle.plate ?? ""
-        make = vehicle.make
-        model = vehicle.model ?? ""
-        modelYear = vehicle.modelYear
-        nickname = vehicle.nickname ?? ""
-        showsMore = !nickname.isEmpty
-    }
+    // MARK: - Save
 
     private func save() {
         let target = vehicle ?? Vehicle(distanceUnit: unit)

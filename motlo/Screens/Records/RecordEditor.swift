@@ -21,10 +21,10 @@ struct RecordEditor: View {
         case amount, odometer, notes
     }
 
-    init(vehicle: Vehicle, record: VehicleRecord? = nil, kind: RecordKind = .fuel, currency: String) {
+    init(vehicle: Vehicle, record: VehicleRecord? = nil, currency: String) {
         self.vehicle = vehicle
         self.record = record
-        _kind = State(initialValue: record?.kind ?? kind)
+        _kind = State(initialValue: record?.kind ?? .fuel)
         _amount = State(initialValue: record?.amount.map { Money.text($0, currency: currency) } ?? "")
         _odometer = State(initialValue: record?.odometer.map(String.init) ?? "")
         _date = State(initialValue: record?.date ?? .now)

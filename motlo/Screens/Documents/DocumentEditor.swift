@@ -37,11 +37,11 @@ struct DocumentEditor: View {
         case title, issuer, number, amount, odometer, notes
     }
 
-    init(vehicle: Vehicle, document: Document? = nil, kind: DocumentKind = .registration, mode: Mode = .add) {
+    init(vehicle: Vehicle, document: Document? = nil, kind: DocumentKind = .other, mode: Mode = .add) {
         self.vehicle = vehicle
-        self.document = mode == .add ? nil : document
-        self.mode = document == nil ? .add : mode
-        let renewing = self.mode == .renew
+        self.document = document
+        self.mode = mode
+        let renewing = mode == .renew
         let kind = document?.kind ?? kind
         self.kind = kind
         _title = State(initialValue: document?.title ?? "")
@@ -49,7 +49,7 @@ struct DocumentEditor: View {
         _number = State(initialValue: document?.number ?? "")
         // Renewed, the next period starts the day this one ends and runs a year.
         let start = (renewing ? document?.validUntil : document?.validFrom) ?? .now
-        let setEnd = self.mode == .edit ? document?.validUntil : nil
+        let setEnd = mode == .edit ? document?.validUntil : nil
         _start = State(initialValue: start)
         _expires = State(initialValue: renewing || document?.validUntil != nil)
         _end = State(initialValue: setEnd ?? Self.yearAfter(start))

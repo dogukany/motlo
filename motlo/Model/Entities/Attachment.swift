@@ -10,7 +10,6 @@ final class Attachment {
     var name: String = ""
     var typeIdentifier: String = "public.data"
     @Attribute(.externalStorage) var data: Data?
-    var byteCount: Int = 0
     var createdAt: Date = Date.now
 
     @Relationship(deleteRule: .nullify)
@@ -23,7 +22,6 @@ final class Attachment {
         self.name = name
         self.typeIdentifier = typeIdentifier
         self.data = data
-        self.byteCount = data.count
         self.createdAt = .now
         switch owner {
         case let .record(record): self.record = record

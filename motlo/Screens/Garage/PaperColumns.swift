@@ -1,8 +1,9 @@
 import SwiftUI
 
 /// The car's papers under the Garage header, soonest end first: each ring is
-/// what is left of its period. No fixed slots, since no two countries have the
-/// same papers.
+/// what is left of its period. While there is room, the kinds the add menu
+/// offers that the car doesn't have yet fill the row as dashed rings, so it is
+/// never half empty. They aren't fixed slots: each goes once it is added.
 struct PaperColumns: View {
     let vehicle: Vehicle
 
@@ -10,47 +11,77 @@ struct PaperColumns: View {
 
     private static let columns = 5
 
+    private enum Slot: Identifiable {
+        case paper(Document)
+        case suggestion(DocumentKind)
+        case add
+        case all(count: Int)
+
+        var id: String {
+            switch self {
+            case let .paper(document): document.id.uuidString
+            case let .suggestion(kind): kind.rawValue
+            case .add: "add"
+            case .all: "all"
+            }
+        }
+    }
+
     var body: some View {
         let papers = vehicle.documentsByEnd
         Group {
             if papers.isEmpty {
                 emptyLine
             } else {
-                columns(papers)
+                row(papers)
             }
         }
         .buttonStyle(.plain)
         .foregroundStyle(.white)
     }
 
-    /// Three papers, "Add" and "All"; with four or more, four papers and "All".
-    private func columns(_ papers: [Document]) -> some View {
-        let addsSlot = papers.count < Self.columns - 1
-        let shown = Array(papers.prefix(addsSlot ? Self.columns - 2 : Self.columns - 1))
-        let blanks = Self.columns - shown.count - (addsSlot ? 2 : 1)
-        return HStack(alignment: .top, spacing: 0) {
-            ForEach(shown, id: \.id) { document in
-                NavigationLink(value: document) { paperSlot(document) }
-                    .contextMenu {
-                        if document.canRenew {
-                            Button("Renew", systemImage: "arrow.triangle.2.circlepath") {
-                                router.sheet = .renewing(document)
+    /// Up to four papers, then what to add while there is room, and "All" last.
+    /// Anything else is added from the + menu or from All.
+    private func slots(_ papers: [Document]) -> [Slot] {
+        let shown = papers.prefix(Self.columns - 1).map(Slot.paper)
+        let missing = [DocumentKind.insurance, .inspection, .registration].filter { kind in
+            !papers.contains { $0.kind == kind }
+        }
+        let room = Self.columns - shown.count - 1
+        return shown + (missing.map(Slot.suggestion) + [.add]).prefix(room) + [.all(count: papers.count)]
+    }
+
+    private func row(_ papers: [Document]) -> some View {
+        HStack(alignment: .top, spacing: 0) {
+            ForEach(slots(papers)) { slot in
+                switch slot {
+                case let .paper(document):
+                    NavigationLink(value: document) { paperSlot(document) }
+                        .contextMenu {
+                            if document.canRenew {
+                                Button("Renew", systemImage: "arrow.triangle.2.circlepath") {
+                                    router.sheet = .renewing(document)
+                                }
                             }
                         }
+                case let .suggestion(kind):
+                    Button { router.sheet = .document(vehicle, kind) } label: {
+                        column(PaperDisc(systemImage: kind.systemImage, ring: .dashed, addsBadge: true),
+                               name: String(localized: kind.title), detail: String(localized: "Add"))
                     }
-            }
-            if addsSlot {
-                addMenu {
-                    slot(systemImage: "plus", ring: .dashed, name: String(localized: "Add"),
-                         detail: String(localized: "New paper"))
+                case .add:
+                    addMenu {
+                        column(PaperDisc(systemImage: "plus", ring: .dashed),
+                               name: String(localized: "Add"),
+                               detail: String(localized: "New paper", comment: "Under a ring; keep it short"))
+                    }
+                case let .all(count):
+                    NavigationLink(value: Route.documents(vehicle)) {
+                        column(PaperDisc(systemImage: "square.grid.2x2", ring: .track),
+                               name: String(localized: "All"),
+                               detail: String(localized: "\(count) papers", comment: "Under a ring; keep it short"))
+                    }
                 }
-            }
-            NavigationLink(value: Route.documents(vehicle)) {
-                slot(systemImage: "square.grid.2x2", ring: .track, name: String(localized: "All"),
-                     detail: String(localized: "\(papers.count) papers"))
-            }
-            ForEach(0..<max(blanks, 0), id: \.self) { _ in
-                Color.clear.frame(maxWidth: .infinity, maxHeight: 1)
             }
         }
     }
@@ -84,8 +115,9 @@ struct PaperColumns: View {
 
     private func paperSlot(_ document: Document) -> some View {
         guard let end = document.validUntil else {
-            return slot(systemImage: document.kind.systemImage, ring: .track, name: Self.shortName(document),
-                        detail: String(localized: "No end"))
+            return column(PaperDisc(systemImage: document.kind.systemImage, ring: .track),
+                          name: Self.shortName(document),
+                          detail: String(localized: "No end", comment: "Under a ring; keep it short"))
         }
         let days = Due.daysLeft(until: end, now: .now)
         let status = Due.status(daysLeft: days)
@@ -95,12 +127,12 @@ struct PaperColumns: View {
         case .upcoming: .white
         }
         let left = status == .overdue ? 1 : Self.leftOfPeriod(document, end: end)
-        return slot(systemImage: document.kind.systemImage, ring: .left(left, color), name: Self.shortName(document),
-                    detail: Due.remainingText(daysLeft: days, until: end),
-                    detailColor: status == .upcoming ? .white.opacity(0.75) : color)
+        return column(PaperDisc(systemImage: document.kind.systemImage, ring: .left(left, color)),
+                      name: Self.shortName(document), detail: Due.remainingText(daysLeft: days, until: end),
+                      detailColor: status == .upcoming ? .white.opacity(0.75) : color)
     }
 
-    /// How much of the period is left, 0 to 1; a period with no start is taken as a year.
+    /// 0 to 1; a period with no start is taken as a year.
     private static func leftOfPeriod(_ document: Document, end: Date) -> Double {
         let start = document.validFrom ?? Calendar.current.date(byAdding: .year, value: -1, to: end) ?? end
         let total = end.timeIntervalSince(start)
@@ -108,10 +140,13 @@ struct PaperColumns: View {
         return min(1, max(0, end.timeIntervalSinceNow / total))
     }
 
-    private func slot(systemImage: String, ring: PaperDisc.Ring, name: String, detail: String,
-                      detailColor: Color = .white.opacity(0.75)) -> some View {
+    private func column(_ disc: PaperDisc, name: String, detail: String,
+                        detailColor: Color = .white.opacity(0.75)) -> some View {
         VStack(spacing: 6) {
-            PaperDisc(systemImage: systemImage, ring: ring)
+            disc
+            // One line, as under the tab bar's icons: a long name shrinks a
+            // little, then is cut short with "…", never broken mid-word, and
+            // is read in full on its own screen and by VoiceOver.
             VStack(spacing: 1) {
                 Text(verbatim: name)
                     .font(.caption.weight(.semibold))
@@ -121,26 +156,29 @@ struct PaperColumns: View {
                     .monospacedDigit()
             }
             .lineLimit(1)
-            .minimumScaleFactor(0.75)
+            .minimumScaleFactor(0.9)
+            .allowsTightening(true)
         }
-        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 2)
+        // Zero minimum: every column gets the same width, whatever its text.
+        .frame(minWidth: 0, maxWidth: .infinity)
         .contentShape(.rect)
         .accessibilityElement(children: .combine)
     }
 
-    /// The owner's own name for it ("Kasko"), otherwise its kind's, short.
     private static func shortName(_ document: Document) -> String {
         if let title = document.title?.nonEmpty { return title }
         // "Other Document" is too long for a column.
-        return document.kind == .other ? String(localized: "Other") : String(localized: document.kind.title)
+        return document.kind == .other ? String(localized: "Other", comment: "Under a ring; keep it short")
+            : String(localized: document.kind.title)
     }
 }
 
 private struct PaperDisc: View {
     enum Ring {
-        /// The bare track: no period to show.
+        /// No period to show.
         case track
-        /// The track dashed: something to add.
+        /// Something to add.
         case dashed
         /// What is left of a period, 0 to 1, in the paper's status colour.
         case left(Double, Color)
@@ -148,15 +186,17 @@ private struct PaperDisc: View {
 
     let systemImage: String
     let ring: Ring
+    /// A kind the car doesn't have yet: the plus says it isn't one of its papers.
+    var addsBadge = false
 
-    static let size: CGFloat = 46
+    private static let size: CGFloat = 46
     private static let lineWidth: CGFloat = 2.5
 
     var body: some View {
         Image(systemName: systemImage)
             .font(.body.weight(.semibold))
             .frame(width: Self.size, height: Self.size)
-            .background(.white.opacity(0.12), in: .circle)
+            .background(.white.opacity(ringIsDashed ? 0.06 : 0.12), in: .circle)
             .overlay {
                 ZStack {
                     switch ring {
@@ -175,5 +215,19 @@ private struct PaperDisc: View {
                 }
                 .padding(Self.lineWidth / 2)
             }
+            .overlay(alignment: .bottomTrailing) {
+                if addsBadge {
+                    Image(systemName: "plus")
+                        .font(.system(size: 9, weight: .heavy))
+                        .foregroundStyle(Color.brand)
+                        .frame(width: 17, height: 17)
+                        .background(.white, in: .circle)
+                        .offset(x: 2, y: 2)
+                }
+            }
+    }
+
+    private var ringIsDashed: Bool {
+        if case .dashed = ring { true } else { false }
     }
 }

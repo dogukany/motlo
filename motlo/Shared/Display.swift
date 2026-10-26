@@ -43,9 +43,10 @@ extension RecordKind {
 extension DocumentKind {
     var title: LocalizedStringResource {
         switch self {
-        case .registration: "Registration"
-        case .insurance: "Policy"
-        case .inspection: "Inspection"
+        // Also under a ring in the Garage header, where about ten characters fit.
+        case .registration: LocalizedStringResource("Registration", comment: "Document kind; keep it short")
+        case .insurance: LocalizedStringResource("Policy", comment: "Document kind; keep it short")
+        case .inspection: LocalizedStringResource("Inspection", comment: "Document kind; keep it short")
         case .other: "Other Document"
         }
     }

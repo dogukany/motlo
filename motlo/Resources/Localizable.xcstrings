@@ -115,6 +115,7 @@
       }
     },
     "%lld papers" : {
+      "comment" : "Under a ring; keep it short",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -1003,6 +1004,7 @@
       }
     },
     "Inspection" : {
+      "comment" : "Document kind; keep it short",
       "localizations" : {
         "tr" : {
           "stringUnit" : {
@@ -1293,6 +1295,7 @@
       }
     },
     "New paper" : {
+      "comment" : "Under a ring; keep it short",
       "localizations" : {
         "tr" : {
           "stringUnit" : {
@@ -1373,6 +1376,7 @@
       }
     },
     "No end" : {
+      "comment" : "Under a ring; keep it short",
       "localizations" : {
         "tr" : {
           "stringUnit" : {
@@ -1583,6 +1587,7 @@
       }
     },
     "Other" : {
+      "comment" : "Under a ring; keep it short",
       "localizations" : {
         "tr" : {
           "stringUnit" : {
@@ -1704,6 +1709,7 @@
       }
     },
     "Policy" : {
+      "comment" : "Document kind; keep it short",
       "localizations" : {
         "tr" : {
           "stringUnit" : {
@@ -1804,6 +1810,7 @@
       }
     },
     "Registration" : {
+      "comment" : "Document kind; keep it short",
       "localizations" : {
         "tr" : {
           "stringUnit" : {
