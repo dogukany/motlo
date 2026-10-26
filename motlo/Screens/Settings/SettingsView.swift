@@ -11,10 +11,9 @@ struct SettingsView: View {
     @Environment(\.currency) private var currency
     @Environment(AppRouter.self) private var router
     @Environment(ProStore.self) private var pro
-    @AppStorage(PreferenceKey.iCloudSync) private var iCloudSync = true
     @State private var deleting: Vehicle?
     @State private var notificationsAllowed: Bool?
-    /// Sync on with no iCloud account signed in syncs nothing, so it is said.
+    /// With no iCloud account signed in nothing syncs, so it is said.
     @State private var iCloudAccount: CKAccountStatus?
     /// What a restore from here came to, when it found nothing or failed.
     @State private var restoreOutcome: ProStore.Outcome?
@@ -58,11 +57,7 @@ struct SettingsView: View {
                 }
                 .tint(Color.ink)
                 Section {
-                    Toggle("iCloud Sync", isOn: Binding { pro.isPro && iCloudSync } set: { isOn in
-                        iCloudSync = isOn
-                        // Without Pro it offers Pro, and sync starts with it.
-                        if !pro.isPro { router.sheet = .pro }
-                    })
+                    LabeledContent("iCloud Sync") { iCloudValue }
                 } footer: {
                     iCloudFooter
                 }
@@ -93,23 +88,15 @@ struct SettingsView: View {
         }
     }
 
-    /// What the switch means right now on this iPhone.
+    /// No switch of ours: iOS turns iCloud on or off for motlo (`MotloStore`).
+    private var iCloudValue: Text {
+        if sync != .iCloud { return Text("Unavailable") }
+        if let iCloudAccount, iCloudAccount != .available { return Text("Off") }
+        return Text("On")
+    }
+
     private var iCloudFooter: Text {
-        // The store opens syncing or not once a launch (MotloApp.store).
-        let wanted = pro.isPro && iCloudSync
-        if sync == .iCloud, !wanted {
-            return Text("Sync stops the next time you open motlo. Until then, changes still sync.")
-        }
-        if sync == .off, wanted {
-            return Text("Sync starts the next time you open motlo.")
-        }
-        if !pro.isPro {
-            return Text("Your records are kept on this iPhone and in its iCloud Backup. With Pro they sync to all your iPhones.")
-        }
-        if !iCloudSync {
-            return Text("Off on this iPhone. Your other iPhones keep syncing; turn it back on and changes from here sync too.")
-        }
-        if case .unavailable = sync {
+        if sync != .iCloud {
             return Text("iCloud sync couldn't be set up on this iPhone. Your records are kept on this iPhone only.")
         }
         if let iCloudAccount, iCloudAccount != .available {
@@ -138,7 +125,7 @@ struct SettingsView: View {
             }
         } footer: {
             if !pro.isPro {
-                Text("Every car in the household, and iCloud sync to all your iPhones.")
+                Text("Every car in the household, every reminder, reports and export.")
             }
         }
     }

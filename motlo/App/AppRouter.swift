@@ -83,8 +83,8 @@ extension View {
 }
 
 /// The form for each sheet. The free plan is enforced here, in one place: a
-/// second vehicle, or any form for a vehicle it keeps read-only, shows motlo
-/// Pro instead.
+/// second vehicle, a fourth open reminder, or any form for a vehicle it keeps
+/// read-only, shows motlo Pro instead.
 struct EditorSheetView: View {
     let sheet: AppRouter.Sheet
     let onVehicleAdd: (Vehicle) -> Void
@@ -110,8 +110,13 @@ struct EditorSheetView: View {
         switch sheet {
         case .pro: true
         case .vehicle(nil): !FreePlan.canAddVehicle(toExisting: vehicles.count, isPro: pro.isPro)
-        default: vehicle.map { vehicles.isLocked($0, isPro: pro.isPro) } ?? false
+        case .reminder: !FreePlan.canAddReminder(toOpen: vehicles.openReminderCount, isPro: pro.isPro) || vehicleIsLocked
+        default: vehicleIsLocked
         }
+    }
+
+    private var vehicleIsLocked: Bool {
+        vehicle.map { vehicles.isLocked($0, isPro: pro.isPro) } ?? false
     }
 
     private var vehicle: Vehicle? {

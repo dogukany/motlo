@@ -68,7 +68,7 @@ struct PaywallView: View {
                     .font(.largeTitle.weight(.bold))
                     .foregroundStyle(Color.ink)
             }
-            Text("Your first car and everything for it is free. Pro is for every car in the household, on every iPhone.")
+            Text("Your first car and all its records are free, on all your iPhones. Pro is for every car in the household.")
                 .font(.subheadline)
                 .foregroundStyle(Color.inkMuted)
                 .fixedSize(horizontal: false, vertical: true)
@@ -78,7 +78,8 @@ struct PaywallView: View {
     private var features: some View {
         VStack(alignment: .leading, spacing: 14) {
             FeatureRow(systemImage: "car.2.fill", title: "Every car", detail: "As many vehicles as you have.")
-            FeatureRow(systemImage: "icloud.fill", title: "iCloud sync", detail: "On all your iPhones, in your own iCloud.")
+            FeatureRow(systemImage: "bell.fill", title: "Every reminder",
+                       detail: "More than three at a time, for every car.")
             FeatureRow(systemImage: "chart.bar.fill", title: "Reports", detail: "Yearly cost, cost per kilometre, by category.")
             FeatureRow(systemImage: "square.and.arrow.up.fill", title: "Export",
                        detail: "A service history PDF and a spreadsheet.")

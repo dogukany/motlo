@@ -4,10 +4,7 @@ import UserNotifications
 
 @main
 struct MotloApp: App {
-    /// Opened once a launch, syncing or not: SwiftData never lets go of a
-    /// store while the app runs (2026-10-26, measured: a container opened
-    /// again sat beside the old one on the same file, and the old one kept
-    /// syncing), so Pro or the iCloud switch changes sync at the next launch.
+    /// Opened once a launch, always syncing (`MotloStore`).
     @State private var store: Result<MotloStore.Opened, any Error>
     @State private var pro: ProStore
     @State private var cloudImport: CloudImport
@@ -20,7 +17,7 @@ struct MotloApp: App {
     init() {
         let pro = ProStore()
         _pro = State(initialValue: pro)
-        let store = Result { try MotloStore.open(cloud: Self.syncs(isPro: pro.isPro)) }
+        let store = Result { try MotloStore.open() }
         _store = State(initialValue: store)
         _cloudImport = State(initialValue: CloudImport(sync: (try? store.get())?.sync ?? .off))
         let router = AppRouter()
@@ -43,7 +40,7 @@ struct MotloApp: App {
                         .modelContainer(opened.container)
                 case let .failure(error):
                     StoreUnavailableView(error: error) {
-                        store = Result { try MotloStore.open(cloud: Self.syncs(isPro: pro.isPro)) }
+                        store = Result { try MotloStore.open() }
                     }
                 }
             }
@@ -53,11 +50,6 @@ struct MotloApp: App {
             .environment(pro)
             .task { await pro.start() }
         }
-    }
-
-    /// Pro syncs, unless it is turned off on this iPhone in Settings.
-    static func syncs(isPro: Bool) -> Bool {
-        isPro && UserDefaults.standard.object(forKey: PreferenceKey.iCloudSync) as? Bool ?? true
     }
 }
 

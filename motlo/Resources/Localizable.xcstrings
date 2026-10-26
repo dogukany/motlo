@@ -841,12 +841,12 @@
         }
       }
     },
-    "Every car in the household, and iCloud sync to all your iPhones." : {
+    "Every car in the household, every reminder, reports and export." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Evdeki her araç ve bütün iPhone'larına iCloud eşitleme."
+            "value" : "Evdeki her araç, her hatırlatıcı, rapor ve dışa aktarma."
           }
         }
       }
@@ -857,6 +857,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Her masraf"
+          }
+        }
+      }
+    },
+    "Every reminder" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her hatırlatıcı"
           }
         }
       }
@@ -987,16 +997,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Başla"
-          }
-        }
-      }
-    },
-    "iCloud sync" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iCloud eşitleme"
           }
         }
       }
@@ -1228,6 +1228,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diğer ayrıntılar"
+          }
+        }
+      }
+    },
+    "More than three at a time, for every car." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aynı anda üçten fazla, her araç için."
           }
         }
       }
@@ -1544,16 +1554,6 @@
         }
       }
     },
-    "Off on this iPhone. Your other iPhones keep syncing; turn it back on and changes from here sync too." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu iPhone'da kapalı. Diğer iPhone'ların eşitlemeye devam eder; yeniden açınca buradaki değişiklikler de eşitlenir."
-          }
-        }
-      }
-    },
     "OK" : {
       "localizations" : {
         "tr" : {
@@ -1570,16 +1570,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Açık"
-          }
-        }
-      }
-    },
-    "On all your iPhones, in your own iCloud." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bütün iPhone'larında, kendi iCloud'unda."
           }
         }
       }
@@ -2218,26 +2208,6 @@
         }
       }
     },
-    "Sync starts the next time you open motlo." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eşitleme motlo'yu bir sonraki açışında başlar."
-          }
-        }
-      }
-    },
-    "Sync stops the next time you open motlo. Until then, changes still sync." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eşitleme motlo'yu bir sonraki açışında durur. O zamana kadar değişiklikler eşitlenmeye devam eder."
-          }
-        }
-      }
-    },
     "Syncing from iCloud" : {
       "localizations" : {
         "tr" : {
@@ -2394,6 +2364,16 @@
         }
       }
     },
+    "Unavailable" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kullanılamıyor"
+          }
+        }
+      }
+    },
     "Until %@" : {
       "localizations" : {
         "tr" : {
@@ -2524,12 +2504,12 @@
         }
       }
     },
-    "Your first car and everything for it is free. Pro is for every car in the household, on every iPhone." : {
+    "Your first car and all its records are free, on all your iPhones. Pro is for every car in the household." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "İlk aracın ve onun için her şey ücretsiz. Pro, evdeki her araç için, her iPhone'da."
+            "value" : "İlk aracın ve bütün kayıtları ücretsiz, bütün iPhone'larında. Pro evdeki her araç için."
           }
         }
       }
@@ -2560,16 +2540,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Poliçelerin, muayenen, ruhsatın ve kayıtlarına eklediğin dosyalar burada görünür."
-          }
-        }
-      }
-    },
-    "Your records are kept on this iPhone and in its iCloud Backup. With Pro they sync to all your iPhones." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kayıtların bu iPhone'da ve onun iCloud Yedeklemesi'nde tutulur. Pro ile bütün iPhone'larına eşitlenir."
           }
         }
       }

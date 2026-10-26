@@ -207,13 +207,21 @@ extension Vehicle {
 
 // MARK: - Free plan
 
-/// Without Pro: one vehicle. Vehicles added under Pro stay readable when it
-/// ends (nothing is deleted or hidden), but only the oldest one can change.
+/// Without Pro: one vehicle and three open reminders; records are never
+/// limited. What was added under Pro stays when it ends (nothing is deleted or
+/// hidden), but only the oldest vehicle can change, and no reminder is added
+/// past the limit.
 nonisolated enum FreePlan {
     static let vehicleLimit = 1
+    static let reminderLimit = 3
 
     static func canAddVehicle(toExisting count: Int, isPro: Bool) -> Bool {
         isPro || count < vehicleLimit
+    }
+
+    /// Open ones count: a reminder done makes room for the next.
+    static func canAddReminder(toOpen count: Int, isPro: Bool) -> Bool {
+        isPro || count < reminderLimit
     }
 }
 
@@ -222,6 +230,10 @@ extension Array where Element == Vehicle {
     /// The vehicle with this id, or the first one when it is gone.
     func selected(_ id: String) -> Vehicle? {
         first { $0.id.uuidString == id } ?? first
+    }
+
+    var openReminderCount: Int {
+        reduce(0) { $0 + $1.openReminders.count }
     }
 
     func isLocked(_ vehicle: Vehicle, isPro: Bool) -> Bool {

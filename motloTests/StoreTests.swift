@@ -93,6 +93,19 @@ struct StoreTests {
         try context.deleteAndSave(second)
     }
 
+    @Test func threeOpenRemindersWithoutPro() throws {
+        let reminders = (0..<FreePlan.reminderLimit).map { _ in Reminder(kind: .other, vehicle: car) }
+        reminders.forEach(context.insert)
+        try context.saveOrRollback()
+        #expect(!FreePlan.canAddReminder(toOpen: [car].openReminderCount, isPro: false))
+        #expect(FreePlan.canAddReminder(toOpen: [car].openReminderCount, isPro: true))
+
+        // One done makes room for the next.
+        reminders[0].complete()
+        try context.saveOrRollback()
+        #expect(FreePlan.canAddReminder(toOpen: [car].openReminderCount, isPro: false))
+    }
+
     // MARK: - Deleting
 
     @Test func aVehicleTakesEverythingWithIt() throws {
