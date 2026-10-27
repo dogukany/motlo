@@ -12,11 +12,18 @@ struct Rows<Element: Identifiable, Row: View>: View {
 
     var body: some View {
         ForEach(Array(elements.enumerated()), id: \.element.id) { index, element in
-            if index > 0 {
-                Rectangle().fill(Color.hairline).frame(height: 0.5).padding(.leading, 64)
-            }
+            if index > 0 { Hairline(leading: 64) }
             row(element)
         }
+    }
+}
+
+/// The line between two rows, from where their text starts.
+struct Hairline: View {
+    let leading: CGFloat
+
+    var body: some View {
+        Rectangle().fill(Color.hairline).frame(height: 0.5).padding(.leading, leading)
     }
 }
 
@@ -118,8 +125,7 @@ struct RecordLink: View {
         .contextMenu {
             Button("Delete", systemImage: "trash", role: .destructive) { deleting = record }
         }
-        .confirmsDelete($deleting, title: Text("Delete this record?"), message: Text("Its files go with it."),
-                        button: Text("Delete Record"))
+        .confirmsDelete($deleting)
     }
 
     private var label: some View {
@@ -190,5 +196,23 @@ struct UpcomingRow: View {
         let left = Text(verbatim: remaining.text)
             .foregroundStyle(colorsStatus ? remaining.status.style : AnyShapeStyle(Color.inkMuted))
         return due.isEmpty ? left : left + Text(verbatim: " · \(due)").foregroundStyle(Color.inkMuted)
+    }
+}
+
+/// A one-time reminder that is done: when, not how late it once was.
+struct DoneReminderRow: View {
+    let reminder: Reminder
+
+    var body: some View {
+        HStack(spacing: 12) {
+            RowIcon(systemName: reminder.kind.systemImage)
+            Text(verbatim: reminder.title).font(.subheadline.weight(.semibold))
+            Spacer(minLength: 8)
+            Text(verbatim: reminder.completedAt?.short ?? "")
+                .foregroundStyle(Color.inkMuted)
+        }
+        .lineLimit(1)
+        .foregroundStyle(Color.ink)
+        .accessibilityElement(children: .combine)
     }
 }

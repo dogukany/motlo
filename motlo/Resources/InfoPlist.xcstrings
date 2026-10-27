@@ -34,13 +34,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "motlo scans receipts and papers with the camera into a PDF kept with the record."
+            "value" : "motlo scans receipts and documents with the camera into a PDF kept with them."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "motlo fişleri ve belgeleri kamerayla tarayıp kayda PDF olarak ekler."
+            "value" : "motlo fişleri ve belgeleri kamerayla tarayıp PDF olarak yanlarına ekler."
           }
         }
       }

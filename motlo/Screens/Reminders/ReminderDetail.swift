@@ -39,9 +39,7 @@ struct ReminderDetail: View {
                 Button("Edit") { router.sheet = .editingReminder(reminder) }
             }
         }
-        .confirmsDelete($deleting, title: Text("Delete this reminder?"),
-                        message: Text("You won't be reminded of it again."),
-                        button: Text("Delete Reminder")) { dismiss() }
+        .confirmsDelete($deleting) { dismiss() }
         .persistenceAlert($failure)
     }
 
@@ -111,7 +109,12 @@ struct ReminderDetail: View {
         reminder.vehicle.map { vehicles.isLocked($0, isPro: pro.isPro) } ?? false
     }
 
+    /// Opening it again counts towards the free plan's open reminders, as adding one does.
     private func reopen() {
+        guard FreePlan.canAddReminder(toOpen: vehicles.openReminderCount, isPro: pro.isPro) else {
+            router.sheet = .pro
+            return
+        }
         reminder.reopen()
         do {
             try context.saveOrRollback()

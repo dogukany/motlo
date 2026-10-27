@@ -11,8 +11,10 @@ struct VehicleEditor: View {
     @State private var plate: String
     @State private var make: String
     @State private var model: String
-    @State private var modelYear: Int?
-    @State private var odometer: Int?
+    // Text, as every number in motlo is typed (`NumberField`): read as it is
+    // typed, not only once the field is left, so Save never misses it.
+    @State private var yearText: String
+    @State private var odometerText = ""
     @State private var nickname: String
     @State private var unit = DistanceUnit.device
     /// The nickname is rarely set, so it waits behind "More Details".
@@ -34,7 +36,7 @@ struct VehicleEditor: View {
         _plate = State(initialValue: vehicle?.plate ?? "")
         _make = State(initialValue: vehicle?.make ?? "")
         _model = State(initialValue: vehicle?.model ?? "")
-        _modelYear = State(initialValue: vehicle?.modelYear)
+        _yearText = State(initialValue: vehicle?.modelYear.map(String.init) ?? "")
         _nickname = State(initialValue: vehicle?.nickname ?? "")
         _showsMore = State(initialValue: vehicle?.nickname?.nonEmpty != nil)
     }
@@ -77,9 +79,7 @@ struct VehicleEditor: View {
             .navigationTitle(vehicle == nil ? "New Vehicle" : "Edit Vehicle")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar }
-            .confirmsDelete($deleting, title: Text("Delete this vehicle?"),
-                            message: Text("Everything written down for it is deleted too, on every device that syncs with it."),
-                            button: Text("Delete Vehicle")) { dismiss() }
+            .confirmsDelete($deleting) { dismiss() }
             .persistenceAlert($failure)
             // Tidied once the plate is left, when nothing is being typed into it.
             .onChange(of: focus) { old, _ in
@@ -196,9 +196,7 @@ struct VehicleEditor: View {
 
     private var yearField: some View {
         InputField(title: "Year", isFocused: focus == .year) {
-            // No grouping: "2.020" would read back wrong in locales that group with a dot.
-            TextField("Year", value: $modelYear, format: .number.grouping(.never), prompt: Text(verbatim: "2020"))
-                .keyboardType(.numberPad)
+            NumberField(title: "Year", text: $yearText, prompt: Text(verbatim: "2020"))
                 .focused($focus, equals: .year)
         }
     }
@@ -206,8 +204,7 @@ struct VehicleEditor: View {
     private var odometerField: some View {
         InputField(title: "Odometer", isFocused: focus == .odometer) {
             HStack(spacing: 8) {
-                TextField("Odometer", value: $odometer, format: .number.grouping(.never), prompt: Text(verbatim: "0"))
-                    .keyboardType(.numberPad)
+                NumberField(title: "Odometer", text: $odometerText, prompt: Text(verbatim: "0"))
                     .focused($focus, equals: .odometer)
                 unitMenu
             }
@@ -271,6 +268,10 @@ struct VehicleEditor: View {
         modelYear.map(Self.years.contains) ?? true
     }
 
+    private var modelYear: Int? {
+        NumberText.positiveInt(yearText)
+    }
+
     // MARK: - Moving down the form
 
     private var order: [Field] {
@@ -304,7 +305,7 @@ struct VehicleEditor: View {
         target.modelYear = modelYear
         target.nickname = nickname.nonEmpty
         target.plate = cleanPlate.nonEmpty
-        if vehicle == nil, let odometer, odometer > 0 {
+        if vehicle == nil, let odometer = NumberText.positiveInt(odometerText) {
             let reading = VehicleRecord(vehicle: target, kind: .odometer)
             reading.odometer = odometer
             context.insert(reading)

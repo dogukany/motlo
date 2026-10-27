@@ -15,11 +15,7 @@ struct AddMenu<MenuLabel: View>: View {
                 NewDocumentButtons(vehicle: vehicle)
             }
             Section("Remind Me") {
-                ForEach(ReminderKind.allCases, id: \.self) { kind in
-                    Button { router.sheet = .reminder(vehicle, kind) } label: {
-                        Label { Text(kind.title) } icon: { Image(systemName: kind.systemImage) }
-                    }
-                }
+                NewReminderButtons(vehicle: vehicle)
             }
         } label: {
             label
@@ -51,6 +47,20 @@ struct NewDocumentButtons: View {
                 Text(kind.title)
             } icon: {
                 Image(systemName: kind.systemImage)
+            }
+        }
+    }
+}
+
+struct NewReminderButtons: View {
+    let vehicle: Vehicle
+
+    @Environment(AppRouter.self) private var router
+
+    var body: some View {
+        ForEach(ReminderKind.allCases, id: \.self) { kind in
+            Button { router.sheet = .reminder(vehicle, kind) } label: {
+                Label { Text(kind.title) } icon: { Image(systemName: kind.systemImage) }
             }
         }
     }

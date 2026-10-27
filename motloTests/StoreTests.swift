@@ -106,6 +106,39 @@ struct StoreTests {
         #expect(FreePlan.canAddReminder(toOpen: [car].openReminderCount, isPro: false))
     }
 
+    // MARK: - Documents
+
+    /// The Garage's rings and the documents list's bars read the same number.
+    @Test func whatIsLeftOfAPeriod() {
+        let policy = Document(kind: .insurance, vehicle: car)
+        let start = Date(timeIntervalSinceReferenceDate: 0)
+        policy.validFrom = start
+        policy.validUntil = start.addingTimeInterval(100 * 86_400)
+        #expect(policy.leftOfPeriod(now: start.addingTimeInterval(25 * 86_400)).map { ($0 * 100).rounded() } == 75)
+        // Passed: nothing left, never below.
+        #expect(policy.leftOfPeriod(now: start.addingTimeInterval(200 * 86_400)) == 0)
+        // No start: taken as a year, so it isn't empty or full by default.
+        policy.validFrom = nil
+        #expect((policy.leftOfPeriod(now: start) ?? 0) > 0)
+        // No end: no period at all.
+        policy.validUntil = nil
+        #expect(policy.leftOfPeriod() == nil)
+    }
+
+    // MARK: - Sync
+
+    /// On until it is turned off, and read from the switch, so the store opens the way Settings shows.
+    @Test func syncIsOnUntilTurnedOff() {
+        let defaults = UserDefaults.standard
+        let saved = defaults.object(forKey: PreferenceKey.iCloudSync)
+        defer { defaults.set(saved, forKey: PreferenceKey.iCloudSync) }
+
+        defaults.removeObject(forKey: PreferenceKey.iCloudSync)
+        #expect(MotloStore.syncIsOn)
+        defaults.set(false, forKey: PreferenceKey.iCloudSync)
+        #expect(!MotloStore.syncIsOn)
+    }
+
     // MARK: - Deleting
 
     @Test func aVehicleTakesEverythingWithIt() throws {

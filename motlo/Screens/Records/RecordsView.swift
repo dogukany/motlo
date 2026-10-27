@@ -81,7 +81,7 @@ private struct RecordHistory: View {
                             }
                         } content: {
                             ForEach(Array(month.days.enumerated()), id: \.element.start) { index, day in
-                                if index > 0 { Rectangle().fill(Color.hairline).frame(height: 0.5).padding(.leading, 16) }
+                                if index > 0 { Hairline(leading: 16) }
                                 DayGroup(day: day)
                             }
                         }
@@ -197,7 +197,7 @@ private struct DayGroup: View {
 
             VStack(spacing: 0) {
                 ForEach(Array(day.records.enumerated()), id: \.element.id) { index, record in
-                    if index > 0 { Rectangle().fill(Color.hairline).frame(height: 0.5).padding(.leading, 48) }
+                    if index > 0 { Hairline(leading: 48) }
                     RecordLink(record: record, showsDate: false)
                 }
             }

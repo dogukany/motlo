@@ -48,7 +48,11 @@ struct SearchView: View {
                         Section("Reminders") {
                             ForEach(foundReminders) { reminder in
                                 NavigationLink(value: reminder) {
-                                    UpcomingRow(item: .reminder(reminder))
+                                    if reminder.isOpen {
+                                        UpcomingRow(item: .reminder(reminder))
+                                    } else {
+                                        DoneReminderRow(reminder: reminder)
+                                    }
                                 }
                             }
                         }
@@ -56,8 +60,12 @@ struct SearchView: View {
                     if !foundRecords.isEmpty {
                         Section("Records") {
                             ForEach(foundRecords, id: \.id) { record in
-                                NavigationLink(value: record) {
-                                    RecordRow(record: record, showsVehicle: vehicles.count > 1)
+                                let row = RecordRow(record: record, showsVehicle: vehicles.count > 1)
+                                // A bare reading has nothing more to open, as everywhere else.
+                                if record.kind == .odometer {
+                                    row
+                                } else {
+                                    NavigationLink(value: record) { row }
                                 }
                             }
                         }

@@ -22,16 +22,7 @@ struct RemindersList: View {
             if !done.isEmpty {
                 Section("Done") {
                     ForEach(done) { reminder in
-                        NavigationLink(value: reminder) {
-                            HStack(spacing: 12) {
-                                RowIcon(systemName: reminder.kind.systemImage)
-                                Text(verbatim: reminder.title).font(.subheadline.weight(.semibold))
-                                Spacer(minLength: 8)
-                                Text(verbatim: reminder.completedAt?.short ?? "")
-                                    .foregroundStyle(Color.inkMuted)
-                            }
-                            .lineLimit(1)
-                        }
+                        NavigationLink(value: reminder) { DoneReminderRow(reminder: reminder) }
                     }
                 }
             }
@@ -39,7 +30,7 @@ struct RemindersList: View {
         .overlay {
             if upcoming.isEmpty && done.isEmpty {
                 EmptyState(title: "Nothing coming up", systemImage: "bell",
-                           detail: "Reminders for a service or a tax, and the ends of your papers, appear here.") {
+                           detail: "Reminders for a service or a tax, and when your documents end, appear here.") {
                     Button("Add Reminder") { router.sheet = .reminder(vehicle, .maintenance) }.emptyStateAction()
                 }
             }
@@ -47,7 +38,8 @@ struct RemindersList: View {
         .navigationTitle("Coming Up")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                AddMenu(vehicle: vehicle) { Label("Add", systemImage: "plus") }
+                // Only reminders here, as the documents list adds only documents.
+                Menu { NewReminderButtons(vehicle: vehicle) } label: { Label("Add Reminder", systemImage: "plus") }
             }
         }
     }

@@ -99,7 +99,7 @@ struct VehicleHome: View {
         } content: {
             if shown.isEmpty && !all.isEmpty {
                 EmptyRow(title: "Nothing due in the next 30 days",
-                         detail: "Your papers' ends are in the header. Add a reminder for a service or a tax.",
+                         detail: "Your documents' end dates are in the header. Add a reminder for a service or a tax.",
                          action: "Add Reminder") { router.sheet = .reminder(vehicle, .maintenance) }
             } else if shown.isEmpty {
                 EmptyRow(title: "Nothing to remind you of yet",
@@ -211,51 +211,26 @@ extension VehicleHome {
 
     private var odometer: some View {
         Button { router.sheet = .odometer(vehicle) } label: {
-            VStack(alignment: .trailing, spacing: 2) {
-                HStack(spacing: 4) {
-                    Text("Odometer")
-                    Image(systemName: "pencil")
-                }
-                .font(.caption)
-                .foregroundStyle(.white.opacity(0.75))
-                HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text(verbatim: vehicle.odometer?.formatted() ?? "—")
-                        .font(.title.weight(.bold))
-                        .foregroundStyle(.white)
-                        .figure()
-                    if vehicle.odometer != nil {
-                        Text(verbatim: vehicle.distanceUnit.symbol)
-                            .font(.title3.weight(.semibold))
-                            .foregroundStyle(.white.opacity(0.75))
-                    }
-                }
-                .minimumScaleFactor(0.6)
-                if let since = odometerSince {
-                    Text(verbatim: since)
-                        .font(.caption)
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text(verbatim: vehicle.odometer?.formatted() ?? "—")
+                    .font(.title.weight(.bold))
+                    .foregroundStyle(.white)
+                    .figure()
+                if vehicle.odometer != nil {
+                    Text(verbatim: vehicle.distanceUnit.symbol)
+                        .font(.title3.weight(.semibold))
                         .foregroundStyle(.white.opacity(0.75))
-                        .figure()
                 }
             }
             .lineLimit(1)
+            .minimumScaleFactor(0.6)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text("Odometer"))
-        .accessibilityValue(Text(verbatim: [vehicle.odometer.map(vehicle.distanceUnit.format), odometerSince]
-            .compactMap { $0 }
-            .joined(separator: ", ")))
+        .accessibilityValue(Text(verbatim: vehicle.odometer.map(vehicle.distanceUnit.format) ?? ""))
         .accessibilityHint(Text("Updates the reading"))
-    }
-
-    /// "23 Oct · +1,240 km this month".
-    private var odometerSince: String? {
-        let now = Date.now
-        let driven = vehicle.distance(inMonthOf: now).flatMap { $0 > 0 ? $0 : nil }
-            .map { String(localized: "+\(vehicle.distanceUnit.format($0)) this month") }
-        let parts = [vehicle.odometerDate?.short, driven].compactMap { $0 }
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
     private var switcher: some View {

@@ -43,9 +43,7 @@ struct DocumentDetail: View {
                 Button("Edit") { router.sheet = .editingDocument(document) }
             }
         }
-        .confirmsDelete($deleting, title: isInsurance ? Text("Delete this policy?") : Text("Delete this document?"),
-                        message: Text("Its files go with it."),
-                        button: Text(deleteTitle)) { dismiss() }
+        .confirmsDelete($deleting) { dismiss() }
     }
 
     private var summary: some View {

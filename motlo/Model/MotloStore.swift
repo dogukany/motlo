@@ -2,12 +2,16 @@ import Foundation
 import SwiftData
 
 /// One store in the app's own container, synced through the owner's private
-/// iCloud database for everyone. Sync is turned off with iOS's own iCloud
-/// switch for motlo, not one of ours: SwiftData can't let go of a store while
-/// the app runs, so an in-app switch meant a relaunch, two containers on one
-/// file and a store opened both ways, which Apple advises against
-/// (2026-10-26). Without an iCloud account the store simply stays on the
-/// device until one signs in.
+/// iCloud database unless sync is turned off in Settings.
+///
+/// The switch is read once, when the store opens at launch, as Apple's
+/// engineers advise (cloudKitDatabase `.none` at load, history kept so sync
+/// catches up when it is back on). It can't change while the app runs:
+/// SwiftData offers no way to, and a container opened again sits beside the
+/// old one on the same file while the old one keeps syncing (2026-10-26,
+/// measured; Core Data reports it as error 134410). Turned off here, the data
+/// stays on this iPhone; turned off in iOS's own iCloud settings, the
+/// framework deletes this iPhone's copy until it is back on.
 ///
 /// CloudKit's rules hold for every model: each attribute has a default or is
 /// optional, each relationship is optional with an inverse and a delete rule,
@@ -19,9 +23,9 @@ enum MotloStore {
 
     enum Sync: Equatable {
         case iCloud
-        /// Not syncing on purpose: the debug demo data, kept in memory.
+        /// Turned off in Settings, or the debug demo data.
         case off
-        /// Sync couldn't be set up: the same file, on this device only.
+        /// Sync couldn't be set up: the same file, on this iPhone only.
         case unavailable(reason: String)
     }
 
@@ -30,12 +34,21 @@ enum MotloStore {
         let sync: Sync
     }
 
-    /// If sync can't be set up, the same file opens without it, so nothing is split.
+    /// Settings' switch: on unless turned off on this iPhone.
+    static var syncIsOn: Bool {
+        UserDefaults.standard.object(forKey: PreferenceKey.iCloudSync) as? Bool ?? true
+    }
+
+    /// If sync can't be set up, the same file opens without it, so nothing is
+    /// split. Off is said explicitly: the CloudKit entitlement turns it on by default.
     static func open() throws -> Opened {
         let schema = Schema(versionedSchema: MotloSchemaV1.self)
         #if DEBUG
         if DemoData.isOn { return Opened(container: try DemoData.container(schema), sync: .off) }
         #endif
+        guard syncIsOn else {
+            return Opened(container: try container(schema, cloudKit: .none), sync: .off)
+        }
         do {
             return Opened(container: try container(schema, cloudKit: .private(cloudKitContainer)), sync: .iCloud)
         } catch {

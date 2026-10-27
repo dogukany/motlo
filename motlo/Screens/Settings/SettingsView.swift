@@ -11,6 +11,7 @@ struct SettingsView: View {
     @Environment(\.currency) private var currency
     @Environment(AppRouter.self) private var router
     @Environment(ProStore.self) private var pro
+    @AppStorage(PreferenceKey.iCloudSync) private var iCloudSync = true
     @State private var deleting: Vehicle?
     @State private var notificationsAllowed: Bool?
     /// With no iCloud account signed in nothing syncs, so it is said.
@@ -57,7 +58,7 @@ struct SettingsView: View {
                 }
                 .tint(Color.ink)
                 Section {
-                    LabeledContent("iCloud Sync") { iCloudValue }
+                    Toggle("iCloud Sync", isOn: $iCloudSync)
                 } footer: {
                     iCloudFooter
                 }
@@ -70,9 +71,7 @@ struct SettingsView: View {
                 .tint(Color.ink)
             }
             .navigationTitle("Settings")
-            .confirmsDelete($deleting, title: Text("Delete this vehicle?"),
-                            message: Text("Everything written down for it is deleted too, on every device that syncs with it."),
-                            button: Text("Delete Vehicle"))
+            .confirmsDelete($deleting)
             .alert(Text(verbatim: "motlo Pro"), isPresented: Binding { restoreOutcome != nil } set: { _ in
                 restoreOutcome = nil
             }) {
@@ -88,16 +87,19 @@ struct SettingsView: View {
         }
     }
 
-    /// No switch of ours: iOS turns iCloud on or off for motlo (`MotloStore`).
-    private var iCloudValue: Text {
-        if sync != .iCloud { return Text("Unavailable") }
-        if let iCloudAccount, iCloudAccount != .available { return Text("Off") }
-        return Text("On")
-    }
-
+    /// What the switch means right now; it takes effect at the next launch (`MotloStore`).
     private var iCloudFooter: Text {
-        if sync != .iCloud {
+        switch (iCloudSync, sync) {
+        case (false, .iCloud):
+            return Text("Sync stops the next time you open motlo. Until then, changes still sync.")
+        case (true, .off):
+            return Text("Sync starts the next time you open motlo.")
+        case (false, _):
+            return Text("Kept on this iPhone only. What's already in iCloud stays there until you delete it in the iPhone's Settings.")
+        case (true, .unavailable):
             return Text("iCloud sync couldn't be set up on this iPhone. Your records are kept on this iPhone only.")
+        case (true, .iCloud):
+            break
         }
         if let iCloudAccount, iCloudAccount != .available {
             return Text("Sign in to iCloud in the iPhone's Settings to sync. Until then, your records are kept on this iPhone.")

@@ -4,7 +4,7 @@ import UserNotifications
 
 @main
 struct MotloApp: App {
-    /// Opened once a launch, always syncing (`MotloStore`).
+    /// Opened once a launch, syncing unless turned off (`MotloStore`).
     @State private var store: Result<MotloStore.Opened, any Error>
     @State private var pro: ProStore
     @State private var cloudImport: CloudImport

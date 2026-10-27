@@ -63,4 +63,15 @@ extension Document {
 
     /// In the Garage and as notifications.
     var comesUp: Bool { validUntil != nil && remindsBeforeExpiry }
+
+    /// What is left of its period, 1 to 0, as the Garage's rings and the
+    /// documents list's bars show it; 0 once it has passed, nil with no end.
+    /// A period with no start is taken as a year.
+    func leftOfPeriod(now: Date = .now) -> Double? {
+        guard let end = validUntil else { return nil }
+        let start = validFrom ?? Calendar.current.date(byAdding: .year, value: -1, to: end) ?? end
+        let total = end.timeIntervalSince(start)
+        guard total > 0 else { return 0 }
+        return min(1, max(0, end.timeIntervalSince(now) / total))
+    }
 }

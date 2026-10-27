@@ -23,7 +23,8 @@ struct DocumentsList: View {
             } else {
                 List {
                     if !papers.isEmpty {
-                        Section("Papers") {
+                        // No header: the screen's title already says what they are.
+                        Section {
                             ForEach(papers, id: \.id) { paper in
                                 NavigationLink(value: paper) { DocumentRow(document: paper) }
                                     .listRowBackground(Color.surface)
@@ -56,8 +57,7 @@ struct DocumentsList: View {
             }
         }
         .quickLookPreview($preview)
-        .confirmsDelete($deleting, title: Text("Delete this file?"), message: Text("It can't be brought back."),
-                        button: Text("Delete File"))
+        .confirmsDelete($deleting)
         .navigationTitle("Documents")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -119,30 +119,13 @@ private struct PeriodRow: View {
                             .figure()
                     }
                 }
-                PeriodBar(fraction: left(remaining?.status), tint: barTint(remaining?.status))
+                PeriodBar(fraction: document.leftOfPeriod() ?? 0, tint: remaining?.status.tint ?? .brand)
                 Text(verbatim: detail).font(.footnote).foregroundStyle(Color.inkMuted)
             }
         }
         .lineLimit(1)
         .foregroundStyle(Color.ink)
         .accessibilityElement(children: .combine)
-    }
-
-    /// What is left of the period, as on the Garage's rings; empty once it has passed.
-    private func left(_ status: Due.Status?) -> Double {
-        guard status != .overdue else { return 0 }
-        guard let start = document.validFrom, let end = document.validUntil else { return 0 }
-        let total = end.timeIntervalSince(start)
-        guard total > 0 else { return 0 }
-        return min(1, max(0, end.timeIntervalSinceNow / total))
-    }
-
-    private func barTint(_ status: Due.Status?) -> Color {
-        switch status {
-        case .overdue: .overdue
-        case .soon: .attention
-        default: .brand
-        }
     }
 
     /// "Allianz · Until 12 Mar 2027".

@@ -68,7 +68,7 @@ struct PaywallView: View {
                     .font(.largeTitle.weight(.bold))
                     .foregroundStyle(Color.ink)
             }
-            Text("Your first car and all its records are free, on all your iPhones. Pro is for every car in the household.")
+            Text("Your first car and all its records are free. Pro is for every car in the household.")
                 .font(.subheadline)
                 .foregroundStyle(Color.inkMuted)
                 .fixedSize(horizontal: false, vertical: true)
@@ -80,7 +80,7 @@ struct PaywallView: View {
             FeatureRow(systemImage: "car.2.fill", title: "Every car", detail: "As many vehicles as you have.")
             FeatureRow(systemImage: "bell.fill", title: "Every reminder",
                        detail: "More than three at a time, for every car.")
-            FeatureRow(systemImage: "chart.bar.fill", title: "Reports", detail: "Yearly cost, cost per kilometre, by category.")
+            FeatureRow(systemImage: "chart.bar.fill", title: "Reports", detail: "Yearly cost, cost per distance driven, by category.")
             FeatureRow(systemImage: "square.and.arrow.up.fill", title: "Export",
                        detail: "A service history PDF and a spreadsheet.")
         }

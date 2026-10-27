@@ -131,13 +131,17 @@ extension Due {
 }
 
 extension Due.Status {
-    var style: AnyShapeStyle {
+    /// Only what is late or close has a colour; on white only (see `PaperColumns` on the blue).
+    var tint: Color? {
         switch self {
-        case .overdue: AnyShapeStyle(Color.overdue)
-        case .soon: AnyShapeStyle(Color.attention)
-        case .upcoming: AnyShapeStyle(Color.inkMuted)
+        case .overdue: .overdue
+        case .soon: .attention
+        case .upcoming: nil
         }
     }
+
+    /// For text: the status colour, or muted when nothing is close.
+    var style: AnyShapeStyle { AnyShapeStyle(tint ?? .inkMuted) }
 }
 
 extension Attachment {

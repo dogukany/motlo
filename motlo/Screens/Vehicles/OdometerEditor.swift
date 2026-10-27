@@ -28,7 +28,7 @@ struct OdometerEditor: View {
                     .padding(.vertical, 4)
                 } footer: {
                     if let hint {
-                        Text(verbatim: hint).foregroundStyle(isBehind ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
+                        Text(verbatim: hint).foregroundStyle(isWrong ? AnyShapeStyle(Color.overdue) : AnyShapeStyle(.secondary))
                     }
                 }
                 Section {
@@ -42,7 +42,7 @@ struct OdometerEditor: View {
                     Button("Cancel", role: .cancel) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save", action: save).disabled(value <= 0 || isShort)
+                    Button("Save", action: save).disabled(value <= 0 || !fits)
                 }
             }
             .persistenceAlert($failure)
@@ -52,24 +52,24 @@ struct OdometerEditor: View {
 
     private var value: Int { NumberText.positiveInt(reading) ?? 0 }
 
-    /// Not past the reading the car already has.
-    private var isShort: Bool {
-        guard let current = vehicle.odometer else { return false }
-        return value <= current
+    /// The same rule as every other reading: none on an earlier day higher,
+    /// none on a later day lower. A day in the past can take a lower one.
+    private var fits: Bool {
+        value > 0 && vehicle.readingFits(value, on: date)
     }
 
-    /// Short of the current reading with as many digits typed as it has: a typo,
-    /// not a number still being typed.
-    private var isBehind: Bool {
-        guard isShort, let current = vehicle.odometer else { return false }
+    /// Said only once as many digits are typed as the last reading has, or
+    /// more: before that it is a number still being typed, not a mistake.
+    private var isWrong: Bool {
+        guard value > 0, !fits, let current = vehicle.odometer else { return false }
         return String(value).count >= String(current).count
     }
 
     private var hint: String? {
         guard let current = vehicle.odometer else { return nil }
         let unit = vehicle.distanceUnit
-        if isBehind { return String(localized: "Not past the last reading, \(unit.format(current))") }
-        if reading.isEmpty || isShort { return String(localized: "Last reading \(unit.format(current))") }
+        if isWrong { return String(localized: "This reading doesn't fit the readings before and after this day.") }
+        if value <= current { return String(localized: "Last reading \(unit.format(current))") }
         return "+\(unit.format(value - current))"
     }
 

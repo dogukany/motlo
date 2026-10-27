@@ -16,6 +16,11 @@ struct AttachmentsSection: View {
     @State private var failure: PersistenceFailure?
 
     var body: some View {
+        // A read-only car with no files would show an empty heading.
+        if !sorted.isEmpty || !isLocked { section }
+    }
+
+    private var section: some View {
         Section("Files") {
             ForEach(sorted) { attachment in
                 Button { preview = attachment.temporaryURL() } label: {
@@ -32,8 +37,7 @@ struct AttachmentsSection: View {
             if !isLocked { FileAddMenu(onAdd: add) }
         }
         .quickLookPreview($preview)
-        .confirmsDelete($deleting, title: Text("Delete this file?"), message: Text("It can't be brought back."),
-                        button: Text("Delete File"))
+        .confirmsDelete($deleting)
         .persistenceAlert($failure)
     }
 

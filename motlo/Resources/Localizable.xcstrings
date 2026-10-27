@@ -80,6 +80,24 @@
     },
     "%lld days late" : {
       "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day late"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days late"
+                }
+              }
+            }
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -104,17 +122,7 @@
         }
       }
     },
-    "%lld months" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld ay"
-          }
-        }
-      }
-    },
-    "%lld papers" : {
+    "%lld documents" : {
       "comment" : "Under a ring; keep it short",
       "localizations" : {
         "en" : {
@@ -123,13 +131,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld paper"
+                  "value" : "%lld document"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld papers"
+                  "value" : "%lld documents"
                 }
               }
             }
@@ -139,6 +147,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld belge"
+          }
+        }
+      }
+    },
+    "%lld months" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld month"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld months"
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld ay"
           }
         }
       }
@@ -167,16 +203,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld kayıt"
-          }
-        }
-      }
-    },
-    "+%@ this month" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "bu ay +%@"
           }
         }
       }
@@ -813,6 +839,24 @@
     },
     "every %lld months" : {
       "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "every month"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "every %lld months"
+                }
+              }
+            }
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -871,12 +915,12 @@
         }
       }
     },
-    "Everything written down for it is deleted too, on every device that syncs with it." : {
+    "Everything written down for it is deleted too." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Onun için yazılan her şey de silinir, eşitlenen bütün cihazlarda."
+            "value" : "Onun için yazılan her şey de silinir."
           }
         }
       }
@@ -906,7 +950,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Süresi doluyor"
+            "value" : "Süreli"
           }
         }
       }
@@ -1088,6 +1132,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dosyaları da silinir."
+          }
+        }
+      }
+    },
+    "Kept on this iPhone only. What's already in iCloud stays there until you delete it in the iPhone's Settings." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yalnızca bu iPhone'da tutulur. iCloud'a daha önce gidenler, iPhone Ayarları'ndan silene kadar orada kalır."
           }
         }
       }
@@ -1284,6 +1338,24 @@
     },
     "Moves it on to its next due date, %lld months later." : {
       "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Moves it on to its next due date, a month later."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Moves it on to its next due date, %lld months later."
+                }
+              }
+            }
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1322,23 +1394,23 @@
         }
       }
     },
-    "New Expense" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yeni masraf"
-          }
-        }
-      }
-    },
-    "New paper" : {
+    "New document" : {
       "comment" : "Under a ring; keep it short",
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yeni belge"
+          }
+        }
+      }
+    },
+    "New Expense" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni masraf"
           }
         }
       }
@@ -1450,16 +1522,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Henüz yapılmadı"
-          }
-        }
-      }
-    },
-    "Not past the last reading, %@" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Son okuma %@, bunu geçmeli"
           }
         }
       }
@@ -1635,16 +1697,6 @@
         }
       }
     },
-    "Papers" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Belgeler"
-          }
-        }
-      }
-    },
     "Parking" : {
       "localizations" : {
         "tr" : {
@@ -1716,7 +1768,6 @@
       }
     },
     "Please try again." : {
-      "extractionState" : "stale",
       "localizations" : {
         "tr" : {
           "stringUnit" : {
@@ -1752,7 +1803,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poliçe no"
+            "value" : "Poliçe numarası"
           }
         }
       }
@@ -1868,7 +1919,7 @@
         }
       }
     },
-    "Reminders for a service or a tax, and the ends of your papers, appear here." : {
+    "Reminders for a service or a tax, and when your documents end, appear here." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
@@ -2208,6 +2259,26 @@
         }
       }
     },
+    "Sync starts the next time you open motlo." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eşitleme motlo'yu bir sonraki açışında başlar."
+          }
+        }
+      }
+    },
+    "Sync stops the next time you open motlo. Until then, changes still sync." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eşitleme motlo'yu bir sonraki açışında durur. O zamana kadar değişiklikler eşitlenmeye devam eder."
+          }
+        }
+      }
+    },
     "Syncing from iCloud" : {
       "localizations" : {
         "tr" : {
@@ -2364,16 +2435,6 @@
         }
       }
     },
-    "Unavailable" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kullanılamıyor"
-          }
-        }
-      }
-    },
     "Until %@" : {
       "localizations" : {
         "tr" : {
@@ -2409,7 +2470,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geçerlilik"
+            "value" : "Geçerlilik sonu"
           }
         }
       }
@@ -2484,12 +2545,12 @@
         }
       }
     },
-    "Yearly cost, cost per kilometre, by category." : {
+    "Yearly cost, cost per distance driven, by category." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yıllık maliyet, kilometre başına maliyet, kategoriler."
+            "value" : "Yıllık maliyet, gidilen yol başına maliyet, kategoriler."
           }
         }
       }
@@ -2504,12 +2565,22 @@
         }
       }
     },
-    "Your first car and all its records are free, on all your iPhones. Pro is for every car in the household." : {
+    "Your documents' end dates are in the header. Add a reminder for a service or a tax." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "İlk aracın ve bütün kayıtları ücretsiz, bütün iPhone'larında. Pro evdeki her araç için."
+            "value" : "Belgelerinin bitiş tarihleri yukarıda. Bakım ya da vergi için hatırlatıcı ekle."
+          }
+        }
+      }
+    },
+    "Your first car and all its records are free. Pro is for every car in the household." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İlk aracın ve bütün kayıtları ücretsiz. Pro evdeki her araç için."
           }
         }
       }
@@ -2520,16 +2591,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Garajın boş"
-          }
-        }
-      }
-    },
-    "Your papers' ends are in the header. Add a reminder for a service or a tax." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Belgelerinin bitişleri yukarıda. Bakım ya da vergi için hatırlatıcı ekle."
           }
         }
       }

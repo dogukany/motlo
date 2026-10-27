@@ -73,13 +73,13 @@ struct PaperColumns: View {
                     addMenu {
                         column(PaperDisc(systemImage: "plus", ring: .dashed),
                                name: String(localized: "Add"),
-                               detail: String(localized: "New paper", comment: "Under a ring; keep it short"))
+                               detail: String(localized: "New document", comment: "Under a ring; keep it short"))
                     }
                 case let .all(count):
                     NavigationLink(value: Route.documents(vehicle)) {
                         column(PaperDisc(systemImage: "square.grid.2x2", ring: .track),
                                name: String(localized: "All"),
-                               detail: String(localized: "\(count) papers", comment: "Under a ring; keep it short"))
+                               detail: String(localized: "\(count) documents", comment: "Under a ring; keep it short"))
                     }
                 }
             }
@@ -121,23 +121,11 @@ struct PaperColumns: View {
         }
         let days = Due.daysLeft(until: end, now: .now)
         let status = Due.status(daysLeft: days)
-        let badge: PaperDisc.Badge? = switch status {
-        case .overdue: .overdue
-        case .soon: .soon
-        case .upcoming: nil
-        }
+        let badge: PaperDisc.Badge? = status == .upcoming ? nil : .status(status)
         return column(PaperDisc(systemImage: document.kind.systemImage,
-                                ring: .left(Self.leftOfPeriod(document, end: end)), badge: badge),
+                                ring: .left(document.leftOfPeriod() ?? 0), badge: badge),
                       name: Self.shortName(document), detail: Due.remainingText(daysLeft: days, until: end),
                       isUrgent: status != .upcoming)
-    }
-
-    /// 0 to 1; a period with no start is taken as a year.
-    private static func leftOfPeriod(_ document: Document, end: Date) -> Double {
-        let start = document.validFrom ?? Calendar.current.date(byAdding: .year, value: -1, to: end) ?? end
-        let total = end.timeIntervalSince(start)
-        guard total > 0 else { return 0 }
-        return min(1, max(0, end.timeIntervalSinceNow / total))
     }
 
     /// Urgent, the second line is white and bold: orange or red text would vanish on the blue.
@@ -186,14 +174,15 @@ private struct PaperDisc: View {
 
     /// One badge language at the disc's corner: a plus to add, bottom right;
     /// a status, top right, as on an app icon.
-    enum Badge {
-        case add, soon, overdue
+    enum Badge: Equatable {
+        case add
+        case status(Due.Status)
 
         var symbol: String {
             switch self {
             case .add: "plus"
-            case .soon: "clock"
-            case .overdue: "exclamationmark"
+            case .status(.overdue): "exclamationmark"
+            case .status: "clock"
             }
         }
     }
@@ -241,8 +230,7 @@ private struct PaperDisc: View {
     private func badgeView(_ badge: Badge) -> some View {
         let fill: Color = switch badge {
         case .add: .white
-        case .soon: .attention
-        case .overdue: .overdue
+        case let .status(status): status.tint ?? .white
         }
         return Image(systemName: badge.symbol)
             .font(.system(size: 9, weight: .heavy))

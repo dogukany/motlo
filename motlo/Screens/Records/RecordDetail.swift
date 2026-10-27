@@ -60,7 +60,6 @@ struct RecordDetail: View {
                 Button("Edit") { router.sheet = .editingRecord(record) }
             }
         }
-        .confirmsDelete($deleting, title: Text("Delete this record?"), message: Text("Its files go with it."),
-                        button: Text("Delete Record")) { dismiss() }
+        .confirmsDelete($deleting) { dismiss() }
     }
 }
