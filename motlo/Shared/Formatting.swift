@@ -66,6 +66,14 @@ extension Date {
             ? formatted(.dateTime.day().month(.abbreviated))
             : formatted(.dateTime.day().month(.abbreviated).year())
     }
+
+    /// "Today", "Yesterday", or the day itself: a day as a title.
+    var dayTitle: String {
+        let calendar = Calendar.current
+        if calendar.isDateInToday(self) { return String(localized: "Today") }
+        if calendar.isDateInYesterday(self) { return String(localized: "Yesterday") }
+        return formatted(.dateTime.day().month(.wide))
+    }
 }
 
 /// Numbers as typed: digits in any script and one decimal separator, never

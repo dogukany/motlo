@@ -5,8 +5,9 @@ import UniformTypeIdentifiers
 import VisionKit
 
 /// "Add File": a scan, Photos or Files.
-struct FileAddMenu: View {
+struct FileAddMenu<MenuLabel: View>: View {
     let onAdd: ([NewFile]) -> Void
+    @ViewBuilder let label: MenuLabel
 
     @State private var pickingPhotos = false
     @State private var photoItems: [PhotosPickerItem] = []
@@ -23,7 +24,7 @@ struct FileAddMenu: View {
             Button("Photos", systemImage: "photo.on.rectangle") { pickingPhotos = true }
             Button("Files", systemImage: "folder") { importing = true }
         } label: {
-            Label("Add File", systemImage: "plus")
+            label
         }
         .photosPicker(isPresented: $pickingPhotos, selection: $photoItems, matching: .images)
         .onChange(of: photoItems) {
@@ -87,6 +88,12 @@ struct FileAddMenu: View {
         guard let data = try? Data(contentsOf: url) else { return nil }
         let type = UTType(filenameExtension: url.pathExtension) ?? .data
         return NewFile(name: url.deletingPathExtension().lastPathComponent, typeIdentifier: type.identifier, data: data)
+    }
+}
+
+extension FileAddMenu where MenuLabel == Label<Text, Image> {
+    init(onAdd: @escaping ([NewFile]) -> Void) {
+        self.init(onAdd: onAdd) { Label("Add File", systemImage: "plus") }
     }
 }
 
