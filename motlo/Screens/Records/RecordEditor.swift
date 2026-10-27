@@ -1,11 +1,12 @@
 import SwiftData
 import SwiftUI
 
-/// An expense in the odometer's plain sheet (`NumberEntry`): what it was for
-/// and the day over the number ("Fuel ⌄ · Today ⌄"), the amount alone, the
-/// last time this kind cost something, three small icons for a reading, a
-/// note and a receipt, bare digits and Save. The reading icon turns the
-/// keypad to the reading and back.
+/// An expense in the odometer's plain sheet (`NumberEntry`), full height:
+/// what it was for and the day over the number ("Fuel ⌄ · Today ⌄"), the
+/// amount alone, the last time this kind cost something, then the details as
+/// labelled rows (reading, note, receipt), bare digits and Save. The reading
+/// row turns the keypad to the reading and back (2026-10-27: three bare
+/// icons didn't say what they held).
 struct RecordEditor: View {
     let vehicle: Vehicle
     let record: VehicleRecord?
@@ -15,6 +16,7 @@ struct RecordEditor: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @FocusState private var focused: Bool
+    @FocusState private var writesNote: Bool
     @State private var kind: RecordKind
     @State private var amount: String
     @State private var odometer: String
@@ -24,7 +26,6 @@ struct RecordEditor: View {
     /// What the keypad types.
     @State private var typing: Field
     @State private var choosesDay = false
-    @State private var editsNote = false
     @State private var shakes = 0
     @State private var saved = false
     @State private var failure: PersistenceFailure?
@@ -33,8 +34,7 @@ struct RecordEditor: View {
         case amount, odometer
     }
 
-    private static let readoutHeight: CGFloat = 170
-    private static let iconsHeight: CGFloat = 52
+    private static let readoutHeight: CGFloat = 150
 
     init(vehicle: Vehicle, record: VehicleRecord? = nil, currency: String) {
         self.vehicle = vehicle
@@ -57,10 +57,11 @@ struct RecordEditor: View {
             }
             if choosesDay {
                 EntryCalendar(date: $date, choosesDay: $choosesDay)
-                    .frame(height: Self.readoutHeight + Self.iconsHeight + Keypad.height)
+                    .frame(maxHeight: .infinity, alignment: .top)
             } else {
                 readout.frame(height: Self.readoutHeight)
-                icons.frame(height: Self.iconsHeight, alignment: .top)
+                details
+                Spacer(minLength: 8)
                 Keypad(separator: typing == .amount && fractionDigits > 0 ? NumberText.separator : nil,
                        canDelete: !(typing == .amount ? amount : odometer).isEmpty,
                        onKey: type, onDelete: delete)
@@ -70,17 +71,13 @@ struct RecordEditor: View {
         .padding(.horizontal, 20)
         .padding(.top, 18)
         .padding(.bottom, 8)
-        .entrySheet(height: 616)
+        .entrySheet()
         .persistenceAlert($failure)
         .sensoryFeedback(.selection, trigger: amount + odometer)
         .sensoryFeedback(.error, trigger: shakes)
         .sensoryFeedback(.success, trigger: saved)
         .onChange(of: readingIsWrong) { _, wrong in
             if wrong { shakes += 1 }
-        }
-        .alert("Note", isPresented: $editsNote) {
-            TextField("Note", text: $notes, prompt: Text("Station, workshop, anything"))
-            Button("Done") {}
         }
         // A hardware keyboard types too.
         .focusable()
@@ -124,10 +121,11 @@ struct RecordEditor: View {
 
     // MARK: - The number
 
+    /// The amount; for a bare reading, the reading itself.
     @ViewBuilder
     private var readout: some View {
         VStack(spacing: 14) {
-            if typing == .odometer {
+            if kind == .odometer {
                 EntryNumber(text: (odometerValue ?? vehicle.odometer ?? 0).formatted(),
                             suffix: vehicle.distanceUnit.symbol, isPlaceholder: odometer.isEmpty,
                             isWrong: readingIsWrong)
@@ -139,6 +137,7 @@ struct RecordEditor: View {
             } else {
                 EntryNumber(text: amount.isEmpty ? "0" : amountText, prefix: Money.symbol(currency),
                             isPlaceholder: amount.isEmpty)
+                    .opacity(typing == .odometer ? 0.35 : 1)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(Text("Amount"))
                     .accessibilityValue(Text(verbatim: amount.isEmpty ? "" : "\(Money.symbol(currency))\(amountText)"))
@@ -147,6 +146,13 @@ struct RecordEditor: View {
                     .foregroundStyle(Color.inkMuted)
                     .lineLimit(1)
             }
+        }
+        .contentShape(.rect)
+        // Back to the amount from the reading.
+        .onTapGesture {
+            guard kind != .odometer else { return }
+            writesNote = false
+            withAnimation(reduceMotion ? nil : .snappy(duration: 0.2)) { typing = .amount }
         }
         .animation(reduceMotion ? nil : .snappy(duration: 0.2), value: amount + odometer)
     }
@@ -168,34 +174,64 @@ struct RecordEditor: View {
 
     // MARK: - The details
 
-    /// A reading, a note, a receipt: blue once each holds something, the
-    /// reading ringed while the keypad types it.
-    private var icons: some View {
-        HStack(spacing: 16) {
+    /// A reading, a note, a receipt, each saying what it holds.
+    private var details: some View {
+        VStack(spacing: 0) {
+            Hairline(leading: 0)
             if kind != .odometer {
-                Button {
-                    withAnimation(reduceMotion ? nil : .snappy(duration: 0.2)) {
-                        typing = typing == .odometer ? .amount : .odometer
-                    }
-                } label: {
-                    DetailIcon(systemImage: "gauge.with.dots.needle.33percent", isFilled: odometerValue != nil,
-                               isActive: typing == .odometer)
-                }
-                .accessibilityLabel(Text("Odometer"))
-                .accessibilityValue(Text(verbatim: odometerValue.map(vehicle.distanceUnit.format) ?? ""))
+                readingRow
+                Hairline(leading: 40)
             }
-            Button { editsNote = true } label: {
-                DetailIcon(systemImage: "pencil", isFilled: notes.nonEmpty != nil)
+            DetailRow(systemImage: "text.alignleft", title: Text("Note")) {
+                TextField("Note", text: $notes, prompt: Text("Station, workshop, anything"))
+                    .multilineTextAlignment(.trailing)
+                    .foregroundStyle(Color.ink)
+                    .focused($writesNote)
+                    .submitLabel(.done)
+                    .onSubmit { writesNote = false }
             }
-            .accessibilityLabel(Text("Note"))
-            .accessibilityValue(Text(verbatim: notes))
+            Hairline(leading: 40)
             FileAddMenu { files.added += $0 } label: {
-                DetailIcon(systemImage: "paperclip", isFilled: fileCount > 0)
+                DetailRow(systemImage: "paperclip", title: Text("Receipt")) {
+                    Text(fileCount == 0 ? "Add" : "\(fileCount) files")
+                        .foregroundStyle(fileCount == 0 ? Color.brand : Color.ink)
+                }
             }
-            .accessibilityLabel(Text("Add File"))
+            .buttonStyle(.plain)
+            Hairline(leading: 0)
+        }
+    }
+
+    /// While the keypad types it, the row turns blue, shows the caret and,
+    /// under it, how far the car has gone or which way the reading is off.
+    private var readingRow: some View {
+        let isTyping = typing == .odometer
+        return Button {
+            writesNote = false
+            withAnimation(reduceMotion ? nil : .snappy(duration: 0.2)) { typing = isTyping ? .amount : .odometer }
+        } label: {
+            DetailRow(systemImage: "gauge.with.dots.needle.33percent", title: Text("Odometer"), isActive: isTyping) {
+                HStack(spacing: 2) {
+                    if let reading = odometerValue {
+                        Text(verbatim: vehicle.distanceUnit.format(reading))
+                            .foregroundStyle(readingIsWrong ? Color.overdue : isTyping ? Color.brand : Color.ink)
+                            .monospacedDigit()
+                            .contentTransition(.numericText())
+                    } else {
+                        Text(isTyping ? "Type the reading" : "Add")
+                            .foregroundStyle(isTyping ? Color.inkMuted : Color.brand)
+                    }
+                    if isTyping { EntryCaret(height: 20) }
+                }
+            } below: {
+                if isTyping {
+                    ReadingLine(vehicle: vehicle, reading: odometerValue ?? 0, date: date, excluding: record)
+                        .font(.footnote.weight(.medium))
+                }
+            }
         }
         .buttonStyle(.plain)
-        .padding(.top, 4)
+        .shakes(shakes)
     }
 
     private var fileCount: Int {
@@ -265,23 +301,37 @@ struct RecordEditor: View {
     }
 }
 
-/// A detail as a small round icon: outlined while empty, blue once it holds
-/// something, ringed in blue while it is being typed.
-private struct DetailIcon: View {
+/// A detail as a row: a muted symbol, its name, what it holds on the right,
+/// and a line under it when there is one to say.
+private struct DetailRow<Value: View, Below: View>: View {
     let systemImage: String
-    let isFilled: Bool
+    let title: Text
     var isActive = false
+    @ViewBuilder let value: Value
+    @ViewBuilder var below: Below
 
     var body: some View {
-        Image(systemName: systemImage)
-            .font(.system(size: 15, weight: .medium))
-            .foregroundStyle(isFilled && !isActive ? Color.white : isActive ? Color.brand : Color.inkMuted)
-            .frame(width: 40, height: 40)
-            .background(isFilled && !isActive ? Color.brand : Color.clear, in: .circle)
-            .overlay {
-                Circle().strokeBorder(isActive ? Color.brand : isFilled ? Color.clear : Color.hairline,
-                                      lineWidth: isActive ? 1.5 : 1)
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 14) {
+                Image(systemName: systemImage)
+                    .font(.system(size: 16, weight: .medium))
+                    .foregroundStyle(isActive ? Color.brand : Color.inkMuted)
+                    .frame(width: 26)
+                title.foregroundStyle(isActive ? Color.brand : Color.ink)
+                Spacer(minLength: 12)
+                value
             }
-            .contentShape(.circle)
+            below.padding(.leading, 40)
+        }
+        .font(.body)
+        .lineLimit(1)
+        .padding(.vertical, 14)
+        .contentShape(.rect)
+    }
+}
+
+extension DetailRow where Below == EmptyView {
+    init(systemImage: String, title: Text, isActive: Bool = false, @ViewBuilder value: () -> Value) {
+        self.init(systemImage: systemImage, title: title, isActive: isActive, value: value, below: { EmptyView() })
     }
 }

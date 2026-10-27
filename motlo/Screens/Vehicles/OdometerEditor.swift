@@ -46,7 +46,7 @@ struct OdometerEditor: View {
         .padding(.horizontal, 20)
         .padding(.top, 18)
         .padding(.bottom, 8)
-        .entrySheet(height: 560)
+        .entrySheet(height: 610)
         .persistenceAlert($failure)
         .sensoryFeedback(.selection, trigger: reading)
         .sensoryFeedback(.error, trigger: shakes)

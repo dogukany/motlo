@@ -101,22 +101,24 @@ extension Vehicle {
         return max(0, odometer - before)
     }
 
-    /// Readings only go up with time: none on an earlier day may be higher,
-    /// none on a later day lower. Same-day readings may come in any order.
-    /// The forms keep Save off until a typed reading fits.
+    /// Readings only go up with time: none on an earlier day or the same day
+    /// may be higher, none on a later day lower. A reading is corrected on
+    /// its own record (`excluding`). The forms keep Save off until a typed
+    /// reading fits (2026-10-27: same-day readings were left free, so 125 km
+    /// fitted under the 55,000 km typed that morning).
     func readingFits(_ reading: Int, on date: Date, excluding record: VehicleRecord? = nil) -> Bool {
         let bounds = readingBounds(on: date, excluding: record)
         return reading >= (bounds.floor ?? 0) && reading <= (bounds.ceiling ?? .max)
     }
 
     /// What a reading on that day must lie between, so a form can say which
-    /// way it is off: the highest on an earlier day, the lowest on a later one.
+    /// way it is off: the highest up to that day, the lowest after it.
     func readingBounds(on date: Date, excluding record: VehicleRecord? = nil) -> (floor: Int?, ceiling: Int?) {
         let day = StoredDay.store(date)
         var floor: Int?, ceiling: Int?
         for other in records ?? [] where other.id != record?.id {
             guard let value = other.odometer else { continue }
-            if other.day < day { floor = max(floor ?? value, value) }
+            if other.day <= day { floor = max(floor ?? value, value) }
             if other.day > day { ceiling = min(ceiling ?? value, value) }
         }
         return (floor, ceiling)

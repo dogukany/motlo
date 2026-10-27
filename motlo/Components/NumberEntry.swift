@@ -124,12 +124,14 @@ struct EntryNumber: View {
 
 /// Where the next digit goes, blinking as a field's would.
 struct EntryCaret: View {
+    var height: CGFloat = 46
+
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         RoundedRectangle(cornerRadius: 1)
             .fill(Color.brand)
-            .frame(width: 2.5, height: 46)
+            .frame(width: height > 30 ? 2.5 : 2, height: height)
             .phaseAnimator([1.0, 0.0]) { caret, phase in
                 caret.opacity(reduceMotion ? 1 : phase)
             } animation: { _ in
@@ -139,8 +141,9 @@ struct EntryCaret: View {
 }
 
 /// The sheet's own keypad rather than the system's, so the sheet stays one
-/// piece: bare digits, a faint circle under the one pressed, and the decimal
-/// separator when the number takes one.
+/// piece: round grey keys as on the phone's own keypad, darker while
+/// pressed, and the decimal separator when the number takes one
+/// (2026-10-27: bare digits read as too plain).
 struct Keypad: View {
     /// Nil for whole numbers.
     var separator: String?
@@ -148,11 +151,12 @@ struct Keypad: View {
     let onKey: (Character) -> Void
     let onDelete: () -> Void
 
-    static let keyHeight: CGFloat = 62
-    static let height: CGFloat = 4 * keyHeight
+    static let keySize: CGFloat = 66
+    private static let rowSpacing: CGFloat = 12
+    static let height: CGFloat = 4 * keySize + 3 * rowSpacing
 
     var body: some View {
-        Grid(horizontalSpacing: 0, verticalSpacing: 0) {
+        Grid(horizontalSpacing: 0, verticalSpacing: Self.rowSpacing) {
             ForEach([["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"]], id: \.self) { row in
                 GridRow {
                     ForEach(row, id: \.self) { key($0) }
@@ -162,17 +166,17 @@ struct Keypad: View {
                 if let separator {
                     key(separator)
                 } else {
-                    Color.clear.frame(height: Self.keyHeight)
+                    Color.clear.frame(height: Self.keySize)
                 }
                 key("0")
                 Button(action: onDelete) {
                     Image(systemName: "delete.backward")
-                        .font(.system(size: 20, weight: .regular))
-                        .foregroundStyle(Color.inkMuted)
-                        .frame(maxWidth: .infinity, minHeight: Self.keyHeight)
+                        .font(.system(size: 22, weight: .medium))
+                        .foregroundStyle(canDelete ? Color.ink : Color.inkMuted)
+                        .frame(maxWidth: .infinity, minHeight: Self.keySize)
                         .contentShape(.rect)
                 }
-                .buttonStyle(KeyStyle())
+                .buttonStyle(.plain)
                 .disabled(!canDelete)
                 .accessibilityLabel(Text("Delete"))
             }
@@ -183,23 +187,22 @@ struct Keypad: View {
     private func key(_ text: String) -> some View {
         Button { text.forEach(onKey) } label: {
             Text(verbatim: text)
-                .font(.system(size: 28, weight: .regular))
+                .font(.system(size: 30, weight: .medium, design: .rounded))
                 .foregroundStyle(Color.ink)
-                .frame(maxWidth: .infinity, minHeight: Self.keyHeight)
         }
         .buttonStyle(KeyStyle())
+        .frame(maxWidth: .infinity)
     }
 }
 
 private struct KeyStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .background {
-                Circle()
-                    .fill(Color.tile.opacity(configuration.isPressed ? 1 : 0))
-                    .frame(width: 60, height: 60)
-            }
-            .contentShape(.rect)
+            .frame(width: Keypad.keySize, height: Keypad.keySize)
+            .background(configuration.isPressed ? Color.hairline : Color.tile, in: .circle)
+            .scaleEffect(configuration.isPressed ? 0.94 : 1)
+            .animation(.snappy(duration: 0.12), value: configuration.isPressed)
+            .contentShape(.circle)
     }
 }
 
@@ -293,9 +296,10 @@ extension View {
         modifier(Shake(trigger: trigger))
     }
 
-    /// The sheet these pieces sit in: plain, the size of what it holds.
-    func entrySheet(height: CGFloat) -> some View {
-        presentationDetents([.height(height)])
+    /// The sheet these pieces sit in: plain, the size of what it holds, or
+    /// full height when there is more than the number (an expense).
+    func entrySheet(height: CGFloat? = nil) -> some View {
+        presentationDetents([height.map(PresentationDetent.height) ?? .large])
             .presentationDragIndicator(.visible)
             .presentationBackground(Color.surface)
     }
