@@ -207,6 +207,42 @@
         }
       }
     },
+    "+%@ in %lld days" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "+%1$@ in %2$lld days"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$lld günde +%1$@"
+          }
+        }
+      }
+    },
+    "+%@ in a day" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir günde +%@"
+          }
+        }
+      }
+    },
+    "+%@ today" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün +%@"
+          }
+        }
+      }
+    },
     "30, 7 and 1 days before it ends, and on the day." : {
       "localizations" : {
         "tr" : {
@@ -413,6 +449,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kategoriye göre"
+          }
+        }
+      }
+    },
+    "Can't be above %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ üstünde olamaz"
+          }
+        }
+      }
+    },
+    "Can't be below %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ altında olamaz"
           }
         }
       }
@@ -1666,16 +1722,6 @@
         }
       }
     },
-    "Optional: leave it blank if you don't know what it cost." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İsteğe bağlı: ne tuttuğunu bilmiyorsan boş bırak."
-          }
-        }
-      }
-    },
     "Other" : {
       "comment" : "Under a ring; keep it short",
       "localizations" : {
@@ -2329,6 +2375,16 @@
         }
       }
     },
+    "The first reading for this car." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu aracın ilk okuması."
+          }
+        }
+      }
+    },
     "The odometer is kept in the records as the first reading." : {
       "localizations" : {
         "tr" : {
@@ -2551,6 +2607,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yıllık maliyet, gidilen yol başına maliyet, kategoriler."
+          }
+        }
+      }
+    },
+    "Yesterday" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dün"
           }
         }
       }

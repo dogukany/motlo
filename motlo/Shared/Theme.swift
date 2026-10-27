@@ -9,6 +9,9 @@ nonisolated extension Color {
 
     static let canvas = Color(light: 0xF2F4F7, dark: 0x0C0D10)
     static let surface = Color(light: 0xFFFFFF, dark: 0x1B1D21)
+    /// A sheet that types one number (the odometer): the surface with a
+    /// breath of the brand blue, lighter than the all-blue that smothered.
+    static let sheet = Color(light: 0xF2F6FE, dark: 0x1D2535)
     static let tile = Color(light: 0xEEF0F3, dark: 0x2A2D33)
     static let hairline = Color(light: 0xE4E7EC, dark: 0x30333A)
     static let ink = Color(light: 0x1C1E22, dark: 0xECEDF0)

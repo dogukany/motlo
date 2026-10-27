@@ -87,6 +87,11 @@ extension Vehicle {
         datedReadings.map(\.value).max()
     }
 
+    var odometerDate: Date? {
+        guard let odometer else { return nil }
+        return datedReadings.filter { $0.value == odometer }.map(\.date).max()
+    }
+
     /// The highest reading less the highest from before the year; nil without one from before.
     func distance(inYearOf date: Date) -> Int? {
         guard let odometer,
@@ -100,13 +105,21 @@ extension Vehicle {
     /// none on a later day lower. Same-day readings may come in any order.
     /// The forms keep Save off until a typed reading fits.
     func readingFits(_ reading: Int, on date: Date, excluding record: VehicleRecord? = nil) -> Bool {
+        let bounds = readingBounds(on: date, excluding: record)
+        return reading >= (bounds.floor ?? 0) && reading <= (bounds.ceiling ?? .max)
+    }
+
+    /// What a reading on that day must lie between, so a form can say which
+    /// way it is off: the highest on an earlier day, the lowest on a later one.
+    func readingBounds(on date: Date, excluding record: VehicleRecord? = nil) -> (floor: Int?, ceiling: Int?) {
         let day = StoredDay.store(date)
-        return (records ?? []).allSatisfy { other in
-            guard other.id != record?.id, let value = other.odometer else { return true }
-            if other.day < day { return value <= reading }
-            if other.day > day { return value >= reading }
-            return true
+        var floor: Int?, ceiling: Int?
+        for other in records ?? [] where other.id != record?.id {
+            guard let value = other.odometer else { continue }
+            if other.day < day { floor = max(floor ?? value, value) }
+            if other.day > day { ceiling = min(ceiling ?? value, value) }
         }
+        return (floor, ceiling)
     }
 
     private var datedReadings: [(value: Int, date: Date)] {

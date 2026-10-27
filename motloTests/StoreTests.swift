@@ -74,6 +74,19 @@ struct StoreTests {
         #expect(car.odometer == 50_000)
     }
 
+    @Test func readingBoundsSayWhichWayItIsOff() throws {
+        record(.odometer, reading: 40_000, daysAgo: 60)
+        record(.odometer, reading: 50_000)
+        try context.saveOrRollback()
+        let monthAgo = try #require(Calendar.current.date(byAdding: .day, value: -30, to: .now))
+        let bounds = car.readingBounds(on: monthAgo)
+        #expect(bounds.floor == 40_000)
+        #expect(bounds.ceiling == 50_000)
+        let today = car.readingBounds(on: .now)
+        #expect(today.floor == 40_000)
+        #expect(today.ceiling == nil)
+    }
+
     // MARK: - Free plan
 
     @Test func onlyTheOldestVehicleChangesWithoutPro() throws {

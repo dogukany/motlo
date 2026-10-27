@@ -36,24 +36,23 @@ struct RecordEditor: View {
             Form {
                 amountSection
                 Section {
-                    Picker(selection: $kind) {
-                        ForEach(kindChoices, id: \.self) { option in
-                            Label { Text(option.title) } icon: { Image(systemName: option.systemImage) }
-                                .tag(option)
+                    DatePicker(selection: $date, in: ...Date.now, displayedComponents: .date) {
+                        HStack(spacing: 12) {
+                            FieldIcon(systemName: "calendar")
+                            Text("Date")
                         }
-                    } label: {
-                        Text("Category")
                     }
-                    DatePicker("Date", selection: $date, in: ...Date.now, displayedComponents: .date)
-                }
-                Section {
-                    FieldRow(title: "Odometer", suffix: vehicle.distanceUnit.symbol) {
+                    FieldRow(title: "Odometer", systemImage: "gauge.with.dots.needle.33percent",
+                             suffix: vehicle.distanceUnit.symbol) {
                         NumberField(title: "Odometer", text: $odometer, prompt: Text("Optional"))
                             .focused($focus, equals: .odometer)
                     }
-                    TextField("Note", text: $notes, prompt: Text("Station, workshop, anything"), axis: .vertical)
-                        .lineLimit(1...4)
-                        .focused($focus, equals: .notes)
+                    HStack(spacing: 12) {
+                        FieldIcon(systemName: "text.alignleft")
+                        TextField("Note", text: $notes, prompt: Text("Station, workshop, anything"), axis: .vertical)
+                            .lineLimit(1...4)
+                            .focused($focus, equals: .notes)
+                    }
                 } footer: {
                     if !readingFits {
                         Text("This reading doesn't fit the readings before and after this day.")
@@ -108,25 +107,75 @@ struct RecordEditor: View {
         }
     }
 
+    /// The amount alone in the middle, on the canvas rather than in a row,
+    /// with what it was spent on right under it. Blank means not known.
     private var amountSection: some View {
         Section {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(verbatim: Money.symbol(currency))
-                    .font(.title.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                NumberField(title: "Amount", text: $amount, fractionDigits: Amount.fractionDigits(currency: currency),
-                            prompt: Text(verbatim: "0"))
-                    .font(.system(size: 44, weight: .semibold))
-                    .monospacedDigit()
-                    .focused($focus, equals: .amount)
+            VStack(spacing: 14) {
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    Text(verbatim: Money.symbol(currency))
+                        .font(.title.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                    NumberField(title: "Amount", text: $amount, fractionDigits: Amount.fractionDigits(currency: currency),
+                                prompt: Text(verbatim: "0"))
+                        .font(.system(size: amountSize, weight: .semibold))
+                        .monospacedDigit()
+                        // As wide as what is typed, so the symbol stays beside it in the middle.
+                        .fixedSize()
+                        .focused($focus, equals: .amount)
+                }
+                .frame(maxWidth: .infinity)
+                .contentShape(.rect)
+                .onTapGesture { focus = .amount }
+
+                categoryMenu
+
+                if let lastTime {
+                    Text(verbatim: lastTime)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
             }
-            .padding(.vertical, 4)
-        } footer: {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Optional: leave it blank if you don't know what it cost.")
-                if let lastTime { Text(verbatim: lastTime) }
-            }
+            .padding(.vertical, 8)
+            .listRowBackground(Color.clear)
         }
+    }
+
+    /// Smaller as it grows, so a long amount still fits the width.
+    private var amountSize: CGFloat {
+        switch amount.count {
+        case ..<7: 52
+        case ..<10: 44
+        default: 34
+        }
+    }
+
+    private var categoryMenu: some View {
+        Menu {
+            Picker(selection: $kind) {
+                ForEach(kindChoices, id: \.self) { option in
+                    Label { Text(option.title) } icon: { Image(systemName: option.systemImage) }
+                        .tag(option)
+                }
+            } label: {
+                Text("Category")
+            }
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: kind.systemImage)
+                Text(kind.title)
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.secondary)
+            }
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(Color.ink)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .background(Color.surface, in: .capsule)
+        }
+        .accessibilityLabel(Text("Category"))
+        .accessibilityValue(Text(kind.title))
     }
 
     /// What this kind cost the last time it had a cost.

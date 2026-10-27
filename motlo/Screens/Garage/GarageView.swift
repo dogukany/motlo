@@ -216,6 +216,9 @@ extension VehicleHome {
                     .font(.title.weight(.bold))
                     .foregroundStyle(.white)
                     .figure()
+                    // A new reading rolls in, so the save is seen where it lands.
+                    .contentTransition(.numericText(value: Double(vehicle.odometer ?? 0)))
+                    .animation(reduceMotion ? nil : .snappy, value: vehicle.odometer)
                 if vehicle.odometer != nil {
                     Text(verbatim: vehicle.distanceUnit.symbol)
                         .font(.title3.weight(.semibold))
