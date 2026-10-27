@@ -843,16 +843,6 @@
         }
       }
     },
-    "Edit Record" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kaydı düzenle"
-          }
-        }
-      }
-    },
     "Edit Reminder" : {
       "localizations" : {
         "tr" : {
@@ -1457,16 +1447,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yeni belge"
-          }
-        }
-      }
-    },
-    "New Expense" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yeni masraf"
           }
         }
       }

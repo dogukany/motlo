@@ -5,13 +5,11 @@ import SwiftUI
 /// values you only read — its content does not take taps.
 struct FieldRow<Field: View>: View {
     let title: LocalizedStringKey
-    var systemImage: String?
     var suffix: String?
     @ViewBuilder let field: Field
 
     var body: some View {
         HStack(spacing: 8) {
-            if let systemImage { FieldIcon(systemName: systemImage).padding(.trailing, 4) }
             Text(title).layoutPriority(1)
             field
                 .multilineTextAlignment(.trailing)
@@ -20,22 +18,6 @@ struct FieldRow<Field: View>: View {
                 Text(suffix).foregroundStyle(.secondary)
             }
         }
-    }
-}
-
-/// A form row's leading symbol: the lists' grey tile (`RowIcon`), smaller.
-struct FieldIcon: View {
-    let systemName: String
-
-    @ScaledMetric(relativeTo: .body) private var size = 28.0
-
-    var body: some View {
-        Image(systemName: systemName)
-            .font(.system(size: size * 0.48, weight: .medium))
-            .foregroundStyle(Color.ink)
-            .frame(width: size, height: size)
-            .background(Color.tile, in: .rect(cornerRadius: size * 0.27, style: .continuous))
-            .accessibilityHidden(true)
     }
 }
 
