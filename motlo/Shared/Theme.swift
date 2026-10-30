@@ -19,8 +19,6 @@ nonisolated extension Color {
     static let numberMuted = Color(light: 0x35589C, dark: 0xA9C4F2)
     /// Blue that reads on the tint in both appearances.
     static let numberAccent = Color(light: 0x1D5BD0, dark: 0x7FAEFF)
-    /// `overdue` deepened so a small line reads on the tint (4.5:1).
-    static let numberWrong = Color(light: 0xC42B20, dark: 0xFF6B5E)
     /// The entry sheets' keys: a step darker than the canvas, not white.
     static let key = Color(light: 0xE2E5EA, dark: 0x2A2D33)
     static let ink = Color(light: 0x1C1E22, dark: 0xECEDF0)

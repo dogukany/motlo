@@ -23,11 +23,12 @@ struct OdometerEditor: View {
             ScrollView {
                 VStack(spacing: 12) {
                     VStack(spacing: 12) {
-                        ReadingNumber(vehicle: vehicle, reading: value, isWrong: isWrong)
+                        ReadingNumber(vehicle: vehicle, reading: value)
                             .animation(reduceMotion ? nil : .snappy(duration: 0.2), value: reading)
                         ReadingLine(vehicle: vehicle, reading: value, date: date, isWrong: isWrong, onCard: true)
                     }
                     .entryCard(isActive: !choosesDay)
+                    .tapsWhenWrong(isWrong)
                     DateRow(date: $date, choosesDay: $choosesDay).entryGroup()
                 }
                 .padding(.horizontal, 16)

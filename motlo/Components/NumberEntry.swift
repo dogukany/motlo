@@ -132,13 +132,12 @@ private struct EntryCalendar: View {
 }
 
 /// The number alone and large on its card, grouped as it reads; faint
-/// while it only shows what to type over, red when it can't be.
+/// while it only shows what to type over.
 struct EntryNumber: View {
     let text: String
     var prefix: String?
     var suffix: String?
     var isPlaceholder = false
-    var isWrong = false
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 4) {
@@ -152,7 +151,7 @@ struct EntryNumber: View {
                     .font(.system(size: 56, weight: .semibold))
                     .tracking(-1.5)
                     .monospacedDigit()
-                    .foregroundStyle(isWrong ? Color.numberWrong : Color.numberInk.opacity(isPlaceholder ? 0.55 : 1))
+                    .foregroundStyle(Color.numberInk.opacity(isPlaceholder ? 0.55 : 1))
                     .contentTransition(.numericText())
                     .minimumScaleFactor(0.5)
                 EntryCaret(height: 44)
@@ -253,18 +252,17 @@ private struct KeyStyle: ButtonStyle {
 }
 
 /// A reading alone and large on its card: until something is typed, the
-/// car's last one, faint, to type over.
+/// car's last one, faint, to type over. One that doesn't fit stays blue:
+/// the line under it says why, and Save is off.
 struct ReadingNumber: View {
     let vehicle: Vehicle
     /// Nil while nothing is typed.
     let reading: Int?
-    let isWrong: Bool
 
     var body: some View {
         let unit = vehicle.distanceUnit
         EntryNumber(text: (reading ?? vehicle.odometer ?? 0).formatted(), suffix: unit.symbol,
-                    isPlaceholder: reading == nil, isWrong: isWrong)
-            .shakesWhenWrong(isWrong)
+                    isPlaceholder: reading == nil)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text("Odometer"))
             .accessibilityValue(Text(verbatim: reading.map(unit.format) ?? ""))
@@ -289,7 +287,8 @@ struct ReadingLine: View {
         let unit = vehicle.distanceUnit
         Group {
             if isWrong {
-                wrong.foregroundStyle(onCard ? Color.numberWrong : Color.overdue)
+                // Red only on white: on the blue card it reads in the card's own ink.
+                wrong.foregroundStyle(onCard ? Color.numberInk : Color.overdue)
             } else if let current = vehicle.odometer, let reading, reading > current {
                 driven(unit.format(reading - current)).foregroundStyle(onCard ? Color.numberAccent : Color.brand)
             } else if let current = vehicle.odometer {
@@ -365,9 +364,10 @@ extension View {
         background(Color.surface, in: .rect(cornerRadius: 16, style: .continuous))
     }
 
-    /// Shakes sideways, with the error tap, each time a typed number turns wrong.
-    func shakesWhenWrong(_ isWrong: Bool) -> some View {
-        modifier(Shake(isWrong: isWrong))
+    /// The error tap, each time a typed reading turns wrong. (2026-10-30: a
+    /// sideways shake fought the digits' own transition and looked broken.)
+    func tapsWhenWrong(_ isWrong: Bool) -> some View {
+        sensoryFeedback(.error, trigger: isWrong) { _, wrong in wrong }
     }
 
     /// The sheet these pieces sit in: on the grey canvas the other forms
@@ -377,25 +377,5 @@ extension View {
         presentationDetents([height.map(PresentationDetent.height) ?? .large])
             .presentationDragIndicator(.visible)
             .presentationBackground(Color.canvas)
-    }
-}
-
-private struct Shake: ViewModifier {
-    let isWrong: Bool
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var shakes = 0
-
-    func body(content: Content) -> some View {
-        content
-            .phaseAnimator([0.0, -10, 10, -6, 6, 0], trigger: shakes) { view, offset in
-                view.offset(x: reduceMotion ? 0 : offset)
-            } animation: { _ in
-                .linear(duration: 0.06)
-            }
-            .sensoryFeedback(.error, trigger: shakes)
-            .onChange(of: isWrong) { _, wrong in
-                if wrong { shakes += 1 }
-            }
     }
 }

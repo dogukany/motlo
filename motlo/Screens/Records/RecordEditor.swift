@@ -179,7 +179,7 @@ struct RecordEditor: View {
             }
         }
         .buttonStyle(.plain)
-        .shakesWhenWrong(readingIsWrong)
+        .tapsWhenWrong(readingIsWrong)
     }
 
     // MARK: - Typing
