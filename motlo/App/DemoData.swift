@@ -1,5 +1,4 @@
 #if DEBUG
-import CoreLocation
 import Foundation
 import SwiftData
 
@@ -79,40 +78,6 @@ enum DemoData {
         reminder(.tax, "MTV", dueInDays: 66, everyMonths: 6, for: car, in: context)
         reminder(.other, "Kış lastiği", dueInDays: 9, for: car, in: context)
         reminder(.other, "Silecek değişimi", dueInDays: -3, for: car, in: context)
-
-        seedTrips(for: car, in: context)
-    }
-
-    private struct TripSeed {
-        var title: String?
-        let from: String
-        let to: String
-        /// Recorded by GPS: hours on the move and top speed.
-        var recorded: (hours: Double, topSpeed: Double)?
-        let startedDaysAgo: Int
-        let days: Int
-        let distance: Double
-        let waypoints: [(Double, Double)]
-        let expenses: [Entry]
-    }
-
-    private static func seedTrips(for car: Vehicle, in context: ModelContext) {
-        let seeds = [
-            TripSeed(title: "Kapadokya", from: "Ataşehir", to: "Ürgüp", recorded: (8.6, 128),
-                     startedDaysAgo: 48, days: 3, distance: 742, waypoints: [
-                (41.03, 29.10), (40.77, 29.94), (40.74, 31.60), (39.93, 32.85), (39.20, 33.60), (38.64, 34.73),
-            ], expenses: [
-                Entry(kind: .fuel, daysAgo: 48, lira: 2_300, note: "Shell"),
-                Entry(kind: .toll, daysAgo: 48, lira: 460, note: "Otoyol"),
-                Entry(kind: .parking, daysAgo: 47, lira: 300, note: "Otel otoparkı"),
-            ]),
-            TripSeed(from: "Ataşehir", to: "Sapanca", startedDaysAgo: 26, days: 0, distance: 186, waypoints: [
-                (41.03, 29.10), (40.80, 29.43), (40.77, 29.94), (40.69, 30.27),
-            ], expenses: [
-                Entry(kind: .toll, daysAgo: 26, lira: 195, note: "Otoyol"),
-            ]),
-        ]
-        for seed in seeds { trip(seed, for: car, in: context) }
     }
 
     private static func seedClio(in context: ModelContext) {
@@ -145,43 +110,12 @@ enum DemoData {
         return car
     }
 
-    @discardableResult
-    private static func add(_ entry: Entry, to car: Vehicle, km: (Int) -> Int, in context: ModelContext) -> VehicleRecord {
+    private static func add(_ entry: Entry, to car: Vehicle, km: (Int) -> Int, in context: ModelContext) {
         let record = VehicleRecord(vehicle: car, kind: entry.kind, date: day(-entry.daysAgo))
         record.amount = entry.lira.map { $0 * Amount.scale }
         record.odometer = entry.readsKm ? km(entry.daysAgo) : nil
         record.notes = entry.note
         context.insert(record)
-        return record
-    }
-
-    /// An ended trip along these points, with a gentle wave between them so
-    /// the route doesn't read as ruled lines, and its expenses put on it.
-    private static func trip(_ seed: TripSeed, for car: Vehicle, in context: ModelContext) {
-        let trip = Trip(vehicle: car, startedAt: day(-seed.startedDaysAgo).addingTimeInterval(-3 * 3_600))
-        trip.title = seed.title
-        trip.startPlace = seed.from
-        trip.endPlace = seed.to
-        if let recorded = seed.recorded {
-            trip.isRecorded = true
-            trip.drivingTime = recorded.hours * 3_600
-            trip.topSpeed = recorded.topSpeed
-        }
-        trip.endedAt = day(-seed.startedDaysAgo + seed.days).addingTimeInterval(2 * 3_600)
-        trip.distance = seed.distance
-        let points = zip(seed.waypoints, seed.waypoints.dropFirst()).flatMap { from, to in
-            (0..<30).map { step in
-                let part = Double(step) / 30
-                let wave = sin(part * .pi * 3) * 0.02
-                return CLLocationCoordinate2D(latitude: from.0 + (to.0 - from.0) * part + wave,
-                                              longitude: from.1 + (to.1 - from.1) * part)
-            }
-        }
-        trip.route = TripRoute.pack(points)
-        context.insert(trip)
-        for entry in seed.expenses {
-            add(entry, to: car, km: { _ in 0 }, in: context).trip = trip
-        }
     }
 
     private static func document(_ kind: DocumentKind, _ title: String?, issuer: String? = nil, number: String? = nil,

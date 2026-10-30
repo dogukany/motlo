@@ -23,7 +23,6 @@ struct RecordEditor: View {
     @State private var odometer: String
     @State private var date: Date
     @State private var notes: String
-    @State private var trip: Trip?
     @State private var files = PendingFiles()
     /// What the keypad types.
     @State private var typing: Field
@@ -36,9 +35,7 @@ struct RecordEditor: View {
         case amount, odometer
     }
 
-    /// `trip` when added from a trip; a new expense is otherwise put on the trip
-    /// under way, in sight, where it can be taken off.
-    init(vehicle: Vehicle, record: VehicleRecord? = nil, trip: Trip? = nil, currency: String) {
+    init(vehicle: Vehicle, record: VehicleRecord? = nil, currency: String) {
         self.vehicle = vehicle
         self.record = record
         self.currency = currency
@@ -47,7 +44,6 @@ struct RecordEditor: View {
         _odometer = State(initialValue: record?.odometer.map(String.init) ?? "")
         _date = State(initialValue: record?.date ?? .now)
         _notes = State(initialValue: record?.notes ?? "")
-        _trip = State(initialValue: record == nil ? trip ?? vehicle.tripUnderWay : record?.trip)
         _typing = State(initialValue: record?.kind == .odometer ? .odometer : .amount)
     }
 
@@ -186,10 +182,6 @@ struct RecordEditor: View {
                 readingRow
                 Hairline(leading: 56)
             }
-            if !(vehicle.trips ?? []).isEmpty {
-                tripMenu
-                Hairline(leading: 56)
-            }
             EntryRow(systemImage: "text.alignleft", title: Text("Note")) {
                 TextField("Note", text: $notes, prompt: Text("Station, workshop, anything"))
                     .multilineTextAlignment(.trailing)
@@ -202,32 +194,6 @@ struct RecordEditor: View {
             EntryFileRows(title: "Receipt", attachments: record?.attachments, pending: $files)
         }
         .entryGroup()
-    }
-
-    private var tripMenu: some View {
-        Menu {
-            Picker(selection: $trip) {
-                Text("None").tag(Trip?.none)
-                ForEach(vehicle.sortedTrips) { option in
-                    Text(verbatim: option.displayTitle).tag(Trip?.some(option))
-                }
-            } label: {
-                Text("Trip")
-            }
-        } label: {
-            EntryRow(systemImage: "map", title: Text("Trip")) {
-                HStack(spacing: 4) {
-                    Text(verbatim: trip?.displayTitle ?? String(localized: "None"))
-                        .foregroundStyle(trip == nil ? Color.inkMuted : Color.ink)
-                    Image(systemName: "chevron.up.chevron.down")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(Color.inkMuted)
-                }
-            }
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text("Trip"))
-        .accessibilityValue(Text(verbatim: trip?.displayTitle ?? String(localized: "None")))
     }
 
     /// While the keypad types it, the row turns blue, shows the caret and,
@@ -314,7 +280,6 @@ struct RecordEditor: View {
         target.odometer = odometerValue
         target.amount = stored > 0 ? stored : nil
         target.notes = notes.nonEmpty
-        target.trip = trip
         files.apply(to: target.attachments, in: context, owner: .record(target))
         do {
             try context.saveOrRollback()

@@ -190,19 +190,10 @@ extension VehicleHome {
         }
     }
 
-    /// The car's papers and the add menu, in the same light circles. The
-    /// papers are only a way there: when one ends, Coming Up says so.
-    /// (2026-10-30: as a line in the header, a card, a line under the
-    /// spending or a link by the plate, they crowded the header or repeated Coming Up.)
+    /// The add menu; the car's documents have their own tab.
     private var actions: some View {
-        HStack(spacing: 8) {
-            NavigationLink(value: Route.documents(vehicle)) {
-                circle("doc.text").accessibilityLabel(Text("Documents"))
-            }
-            .buttonStyle(.plain)
-            AddMenu(vehicle: vehicle) {
-                circle("plus").accessibilityLabel(Text("Add"))
-            }
+        AddMenu(vehicle: vehicle) {
+            circle("plus").accessibilityLabel(Text("Add"))
         }
     }
 

@@ -1,5 +1,40 @@
 import QuickLook
+import SwiftData
 import SwiftUI
+
+/// The Documents tab: the selected car's documents and files.
+struct DocumentsView: View {
+    @Query(sort: \Vehicle.createdAt) private var vehicles: [Vehicle]
+    @AppStorage(PreferenceKey.selectedVehicleID) private var selectedVehicleID = ""
+    @Environment(AppRouter.self) private var router
+
+    var body: some View {
+        NavigationStack {
+            if let vehicle = vehicles.selected(selectedVehicleID) {
+                DocumentsList(vehicle: vehicle)
+                    .id(vehicle.id)
+                    .pushDestinations()
+                    .toolbar {
+                        if vehicles.count > 1 {
+                            ToolbarItem(placement: .topBarLeading) {
+                                Menu {
+                                    VehicleSwitcher(vehicles: vehicles, current: vehicle,
+                                                    selectedVehicleID: $selectedVehicleID)
+                                } label: {
+                                    Label(vehicle.displayName, systemImage: "car")
+                                }
+                            }
+                        }
+                    }
+            } else {
+                EmptyState(title: "No vehicle yet", systemImage: "car",
+                           detail: "Add your car, then the documents you keep for it.") {
+                    Button("Add Vehicle") { router.sheet = .vehicle(nil) }.emptyStateAction()
+                }
+            }
+        }
+    }
+}
 
 struct DocumentsList: View {
     let vehicle: Vehicle

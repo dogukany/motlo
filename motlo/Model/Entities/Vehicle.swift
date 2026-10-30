@@ -19,8 +19,6 @@ final class Vehicle {
     var documents: [Document]? = []
     @Relationship(deleteRule: .cascade, inverse: \Reminder.vehicle)
     var reminders: [Reminder]? = []
-    @Relationship(deleteRule: .cascade, inverse: \Trip.vehicle)
-    var trips: [Trip]? = []
 
     init(make: String = "", distanceUnit: DistanceUnit = .device) {
         self.id = UUID()

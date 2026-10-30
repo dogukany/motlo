@@ -1,4 +1,3 @@
-import SwiftData
 import SwiftUI
 
 struct RootView: View {
@@ -7,15 +6,12 @@ struct RootView: View {
     @AppStorage(PreferenceKey.selectedVehicleID) private var selectedVehicleID = ""
     @State private var search = ""
     @Environment(CloudImport.self) private var cloudImport
-    @Environment(TripTracker.self) private var tripTracker
-    @Environment(\.modelContext) private var context
-    @Query(filter: #Predicate<Trip> { $0.endedAt == nil }) private var tripsUnderWay: [Trip]
 
     var body: some View {
         TabView(selection: $router.tab) {
             Tab("Garage", systemImage: "car", value: AppRouter.Tab.garage) { GarageView() }
             Tab("Records", systemImage: "doc.text", value: AppRouter.Tab.records) { RecordsView() }
-            Tab("Trips", systemImage: "map", value: AppRouter.Tab.trips) { TripsView() }
+            Tab("Documents", systemImage: "folder", value: AppRouter.Tab.documents) { DocumentsView() }
             Tab("Settings", systemImage: "gearshape", value: AppRouter.Tab.settings) { SettingsView() }
             // On the tab, not the TabView: there the field shows in every tab's bar.
             Tab(value: AppRouter.Tab.search, role: .search) {
@@ -36,24 +32,11 @@ struct RootView: View {
         }
         .animation(.default, value: cloudImport.isWaiting)
         // From here, over the tabs: a form opened from the Garage's blue bar
-        // would otherwise take on the bar's dark appearance. Over a full
-        // screen, the full screen shows it: one presenter can't show two.
-        .sheet(item: router.cover == nil ? $router.sheet : .constant(nil)) { sheet in
+        // would otherwise take on the bar's dark appearance.
+        .sheet(item: $router.sheet) { sheet in
             EditorSheetView(sheet: sheet) { selectedVehicleID = $0.id.uuidString }
         }
-        .fullScreenCover(item: $router.cover) { cover in
-            NavigationStack {
-                switch cover {
-                case let .liveTrip(trip): LiveTripView(trip: trip)
-                case let .tripMap(trip): TripFullMap(trip: trip)
-                }
-            }
-            .sheet(item: $router.sheet) { sheet in
-                EditorSheetView(sheet: sheet) { selectedVehicleID = $0.id.uuidString }
-            }
-        }
         .environment(router)
-        .task { tripTracker.resume(from: tripsUnderWay, in: context) }
     }
 }
 

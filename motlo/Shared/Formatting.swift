@@ -57,32 +57,6 @@ extension DistanceUnit {
     func format(_ reading: Int) -> String {
         "\(reading.formatted()) \(symbol)"
     }
-
-    /// A trip's "128,4 km": a tenth while short, whole once it isn't.
-    func format(distance: Double) -> String {
-        "\(distance.formatted(.number.precision(.fractionLength(distance < 100 ? 1 : 0)))) \(symbol)"
-    }
-
-    /// "km/h", set smaller beside a large speed.
-    var speedSymbol: String {
-        let formatter = MeasurementFormatter()
-        formatter.unitStyle = .short
-        return formatter.string(from: self == .kilometers ? UnitSpeed.kilometersPerHour : UnitSpeed.milesPerHour)
-    }
-
-    /// "57 km/h"
-    func format(speed: Double) -> String {
-        let unit: UnitSpeed = self == .kilometers ? .kilometersPerHour : .milesPerHour
-        return Measurement(value: speed, unit: unit)
-            .formatted(.measurement(width: .abbreviated, usage: .asProvided, numberFormatStyle: .number.precision(.fractionLength(0))))
-    }
-}
-
-extension TimeInterval {
-    /// "2 hr 14 min"
-    var drivingTime: String {
-        Duration.seconds(self).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated))
-    }
 }
 
 extension Date {
