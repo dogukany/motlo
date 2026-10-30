@@ -1082,6 +1082,16 @@
         }
       }
     },
+    "History" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geçmiş"
+          }
+        }
+      }
+    },
     "iCloud Sync" : {
       "localizations" : {
         "tr" : {

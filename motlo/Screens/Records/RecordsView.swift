@@ -60,7 +60,7 @@ private struct RecordHistory: View {
         .background(Color.canvas)
         // A title over a list; with nothing to list, the empty screen says it
         // alone and sits where the Garage's does.
-        .navigationTitle(records.isEmpty ? Text(verbatim: "") : Text("Records"))
+        .navigationTitle(records.isEmpty ? Text(verbatim: "") : Text("History"))
         .navigationBarTitleDisplayMode(records.isEmpty ? .inline : .large)
         .toolbar {
             if !records.isEmpty {

@@ -10,8 +10,8 @@ struct RootView: View {
     var body: some View {
         TabView(selection: $router.tab) {
             Tab("Garage", systemImage: "car", value: AppRouter.Tab.garage) { GarageView() }
-            Tab("Records", systemImage: "doc.text", value: AppRouter.Tab.records) { RecordsView() }
-            Tab("Documents", systemImage: "folder", value: AppRouter.Tab.documents) { DocumentsView() }
+            Tab("History", systemImage: "clock.arrow.circlepath", value: AppRouter.Tab.records) { RecordsView() }
+            Tab("Documents", systemImage: "doc.text", value: AppRouter.Tab.documents) { DocumentsView() }
             Tab("Settings", systemImage: "gearshape", value: AppRouter.Tab.settings) { SettingsView() }
             // On the tab, not the TabView: there the field shows in every tab's bar.
             Tab(value: AppRouter.Tab.search, role: .search) {
