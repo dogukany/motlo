@@ -4,11 +4,13 @@ import UserNotifications
 
 @main
 struct MotloApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     /// Opened once a launch, syncing unless turned off (`MotloStore`).
     @State private var store: Result<MotloStore.Opened, any Error>
     @State private var pro: ProStore
     @State private var cloudImport: CloudImport
     @State private var router: AppRouter
+    @State private var tripTracker = TripTracker()
     @AppStorage(PreferenceKey.onboardingDone) private var onboardingDone = false
     @AppStorage(PreferenceKey.currency) private var currency = Money.localCurrency
     /// Held here: the notification centre keeps only a weak reference.
@@ -35,6 +37,7 @@ struct MotloApp: App {
                         .modifier(Notifications.Scheduler())
                         .environment(\.storeSync, opened.sync)
                         .environment(cloudImport)
+                        .environment(tripTracker)
                         .environment(\.currency, currency)
                         .modifier(SyncProblemAlert(sync: opened.sync))
                         .modelContainer(opened.container)

@@ -12,4 +12,6 @@ nonisolated enum PreferenceKey {
     static let iCloudSync = "iCloudSync"
     static let cloudImportDone = "cloudImportDone"
     static let onboardingDone = "onboardingDone"
+    /// The trip under way that this iPhone records; one started on another iPhone syncs but isn't recorded here.
+    static let recordedTripID = "recordedTripID"
 }

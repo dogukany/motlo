@@ -29,6 +29,12 @@ extension View {
                        button: Text("Delete Reminder"), onDelete: onDelete)
     }
 
+    func confirmsDelete(_ trip: Binding<Trip?>, onDelete: @escaping () -> Void = {}) -> some View {
+        confirmsDelete(trip, title: Text("Delete this trip?"),
+                       message: Text("Its route goes; its expenses stay in the records."),
+                       button: Text("Delete Trip"), onDelete: onDelete)
+    }
+
     func confirmsDelete(_ file: Binding<Attachment?>, onDelete: @escaping () -> Void = {}) -> some View {
         confirmsDelete(file, title: Text("Delete this file?"), message: Text("It can't be brought back."),
                        button: Text("Delete File"), onDelete: onDelete)

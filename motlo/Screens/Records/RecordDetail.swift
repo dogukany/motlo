@@ -39,6 +39,18 @@ struct RecordDetail: View {
                 if let reading = record.odometer, let unit = record.vehicle?.distanceUnit {
                     LabeledContent("Odometer", value: unit.format(reading))
                 }
+                if let trip = record.trip {
+                    if trip.isUnderWay {
+                        Button { router.cover = .liveTrip(trip) } label: {
+                            LabeledContent("Trip", value: trip.displayTitle)
+                        }
+                        .foregroundStyle(Color.ink)
+                    } else {
+                        NavigationLink(value: trip) {
+                            LabeledContent("Trip", value: trip.displayTitle)
+                        }
+                    }
+                }
             }
 
             if let notes = record.notes, record.amount != nil {

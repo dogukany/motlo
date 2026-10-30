@@ -44,6 +44,24 @@
           }
         }
       }
+    },
+    "NSLocationWhenInUseUsageDescription" : {
+      "comment" : "Asked when the first trip starts.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "motlo records the route and distance of a trip you start, on this iPhone and your own iCloud."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "motlo, başlattığın yolculuğun rotasını ve mesafesini bu iPhone'da ve kendi iCloud'unda kaydeder."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

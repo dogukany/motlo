@@ -67,6 +67,18 @@ extension Document {
     }
 }
 
+extension Trip {
+    @MainActor var displayTitle: String {
+        title?.nonEmpty ?? endPlace ?? String(localized: "Trip on \(startedAt.short)")
+    }
+
+    /// "12 Oct", or "12–15 Oct" over several days.
+    @MainActor var dates: String {
+        guard let endedAt, !Calendar.current.isDate(startedAt, inSameDayAs: endedAt) else { return startedAt.short }
+        return (startedAt..<endedAt).formatted(.interval.day().month(.abbreviated))
+    }
+}
+
 extension ReminderKind {
     var title: LocalizedStringResource {
         switch self {

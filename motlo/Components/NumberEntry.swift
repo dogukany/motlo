@@ -332,8 +332,8 @@ extension View {
     }
 
     /// Cancel and Save where iOS puts them; Save stays off until the value fits.
-    func entryToolbar(canSave: Bool, save: @escaping () -> Void) -> some View {
-        modifier(EntryToolbar(canSave: canSave, save: save))
+    func entryToolbar(canSave: Bool, confirm: LocalizedStringKey = "Save", save: @escaping () -> Void) -> some View {
+        modifier(EntryToolbar(canSave: canSave, confirm: confirm, save: save))
     }
 
     /// Shakes sideways each time `trigger` goes up: a number that can't be.
@@ -353,6 +353,7 @@ extension View {
 
 private struct EntryToolbar: ViewModifier {
     let canSave: Bool
+    let confirm: LocalizedStringKey
     let save: () -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -363,7 +364,7 @@ private struct EntryToolbar: ViewModifier {
                 Button("Cancel", role: .cancel) { dismiss() }
             }
             ToolbarItem(placement: .confirmationAction) {
-                Button("Save", action: save)
+                Button(confirm, action: save)
                     .buttonStyle(.borderedProminent)
                     .tint(Color.brand)
                     .disabled(!canSave)

@@ -19,6 +19,9 @@ final class VehicleRecord {
 
     @Relationship(deleteRule: .nullify)
     var vehicle: Vehicle?
+    /// Chosen by the owner in the expense form, never set on its own.
+    @Relationship(deleteRule: .nullify)
+    var trip: Trip?
     @Relationship(deleteRule: .cascade, inverse: \Attachment.record)
     var attachments: [Attachment]? = []
 
