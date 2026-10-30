@@ -131,17 +131,23 @@ extension Due {
 }
 
 extension Due.Status {
-    /// Only what is late or close has a colour; on white only, never on the blue.
-    var tint: Color? {
+    /// Only what is late has a colour, on white only, never on the blue.
+    /// What is close is said by its place and its action, and in ink.
+    /// (2026-10-30: an orange for it read muddy beside the brand blue, a
+    /// third accent in a card that already had red and blue.)
+    var tint: Color? { self == .overdue ? .overdue : nil }
+
+    /// For text: red when late, ink when close, muted otherwise.
+    var style: AnyShapeStyle {
         switch self {
-        case .overdue: .overdue
-        case .soon: .attention
-        case .upcoming: nil
+        case .overdue: AnyShapeStyle(Color.overdue)
+        case .soon: AnyShapeStyle(Color.ink)
+        case .upcoming: AnyShapeStyle(Color.inkMuted)
         }
     }
 
-    /// For text: the status colour, or muted when nothing is close.
-    var style: AnyShapeStyle { AnyShapeStyle(tint ?? .inkMuted) }
+    /// Late or close: set in a heavier weight, as it has no colour of its own.
+    var isPressing: Bool { self <= .soon }
 }
 
 extension Attachment {

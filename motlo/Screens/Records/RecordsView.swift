@@ -42,8 +42,8 @@ private struct RecordHistory: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.currency) private var currency
     @Environment(AppRouter.self) private var router
-    /// Nil shows every kind.
-    @State private var filter: RecordKind?
+    @State private var filter = RecordFilter()
+    @State private var search = ""
 
     var body: some View {
         let records = vehicle.sortedRecords
@@ -62,15 +62,34 @@ private struct RecordHistory: View {
         // alone and sits where the Garage's does.
         .navigationTitle(records.isEmpty ? Text(verbatim: "") : Text("Records"))
         .navigationBarTitleDisplayMode(records.isEmpty ? .inline : .large)
+        .toolbar {
+            if !records.isEmpty {
+                ToolbarItem(placement: .topBarTrailing) { filterMenu(records) }
+            }
+        }
+        // This car's records only, under the title as in Mail; the Search tab
+        // looks through every car, its documents and reminders.
+        .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("Search records"))
         .pushDestinations()
     }
 
     private func history(_ records: [VehicleRecord]) -> some View {
-        let shown = filter.map { kind in records.filter { $0.kind == kind } } ?? records
+        let query = search.trimmed
+        let shown = records.filter { filter.includes($0) && (query.isEmpty || matches($0, query)) }
         return ScrollView {
             VStack(spacing: 16) {
-                chips(records)
-                summary(shown)
+                if filter.isActive { tokens }
+                if shown.isEmpty {
+                    CardSection(title: "Records") {
+                        EmptyRow(title: "No records match", detail: "Try another period or kind.",
+                                 action: "Clear Filters") {
+                            set { $0 = RecordFilter() }
+                            search = ""
+                        }
+                    }
+                } else {
+                    summary(shown)
+                }
                 LazyVStack(spacing: 16) {
                     ForEach(shown.byMonth(), id: \.start) { month in
                         CardSection(title: monthTitle(month.start)) {
@@ -92,32 +111,123 @@ private struct RecordHistory: View {
             .padding(.bottom, 16)
         }
         .animation(reduceMotion ? nil : .default, value: shown.map(\.id))
-        // The last of the chosen kind deleted: back to all of them.
-        .onChange(of: shown.isEmpty) { _, isEmpty in
-            if isEmpty { filter = nil }
-        }
     }
 
-    /// This year for the chosen chip: what it cost (for readings, how far the
-    /// car went), how many records, and last year beside it. Left out when
-    /// there is nothing to add up, so it never reads "₺0".
+    /// As the Search tab matches a record: its kind and its note.
+    private func matches(_ record: VehicleRecord, _ query: String) -> Bool {
+        [String(localized: record.kind.title), record.notes].contains { $0?.localizedCaseInsensitiveContains(query) == true }
+    }
+
+    private func set(_ change: (inout RecordFilter) -> Void) {
+        withAnimation(reduceMotion ? nil : .snappy) { change(&filter) }
+    }
+
+    // MARK: - Filter
+
+    /// iOS's filter button, as in Mail and Files: a period, any of the kinds
+    /// the car has records of, and only those with a receipt. Filled while
+    /// something is chosen. (2026-10-30: a row of kind chips chose one kind
+    /// only and could not ask "last year's services".)
+    private func filterMenu(_ records: [VehicleRecord]) -> some View {
+        let present = Set(records.map(\.kind))
+        return Menu {
+            Picker(selection: Binding { filter.period } set: { period in set { $0.period = period } }) {
+                ForEach(RecordPeriod.allCases, id: \.self) { Text($0.title).tag($0) }
+            } label: {
+                Text("Period")
+            }
+            .pickerStyle(.inline)
+            Section("Kind") {
+                ForEach(RecordKind.allCases.filter(present.contains), id: \.self) { kind in
+                    Toggle(isOn: Binding { filter.kinds.contains(kind) } set: { isOn in
+                        set { if isOn { $0.kinds.insert(kind) } else { $0.kinds.remove(kind) } }
+                    }) {
+                        Label { Text(kind.title) } icon: { Image(systemName: kind.systemImage) }
+                    }
+                }
+            }
+            Section {
+                Toggle(isOn: Binding { filter.withReceipt } set: { isOn in set { $0.withReceipt = isOn } }) {
+                    Label("With a Receipt", systemImage: "paperclip")
+                }
+            }
+            if filter.isActive {
+                Section {
+                    Button("Clear Filters", systemImage: "xmark") { set { $0 = RecordFilter() } }
+                }
+            }
+        } label: {
+            Label("Filter", systemImage: filter.isActive
+                  ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+        }
+        // Several kinds are picked in one go.
+        .menuActionDismissBehavior(.disabled)
+    }
+
+    /// What is chosen, each taken back with its cross.
+    private var tokens: some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: 6) {
+                if filter.period != .all {
+                    token(Text(filter.period.title)) { $0.period = .all }
+                }
+                if !filter.kinds.isEmpty {
+                    token(Text(verbatim: filter.kindsTitle)) { $0.kinds = [] }
+                }
+                if filter.withReceipt {
+                    token(Text("With a Receipt")) { $0.withReceipt = false }
+                }
+            }
+        }
+        .contentMargins(.horizontal, 16, for: .scrollContent)
+        .scrollIndicators(.hidden)
+    }
+
+    private func token(_ title: Text, clear: @escaping (inout RecordFilter) -> Void) -> some View {
+        Button { set(clear) } label: {
+            HStack(spacing: 5) {
+                title
+                Image(systemName: "xmark").font(.caption2.weight(.bold))
+            }
+            .lineLimit(1)
+            .font(.subheadline.weight(.medium))
+            .foregroundStyle(Color.numberAccent)
+            .padding(.horizontal, 12)
+            .frame(height: 32)
+            .background(Color.numberTint, in: .capsule)
+            .contentShape(.capsule)
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(Text("Removes this filter"))
+    }
+
+    // MARK: - Summary
+
+    /// What the chosen records cost (for readings alone, how far the car
+    /// went) and how many there are. With no period, this year's, beside last
+    /// year's. Left out when there is nothing to add up, so it never reads "₺0".
     @ViewBuilder
     private func summary(_ shown: [VehicleRecord]) -> some View {
         let now = Date.now
         let calendar = Calendar.current
-        let thisYear = shown.filter { calendar.isDate($0.date, equalTo: now, toGranularity: .year) }
         let lastYearDate = calendar.date(byAdding: .year, value: -1, to: now) ?? now
-        let lastYear = shown.filter { calendar.isDate($0.date, equalTo: lastYearDate, toGranularity: .year) }
-        let figure: String? = if filter == .odometer {
-            vehicle.distance(inYearOf: now).map(vehicle.distanceUnit.format)
-        } else if thisYear.contains(where: { $0.amount != nil }) {
-            Money.format(thisYear.total, currency: currency)
+        let byYear = filter.period == .all
+        let counted = byYear ? shown.filter { calendar.isDate($0.date, equalTo: now, toGranularity: .year) } : shown
+        let lastYear = byYear ? shown.filter { calendar.isDate($0.date, equalTo: lastYearDate, toGranularity: .year) } : []
+        let figure: String? = if filter.kinds == [.odometer] {
+            switch filter.period {
+            case .all, .thisYear: vehicle.distance(inYearOf: now).map(vehicle.distanceUnit.format)
+            case .lastYear: vehicle.distance(inYearOf: lastYearDate).map(vehicle.distanceUnit.format)
+            default: nil
+            }
+        } else if counted.contains(where: { $0.amount != nil }) {
+            Money.format(counted.total, currency: currency)
         } else {
             nil
         }
         if let figure {
-            let year = now.formatted(.dateTime.year())
-            CardSection(title: filter.map { Text(verbatim: "\(year) · ") + Text($0.title) } ?? Text(verbatim: year)) {
+            let period = byYear ? Text(verbatim: now.formatted(.dateTime.year())) : Text(filter.period.title)
+            CardSection(title: filter.kinds.isEmpty ? period : period + Text(verbatim: " · \(filter.kindsTitle)")) {
                 EmptyView()
             } content: {
                 VStack(alignment: .leading, spacing: 4) {
@@ -128,11 +238,11 @@ private struct RecordHistory: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                     Group {
-                        if filter != .odometer, lastYear.contains(where: { $0.amount != nil }) {
+                        if filter.kinds != [.odometer], lastYear.contains(where: { $0.amount != nil }) {
                             let previous = "\(lastYearDate.formatted(.dateTime.year())) \(Money.format(lastYear.total, currency: currency))"
-                            Text("\(thisYear.count) records") + Text(verbatim: " · \(previous)")
+                            Text("\(counted.count) records") + Text(verbatim: " · \(previous)")
                         } else {
-                            Text("\(thisYear.count) records")
+                            Text("\(counted.count) records")
                         }
                     }
                     .font(.footnote)
@@ -153,23 +263,59 @@ private struct RecordHistory: View {
         let thisYear = Calendar.current.isDate(start, equalTo: .now, toGranularity: .year)
         return Text(start, format: thisYear ? .dateTime.month(.wide) : .dateTime.month(.wide).year())
     }
+}
 
-    private func chips(_ records: [VehicleRecord]) -> some View {
-        let present = Set(records.map(\.kind))
-        let kinds = RecordKind.allCases.filter(present.contains)
-        return ScrollView(.horizontal) {
-            HStack(spacing: 6) {
-                chip(nil, title: Text("All"))
-                ForEach(kinds, id: \.self) { chip($0, title: Text($0.title)) }
-            }
-        }
-        .contentMargins(.horizontal, 16, for: .scrollContent)
-        .scrollIndicators(.hidden)
+/// What the list shows: all of it until something is chosen.
+private struct RecordFilter: Equatable {
+    var period = RecordPeriod.all
+    /// Empty: every kind.
+    var kinds: Set<RecordKind> = []
+    var withReceipt = false
+
+    var isActive: Bool { self != RecordFilter() }
+
+    func includes(_ record: VehicleRecord) -> Bool {
+        period.contains(record.date)
+            && (kinds.isEmpty || kinds.contains(record.kind))
+            && (!withReceipt || !(record.attachments ?? []).isEmpty)
     }
 
-    private func chip(_ option: RecordKind?, title: Text) -> some View {
-        Chip(title: title, isSelected: filter == option) {
-            withAnimation(reduceMotion ? nil : .snappy) { filter = option }
+    /// "Fuel, Maintenance", in the kinds' own order.
+    var kindsTitle: String {
+        RecordKind.allCases.filter(kinds.contains).map { String(localized: $0.title) }.joined(separator: ", ")
+    }
+}
+
+private enum RecordPeriod: CaseIterable {
+    case all, thisMonth, lastThreeMonths, thisYear, lastYear
+
+    var title: LocalizedStringResource {
+        switch self {
+        case .all: "All Time"
+        case .thisMonth: "This Month"
+        case .lastThreeMonths: "Last 3 Months"
+        case .thisYear: "This Year"
+        case .lastYear: "Last Year"
+        }
+    }
+
+    /// Calendar periods, the current one included: "last 3 months" is this
+    /// month and the two before it.
+    func contains(_ date: Date, now: Date = .now, calendar: Calendar = .current) -> Bool {
+        switch self {
+        case .all:
+            return true
+        case .thisMonth:
+            return calendar.isDate(date, equalTo: now, toGranularity: .month)
+        case .lastThreeMonths:
+            let thisMonth = calendar.dateInterval(of: .month, for: now)?.start ?? now
+            let start = calendar.date(byAdding: .month, value: -2, to: thisMonth) ?? thisMonth
+            return date >= start
+        case .thisYear:
+            return calendar.isDate(date, equalTo: now, toGranularity: .year)
+        case .lastYear:
+            let last = calendar.date(byAdding: .year, value: -1, to: now) ?? now
+            return calendar.isDate(date, equalTo: last, toGranularity: .year)
         }
     }
 }

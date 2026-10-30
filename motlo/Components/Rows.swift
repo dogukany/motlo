@@ -194,6 +194,7 @@ struct UpcomingRow: View {
             return Text(verbatim: due).foregroundStyle(Color.inkMuted)
         }
         let left = Text(verbatim: remaining.text)
+            .fontWeight(colorsStatus && remaining.status.isPressing ? .semibold : nil)
             .foregroundStyle(colorsStatus ? remaining.status.style : AnyShapeStyle(Color.inkMuted))
         return due.isEmpty ? left : left + Text(verbatim: " · \(due)").foregroundStyle(Color.inkMuted)
     }

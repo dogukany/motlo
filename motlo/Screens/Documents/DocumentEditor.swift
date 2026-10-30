@@ -303,8 +303,7 @@ struct DocumentEditor: View {
 
 /// What a document is for: until when it holds, and how long that is from
 /// today, on the entry sheets' tinted card as the amount and the reading are.
-/// What is left stays muted: orange falls under 4.5:1 on the tint, and a
-/// close end is coloured in Coming Up.
+/// What is left stays muted: a close end is said in Coming Up.
 private struct EndCard: View {
     let kind: DocumentKind
     /// Nil for one that doesn't expire.

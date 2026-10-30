@@ -53,6 +53,8 @@ struct ReminderEditor: View {
                         .focused($focus, equals: .notes)
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(Color.canvas)
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)

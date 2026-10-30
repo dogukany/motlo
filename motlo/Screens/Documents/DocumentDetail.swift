@@ -36,6 +36,8 @@ struct DocumentDetail: View {
                 Button(deleteTitle, role: .destructive) { deleting = document }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Color.canvas)
         .navigationTitle(Text(verbatim: document.displayTitle))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

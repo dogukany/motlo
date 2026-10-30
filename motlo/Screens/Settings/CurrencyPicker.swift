@@ -28,6 +28,8 @@ struct CurrencyPicker: View {
                 }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Color.canvas)
         .searchable(text: $search, prompt: Text("Search currencies"))
         .navigationTitle("Currency")
         .navigationBarTitleDisplayMode(.inline)

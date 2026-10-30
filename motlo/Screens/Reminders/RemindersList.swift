@@ -27,6 +27,8 @@ struct RemindersList: View {
                 }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Color.canvas)
         .overlay {
             if upcoming.isEmpty && done.isEmpty {
                 EmptyState(title: "Nothing coming up", systemImage: "bell",

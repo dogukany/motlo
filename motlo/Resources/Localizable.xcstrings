@@ -464,6 +464,16 @@
         }
       }
     },
+    "Clear Filters" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filtreleri temizle"
+          }
+        }
+      }
+    },
     "Close" : {
       "localizations" : {
         "tr" : {
@@ -954,6 +964,16 @@
         }
       }
     },
+    "Filter" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filtrele"
+          }
+        }
+      }
+    },
     "Fine" : {
       "localizations" : {
         "tr" : {
@@ -1105,6 +1125,16 @@
         }
       }
     },
+    "Kind" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tür"
+          }
+        }
+      }
+    },
     "Language" : {
       "localizations" : {
         "tr" : {
@@ -1115,12 +1145,32 @@
         }
       }
     },
+    "Last 3 Months" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son 3 ay"
+          }
+        }
+      }
+    },
     "Last Done" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Son yapılış"
+          }
+        }
+      }
+    },
+    "Last Year" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geçen yıl"
           }
         }
       }
@@ -1389,6 +1439,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Süresiz"
+          }
+        }
+      }
+    },
+    "No records match" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uyan kayıt yok"
           }
         }
       }
@@ -1836,6 +1896,16 @@
         }
       }
     },
+    "Removes this filter" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu filtreyi kaldırır"
+          }
+        }
+      }
+    },
     "Renew" : {
       "localizations" : {
         "tr" : {
@@ -1982,6 +2052,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Her şeyde ara"
+          }
+        }
+      }
+    },
+    "Search records" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kayıtlarda ara"
           }
         }
       }
@@ -2262,6 +2342,26 @@
         }
       }
     },
+    "This Month" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu ay"
+          }
+        }
+      }
+    },
+    "This Year" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu yıl"
+          }
+        }
+      }
+    },
     "This reading doesn't fit the readings before and after this day." : {
       "localizations" : {
         "tr" : {
@@ -2318,6 +2418,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tekrar dene"
+          }
+        }
+      }
+    },
+    "Try another period or kind." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başka bir dönem ya da tür dene."
           }
         }
       }
@@ -2418,6 +2528,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ödediklerin, araç için yapılanlar ve kilometre okumaları burada görünür."
+          }
+        }
+      }
+    },
+    "With a Receipt" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fişi olanlar"
           }
         }
       }

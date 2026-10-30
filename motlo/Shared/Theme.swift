@@ -25,8 +25,6 @@ nonisolated extension Color {
     static let key = Color(light: 0xE2E5EA, dark: 0x2A2D33)
     static let ink = Color(light: 0x1C1E22, dark: 0xECEDF0)
     static let inkMuted = Color(light: 0x1C1E22, dark: 0xECEDF0, opacity: 0.55)
-    /// Darker than iOS's orange in light mode so small text reads on white (4.8:1).
-    static let attention = Color(light: 0xB05C00, dark: 0xFF9F0A)
     static let overdue = Color(light: 0xD7372B, dark: 0xFF6B5E)
 
     init(light: UInt32, dark: UInt32, opacity: CGFloat = 1) {

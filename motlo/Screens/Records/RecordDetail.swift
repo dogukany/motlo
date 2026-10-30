@@ -53,6 +53,8 @@ struct RecordDetail: View {
                 Button("Delete Record", role: .destructive) { deleting = record }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Color.canvas)
         .navigationTitle(Text(record.kind.title))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

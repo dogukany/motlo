@@ -47,7 +47,9 @@ struct VehicleHome: View {
     @State private var headerFrame: CGRect = .zero
 
     var body: some View {
-        let records = Array(vehicle.sortedRecords.prefix(5))
+        // Bare readings stay in Records: the latest is the header's number, and
+        // each one would push an expense out of the five.
+        let records = Array(vehicle.sortedRecords.lazy.filter { $0.kind != .odometer }.prefix(5))
         let upcoming = vehicle.upcoming
 
         ScrollView {

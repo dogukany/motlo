@@ -32,6 +32,8 @@ struct ReminderDetail: View {
                 Button("Delete Reminder", role: .destructive) { deleting = reminder }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Color.canvas)
         .navigationTitle(Text(verbatim: reminder.title))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

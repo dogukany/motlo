@@ -70,6 +70,8 @@ struct SettingsView: View {
                 }
                 .tint(Color.ink)
             }
+            .scrollContentBackground(.hidden)
+            .background(Color.canvas)
             .navigationTitle("Settings")
             .confirmsDelete($deleting)
             .alert(Text(verbatim: "motlo Pro"), isPresented: Binding { restoreOutcome != nil } set: { _ in
