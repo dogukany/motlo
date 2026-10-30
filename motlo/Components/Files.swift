@@ -14,36 +14,18 @@ struct AttachmentsSection: View {
     @Environment(\.modelContext) private var context
     @Environment(ProStore.self) private var pro
     @Query(sort: \Vehicle.createdAt) private var vehicles: [Vehicle]
-    @State private var preview: URL?
-    @State private var deleting: Attachment?
     @State private var failure: PersistenceFailure?
 
     var body: some View {
         // A read-only car with no files would show an empty heading.
-        if !sorted.isEmpty || !isLocked { section }
-    }
-
-    private var section: some View {
-        Section {
-            ForEach(sorted) { attachment in
-                Button { preview = attachment.temporaryURL() } label: {
-                    HStack(spacing: 12) {
-                        FileThumbnail(data: attachment.data, typeIdentifier: attachment.typeIdentifier, side: 44)
-                        Text(verbatim: attachment.name)
-                            .lineLimit(1)
-                            .foregroundStyle(Color.primary)
-                    }
-                }
-                // Not .destructive: that drops the row before the delete is confirmed.
-                .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                    Button("Delete", systemImage: "trash") { deleting = attachment }.tint(.red)
-                }
-            }
-            if !isLocked { FileAddMenu(onAdd: add) }
-        } header: { SectionTitle("Files") }
-        .quickLookPreview($preview)
-        .confirmsDelete($deleting)
-        .persistenceAlert($failure)
+        if !sorted.isEmpty || !isLocked {
+            // Nothing is presented from the Section itself: a List copies its
+            // modifiers onto every row, and one row's preview closed another's.
+            Section {
+                ForEach(sorted) { AttachmentRow(attachment: $0) }
+                if !isLocked { FileAddMenu(onAdd: add).persistenceAlert($failure) }
+            } header: { SectionTitle("Files") }
+        }
     }
 
     private var isLocked: Bool { vehicles.isLocked(owner.vehicle, isPro: pro.isPro) }
@@ -62,6 +44,31 @@ struct AttachmentsSection: View {
         } catch {
             failure = PersistenceFailure(error)
         }
+    }
+}
+
+/// One saved file: Quick Look on a tap, deleted with a swipe.
+private struct AttachmentRow: View {
+    let attachment: Attachment
+
+    @State private var preview: URL?
+    @State private var deleting: Attachment?
+
+    var body: some View {
+        Button { preview = attachment.temporaryURL() } label: {
+            HStack(spacing: 12) {
+                FileThumbnail(data: attachment.data, typeIdentifier: attachment.typeIdentifier, side: 44)
+                Text(verbatim: attachment.name)
+                    .lineLimit(1)
+                    .foregroundStyle(Color.ink)
+            }
+        }
+        // Not .destructive: that drops the row before the delete is confirmed.
+        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+            Button("Delete", systemImage: "trash") { deleting = attachment }.tint(.red)
+        }
+        .quickLookPreview($preview)
+        .confirmsDelete($deleting)
     }
 }
 

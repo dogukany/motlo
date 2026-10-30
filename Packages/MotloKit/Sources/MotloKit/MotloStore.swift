@@ -69,16 +69,16 @@ public enum MotloStore {
         }
     }
 
-    /// Written out rather than left to SwiftData, which otherwise puts the
-    /// store in the first App Group the entitlements name: adding one for a
-    /// widget would open an empty store there. It is SwiftData's own default
-    /// spot, so nothing already written moves.
-    public static let url = URL.applicationSupportDirectory.appending(path: "default.store")
+    /// The store sits in the app group from the first release, so a widget
+    /// can open it without the store ever having to move (moving a synced
+    /// store later means copying every owner's files). Only the app syncs it:
+    /// a widget opens it with `cloudKitDatabase: .none`, as Apple advises.
+    public static let appGroup = "group.com.motlo.app"
 
     private static func container(_ schema: Schema,
                                   cloudKit: ModelConfiguration.CloudKitDatabase) throws -> ModelContainer {
-        try FileManager.default.createDirectory(at: .applicationSupportDirectory, withIntermediateDirectories: true)
-        let configuration = ModelConfiguration(schema: schema, url: url, cloudKitDatabase: cloudKit)
+        let configuration = ModelConfiguration(schema: schema, groupContainer: .identifier(appGroup),
+                                               cloudKitDatabase: cloudKit)
         return try ModelContainer(for: schema, configurations: [configuration])
     }
 }
