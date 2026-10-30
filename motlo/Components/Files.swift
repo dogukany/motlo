@@ -33,8 +33,9 @@ struct AttachmentsSection: View {
                             .foregroundStyle(Color.primary)
                     }
                 }
-                .swipeActions(edge: .trailing) {
-                    Button("Delete", systemImage: "trash", role: .destructive) { deleting = attachment }
+                // Not .destructive: that drops the row before the delete is confirmed.
+                .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                    Button("Delete", systemImage: "trash") { deleting = attachment }.tint(.red)
                 }
             }
             if !isLocked { FileAddMenu(onAdd: add) }

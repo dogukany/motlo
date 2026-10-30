@@ -68,12 +68,12 @@
         }
       }
     },
-    "%lld days free, then %@ a year. Cancel anytime in Settings." : {
+    "%lld days free, then %@ a year. Renews automatically until you cancel in Settings." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld gün ücretsiz, sonra yıllık %@. İstediğin zaman Ayarlar'dan iptal et."
+            "value" : "%lld gün ücretsiz, sonra yıllık %@. Ayarlar'dan iptal edene kadar kendiliğinden yenilenir."
           }
         }
       }
@@ -360,6 +360,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aracını ekle, sana neye mal olduğunu takip et."
+          }
+        }
+      }
+    },
+    "Add your car, then find anything written down for it." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aracını ekle, sonra onun için yazdığın her şeyi burada bul."
           }
         }
       }
@@ -1443,6 +1453,16 @@
         }
       }
     },
+    "month" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ay"
+          }
+        }
+      }
+    },
     "months" : {
       "localizations" : {
         "tr" : {
@@ -2053,12 +2073,12 @@
         }
       }
     },
-    "Records, documents and reminders, on every car." : {
+    "Records, documents and reminders of this car." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bütün araçlarda kayıtlar, belgeler ve hatırlatıcılar."
+            "value" : "Bu aracın kayıtları, belgeleri ve hatırlatıcıları."
           }
         }
       }
@@ -2550,16 +2570,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Acente, hasar ya da yol yardım hattı: poliçede numaraya dokununca aranır."
-          }
-        }
-      }
-    },
-    "The App Store can't be reached right now. Try again later." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "App Store'a şu an ulaşılamıyor. Sonra tekrar dene."
           }
         }
       }

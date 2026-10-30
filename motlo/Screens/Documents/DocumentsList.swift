@@ -52,8 +52,9 @@ struct DocumentsList: View {
                             ForEach(files) { file in
                                 Button { preview = file.temporaryURL() } label: { FileRow(attachment: file) }
                                     .listRowBackground(Color.surface)
-                                    .swipeActions(edge: .trailing) {
-                                        Button("Delete", systemImage: "trash", role: .destructive) { deleting = file }
+                                    // Not .destructive: that drops the row before the delete is confirmed.
+                                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                                        Button("Delete", systemImage: "trash") { deleting = file }.tint(.red)
                                     }
                             }
                         } header: { SectionTitle("Files") }

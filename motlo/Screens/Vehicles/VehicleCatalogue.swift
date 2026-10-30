@@ -25,7 +25,7 @@ nonisolated enum VehicleCatalogue {
 
     /// The models motlo knows for a make, or nothing at all for one it does not.
     static func models(for make: String) -> [String] {
-        let key = makes.first { $0.caseInsensitiveCompare(make) == .orderedSame } ?? make
+        let key = makes.first { $0.compare(make, options: [.caseInsensitive, .diacriticInsensitive]) == .orderedSame } ?? make
         return models[key] ?? []
     }
 

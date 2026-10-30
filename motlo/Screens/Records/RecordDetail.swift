@@ -12,7 +12,8 @@ struct RecordDetail: View {
         List {
             Section {
                 // The cost large when it is known; otherwise what happened.
-                DetailSummary(systemImage: record.kind.systemImage, kind: Text(record.kind.title)) {
+                DetailSummary(systemImage: record.kind.systemImage,
+                              kind: record.amount == nil && record.notes == nil ? nil : Text(record.kind.title)) {
                     if let amount = record.amount {
                         Text(verbatim: Money.format(amount, currency: currency)).heroFigure()
                     } else {

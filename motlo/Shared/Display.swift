@@ -196,9 +196,8 @@ extension Due.Status {
 }
 
 @MainActor extension VehicleRecord {
-    /// Its kind and its note; across the cars, its car's name too.
-    func matches(_ query: String, byVehicle: Bool = false) -> Bool {
-        anyContains([String(localized: kind.title), notes, byVehicle ? vehicle?.displayName : nil], query)
+    func matches(_ query: String) -> Bool {
+        anyContains([String(localized: kind.title), notes], query)
     }
 }
 

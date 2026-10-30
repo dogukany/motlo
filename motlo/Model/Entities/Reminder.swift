@@ -125,9 +125,12 @@ struct ReminderDraft {
     func write(for vehicle: Vehicle, in context: ModelContext) {
         let target = reminder ?? Reminder(kind: kind, vehicle: vehicle)
         if reminder == nil { context.insert(target) }
+        let wasOpen = target.isOpen
         target.name = name.nonEmpty
         target.dueDate = date
         target.repeatMonths = months
         target.notes = notes.nonEmpty
+        // Done before while it repeated: without the repeat it would read as done.
+        if wasOpen, !target.isOpen { target.completedAt = nil }
     }
 }

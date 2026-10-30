@@ -1,4 +1,5 @@
 import CloudKit
+import Combine
 import SwiftData
 import SwiftUI
 import UserNotifications
@@ -29,8 +30,10 @@ struct SettingsView: View {
                         Button { router.sheet = .vehicle(vehicle) } label: { vehicleRow(vehicle) }
                             // Here as well as in its form: a car kept read-only
                             // after Pro opens motlo Pro instead, and is still deleted.
-                            .swipeActions {
-                                Button("Delete", systemImage: "trash", role: .destructive) { deleting = vehicle }
+                            // Not .destructive: that drops the row before the delete is
+                            // confirmed, and dropping it again crashes the list.
+                            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                                Button("Delete", systemImage: "trash") { deleting = vehicle }.tint(.red)
                             }
                             .contextMenu {
                                 Button("Delete", systemImage: "trash", role: .destructive) { deleting = vehicle }
@@ -69,9 +72,10 @@ struct SettingsView: View {
                         Label { Text("iCloud Sync") } icon: { SettingIcon(systemName: "icloud") }
                     }
                     .tint(Color.brand)
-                    // On a new phone the owner's earlier choice may arrive from iCloud a moment after launch.
+                    // On a new phone the owner's earlier choice may arrive from iCloud a
+                    // moment after launch, posted off the main thread.
                     .onReceive(NotificationCenter.default.publisher(
-                        for: NSUbiquitousKeyValueStore.didChangeExternallyNotification)) { _ in
+                        for: NSUbiquitousKeyValueStore.didChangeExternallyNotification).receive(on: RunLoop.main)) { _ in
                         iCloudSync = MotloStore.syncIsOn
                     }
                 } header: {

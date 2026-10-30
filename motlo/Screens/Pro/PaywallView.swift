@@ -193,7 +193,8 @@ struct PaywallView: View {
     private func terms(for plan: ProStore.Plan) -> String? {
         guard let price = pro.products[plan]?.displayPrice else { return nil }
         return switch (plan, pro.trialDays[plan]) {
-        case let (.yearly, days?): String(localized: "\(days) days free, then \(price) a year. Cancel anytime in Settings.")
+        case let (.yearly, days?):
+            String(localized: "\(days) days free, then \(price) a year. Renews automatically until you cancel in Settings.")
         case (.yearly, nil): String(localized: "\(price) a year. Renews automatically until you cancel in Settings.")
         case (.lifetime, _): String(localized: "\(price) once. No subscription.")
         }

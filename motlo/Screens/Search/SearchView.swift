@@ -1,53 +1,48 @@
-import SwiftData
 import SwiftUI
 
+/// The car picked in the Garage, as History and Documents show it.
 struct SearchView: View {
-    @Query(sort: \Vehicle.createdAt) private var vehicles: [Vehicle]
-    @Query(sort: [
-        SortDescriptor(\VehicleRecord.day, order: .reverse),
-        SortDescriptor(\VehicleRecord.createdAt, order: .reverse),
-    ])
-    private var records: [VehicleRecord]
-    @Query(sort: \Document.createdAt, order: .reverse) private var documents: [Document]
-    @Query(sort: \Reminder.createdAt, order: .reverse) private var reminders: [Reminder]
     @Binding var text: String
 
-    /// Enough to find a thing; History has them all.
-    private static let recordLimit = 50
-
     var body: some View {
-        NavigationStack {
-            results
+        VehicleTab(emptyDetail: "Add your car, then find anything written down for it.") { vehicle in
+            SearchResults(vehicle: vehicle, query: text.trimmed)
                 .navigationTitle("Search")
                 .navigationBarTitleDisplayMode(.inline)
                 .pushDestinations()
         }
     }
+}
 
-    @ViewBuilder
-    private var results: some View {
-        let query = text.trimmed
+private struct SearchResults: View {
+    let vehicle: Vehicle
+    let query: String
+
+    /// Enough to find a thing; History has them all.
+    private static let recordLimit = 50
+
+    var body: some View {
         if query.isEmpty {
             EmptyState(title: "Search everything", systemImage: "magnifyingglass",
-                       detail: "Records, documents and reminders, on every car.")
+                       detail: "Records, documents and reminders of this car.")
         } else {
-            let foundDocuments = documents.filter { $0.matches(query) }
-            let foundReminders = reminders.filter { $0.matches(query) }
-            let foundRecords = Array(records.filter { $0.matches(query, byVehicle: true) }.prefix(Self.recordLimit))
-            if foundDocuments.isEmpty && foundReminders.isEmpty && foundRecords.isEmpty {
+            let documents = vehicle.sortedDocuments.filter { $0.matches(query) }
+            let reminders = (vehicle.reminders ?? []).sorted { $0.createdAt > $1.createdAt }.filter { $0.matches(query) }
+            let records = Array(vehicle.sortedRecords.filter { $0.matches(query) }.prefix(Self.recordLimit))
+            if documents.isEmpty && reminders.isEmpty && records.isEmpty {
                 ContentUnavailableView.search(text: query)
             } else {
                 List {
-                    if !foundDocuments.isEmpty {
+                    if !documents.isEmpty {
                         Section {
-                            ForEach(foundDocuments, id: \.id) { document in
+                            ForEach(documents, id: \.id) { document in
                                 NavigationLink(value: document) { DocumentRow(document: document) }
                             }
                         } header: { SectionTitle("Documents") }
                     }
-                    if !foundReminders.isEmpty {
+                    if !reminders.isEmpty {
                         Section {
-                            ForEach(foundReminders) { reminder in
+                            ForEach(reminders, id: \.id) { reminder in
                                 NavigationLink(value: reminder) {
                                     if reminder.isOpen {
                                         UpcomingRow(item: .reminder(reminder))
@@ -58,15 +53,14 @@ struct SearchView: View {
                             }
                         } header: { SectionTitle("Reminders") }
                     }
-                    if !foundRecords.isEmpty {
+                    if !records.isEmpty {
                         Section {
-                            ForEach(foundRecords, id: \.id) { record in
-                                let row = RecordRow(record: record, showsVehicle: vehicles.count > 1)
+                            ForEach(records, id: \.id) { record in
                                 // A bare reading has nothing more to open, as everywhere else.
                                 if record.kind == .odometer {
-                                    row
+                                    RecordRow(record: record)
                                 } else {
-                                    NavigationLink(value: record) { row }
+                                    NavigationLink(value: record) { RecordRow(record: record) }
                                 }
                             }
                         } header: { SectionTitle("Records") }

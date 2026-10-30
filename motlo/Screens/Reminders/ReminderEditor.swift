@@ -79,7 +79,7 @@ struct ReminderEditor: View {
                         NumberField(title: "Repeats Every", text: $draft.repeatMonths, maxDigits: 3, prompt: Text("Optional"))
                             .multilineTextAlignment(.trailing)
                             .focused($focus, equals: .months)
-                        Text("months").foregroundStyle(Color.inkMuted)
+                        Text(draft.months == 1 ? "month" : "months").foregroundStyle(Color.inkMuted)
                     }
                 }
             }

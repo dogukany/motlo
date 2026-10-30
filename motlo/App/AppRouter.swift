@@ -76,14 +76,20 @@ struct EditorSheetView: View {
     @Environment(\.currency) private var currency
     @Environment(ProStore.self) private var pro
     @Query(sort: \Vehicle.createdAt) private var vehicles: [Vehicle]
+    /// Asked once, as the sheet opens: saving the first car or the third
+    /// reminder fills the plan, and the closing form must stay a form.
+    @State private var askedPro: Bool?
 
     var body: some View {
-        if needsPro {
-            // Reached from a form, the form takes its place once Pro is on.
-            PaywallView(closesOnUnlock: isProSheet)
-        } else {
-            form
+        Group {
+            if askedPro ?? needsPro, !pro.isPro {
+                // Reached from a form, the form takes its place once Pro is on.
+                PaywallView(closesOnUnlock: isProSheet)
+            } else {
+                form
+            }
         }
+        .onAppear { askedPro = needsPro }
     }
 
     private var isProSheet: Bool {

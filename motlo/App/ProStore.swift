@@ -13,7 +13,7 @@ final class ProStore {
     }
 
     enum Outcome {
-        case pending, failed, unavailable, nothingToRestore
+        case pending, failed, nothingToRestore
     }
 
     private(set) var isPro: Bool
@@ -69,10 +69,8 @@ final class ProStore {
     }
 
     func purchase(_ plan: Plan) async {
-        guard let product = products[plan] else {
-            outcome = .unavailable
-            return
-        }
+        guard let product = products[plan] else { return }
+        outcome = nil
         isWorking = true
         defer { isWorking = false }
         do {
@@ -99,6 +97,7 @@ final class ProStore {
     }
 
     func restore() async {
+        outcome = nil
         isWorking = true
         defer { isWorking = false }
         try? await AppStore.sync()
@@ -134,7 +133,6 @@ extension ProStore.Outcome {
         switch self {
         case .pending: "Waiting for approval. Pro unlocks as soon as the purchase goes through."
         case .failed: "The purchase didn't go through. Try again."
-        case .unavailable: "The App Store can't be reached right now. Try again later."
         case .nothingToRestore: "No Pro purchase was found for this Apple Account."
         }
     }

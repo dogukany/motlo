@@ -77,8 +77,6 @@ extension ItemRow where Trailing == EmptyView {
 
 struct RecordRow: View {
     let record: VehicleRecord
-    /// When the list mixes several cars.
-    var showsVehicle = false
     /// Off where the day is already written beside the row.
     var showsDate = true
 
@@ -102,7 +100,6 @@ struct RecordRow: View {
         var parts: [String] = []
         if record.notes != nil { parts.append(String(localized: record.kind.title)) }
         if showsDate { parts.append(record.date.short) }
-        if showsVehicle, let vehicle = record.vehicle { parts.append(vehicle.displayName) }
         if record.kind != .odometer, let reading = record.odometer, let unit { parts.append(unit.format(reading)) }
         return parts.joined(separator: " · ")
     }

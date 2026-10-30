@@ -6,9 +6,10 @@ struct GarageView: View {
     @AppStorage(PreferenceKey.selectedVehicleID) private var selectedVehicleID = ""
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(AppRouter.self) private var router
+    @State private var path = NavigationPath()
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             Group {
                 if let vehicle = vehicles.selected(selectedVehicleID) {
                     VehicleHome(vehicle: vehicle, vehicles: vehicles, selectedVehicleID: $selectedVehicleID)
@@ -25,6 +26,8 @@ struct GarageView: View {
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: selectedVehicleID)
             .sensoryFeedback(.selection, trigger: selectedVehicleID)
         }
+        // What was pushed for a car another picked or deleted (in Settings) closes with it.
+        .onChange(of: vehicles.selected(selectedVehicleID)?.id) { path = NavigationPath() }
     }
 }
 
@@ -33,7 +36,6 @@ struct VehicleHome: View {
     let vehicles: [Vehicle]
     @Binding var selectedVehicleID: String
 
-    @Environment(\.currency) private var currency
     @Environment(AppRouter.self) private var router
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 

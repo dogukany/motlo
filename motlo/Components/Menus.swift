@@ -79,14 +79,17 @@ struct VehicleTab<Content: View>: View {
     @Environment(AppRouter.self) private var router
 
     var body: some View {
+        let vehicle = vehicles.selected(selectedVehicleID)
         NavigationStack {
-            if let vehicle = vehicles.selected(selectedVehicleID) {
-                content(vehicle).id(vehicle.id)
+            if let vehicle {
+                content(vehicle)
             } else {
                 EmptyState(title: "No vehicle yet", systemImage: "car", detail: emptyDetail) {
                     Button("Add Vehicle") { router.sheet = .vehicle(nil) }.emptyStateAction()
                 }
             }
         }
+        // On the stack: screens pushed for a car picked away or deleted close with it.
+        .id(vehicle?.id)
     }
 }
