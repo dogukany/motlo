@@ -13,7 +13,7 @@ struct SpendingCard: View {
         let now = Date.now
         let calendar = Calendar.current
         let months = (0..<Self.monthCount).reversed().compactMap { calendar.date(byAdding: .month, value: -$0, to: now) }
-        let amounts = months.map { vehicle.spent(inMonthOf: $0) }
+        let amounts = months.map { vehicle.spent(in: .month, of: $0) }
         let lastMonth = calendar.date(byAdding: .month, value: -1, to: now) ?? now
         CardSection(title: "Spending") {
             if pro.isPro {
@@ -27,15 +27,14 @@ struct SpendingCard: View {
                     Text(verbatim: now.formatted(.dateTime.month(.wide)))
                         .font(.footnote)
                         .foregroundStyle(Color.inkMuted)
-                    Text(verbatim: Money.format(vehicle.spent(inMonthOf: now), currency: currency))
-                        .font(.title.weight(.bold))
+                    Text(verbatim: Money.format(vehicle.spent(in: .month, of: now), currency: currency))
                         .foregroundStyle(Color.ink)
-                        .figure()
+                        .heroFigure()
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                     Text(verbatim: [
-                        line(lastMonth.formatted(.dateTime.month(.wide)), vehicle.spent(inMonthOf: lastMonth)),
-                        line(now.formatted(.dateTime.year()), vehicle.spent(inYearOf: now)),
+                        line(lastMonth.formatted(.dateTime.month(.wide)), vehicle.spent(in: .month, of: lastMonth)),
+                        line(now.formatted(.dateTime.year()), vehicle.spent(in: .year, of: now)),
                     ].joined(separator: " · "))
                     .font(.footnote)
                     .foregroundStyle(Color.inkMuted)
@@ -85,8 +84,6 @@ struct AttentionRow: View {
 
     @Environment(AppRouter.self) private var router
 
-    private var isUrgent: Bool { item.status.isPressing }
-
     var body: some View {
         HStack(spacing: 12) {
             NavigationLink(value: item) {
@@ -97,7 +94,7 @@ struct AttentionRow: View {
             }
             .buttonStyle(.plain)
 
-            if isUrgent {
+            if item.status.isPressing {
                 Group {
                     switch item {
                     case let .reminder(reminder):
@@ -114,9 +111,10 @@ struct AttentionRow: View {
         .accessibilityElement(children: .contain)
     }
 
+    /// A size under the row's title, as the card's "All": the row says what, the button only acts.
     private func actionLabel(_ title: Text) -> some View {
         title
-            .font(.subheadline.weight(.semibold))
+            .font(.footnote.weight(.semibold))
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
             .background(Color.canvas, in: .capsule)

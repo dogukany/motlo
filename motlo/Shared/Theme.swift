@@ -46,4 +46,9 @@ extension View {
     func figure() -> some View {
         monospacedDigit().contentTransition(.numericText())
     }
+
+    /// The one large amount a card or a detail leads with; one size everywhere.
+    func heroFigure() -> some View {
+        font(.title.weight(.bold)).figure()
+    }
 }

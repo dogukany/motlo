@@ -32,6 +32,9 @@ nonisolated enum ReminderKind: String, CaseIterable, Sendable {
 }
 
 extension Reminder {
+    /// Ten years at most: past that a date can't hold the next one.
+    static let maxRepeatMonths = 120
+
     nonisolated var dueDate: Date {
         get { StoredDay.read(dueDay) }
         set { dueDay = StoredDay.store(newValue) }
@@ -60,7 +63,7 @@ extension Reminder {
 
     /// Its interval after the day it was due; for one done late, as many
     /// intervals on as it takes not to be in the past.
-    func nextDueDate(now: Date = .now) -> Date? {
+    private func nextDueDate(now: Date) -> Date? {
         guard let months = repeatMonths, months > 0 else { return nil }
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: now)
@@ -71,5 +74,60 @@ extension Reminder {
             next = calendar.date(byAddingMonths: months * steps, keepingMonthEnd: dueDate)
         }
         return next
+    }
+}
+
+// MARK: - Draft
+
+/// A reminder as its form holds it: text as typed, nothing written until
+/// `write`. Its kind was picked from the add menu, so the form never asks it.
+struct ReminderDraft {
+    let kind: ReminderKind
+    var name: String
+    var date: Date
+    var repeatMonths: String
+    var notes: String
+
+    private let reminder: Reminder?
+
+    init(reminder: Reminder?, kind: ReminderKind) {
+        self.reminder = reminder
+        self.kind = reminder?.kind ?? kind
+        name = reminder?.name ?? ""
+        date = reminder?.dueDate ?? .now
+        repeatMonths = reminder?.repeatMonths.map(String.init) ?? ""
+        notes = reminder?.notes ?? ""
+    }
+
+    var months: Int? { NumberText.positiveInt(repeatMonths) }
+
+    var hasChanges: Bool {
+        name != (reminder?.name ?? "") || repeatMonths != (reminder?.repeatMonths.map(String.init) ?? "")
+            || notes != (reminder?.notes ?? "")
+            || !Calendar.current.isDate(date, inSameDayAs: reminder?.dueDate ?? .now)
+    }
+
+    var monthsFit: Bool { months.map { $0 <= Reminder.maxRepeatMonths } ?? true }
+
+    /// A one-off that is done and now set to repeat is open again, so it
+    /// counts towards the free plan as adding one does. Only then is it held:
+    /// fixing a done one's name or note never is.
+    func opensPastLimit(canOpenReminder: Bool) -> Bool {
+        guard let reminder, !reminder.isOpen, months != nil else { return false }
+        return !canOpenReminder
+    }
+
+    func canSave(canOpenReminder: Bool) -> Bool {
+        monthsFit && !opensPastLimit(canOpenReminder: canOpenReminder)
+    }
+
+    /// Writes to the reminder opened, or to a new one on `vehicle`.
+    func write(for vehicle: Vehicle, in context: ModelContext) {
+        let target = reminder ?? Reminder(kind: kind, vehicle: vehicle)
+        if reminder == nil { context.insert(target) }
+        target.name = name.nonEmpty
+        target.dueDate = date
+        target.repeatMonths = months
+        target.notes = notes.nonEmpty
     }
 }

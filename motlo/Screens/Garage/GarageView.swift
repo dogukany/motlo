@@ -38,8 +38,6 @@ struct VehicleHome: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private static let plateHeight: CGFloat = 34
-    /// What the Garage shows of what is coming up, when nothing more is due.
-    private static let comingUpCount = 3
     /// How far the blue reaches below the header, under the first card: the
     /// cards' 16pt gap and some 40pt of the card itself.
     private static let cardOverlap: CGFloat = 56
@@ -48,9 +46,7 @@ struct VehicleHome: View {
     @State private var headerFrame: CGRect = .zero
 
     var body: some View {
-        // Bare readings stay in Records: the latest is the header's number, and
-        // each one would push an expense out of the five.
-        let records = Array(vehicle.sortedRecords.lazy.filter { $0.kind != .odometer }.prefix(5))
+        let records = vehicle.recentRecords
         let upcoming = vehicle.upcoming
 
         ScrollView {
@@ -94,15 +90,9 @@ struct VehicleHome: View {
 
     // MARK: - Coming up
 
-    /// Everything due or close, then the reminders after it up to
-    /// `comingUpCount` rows. A document further off is in the Documents tab.
     @ViewBuilder
     private func comingUpSection(_ all: [UpcomingItem]) -> some View {
-        let urgent = all.filter(\.status.isPressing)
-        let later = all.filter { item in
-            if case .reminder = item { item.status == .upcoming } else { false }
-        }
-        let shown = urgent + later.prefix(max(0, Self.comingUpCount - urgent.count))
+        let shown = vehicle.comingUp
         CardSection(title: "Coming Up") {
             if !all.isEmpty || !(vehicle.reminders ?? []).isEmpty {
                 NavigationLink("All", value: Route.reminders(vehicle))

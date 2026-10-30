@@ -40,6 +40,25 @@ extension RecordKind {
     }
 }
 
+extension RecordPeriod {
+    var title: LocalizedStringResource {
+        switch self {
+        case .all: "All Time"
+        case .thisMonth: "This Month"
+        case .lastThreeMonths: "Last 3 Months"
+        case .thisYear: "This Year"
+        case .lastYear: "Last Year"
+        }
+    }
+}
+
+extension RecordFilter {
+    /// "Fuel, Maintenance", in the kinds' own order.
+    var kindsTitle: String {
+        RecordKind.allCases.filter(kinds.contains).map { String(localized: $0.title) }.joined(separator: ", ")
+    }
+}
+
 extension DocumentKind {
     var title: LocalizedStringResource {
         switch self {
@@ -58,6 +77,15 @@ extension DocumentKind {
         case .other: "doc"
         }
     }
+
+    // Typed, so either way the words are looked up in the String Catalog.
+
+    /// Only a policy's and an inspection's: a document with no period has no start.
+    var startTitle: LocalizedStringKey { self == .inspection ? "Inspection Date" : "Starts" }
+
+    var endTitle: LocalizedStringKey { self == .insurance ? "Ends" : "Valid Until" }
+
+    var numberTitle: LocalizedStringKey { self == .insurance ? "Policy Number" : "Number" }
 }
 
 extension Document {
@@ -70,11 +98,6 @@ extension VehicleRecord {
     /// The note says more than the kind the tile already shows.
     @MainActor var displayTitle: String {
         notes ?? String(localized: kind.title)
-    }
-
-    /// As the Search tab and History match a record: its kind and its note.
-    @MainActor func matches(_ query: String) -> Bool {
-        [String(localized: kind.title), notes].contains { $0?.localizedCaseInsensitiveContains(query) == true }
     }
 }
 
@@ -117,48 +140,70 @@ extension UpcomingItem {
         }
     }
 
-    /// A document with no end is never close.
-    @MainActor var status: Due.Status { remaining?.status ?? .upcoming }
-
-    /// Nil for a document with no end.
-    @MainActor var remaining: (text: String, status: Due.Status)? {
-        if case let .document(document) = self, document.validUntil == nil { return nil }
-        let days = Due.daysLeft(until: date, now: .now)
-        return (Due.remainingText(daysLeft: days, until: date), Due.status(daysLeft: days))
+    /// Its kind, said apart only once the owner named it: until then it is the title.
+    @MainActor var namedKind: LocalizedStringResource? {
+        switch self {
+        case let .document(document): document.title?.nonEmpty == nil ? nil : document.kind.title
+        case let .reminder(reminder): reminder.name?.nonEmpty == nil ? nil : reminder.kind.title
+        }
     }
 }
 
 extension Due {
     /// "18 days", "4 months", "Today", "Tomorrow", "3 days late".
-    static func remainingText(daysLeft days: Int, until end: Date) -> String {
-        switch days {
+    static func remainingText(until end: Date, now: Date = .now) -> String {
+        let days = daysLeft(until: end, now: now)
+        return switch days {
         case ..<0: String(localized: "\(-days) days late")
         case 0: String(localized: "Today")
         case 1: String(localized: "Tomorrow")
         case 2...soonWithin: String(localized: "\(days) days")
-        default: String(localized: "\(monthsLeft(until: end, now: .now)) months")
+        default: String(localized: "\(monthsLeft(until: end, now: now)) months")
         }
     }
 }
 
 extension Due.Status {
-    /// Only what is late has a colour, on white only, never on the blue.
-    /// What is close is said by its place and its action, and in ink.
-    /// (2026-10-30: an orange for it read muddy beside the brand blue, a
-    /// third accent in a card that already had red and blue.)
-    var tint: Color? { self == .overdue ? .overdue : nil }
-
-    /// For text: red when late, ink when close, muted otherwise.
-    var style: AnyShapeStyle {
+    /// For text: red when late, ink when close, muted otherwise. Only what is
+    /// late has a colour, on white only, never on the blue; what is close is
+    /// said by its place and its action, and in ink. (2026-10-30: an orange for
+    /// it read muddy beside the brand blue, a third accent in a card that
+    /// already had red and blue.)
+    var style: Color {
         switch self {
-        case .overdue: AnyShapeStyle(Color.overdue)
-        case .soon: AnyShapeStyle(Color.ink)
-        case .upcoming: AnyShapeStyle(Color.inkMuted)
+        case .overdue: .overdue
+        case .soon: .ink
+        case .upcoming: .inkMuted
         }
     }
+}
 
-    /// Late or close: set in a heavier weight, as it has no colour of its own.
-    var isPressing: Bool { self <= .soon }
+// MARK: - Search
+
+// The Search tab finds documents, reminders and records on every car;
+// History, records of one car.
+
+@MainActor extension Document {
+    func matches(_ query: String) -> Bool {
+        anyContains([displayTitle, String(localized: kind.title), issuer, number, notes], query)
+    }
+}
+
+@MainActor extension Reminder {
+    func matches(_ query: String) -> Bool {
+        anyContains([title, notes], query)
+    }
+}
+
+@MainActor extension VehicleRecord {
+    /// Its kind and its note; across the cars, its car's name too.
+    func matches(_ query: String, byVehicle: Bool = false) -> Bool {
+        anyContains([String(localized: kind.title), notes, byVehicle ? vehicle?.displayName : nil], query)
+    }
+}
+
+private func anyContains(_ fields: [String?], _ query: String) -> Bool {
+    fields.contains { $0?.localizedCaseInsensitiveContains(query) == true }
 }
 
 extension Attachment {
@@ -170,4 +215,9 @@ extension Attachment {
         if type.conforms(to: .image) { return "photo" }
         return "doc"
     }
+}
+
+extension URL {
+    /// motlo.app: support, the privacy policy and the terms.
+    static let website = URL(string: "https://motlo.app")!
 }

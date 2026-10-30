@@ -21,7 +21,7 @@ struct CompleteButton<Label: View>: View {
     }
 
     private func complete() {
-        if let vehicle = reminder.vehicle, vehicles.isLocked(vehicle, isPro: pro.isPro) {
+        if vehicles.isLocked(reminder.vehicle, isPro: pro.isPro) {
             router.sheet = .pro
             return
         }

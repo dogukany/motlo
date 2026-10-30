@@ -1,35 +1,11 @@
 import QuickLook
-import SwiftData
 import SwiftUI
 
-/// The Documents tab: the selected car's documents and files.
 struct DocumentsView: View {
-    @Query(sort: \Vehicle.createdAt) private var vehicles: [Vehicle]
-    @AppStorage(PreferenceKey.selectedVehicleID) private var selectedVehicleID = ""
-    @Environment(AppRouter.self) private var router
-
     var body: some View {
-        NavigationStack {
-            if let vehicle = vehicles.selected(selectedVehicleID) {
-                DocumentsList(vehicle: vehicle)
-                    .id(vehicle.id)
-                    .pushDestinations()
-                    .toolbar {
-                        if vehicles.count > 1 {
-                            ToolbarItem(placement: .topBarLeading) {
-                                VehicleSwitcherMenu(vehicles: vehicles, current: vehicle, selectedVehicleID: $selectedVehicleID)
-                            }
-                        }
-                    }
-            } else {
-                EmptyState(title: "No vehicle yet", systemImage: "car",
-                           detail: "Add your car, then the documents you keep for it.") {
-                    Button("Add Vehicle") { router.sheet = .vehicle(nil) }.emptyStateAction()
-                }
-            }
+        VehicleTab(emptyDetail: "Add your car, then the documents you keep for it.") { vehicle in
+            DocumentsList(vehicle: vehicle).pushDestinations()
         }
-        // Another car picked from the menu at the top left.
-        .sensoryFeedback(.selection, trigger: selectedVehicleID)
     }
 }
 
@@ -64,15 +40,15 @@ struct DocumentsList: View {
                         }
                     }
                     if !policies.isEmpty {
-                        Section("Policies") {
+                        Section {
                             ForEach(policies, id: \.id) { policy in
                                 NavigationLink(value: policy) { PeriodRow(document: policy) }
                                     .listRowBackground(Color.surface)
                             }
-                        }
+                        } header: { SectionTitle("Policies") }
                     }
                     if !files.isEmpty {
-                        Section("Files") {
+                        Section {
                             ForEach(files) { file in
                                 Button { preview = file.temporaryURL() } label: { FileRow(attachment: file) }
                                     .listRowBackground(Color.surface)
@@ -80,17 +56,16 @@ struct DocumentsList: View {
                                         Button("Delete", systemImage: "trash", role: .destructive) { deleting = file }
                                     }
                             }
-                        }
+                        } header: { SectionTitle("Files") }
                     }
                 }
-                .scrollContentBackground(.hidden)
-                .background(Color.canvas)
-                .listSectionSpacing(.compact)
+                .screenList()
             }
         }
         .quickLookPreview($preview)
         .confirmsDelete($deleting)
         .navigationTitle("Documents")
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
@@ -107,51 +82,35 @@ private struct FileRow: View {
     let attachment: Attachment
 
     var body: some View {
-        HStack(spacing: 12) {
-            RowIcon(systemName: attachment.systemImage)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: attachment.name.nonEmpty ?? String(localized: "Untitled"))
-                    .font(.subheadline.weight(.semibold))
-                Text(verbatim: [owner, attachment.createdAt.short].compactMap { $0 }.joined(separator: " · "))
-                    .font(.footnote)
-                    .foregroundStyle(Color.inkMuted)
-            }
-            .lineLimit(1)
-            Spacer(minLength: 0)
-        }
-        .foregroundStyle(Color.ink)
-        .padding(.vertical, 2)
-        .contentShape(.rect)
+        ItemRow(systemImage: attachment.systemImage,
+                title: Text(verbatim: attachment.name.nonEmpty ?? String(localized: "Untitled")),
+                detail: Text(verbatim: [owner, attachment.createdAt.short].compactMap { $0 }.joined(separator: " · ")))
+            .padding(.vertical, 2)
+            .contentShape(.rect)
     }
 
-    private var owner: String? {
-        if let document = attachment.document { return document.displayTitle }
-        if let record = attachment.record {
-            return record.displayTitle
-        }
-        return nil
-    }
+    private var owner: String? { attachment.document?.displayTitle ?? attachment.record?.displayTitle }
 }
 
 private struct PeriodRow: View {
     let document: Document
 
     var body: some View {
-        let remaining = UpcomingItem.document(document).remaining
+        let status = document.validUntil.map { Due.status(until: $0) }
         HStack(alignment: .top, spacing: 12) {
             RowIcon(systemName: document.kind.systemImage)
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(verbatim: document.displayTitle).font(.subheadline.weight(.semibold))
                     Spacer(minLength: 8)
-                    if let remaining {
-                        Text(verbatim: remaining.text)
+                    if let end = document.validUntil, let status {
+                        Text(verbatim: Due.remainingText(until: end))
                             .font(.footnote.weight(.semibold))
-                            .foregroundStyle(remaining.status.style)
+                            .foregroundStyle(status.style)
                             .figure()
                     }
                 }
-                PeriodBar(fraction: document.leftOfPeriod() ?? 0, tint: remaining?.status.tint ?? .brand)
+                PeriodBar(fraction: document.leftOfPeriod() ?? 0, tint: status == .overdue ? .overdue : .brand)
                 Text(verbatim: detail).font(.footnote).foregroundStyle(Color.inkMuted)
             }
         }

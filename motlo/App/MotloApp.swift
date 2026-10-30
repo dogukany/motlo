@@ -22,7 +22,7 @@ struct MotloApp: App {
         NSUbiquitousKeyValueStore.default.synchronize()
         let store = Result { try MotloStore.open() }
         _store = State(initialValue: store)
-        _cloudImport = State(initialValue: CloudImport(sync: (try? store.get())?.sync ?? .off))
+        _cloudImport = State(initialValue: CloudImport(sync: try? store.get().sync))
         let router = AppRouter()
         _router = State(initialValue: router)
         notificationDelegate = Notifications.Delegate(router: router)
@@ -44,7 +44,7 @@ struct MotloApp: App {
                 case let .failure(error):
                     StoreUnavailableView(error: error) {
                         store = Result { try MotloStore.open() }
-                        cloudImport = CloudImport(sync: (try? store.get())?.sync ?? .off)
+                        cloudImport = CloudImport(sync: try? store.get().sync)
                     }
                 }
             }
@@ -104,7 +104,7 @@ private struct StoreUnavailableView: View {
         } actions: {
             Button("Try Again", action: retry)
                 .buttonStyle(.borderedProminent)
-            Link("Contact Support", destination: URL(string: "https://motlo.app/support")!)
+            Link("Contact Support", destination: .website.appending(path: "support"))
         }
     }
 }

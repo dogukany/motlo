@@ -8,9 +8,18 @@ struct VehicleReport {
     /// Month by month for a year, year by year for all of it, oldest first.
     let periods: [(start: Date, amount: Int)]
     /// Dearest first; kinds with no cost left out.
-    let byKind: [(kind: RecordKind, amount: Int)]
+    let byKind: [KindTotal]
     /// In the car's unit, when two readings say so.
     let distance: Int?
+
+    struct KindTotal: Identifiable {
+        let kind: RecordKind
+        let amount: Int
+        /// Of the report's total, 0 to 1.
+        let share: Double
+
+        var id: RecordKind { kind }
+    }
 
     var costPerDistance: Int? {
         guard let distance, distance > 0, total > 0 else { return nil }
@@ -23,39 +32,34 @@ struct VehicleReport {
         let interval = year.flatMap { calendar.date(from: DateComponents(year: $0)) }
             .flatMap { calendar.dateInterval(of: .year, for: $0) }
         let records = interval.map { span in all.filter { span.contains($0.date) } } ?? all
+        let total = records.total
         self.year = year
-        total = records.total
+        self.total = total
 
         if let interval {
             let months = (0..<12).compactMap { calendar.date(byAdding: .month, value: $0, to: interval.start) }
-            periods = months.map { month in
-                let inMonth = records.filter { calendar.isDate($0.date, equalTo: month, toGranularity: .month) }
-                return (start: month, amount: inMonth.total)
-            }
+            periods = months.map { (start: $0, amount: vehicle.spent(in: .month, of: $0)) }
         } else {
-            let years = Set(all.map { calendar.component(.year, from: $0.date) }).sorted()
-            let starts = years.compactMap { calendar.date(from: DateComponents(year: $0)) }
-            periods = starts.map { start in
-                let inYear = all.filter { calendar.isDate($0.date, equalTo: start, toGranularity: .year) }
-                return (start: start, amount: inYear.total)
-            }
+            let starts = Self.recordYears(of: vehicle).sorted().compactMap { calendar.date(from: DateComponents(year: $0)) }
+            periods = starts.map { (start: $0, amount: vehicle.spent(in: .year, of: $0)) }
         }
 
-        let costed = Dictionary(grouping: records.filter { $0.amount != nil }, by: \.kind)
-        let kinds: [(kind: RecordKind, amount: Int)] = costed.map { (kind: $0.key, amount: $0.value.total) }
-        byKind = kinds.filter { $0.amount > 0 }.sorted { $0.amount > $1.amount }
+        byKind = Dictionary(grouping: records, by: \.kind)
+            .compactMap { kind, records in
+                records.costTotal.map { KindTotal(kind: kind, amount: $0, share: Double($0) / Double(max(total, 1))) }
+            }
+            .filter { $0.amount > 0 }
+            .sorted { $0.amount > $1.amount }
 
-        distance = Self.measureDistance(all: all, within: interval)
+        distance = vehicle.distance(in: interval ?? DateInterval(start: .distantPast, end: .distantFuture))
     }
 
-    /// The highest reading in the period less the highest before it (or the
-    /// lowest in it, for the car's first period).
-    private static func measureDistance(all: [VehicleRecord], within interval: DateInterval?) -> Int? {
-        let readings = all.compactMap { record in record.odometer.map { (date: record.date, value: $0) } }
-        let inside = interval.map { span in readings.filter { span.contains($0.date) } } ?? readings
-        guard let top = inside.map(\.value).max() else { return nil }
-        let before = interval.flatMap { span in readings.filter { $0.date < span.start }.map(\.value).max() }
-        guard let bottom = before ?? inside.map(\.value).min(), top > bottom else { return nil }
-        return top - bottom
+    /// The years to pick from: every year with a record, and this one; newest first.
+    static func years(of vehicle: Vehicle) -> [Int] {
+        recordYears(of: vehicle).union([Calendar.current.component(.year, from: .now)]).sorted(by: >)
+    }
+
+    private static func recordYears(of vehicle: Vehicle) -> Set<Int> {
+        Set((vehicle.records ?? []).map { Calendar.current.component(.year, from: $0.date) })
     }
 }

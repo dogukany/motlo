@@ -44,13 +44,11 @@ enum AttachmentOwner {
 }
 
 extension Attachment {
-    var contentType: UTType { UTType(typeIdentifier) ?? .data }
-
     /// Written out under its own name, for Quick Look and sharing.
     func temporaryURL() -> URL? {
         guard let data else { return nil }
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(id.uuidString, isDirectory: true)
-        let fileName = contentType.preferredFilenameExtension.map { "\(name).\($0)" } ?? name
+        let fileName = UTType(typeIdentifier)?.preferredFilenameExtension.map { "\(name).\($0)" } ?? name
         let url = folder.appendingPathComponent(fileName.isEmpty ? id.uuidString : fileName)
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

@@ -54,8 +54,8 @@ extension CardSection where Trailing == EmptyView {
 struct EmptyRow: View {
     let title: LocalizedStringKey
     let detail: LocalizedStringKey
-    var action: LocalizedStringKey?
-    var perform: () -> Void = {}
+    let action: LocalizedStringKey
+    let perform: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -66,12 +66,10 @@ struct EmptyRow: View {
                 .font(.footnote)
                 .foregroundStyle(Color.inkMuted)
                 .fixedSize(horizontal: false, vertical: true)
-            if let action {
-                Button(action, action: perform)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Color.brand)
-                    .padding(.top, 4)
-            }
+            Button(action, action: perform)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Color.brand)
+                .padding(.top, 4)
         }
         .padding(.horizontal, 16)
         .padding(.top, 6)

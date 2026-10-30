@@ -29,6 +29,13 @@ nonisolated enum VehicleCatalogue {
         return models[key] ?? []
     }
 
+    /// A Golf is not a Ford: picking another make drops a model of the old
+    /// one's list; a model typed by hand stays.
+    static func keepsModel(_ model: String, from make: String, to picked: String) -> Bool {
+        let isListed = { (make: String) in models(for: make).contains { $0.caseInsensitiveCompare(model) == .orderedSame } }
+        return !isListed(make) || isListed(picked)
+    }
+
     private static let models: [String: [String]] = [
         "Alfa Romeo": [
             "147", "156", "159", "4C", "Brera", "Giulia", "Giulietta", "GT", "Junior", "MiTo",

@@ -19,9 +19,9 @@ enum Money {
         NumberText.text(Amount.decimal(amount), fractionDigits: Amount.fractionDigits(currency: currency))
     }
 
-    /// 0 when nothing usable was typed.
-    static func stored(_ text: String, currency: String) -> Int {
-        NumberText.decimal(text).map { Amount.stored($0, currency: currency) } ?? 0
+    /// Nil when nothing usable was typed.
+    static func stored(_ text: String, currency: String) -> Int? {
+        NumberText.decimal(text).map { Amount.stored($0, currency: currency) }.flatMap { $0 > 0 ? $0 : nil }
     }
 
     /// "Turkish Lira (TRY)".
@@ -135,6 +135,28 @@ nonisolated enum NumberText {
     static func text(_ value: Decimal, fractionDigits: Int) -> String {
         clean(value.formatted(.number.grouping(.never).precision(.fractionLength(0...fractionDigits))),
               fractionDigits: fractionDigits)
+    }
+
+    /// An amount typed a key at a time on the sheet's own keypad: a separator
+    /// first reads as "0,", and no leading zero before more digits ("05" is 5).
+    static func appending(_ key: Character, to text: String, fractionDigits: Int) -> String {
+        let typed = text.isEmpty && !key.isWholeNumber ? "0" + String(key) : text + String(key)
+        let cleaned = clean(typed, fractionDigits: fractionDigits)
+        return cleaned.hasPrefix("0") && cleaned.count > 1 && !cleaned.hasPrefix("0" + separator)
+            ? String(cleaned.dropFirst()) : cleaned
+    }
+
+    /// A whole number typed a digit at a time; no leading zero: an odometer never reads "0123".
+    static func appendingDigit(_ key: Character, to text: String, maxDigits: Int) -> String {
+        guard key.isWholeNumber, text.count < maxDigits, !(text.isEmpty && key == "0") else { return text }
+        return text + String(key)
+    }
+
+    /// "2.450,5": the typed whole part grouped as it reads, the fraction as typed.
+    static func grouped(_ text: String) -> String {
+        let parts = text.components(separatedBy: separator)
+        let whole = Int(parts[0]).map { $0.formatted() } ?? "0"
+        return parts.count > 1 ? whole + separator + parts[1] : whole
     }
 }
 

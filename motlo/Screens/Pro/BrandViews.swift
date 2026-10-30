@@ -98,10 +98,10 @@ struct FeatureRow: View {
 
 struct PrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        Capsule(configuration: configuration)
+        Filled(configuration: configuration)
     }
 
-    private struct Capsule: View {
+    private struct Filled: View {
         let configuration: Configuration
 
         @Environment(\.isEnabled) private var isEnabled

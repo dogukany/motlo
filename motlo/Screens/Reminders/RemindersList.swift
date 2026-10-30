@@ -20,15 +20,14 @@ struct RemindersList: View {
                 }
             }
             if !done.isEmpty {
-                Section("Done") {
+                Section {
                     ForEach(done) { reminder in
                         NavigationLink(value: reminder) { DoneReminderRow(reminder: reminder) }
                     }
-                }
+                } header: { SectionTitle("Done") }
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(Color.canvas)
+        .screenList()
         .overlay {
             if upcoming.isEmpty && done.isEmpty {
                 EmptyState(title: "Nothing coming up", systemImage: "bell",
@@ -38,6 +37,7 @@ struct RemindersList: View {
             }
         }
         .navigationTitle("Coming Up")
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 // Only reminders here, as the documents list adds only documents.

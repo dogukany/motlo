@@ -16,7 +16,7 @@ final class CloudImport {
 
     @ObservationIgnored private var observer: (any NSObjectProtocol)?
 
-    init(sync: MotloStore.Sync) {
+    init(sync: MotloStore.Sync?) {
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("--waiting-for-icloud") {
             isWaiting = true

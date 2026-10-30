@@ -8,15 +8,7 @@ struct VehicleEditor: View {
     @Environment(\.dismiss) private var dismiss
     /// A new vehicle comes forward; editing one never changes which is shown.
     @AppStorage(PreferenceKey.selectedVehicleID) private var selectedVehicleID = ""
-    @State private var plate: String
-    @State private var make: String
-    @State private var model: String
-    // Text, as every number in motlo is typed (`NumberField`): read as it is
-    // typed, not only once the field is left, so Save never misses it.
-    @State private var yearText: String
-    @State private var odometerText = ""
-    @State private var nickname: String
-    @State private var unit = DistanceUnit.device
+    @State private var draft: VehicleDraft
     /// The nickname is rarely set, so it waits behind "More Details".
     @State private var showsMore: Bool
     @State private var deleting: Vehicle?
@@ -27,16 +19,9 @@ struct VehicleEditor: View {
         case plate, make, model, year, odometer, nickname
     }
 
-    /// Model years motlo accepts: from the first cars anyone still drives to next year's.
-    private static let years = 1900...(Calendar.current.component(.year, from: .now) + 1)
-
     init(vehicle: Vehicle?) {
         self.vehicle = vehicle
-        _plate = State(initialValue: vehicle?.plate ?? "")
-        _make = State(initialValue: vehicle?.make ?? "")
-        _model = State(initialValue: vehicle?.model ?? "")
-        _yearText = State(initialValue: vehicle?.modelYear.map(String.init) ?? "")
-        _nickname = State(initialValue: vehicle?.nickname ?? "")
+        _draft = State(initialValue: VehicleDraft(vehicle: vehicle))
         _showsMore = State(initialValue: vehicle?.nickname?.nonEmpty != nil)
     }
 
@@ -53,8 +38,8 @@ struct VehicleEditor: View {
                         if vehicle == nil { odometerField }
                     }
                     // Said once the year is whole or left, not at its first digit.
-                    if !yearFits, yearText.count >= 4 || focus != .year {
-                        Text("The year goes from \(String(Self.years.lowerBound)) to \(String(Self.years.upperBound)).")
+                    if !draft.yearFits, draft.year.count >= 4 || focus != .year {
+                        Text("The year goes from \(String(VehicleDraft.years.lowerBound)) to \(String(VehicleDraft.years.upperBound)).")
                             .font(.footnote)
                             .foregroundStyle(Color.overdue)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -78,13 +63,14 @@ struct VehicleEditor: View {
             .onSubmit(next)
             .navigationTitle(vehicle == nil ? "New Vehicle" : "Edit Vehicle")
             .navigationBarTitleDisplayMode(.inline)
-            .entryToolbar(canSave: make.nonEmpty != nil && yearFits, hasChanges: hasChanges, save: save)
+            .entryToolbar(canSave: draft.canSave, hasChanges: draft.hasChanges, save: save)
             .toolbar { keyboardBar }
             .confirmsDelete($deleting) { dismiss() }
             .persistenceAlert($failure)
-            // Tidied once the plate is left, when nothing is being typed into it.
+            // Tidied once the plate is left, not on every keystroke: rewriting
+            // the field as it is typed would move the cursor and drop fast typing.
             .onChange(of: focus) { old, _ in
-                if old == .plate { plate = cleanPlate }
+                if old == .plate { draft.plate = Vehicle.cleanPlate(draft.plate) }
             }
             .task {
                 // Not while the sheet is still sliding up: the form would jump.
@@ -94,12 +80,6 @@ struct VehicleEditor: View {
             }
         }
         .presentationBackground(Color.canvas)
-    }
-
-    private var hasChanges: Bool {
-        plate != (vehicle?.plate ?? "") || make != (vehicle?.make ?? "") || model != (vehicle?.model ?? "")
-            || yearText != (vehicle?.modelYear.map(String.init) ?? "") || !odometerText.isEmpty
-            || nickname != (vehicle?.nickname ?? "")
     }
 
     @ToolbarContentBuilder
@@ -116,9 +96,10 @@ struct VehicleEditor: View {
     // MARK: - The preview
 
     private var preview: some View {
-        VStack(spacing: 10) {
-            PlateView(text: cleanPlate.nonEmpty ?? String(localized: "ABC 123"), height: 44)
-                .opacity(cleanPlate.isEmpty ? 0.3 : 1)
+        let plate = Vehicle.cleanPlate(draft.plate)
+        return VStack(spacing: 10) {
+            PlateView(text: plate.nonEmpty ?? String(localized: "ABC 123"), height: 44)
+                .opacity(plate.isEmpty ? 0.3 : 1)
                 .onTapGesture { focus = .plate }
             previewName
                 .font(.headline)
@@ -131,9 +112,9 @@ struct VehicleEditor: View {
     }
 
     private var previewName: Text {
-        let makeText = make.nonEmpty.map { Text(verbatim: $0) } ?? Text("Make").foregroundStyle(.tertiary)
-        let modelText = model.nonEmpty.map { Text(verbatim: $0) } ?? Text("Model").foregroundStyle(.tertiary)
-        let yearText = modelYear.map { Text(verbatim: String($0)).foregroundStyle(.secondary) }
+        let makeText = draft.make.nonEmpty.map { Text(verbatim: $0) } ?? Text("Make").foregroundStyle(.tertiary)
+        let modelText = draft.model.nonEmpty.map { Text(verbatim: $0) } ?? Text("Model").foregroundStyle(.tertiary)
+        let yearText = draft.modelYear.map { Text(verbatim: String($0)).foregroundStyle(.secondary) }
             ?? Text("Year").foregroundStyle(.tertiary)
         return Text("\(makeText) \(modelText) · \(yearText)")
     }
@@ -144,7 +125,7 @@ struct VehicleEditor: View {
         InputField(title: "Plate", isFocused: focus == .plate) {
             // The example is translated, not the field: plates are stored as
             // typed and motlo does not know a country's format.
-            TextField("Plate", text: $plate, prompt: Text("ABC 123"))
+            TextField("Plate", text: $draft.plate, prompt: Text("ABC 123"))
                 .textInputAutocapitalization(.characters)
                 .autocorrectionDisabled()
                 .focused($focus, equals: .plate)
@@ -155,22 +136,17 @@ struct VehicleEditor: View {
     private var makeField: some View {
         VStack(alignment: .leading, spacing: 8) {
             InputField(title: "Make", isFocused: focus == .make) {
-                TextField("Make", text: $make, prompt: Text(verbatim: "Toyota"))
+                TextField("Make", text: $draft.make, prompt: Text(verbatim: "Toyota"))
                     .textInputAutocapitalization(.words)
                     .autocorrectionDisabled()
                     .focused($focus, equals: .make)
                     .submitLabel(.next)
             }
-            let options = VehicleCatalogue.suggestions(for: make, in: VehicleCatalogue.makes)
+            let options = VehicleCatalogue.suggestions(for: draft.make, in: VehicleCatalogue.makes)
             if focus == .make, !options.isEmpty {
                 SuggestionChips(options: options) { picked in
-                    // A Golf is not a Ford: another make drops a model of the old
-                    // one's list; a model typed by hand stays.
-                    let isListed = { (make: String) in
-                        VehicleCatalogue.models(for: make).contains { $0.caseInsensitiveCompare(model) == .orderedSame }
-                    }
-                    if isListed(make), !isListed(picked) { model = "" }
-                    make = picked
+                    if !VehicleCatalogue.keepsModel(draft.model, from: draft.make, to: picked) { draft.model = "" }
+                    draft.make = picked
                     focus = .model
                 }
             }
@@ -180,16 +156,16 @@ struct VehicleEditor: View {
     private var modelField: some View {
         VStack(alignment: .leading, spacing: 8) {
             InputField(title: "Model", isFocused: focus == .model) {
-                TextField("Model", text: $model, prompt: Text(verbatim: "Corolla"))
+                TextField("Model", text: $draft.model, prompt: Text(verbatim: "Corolla"))
                     .textInputAutocapitalization(.words)
                     .autocorrectionDisabled()
                     .focused($focus, equals: .model)
                     .submitLabel(.next)
             }
-            let options = VehicleCatalogue.suggestions(for: model, in: VehicleCatalogue.models(for: make))
+            let options = VehicleCatalogue.suggestions(for: draft.model, in: VehicleCatalogue.models(for: draft.make))
             if focus == .model, !options.isEmpty {
                 SuggestionChips(options: options) { picked in
-                    model = picked
+                    draft.model = picked
                     focus = .year
                 }
             }
@@ -198,7 +174,7 @@ struct VehicleEditor: View {
 
     private var yearField: some View {
         InputField(title: "Year", isFocused: focus == .year) {
-            NumberField(title: "Year", text: $yearText, maxDigits: 4, prompt: Text(verbatim: "2020"))
+            NumberField(title: "Year", text: $draft.year, maxDigits: 4, prompt: Text(verbatim: "2020"))
                 .focused($focus, equals: .year)
         }
     }
@@ -206,7 +182,7 @@ struct VehicleEditor: View {
     private var odometerField: some View {
         InputField(title: "Odometer", isFocused: focus == .odometer) {
             HStack(spacing: 8) {
-                NumberField(title: "Odometer", text: $odometerText, maxDigits: OdometerEditor.maxDigits,
+                NumberField(title: "Odometer", text: $draft.odometer, maxDigits: OdometerEditor.maxDigits,
                             prompt: Text(verbatim: "0"))
                     .focused($focus, equals: .odometer)
                 unitMenu
@@ -216,19 +192,19 @@ struct VehicleEditor: View {
 
     private var unitMenu: some View {
         Menu {
-            Picker("Distance Unit", selection: $unit) {
+            Picker("Distance Unit", selection: $draft.unit) {
                 ForEach(DistanceUnit.allCases, id: \.self) { Text($0.title).tag($0) }
             }
         } label: {
             HStack(spacing: 3) {
-                Text(verbatim: unit.symbol)
+                Text(verbatim: draft.unit.symbol)
                 Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.semibold))
             }
             .foregroundStyle(.secondary)
             .contentShape(.rect)
         }
         .accessibilityLabel(Text("Distance Unit"))
-        .accessibilityValue(Text(unit.title))
+        .accessibilityValue(Text(draft.unit.title))
     }
 
     private var moreDetails: some View {
@@ -251,7 +227,7 @@ struct VehicleEditor: View {
 
             if showsMore {
                 InputField(title: "Nickname", isFocused: focus == .nickname) {
-                    TextField("Nickname", text: $nickname, prompt: Text("Optional"))
+                    TextField("Nickname", text: $draft.nickname, prompt: Text("Optional"))
                         .focused($focus, equals: .nickname)
                         .submitLabel(.done)
                 }
@@ -264,15 +240,6 @@ struct VehicleEditor: View {
             .frame(maxWidth: .infinity, minHeight: 50)
             .background(Color.surface, in: .rect(cornerRadius: 14, style: .continuous))
             .padding(.top, 8)
-    }
-
-    /// Asked, not dropped on saving: "20250" says nothing without it.
-    private var yearFits: Bool {
-        modelYear.map(Self.years.contains) ?? true
-    }
-
-    private var modelYear: Int? {
-        NumberText.positiveInt(yearText)
     }
 
     // MARK: - Moving down the form
@@ -290,31 +257,11 @@ struct VehicleEditor: View {
         focus = nextField
     }
 
-    /// The plate as it is stored: upper case, single spaces, any script (a
-    /// Turkish keyboard's İ becomes I, as plates write it). Rewriting the field
-    /// itself on every keystroke would move the cursor and drop fast typing.
-    private var cleanPlate: String {
-        plate.replacingOccurrences(of: "İ", with: "I").uppercased()
-            .split(whereSeparator: \.isWhitespace).joined(separator: " ")
-    }
-
     // MARK: - Save
 
-    /// Asks the rule once more before writing, whatever the button showed.
     private func save() -> Bool {
-        guard make.nonEmpty != nil, yearFits else { return false }
-        let target = vehicle ?? Vehicle(distanceUnit: unit)
-        if vehicle == nil { context.insert(target) }
-        target.make = make.trimmed
-        target.model = model.nonEmpty
-        target.modelYear = modelYear
-        target.nickname = nickname.nonEmpty
-        target.plate = cleanPlate.nonEmpty
-        if vehicle == nil, let odometer = NumberText.positiveInt(odometerText) {
-            let reading = VehicleRecord(vehicle: target, kind: .odometer)
-            reading.odometer = odometer
-            context.insert(reading)
-        }
+        guard draft.canSave else { return false }
+        let target = draft.write(in: context)
         do {
             try context.saveOrRollback()
             if vehicle == nil { selectedVehicleID = target.id.uuidString }
@@ -327,19 +274,13 @@ struct VehicleEditor: View {
 }
 
 private struct InputField<Field: View>: View {
-    let label: Text
-    var isFocused = false
+    let title: LocalizedStringKey
+    let isFocused: Bool
     @ViewBuilder let field: Field
-
-    init(title: LocalizedStringKey, isFocused: Bool = false, @ViewBuilder field: () -> Field) {
-        self.label = Text(title)
-        self.isFocused = isFocused
-        self.field = field()
-    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            label
+            Text(title)
                 .font(.footnote.weight(.medium))
                 .foregroundStyle(.secondary)
                 .padding(.leading, 4)

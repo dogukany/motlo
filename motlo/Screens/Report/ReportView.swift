@@ -22,6 +22,7 @@ struct ReportView: View {
         .background(Color.canvas)
         .sensoryFeedback(.selection, trigger: year)
         .navigationTitle("Report")
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) { exportMenu }
         }
@@ -29,16 +30,10 @@ struct ReportView: View {
 
     // MARK: - Years
 
-    private var years: [Int] {
-        let calendar = Calendar.current
-        let present = Set((vehicle.records ?? []).map { calendar.component(.year, from: $0.date) })
-        return present.union([calendar.component(.year, from: .now)]).sorted(by: >)
-    }
-
     private var chips: some View {
         ScrollView(.horizontal) {
             HStack(spacing: 6) {
-                ForEach(years, id: \.self) { option in
+                ForEach(VehicleReport.years(of: vehicle), id: \.self) { option in
                     chip(option, title: Text(verbatim: String(option)))
                 }
                 chip(nil, title: Text("All Time"))
@@ -61,9 +56,8 @@ struct ReportView: View {
             VStack(alignment: .leading, spacing: 14) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(verbatim: Money.format(report.total, currency: currency))
-                        .font(.largeTitle.weight(.bold))
                         .foregroundStyle(Color.ink)
-                        .figure()
+                        .heroFigure()
                     if let line = distanceLine(report) {
                         Text(verbatim: line).font(.footnote).foregroundStyle(Color.inkMuted)
                     }
@@ -87,14 +81,17 @@ struct ReportView: View {
         return parts.joined(separator: " · ")
     }
 
+    /// The Garage's bars, larger: grey, the period under way dark.
     private func chart(_ report: VehicleReport) -> some View {
         let byYear = report.year == nil
         return Chart(report.periods, id: \.start) { period in
+            let isNow = Calendar.current.isDate(period.start, equalTo: .now, toGranularity: byYear ? .year : .month)
             BarMark(
                 x: .value("Period", period.start, unit: byYear ? .year : .month),
-                y: .value("Spent", Amount.decimal(period.amount))
+                y: .value("Spent", Amount.decimal(period.amount)),
+                width: .ratio(0.5)
             )
-            .foregroundStyle(Color.ink.opacity(period.amount > 0 ? 1 : 0.15))
+            .foregroundStyle(isNow ? Color.ink : period.amount > 0 ? Color.ink.opacity(0.22) : Color.tile)
             .clipShape(.capsule)
         }
         .chartXAxis {
@@ -109,17 +106,17 @@ struct ReportView: View {
 
     private func kindsCard(_ report: VehicleReport) -> some View {
         CardSection(title: "By Category") {
-            Rows(report.byKind.map { KindShare(kind: $0.kind, amount: $0.amount) }) { share in
+            Rows(report.byKind) { row in
                 HStack(spacing: 12) {
-                    RowIcon(systemName: share.kind.systemImage)
+                    RowIcon(systemName: row.kind.systemImage)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(share.kind.title).font(.subheadline.weight(.semibold))
-                        Text(verbatim: percent(share.amount, of: report.total))
+                        Text(row.kind.title).font(.subheadline.weight(.semibold))
+                        Text(verbatim: row.share.formatted(.percent.precision(.fractionLength(0))))
                             .font(.footnote)
                             .foregroundStyle(Color.inkMuted)
                     }
                     Spacer(minLength: 8)
-                    Text(verbatim: Money.format(share.amount, currency: currency))
+                    Text(verbatim: Money.format(row.amount, currency: currency))
                         .font(.subheadline.weight(.semibold))
                         .figure()
                 }
@@ -129,11 +126,6 @@ struct ReportView: View {
                 .padding(.vertical, 11)
             }
         }
-    }
-
-    private func percent(_ amount: Int, of total: Int) -> String {
-        guard total > 0 else { return "" }
-        return (Double(amount) / Double(total)).formatted(.percent.precision(.fractionLength(0)))
     }
 
     // MARK: - Export
@@ -154,10 +146,4 @@ struct ReportView: View {
             Label("Export", systemImage: "square.and.arrow.up")
         }
     }
-}
-
-private struct KindShare: Identifiable {
-    let kind: RecordKind
-    let amount: Int
-    var id: RecordKind { kind }
 }

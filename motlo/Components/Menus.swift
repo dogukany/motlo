@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 
 /// The same + everywhere; it only adds. Renewing is done from the document itself.
@@ -86,17 +87,39 @@ struct VehicleSwitcher: View {
     }
 }
 
-/// The car button at the top left of the History and Documents tabs, with more than one car.
-struct VehicleSwitcherMenu: View {
-    let vehicles: [Vehicle]
-    let current: Vehicle
-    @Binding var selectedVehicleID: String
+/// The History and Documents tabs: the selected car's screen, with a car
+/// button at the top left when there is more than one.
+struct VehicleTab<Content: View>: View {
+    let emptyDetail: LocalizedStringKey
+    @ViewBuilder let content: (Vehicle) -> Content
+
+    @Query(sort: \Vehicle.createdAt) private var vehicles: [Vehicle]
+    @AppStorage(PreferenceKey.selectedVehicleID) private var selectedVehicleID = ""
+    @Environment(AppRouter.self) private var router
 
     var body: some View {
-        Menu {
-            VehicleSwitcher(vehicles: vehicles, current: current, selectedVehicleID: $selectedVehicleID)
-        } label: {
-            Label(current.displayName, systemImage: "car")
+        NavigationStack {
+            if let vehicle = vehicles.selected(selectedVehicleID) {
+                content(vehicle)
+                    .id(vehicle.id)
+                    .toolbar {
+                        if vehicles.count > 1 {
+                            ToolbarItem(placement: .topBarLeading) {
+                                Menu {
+                                    VehicleSwitcher(vehicles: vehicles, current: vehicle, selectedVehicleID: $selectedVehicleID)
+                                } label: {
+                                    Label(vehicle.displayName, systemImage: "car")
+                                }
+                            }
+                        }
+                    }
+            } else {
+                EmptyState(title: "No vehicle yet", systemImage: "car", detail: emptyDetail) {
+                    Button("Add Vehicle") { router.sheet = .vehicle(nil) }.emptyStateAction()
+                }
+            }
         }
+        // Another car picked from the menu at the top left.
+        .sensoryFeedback(.selection, trigger: selectedVehicleID)
     }
 }

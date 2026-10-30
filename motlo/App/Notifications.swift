@@ -4,47 +4,49 @@ import SwiftUI
 import UserNotifications
 
 enum Notifications {
-    /// A planned notification with its text resolved, so comparing two plans
-    /// is enough to know whether anything needs rescheduling.
+    /// One notification: everything on one car due the same day, `daysBefore`
+    /// ahead. It carries its words, so comparing two plans is enough to know
+    /// whether anything needs rescheduling.
     struct Planned: Hashable {
         let id: String
         let vehicleID: UUID
-        let title: String
-        let body: String
+        let vehicleName: String
+        let daysBefore: Int
         let date: Date
+        var titles: [String] = []
     }
 
-    static func plan(for vehicles: [Vehicle]) -> [Planned] {
-        let now = Date.now
-        let names = Dictionary(vehicles.map { ($0.id, $0.displayName) }, uniquingKeysWith: { first, _ in first })
-        var titles: [UUID: String] = [:]
-        var items: [Due.Item] = []
+    private static let daysBefore = [30, 7, 1, 0]
+    private static let hour = 9
+    /// iOS keeps 64 pending notifications per app; only the nearest are scheduled.
+    private static let limit = 64
+
+    /// Nearest first; moments already passed are skipped.
+    static func plan(for vehicles: [Vehicle], now: Date = .now) -> [Planned] {
+        let calendar = Calendar.current
+        var plans: [String: Planned] = [:]
         for vehicle in vehicles {
-            for document in vehicle.documents ?? [] where document.comesUp {
-                guard let end = document.validUntil else { continue }
-                titles[document.id] = document.displayTitle
-                items.append(Due.Item(id: document.id, vehicleID: vehicle.id, end: end))
-            }
-            for reminder in vehicle.openReminders {
-                titles[reminder.id] = reminder.title
-                items.append(Due.Item(id: reminder.id, vehicleID: vehicle.id, end: reminder.dueDate))
+            for item in vehicle.upcoming {
+                for days in daysBefore {
+                    guard let day = calendar.date(byAdding: .day, value: -days, to: calendar.startOfDay(for: item.date)),
+                          let date = calendar.date(bySettingHour: hour, minute: 0, second: 0, of: day),
+                          date > now
+                    else { continue }
+                    let id = "\(vehicle.id.uuidString)-\(days)-\(Int(date.timeIntervalSinceReferenceDate))"
+                    plans[id, default: Planned(id: id, vehicleID: vehicle.id, vehicleName: vehicle.displayName,
+                                               daysBefore: days, date: date)].titles.append(item.title)
+                }
             }
         }
-        return Due.notices(for: items, now: now).map { notice in
-            Planned(
-                id: notice.identifier,
-                vehicleID: notice.vehicleID,
-                title: ListFormatter.localizedString(byJoining: notice.itemIDs.compactMap { titles[$0] }),
-                body: body(daysBefore: notice.daysBefore, vehicle: names[notice.vehicleID] ?? ""),
-                date: notice.date)
-        }
+        return Array(plans.values.sorted { ($0.date, $0.id) < ($1.date, $1.id) }.prefix(limit))
     }
 
-    private static func body(daysBefore days: Int, vehicle: String) -> String {
-        switch days {
+    private static func body(_ notification: Planned) -> String {
+        let vehicle = notification.vehicleName
+        return switch notification.daysBefore {
         case 0: String(localized: "Due today · \(vehicle)")
         case 1: String(localized: "Due tomorrow · \(vehicle)")
-        default: String(localized: "\(days) days left · \(vehicle)")
+        default: String(localized: "\(notification.daysBefore) days left · \(vehicle)")
         }
     }
 
@@ -57,8 +59,8 @@ enum Notifications {
 
         for notification in notifications where !Task.isCancelled {
             let content = UNMutableNotificationContent()
-            content.title = notification.title
-            content.body = notification.body
+            content.title = ListFormatter.localizedString(byJoining: notification.titles)
+            content.body = body(notification)
             content.sound = .default
             content.threadIdentifier = notification.vehicleID.uuidString
             content.userInfo = ["vehicleID": notification.vehicleID.uuidString]

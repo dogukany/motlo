@@ -12,13 +12,14 @@ struct SearchView: View {
     @Query(sort: \Reminder.createdAt, order: .reverse) private var reminders: [Reminder]
     @Binding var text: String
 
-    /// Enough to find a thing; Records has the whole history.
+    /// Enough to find a thing; History has them all.
     private static let recordLimit = 50
 
     var body: some View {
         NavigationStack {
             results
                 .navigationTitle("Search")
+                .navigationBarTitleDisplayMode(.inline)
                 .pushDestinations()
         }
     }
@@ -30,22 +31,22 @@ struct SearchView: View {
             EmptyState(title: "Search everything", systemImage: "magnifyingglass",
                        detail: "Records, documents and reminders, on every car.")
         } else {
-            let foundDocuments = documents.filter { matches($0, query) }
-            let foundReminders = reminders.filter { matches($0, query) }
-            let foundRecords = Array(records.filter { matches($0, query) }.prefix(Self.recordLimit))
+            let foundDocuments = documents.filter { $0.matches(query) }
+            let foundReminders = reminders.filter { $0.matches(query) }
+            let foundRecords = Array(records.filter { $0.matches(query, byVehicle: true) }.prefix(Self.recordLimit))
             if foundDocuments.isEmpty && foundReminders.isEmpty && foundRecords.isEmpty {
                 ContentUnavailableView.search(text: query)
             } else {
                 List {
                     if !foundDocuments.isEmpty {
-                        Section("Documents") {
+                        Section {
                             ForEach(foundDocuments, id: \.id) { document in
                                 NavigationLink(value: document) { DocumentRow(document: document) }
                             }
-                        }
+                        } header: { SectionTitle("Documents") }
                     }
                     if !foundReminders.isEmpty {
-                        Section("Reminders") {
+                        Section {
                             ForEach(foundReminders) { reminder in
                                 NavigationLink(value: reminder) {
                                     if reminder.isOpen {
@@ -55,10 +56,10 @@ struct SearchView: View {
                                     }
                                 }
                             }
-                        }
+                        } header: { SectionTitle("Reminders") }
                     }
                     if !foundRecords.isEmpty {
-                        Section("Records") {
+                        Section {
                             ForEach(foundRecords, id: \.id) { record in
                                 let row = RecordRow(record: record, showsVehicle: vehicles.count > 1)
                                 // A bare reading has nothing more to open, as everywhere else.
@@ -68,31 +69,11 @@ struct SearchView: View {
                                     NavigationLink(value: record) { row }
                                 }
                             }
-                        }
+                        } header: { SectionTitle("Records") }
                     }
                 }
-                .scrollContentBackground(.hidden)
-                .background(Color.canvas)
+                .screenList()
             }
         }
-    }
-
-    private func matches(_ record: VehicleRecord, _ query: String) -> Bool {
-        record.matches(query) || contains([record.vehicle?.displayName], query)
-    }
-
-    private func matches(_ document: Document, _ query: String) -> Bool {
-        let fields = [
-            document.displayTitle, String(localized: document.kind.title), document.issuer, document.number, document.notes,
-        ]
-        return contains(fields, query)
-    }
-
-    private func matches(_ reminder: Reminder, _ query: String) -> Bool {
-        contains([reminder.title, reminder.notes], query)
-    }
-
-    private func contains(_ fields: [String?], _ query: String) -> Bool {
-        fields.contains { $0?.localizedCaseInsensitiveContains(query) == true }
     }
 }

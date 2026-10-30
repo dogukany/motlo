@@ -1,35 +1,15 @@
-import SwiftData
 import SwiftUI
 
 struct RecordsView: View {
-    @Query(sort: \Vehicle.createdAt) private var vehicles: [Vehicle]
-    @AppStorage(PreferenceKey.selectedVehicleID) private var selectedVehicleID = ""
-    @Environment(AppRouter.self) private var router
-
     var body: some View {
-        NavigationStack {
-            if let vehicle = vehicles.selected(selectedVehicleID) {
-                RecordHistory(vehicle: vehicle)
-                    .id(vehicle.id)
-                    .toolbar {
-                        ToolbarItem(placement: .topBarTrailing) {
-                            AddMenu(vehicle: vehicle) { Label("Add", systemImage: "plus") }
-                        }
-                        if vehicles.count > 1 {
-                            ToolbarItem(placement: .topBarLeading) {
-                                VehicleSwitcherMenu(vehicles: vehicles, current: vehicle, selectedVehicleID: $selectedVehicleID)
-                            }
-                        }
+        VehicleTab(emptyDetail: "Add your car, then what you pay and do for it.") { vehicle in
+            RecordHistory(vehicle: vehicle)
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        AddMenu(vehicle: vehicle) { Label("Add", systemImage: "plus") }
                     }
-            } else {
-                EmptyState(title: "No vehicle yet", systemImage: "car",
-                           detail: "Add your car, then what you pay and do for it.") {
-                    Button("Add Vehicle") { router.sheet = .vehicle(nil) }.emptyStateAction()
                 }
-            }
         }
-        // Another car picked from the menu at the top left.
-        .sensoryFeedback(.selection, trigger: selectedVehicleID)
     }
 }
 
@@ -56,10 +36,9 @@ private struct RecordHistory: View {
             }
         }
         .background(Color.canvas)
-        // A title over a list; with nothing to list, the empty screen says it
-        // alone and sits where the Garage's does.
+        // With nothing to list, the empty screen says it alone.
         .navigationTitle(records.isEmpty ? Text(verbatim: "") : Text("History"))
-        .navigationBarTitleDisplayMode(records.isEmpty ? .inline : .large)
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if !records.isEmpty {
                 ToolbarItem(placement: .topBarTrailing) { filterMenu(records) }
@@ -117,7 +96,7 @@ private struct RecordHistory: View {
             monthTitle(month.start)
                 .foregroundStyle(Color.inkMuted)
             Spacer(minLength: 8)
-            if let total = month.total {
+            if let total = month.records.costTotal {
                 Text(verbatim: Money.format(total, currency: currency))
                     .foregroundStyle(Color.ink)
                     .figure()
@@ -233,46 +212,28 @@ private struct RecordHistory: View {
 
     // MARK: - Summary
 
-    /// What the chosen records cost (for readings alone, how far the car
-    /// went) and how many there are. With no period, this year's, beside last
-    /// year's. Left out when there is nothing to add up, so it never reads "₺0".
+    /// Left out when there is nothing to add up, so it never reads "₺0".
     @ViewBuilder
     private func summary(_ shown: [VehicleRecord]) -> some View {
-        let now = Date.now
-        let calendar = Calendar.current
-        let lastYearDate = calendar.date(byAdding: .year, value: -1, to: now) ?? now
-        let byYear = filter.period == .all
-        let counted = byYear ? shown.filter { calendar.isDate($0.date, equalTo: now, toGranularity: .year) } : shown
-        let lastYear = byYear ? shown.filter { calendar.isDate($0.date, equalTo: lastYearDate, toGranularity: .year) } : []
-        let figure: String? = if filter.kinds == [.odometer] {
-            switch filter.period {
-            case .all, .thisYear: vehicle.distance(inYearOf: now).map(vehicle.distanceUnit.format)
-            case .lastYear: vehicle.distance(inYearOf: lastYearDate).map(vehicle.distanceUnit.format)
-            default: nil
-            }
-        } else if counted.contains(where: { $0.amount != nil }) {
-            Money.format(counted.total, currency: currency)
-        } else {
-            nil
-        }
-        if let figure {
-            let period = byYear ? Text(verbatim: now.formatted(.dateTime.year())) : Text(filter.period.title)
+        let summary = HistorySummary(shown: shown, filter: filter, vehicle: vehicle)
+        if let figure = summary.figure {
+            let period = filter.period == .all ? Text(verbatim: Date.now.formatted(.dateTime.year())) : Text(filter.period.title)
             CardSection(title: filter.kinds.isEmpty ? period : period + Text(verbatim: " · \(filter.kindsTitle)")) {
                 EmptyView()
             } content: {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(verbatim: figure)
-                        .font(.title.weight(.bold))
+                    Text(verbatim: format(figure))
                         .foregroundStyle(Color.ink)
-                        .figure()
+                        .heroFigure()
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                     Group {
-                        if filter.kinds != [.odometer], lastYear.contains(where: { $0.amount != nil }) {
-                            let previous = "\(lastYearDate.formatted(.dateTime.year())) \(Money.format(lastYear.total, currency: currency))"
-                            Text("\(counted.count) records") + Text(verbatim: " · \(previous)")
+                        if let lastYear = summary.lastYear {
+                            let year = lastYear.start.formatted(.dateTime.year())
+                            Text("\(summary.count) records")
+                                + Text(verbatim: " · \(year) \(Money.format(lastYear.cost, currency: currency))")
                         } else {
-                            Text("\(counted.count) records")
+                            Text("\(summary.count) records")
                         }
                     }
                     .font(.footnote)
@@ -288,66 +249,17 @@ private struct RecordHistory: View {
         }
     }
 
+    private func format(_ figure: HistorySummary.Figure) -> String {
+        switch figure {
+        case let .cost(amount): Money.format(amount, currency: currency)
+        case let .distance(distance): vehicle.distanceUnit.format(distance)
+        }
+    }
+
     /// "October", or "October 2025" before this year.
     private func monthTitle(_ start: Date) -> Text {
         let thisYear = Calendar.current.isDate(start, equalTo: .now, toGranularity: .year)
         return Text(start, format: thisYear ? .dateTime.month(.wide) : .dateTime.month(.wide).year())
-    }
-}
-
-/// What the list shows: all of it until something is chosen.
-private struct RecordFilter: Equatable {
-    var period = RecordPeriod.all
-    /// Empty: every kind.
-    var kinds: Set<RecordKind> = []
-    var withReceipt = false
-
-    var isActive: Bool { self != RecordFilter() }
-
-    func includes(_ record: VehicleRecord) -> Bool {
-        period.contains(record.date)
-            && (kinds.isEmpty || kinds.contains(record.kind))
-            && (!withReceipt || !(record.attachments ?? []).isEmpty)
-    }
-
-    /// "Fuel, Maintenance", in the kinds' own order.
-    var kindsTitle: String {
-        RecordKind.allCases.filter(kinds.contains).map { String(localized: $0.title) }.joined(separator: ", ")
-    }
-}
-
-private enum RecordPeriod: CaseIterable {
-    case all, thisMonth, lastThreeMonths, thisYear, lastYear
-
-    var title: LocalizedStringResource {
-        switch self {
-        case .all: "All Time"
-        case .thisMonth: "This Month"
-        case .lastThreeMonths: "Last 3 Months"
-        case .thisYear: "This Year"
-        case .lastYear: "Last Year"
-        }
-    }
-
-    /// Calendar periods, the current one included: "last 3 months" is this
-    /// month and the two before it.
-    func contains(_ date: Date) -> Bool {
-        let now = Date.now, calendar = Calendar.current
-        switch self {
-        case .all:
-            return true
-        case .thisMonth:
-            return calendar.isDate(date, equalTo: now, toGranularity: .month)
-        case .lastThreeMonths:
-            let thisMonth = calendar.dateInterval(of: .month, for: now)?.start ?? now
-            let start = calendar.date(byAdding: .month, value: -2, to: thisMonth) ?? thisMonth
-            return date >= start
-        case .thisYear:
-            return calendar.isDate(date, equalTo: now, toGranularity: .year)
-        case .lastYear:
-            let last = calendar.date(byAdding: .year, value: -1, to: now) ?? now
-            return calendar.isDate(date, equalTo: last, toGranularity: .year)
-        }
     }
 }
 
@@ -408,35 +320,5 @@ private struct MonthCard: View {
             .fill(Color.surface)
             .padding(.horizontal, 16)
             .padding(.bottom, isLast ? 4 : 0)
-    }
-}
-
-/// Records of one month or one day, newest first.
-private struct RecordGroup {
-    let start: Date
-    let records: [VehicleRecord]
-
-    /// Nil when nothing in the month has a cost, so readings alone don't read as free.
-    var total: Int? {
-        records.contains { $0.amount != nil } ? records.total : nil
-    }
-
-    var days: [RecordGroup] { records.grouped(by: .day) }
-}
-
-private extension Array where Element == VehicleRecord {
-    /// Records already newest first, gathered in that order.
-    func grouped(by period: Calendar.Component) -> [RecordGroup] {
-        let calendar = Calendar.current
-        var groups: [(start: Date, records: [VehicleRecord])] = []
-        for record in self {
-            let start = calendar.dateInterval(of: period, for: record.date)?.start ?? record.date
-            if let last = groups.indices.last, groups[last].start == start {
-                groups[last].records.append(record)
-            } else {
-                groups.append((start, [record]))
-            }
-        }
-        return groups.map { RecordGroup(start: $0.start, records: $0.records) }
     }
 }

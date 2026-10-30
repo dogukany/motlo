@@ -26,14 +26,13 @@ struct ReminderDetail: View {
             }
             completeSection
             if let notes = reminder.notes {
-                Section("Note") { Text(notes) }
+                Section { Text(notes) } header: { SectionTitle("Note") }
             }
             Section {
                 Button("Delete Reminder", role: .destructive) { deleting = reminder }
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(Color.canvas)
+        .screenList()
         .navigationTitle(Text(verbatim: reminder.title))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -46,41 +45,14 @@ struct ReminderDetail: View {
     }
 
     private var summary: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            // The kind is the title until the owner names it.
-            Group {
-                if reminder.name?.nonEmpty != nil {
-                    Label {
-                        Text(reminder.kind.title)
-                    } icon: {
-                        Image(systemName: reminder.kind.systemImage)
-                    }
-                } else {
-                    Image(systemName: reminder.kind.systemImage)
-                }
-            }
-            .font(.subheadline)
-            .foregroundStyle(.secondary)
-
-            Text(verbatim: reminder.title)
-                .font(.title2.weight(.semibold))
-
+        DetailSummary(item: .reminder(reminder)) {
             if !reminder.isOpen, let done = reminder.completedAt {
                 Label("Done \(done.formatted(date: .long, time: .omitted))", systemImage: "checkmark.circle.fill")
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(.secondary)
-            } else if let remaining = UpcomingItem.reminder(reminder).remaining {
-                Label {
-                    Text(verbatim: remaining.text)
-                } icon: {
-                    Image(systemName: "bell.fill")
-                }
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(remaining.status.style)
+                    .foregroundStyle(Color.inkMuted)
+            } else {
+                RemainingLabel(end: reminder.dueDate)
             }
         }
-        .padding(.vertical, 6)
-        .accessibilityElement(children: .combine)
     }
 
     @ViewBuilder
@@ -97,7 +69,7 @@ struct ReminderDetail: View {
                     Text("Marks it as done.")
                 }
             }
-        } else if !isLocked {
+        } else if !vehicles.isLocked(reminder.vehicle, isPro: pro.isPro) {
             Section {
                 Button("Not Done Yet", systemImage: "arrow.uturn.backward", action: reopen)
             } footer: {
@@ -106,14 +78,9 @@ struct ReminderDetail: View {
         }
     }
 
-    /// The free plan keeps this vehicle read-only.
-    private var isLocked: Bool {
-        reminder.vehicle.map { vehicles.isLocked($0, isPro: pro.isPro) } ?? false
-    }
-
     /// Opening it again counts towards the free plan's open reminders, as adding one does.
     private func reopen() {
-        guard FreePlan.canAddReminder(toOpen: vehicles.openReminderCount, isPro: pro.isPro) else {
+        guard vehicles.canOpenReminder(isPro: pro.isPro) else {
             router.sheet = .pro
             return
         }

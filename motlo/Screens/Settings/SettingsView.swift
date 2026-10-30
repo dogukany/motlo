@@ -20,8 +20,6 @@ struct SettingsView: View {
     /// What a restore from here came to, when it found nothing or failed.
     @State private var restoreOutcome: ProStore.Outcome?
 
-    private static let site = URL(string: "https://motlo.app")!
-
     var body: some View {
         NavigationStack {
             Form {
@@ -47,13 +45,13 @@ struct SettingsView: View {
                 }
                 Section {
                     NavigationLink(value: Route.currency) {
-                        settingRow("Currency", systemImage: "banknote") { Text(verbatim: Money.name(currency)) }
+                        settingRow(Text("Currency"), systemImage: "banknote") { Text(verbatim: Money.name(currency)) }
                     }
                     Button { open(UIApplication.openSettingsURLString) } label: {
-                        settingRow("Language", systemImage: "globe") { Text(verbatim: languageName) }
+                        settingRow(Text("Language"), systemImage: "globe") { Text(verbatim: languageName) }
                     }
                     Button { open(UIApplication.openNotificationSettingsURLString) } label: {
-                        settingRow("Notifications", systemImage: "bell") { notificationsValue }
+                        settingRow(Text("Notifications"), systemImage: "bell") { notificationsValue }
                     }
                 } header: {
                     SectionTitle("Preferences")
@@ -82,13 +80,13 @@ struct SettingsView: View {
                     iCloudFooter
                 }
                 Section {
-                    Link(destination: Self.site.appending(path: "support")) {
+                    Link(destination: .website.appending(path: "support")) {
                         Label { Text("Support") } icon: { SettingIcon(systemName: "questionmark.bubble") }
                     }
-                    Link(destination: Self.site.appending(path: "privacy")) {
+                    Link(destination: .website.appending(path: "privacy")) {
                         Label { Text("Privacy Policy") } icon: { SettingIcon(systemName: "hand.raised") }
                     }
-                    Link(destination: Self.site.appending(path: "terms")) {
+                    Link(destination: .website.appending(path: "terms")) {
                         Label { Text("Terms of Use") } icon: { SettingIcon(systemName: "doc.text") }
                     }
                 } header: {
@@ -102,9 +100,9 @@ struct SettingsView: View {
                 // Links take the tint; the rows read as settings, not as blue text.
                 .tint(Color.ink)
             }
-            .scrollContentBackground(.hidden)
-            .background(Color.canvas)
+            .screenList()
             .navigationTitle("Settings")
+            .navigationBarTitleDisplayMode(.inline)
             .confirmsDelete($deleting)
             .alert(Text(verbatim: "motlo Pro"), isPresented: Binding { restoreOutcome != nil } set: { _ in
                 restoreOutcome = nil
@@ -141,8 +139,7 @@ struct SettingsView: View {
         return Text("Your vehicles, records and files sync through your private iCloud account. motlo's developer can't see them.")
     }
 
-    /// Not Pro: one blue card that says what it opens, the way in, and the
-    /// way back for an owner who already bought it. Pro: the plan, quietly.
+    /// Not Pro: the blue card. Pro: the plan, quietly.
     @ViewBuilder
     private var proSection: some View {
         if pro.isPro {
@@ -159,56 +156,14 @@ struct SettingsView: View {
             }
         } else {
             Section {
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack(spacing: 6) {
-                        Image(systemName: "checkmark.seal.fill")
-                        Text(verbatim: "motlo Pro")
-                    }
-                    .font(.headline)
-                    Text("Every car in the household, every reminder, reports and export.")
-                        .font(.subheadline)
-                        .foregroundStyle(.white.opacity(0.85))
-                        .fixedSize(horizontal: false, vertical: true)
-                    // Plain buttons, so each one in the row answers only its own tap.
-                    HStack(spacing: 16) {
-                        Button { router.sheet = .pro } label: {
-                            Text("Get motlo Pro")
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(Color.brand)
-                                .padding(.horizontal, 16)
-                                .frame(height: 34)
-                                .background(.white, in: .capsule)
-                        }
-                        Button(action: restore) {
-                            ViewThatFits(in: .horizontal) {
-                                Text("Restore Purchases")
-                                Text("Restore")
-                            }
-                            .font(.footnote.weight(.semibold))
-                            .foregroundStyle(.white.opacity(0.85))
-                        }
-                        .disabled(pro.isWorking)
-                    }
-                    .buttonStyle(.plain)
-                    .lineLimit(1)
-                    .padding(.top, 10)
-                }
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(18)
-                .background(Color.brand, in: .rect(cornerRadius: 20, style: .continuous))
-                .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
+                ProCard(restore: restore)
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
             }
         }
     }
 
     /// A setting as iOS lists one: its symbol in a tile, its name, what it is set to.
-    private func settingRow(_ title: LocalizedStringKey, systemImage: String,
-                            @ViewBuilder value: () -> some View) -> some View {
-        settingRow(Text(title), systemImage: systemImage, value: value)
-    }
-
     private func settingRow(_ title: Text, systemImage: String, @ViewBuilder value: () -> some View) -> some View {
         LabeledContent {
             value().foregroundStyle(Color.inkMuted)
@@ -284,21 +239,6 @@ struct SettingsView: View {
     }
 }
 
-/// A section's name small and quiet, as walti's: iOS 26's own headers
-/// read as large as the rows under them.
-private struct SectionTitle: View {
-    let title: LocalizedStringKey
-
-    init(_ title: LocalizedStringKey) { self.title = title }
-
-    var body: some View {
-        Text(title)
-            .font(.footnote.weight(.semibold))
-            .foregroundStyle(Color.inkMuted)
-            .textCase(nil)
-    }
-}
-
 /// iOS Settings' tiles, in motlo's grey: the symbol tells the row, colour stays with actions.
 private struct SettingIcon: View {
     let systemName: String
@@ -313,5 +253,55 @@ private struct SettingIcon: View {
             .frame(width: size, height: size)
             .background(isAction ? Color.brand : Color.tile, in: .rect(cornerRadius: size * 0.26, style: .continuous))
             .accessibilityHidden(true)
+    }
+}
+
+/// One blue card that says what motlo Pro opens, the way in, and the way back
+/// for an owner who already bought it.
+private struct ProCard: View {
+    let restore: () -> Void
+
+    @Environment(AppRouter.self) private var router
+    @Environment(ProStore.self) private var pro
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 6) {
+                Image(systemName: "checkmark.seal.fill")
+                Text(verbatim: "motlo Pro")
+            }
+            .font(.headline)
+            Text("Every car in the household, every reminder, reports and export.")
+                .font(.subheadline)
+                .foregroundStyle(.white.opacity(0.85))
+                .fixedSize(horizontal: false, vertical: true)
+            // Plain buttons, so each one in the row answers only its own tap.
+            HStack(spacing: 16) {
+                Button { router.sheet = .pro } label: {
+                    Text("Get motlo Pro")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Color.brand)
+                        .padding(.horizontal, 16)
+                        .frame(height: 34)
+                        .background(.white, in: .capsule)
+                }
+                Button(action: restore) {
+                    ViewThatFits(in: .horizontal) {
+                        Text("Restore Purchases")
+                        Text("Restore")
+                    }
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.white.opacity(0.85))
+                }
+                .disabled(pro.isWorking)
+            }
+            .buttonStyle(.plain)
+            .lineLimit(1)
+            .padding(.top, 10)
+        }
+        .foregroundStyle(.white)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(18)
+        .background(Color.brand, in: .rect(cornerRadius: 20, style: .continuous))
     }
 }

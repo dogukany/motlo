@@ -2204,6 +2204,16 @@
         }
       }
     },
+    "Repeating opens it again, and the free plan keeps three reminders open at a time." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tekrar edince yeniden açılır; ücretsiz planda aynı anda üç açık hatırlatıcı olabilir."
+          }
+        }
+      }
+    },
     "Repeats" : {
       "localizations" : {
         "tr" : {
@@ -2725,7 +2735,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ tarihine kadar"
+            "value" : "Bitiş %@"
           }
         }
       }

@@ -59,6 +59,73 @@ extension Vehicle {
     private var makeAndModel: String {
         [make, model ?? ""].map(\.trimmed).filter { !$0.isEmpty }.joined(separator: " ")
     }
+
+    /// The plate as it is stored: upper case, single spaces, any script (a
+    /// Turkish keyboard's İ becomes I, as plates write it).
+    static func cleanPlate(_ typed: String) -> String {
+        typed.replacingOccurrences(of: "İ", with: "I").uppercased()
+            .split(whereSeparator: \.isWhitespace).joined(separator: " ")
+    }
+}
+
+// MARK: - Draft
+
+/// A vehicle as its form holds it: text as typed, nothing written until `write`.
+struct VehicleDraft {
+    var plate: String
+    var make: String
+    var model: String
+    /// Text, as every number in motlo is typed (`NumberField`): read as it is
+    /// typed, not only once the field is left, so Save never misses it.
+    var year: String
+    /// Asked only when adding, and kept as the first reading.
+    var odometer = ""
+    var nickname: String
+    var unit = DistanceUnit.device
+
+    private let vehicle: Vehicle?
+
+    /// Model years motlo accepts: from the first cars anyone still drives to next year's.
+    static let years = 1900...(Calendar.current.component(.year, from: .now) + 1)
+
+    init(vehicle: Vehicle?) {
+        self.vehicle = vehicle
+        plate = vehicle?.plate ?? ""
+        make = vehicle?.make ?? ""
+        model = vehicle?.model ?? ""
+        year = vehicle?.modelYear.map(String.init) ?? ""
+        nickname = vehicle?.nickname ?? ""
+    }
+
+    var modelYear: Int? { NumberText.positiveInt(year) }
+
+    /// Asked, not dropped on saving: "20250" says nothing without it.
+    var yearFits: Bool { modelYear.map(Self.years.contains) ?? true }
+
+    var canSave: Bool { make.nonEmpty != nil && yearFits }
+
+    var hasChanges: Bool {
+        plate != (vehicle?.plate ?? "") || make != (vehicle?.make ?? "") || model != (vehicle?.model ?? "")
+            || year != (vehicle?.modelYear.map(String.init) ?? "") || !odometer.isEmpty
+            || nickname != (vehicle?.nickname ?? "")
+    }
+
+    /// The vehicle written to: the one opened, or a new one with its first reading.
+    func write(in context: ModelContext) -> Vehicle {
+        let target = vehicle ?? Vehicle(distanceUnit: unit)
+        if vehicle == nil { context.insert(target) }
+        target.make = make.trimmed
+        target.model = model.nonEmpty
+        target.modelYear = modelYear
+        target.nickname = nickname.nonEmpty
+        target.plate = Vehicle.cleanPlate(plate).nonEmpty
+        if vehicle == nil, let reading = NumberText.positiveInt(odometer) {
+            let record = VehicleRecord(vehicle: target, kind: .odometer)
+            record.odometer = reading
+            context.insert(record)
+        }
+        return target
+    }
 }
 
 // MARK: - Records
@@ -71,18 +138,26 @@ extension Vehicle {
         (records ?? []).sorted { ($0.day, $0.createdAt) > ($1.day, $1.createdAt) }
     }
 
-    func spent(inMonthOf date: Date) -> Int {
-        spent(in: .month, of: date)
-    }
-
-    func spent(inYearOf date: Date) -> Int {
-        spent(in: .year, of: date)
-    }
-
-    private func spent(in period: Calendar.Component, of date: Date) -> Int {
+    /// What the records in the month (or year…) of `date` cost.
+    func spent(in period: Calendar.Component, of date: Date) -> Int {
         (records ?? []).filter { Calendar.current.isDate($0.date, equalTo: date, toGranularity: period) }.total
     }
 
+    /// The Garage's last five. Bare readings stay in History: the latest is
+    /// the header's number, and each one would push an expense out.
+    var recentRecords: [VehicleRecord] {
+        Array(sortedRecords.lazy.filter { $0.kind != .odometer }.prefix(5))
+    }
+
+    /// What this kind cost the last time it had a cost; the record being edited doesn't count.
+    func lastAmount(of kind: RecordKind, excluding record: VehicleRecord? = nil) -> Int? {
+        sortedRecords.first { $0.kind == kind && $0.id != record?.id && $0.amount != nil }?.amount
+    }
+}
+
+// MARK: - Readings
+
+extension Vehicle {
     /// Not stored: the highest reading in the records. Readings are only ever
     /// added, so two phones writing at once never overwrite each other.
     var odometer: Int? {
@@ -94,13 +169,20 @@ extension Vehicle {
         return datedReadings.filter { $0.value == odometer }.map(\.date).max()
     }
 
-    /// The highest reading less the highest from before the year; nil without one from before.
-    func distance(inYearOf date: Date) -> Int? {
-        guard let odometer,
-              let start = Calendar.current.dateInterval(of: .year, for: date)?.start,
-              let before = datedReadings.filter({ $0.date < start }).map(\.value).max()
-        else { return nil }
-        return max(0, odometer - before)
+    /// Days from the last reading to `date`; 0 without one.
+    func daysSinceReading(to date: Date) -> Int {
+        odometerDate.map { Due.daysLeft(until: date, now: $0) } ?? 0
+    }
+
+    /// How far the car went in a period: its highest reading in it less the
+    /// highest before it, or, in the car's first period, the lowest in it.
+    /// Nil without a reading in it, or when the readings show no distance.
+    func distance(in interval: DateInterval) -> Int? {
+        let inside = datedReadings.filter { interval.contains($0.date) }.map(\.value)
+        guard let top = inside.max() else { return nil }
+        let before = datedReadings.filter { $0.date < interval.start }.map(\.value).max()
+        guard let bottom = before ?? inside.min(), top > bottom else { return nil }
+        return top - bottom
     }
 
     /// Readings only go up with time: none on an earlier day or the same day
@@ -126,9 +208,20 @@ extension Vehicle {
         return (floor, ceiling)
     }
 
+    /// While typed, said only once it has as many digits as the reading it
+    /// must pass, or more: before that it is a number still being typed, not
+    /// a mistake. Once left, wrong whenever it doesn't fit, so Save is never
+    /// off unsaid.
+    func readingIsWrong(_ reading: Int?, on date: Date, excluding record: VehicleRecord? = nil,
+                        isTyping: Bool) -> Bool {
+        guard let reading, !readingFits(reading, on: date, excluding: record) else { return false }
+        guard isTyping else { return true }
+        let floor = readingBounds(on: date, excluding: record).floor ?? odometer ?? 0
+        return String(reading).count >= String(floor).count
+    }
+
     private var datedReadings: [(value: Int, date: Date)] {
         (records ?? []).compactMap { record in record.odometer.map { (value: $0, date: record.date) } }
-            .filter { $0.value > 0 }
     }
 }
 
@@ -180,6 +273,8 @@ nonisolated enum UpcomingItem: Identifiable, Hashable {
         case let .reminder(reminder): reminder.dueDate
         }
     }
+
+    var status: Due.Status { Due.status(until: date) }
 }
 
 extension Vehicle {
@@ -191,41 +286,45 @@ extension Vehicle {
         let documents = (documents ?? []).filter(\.comesUp).map(UpcomingItem.document)
         return (documents + openReminders.map(UpcomingItem.reminder)).sorted { $0.date < $1.date }
     }
+
+    /// The Garage's few: everything due or close, then the reminders after it
+    /// up to three rows. A document further off is in the Documents tab.
+    var comingUp: [UpcomingItem] {
+        let all = upcoming
+        let urgent = all.filter(\.status.isPressing)
+        let later = all.filter { item in
+            if case .reminder = item { item.status == .upcoming } else { false }
+        }
+        return urgent + later.prefix(max(0, 3 - urgent.count))
+    }
 }
 
 // MARK: - Free plan
 
+/// The vehicles as `@Query(sort: \Vehicle.createdAt)` returns them: oldest first.
+///
 /// Without Pro: one vehicle and three open reminders; records are never
 /// limited. What was added under Pro stays when it ends (nothing is deleted or
 /// hidden), but only the oldest vehicle can change, and no reminder is added
 /// past the limit.
-nonisolated enum FreePlan {
-    static let vehicleLimit = 1
-    static let reminderLimit = 3
-
-    static func canAddVehicle(toExisting count: Int, isPro: Bool) -> Bool {
-        isPro || count < vehicleLimit
-    }
-
-    /// Open ones count: a reminder done makes room for the next.
-    static func canAddReminder(toOpen count: Int, isPro: Bool) -> Bool {
-        isPro || count < reminderLimit
-    }
-}
-
-/// The vehicles as `@Query(sort: \Vehicle.createdAt)` returns them: oldest first.
 extension Array where Element == Vehicle {
     /// The vehicle with this id, or the first one when it is gone.
     func selected(_ id: String) -> Vehicle? {
         first { $0.id.uuidString == id } ?? first
     }
 
-    var openReminderCount: Int {
-        reduce(0) { $0 + $1.openReminders.count }
+    func canAddVehicle(isPro: Bool) -> Bool {
+        isPro || isEmpty
     }
 
-    func isLocked(_ vehicle: Vehicle, isPro: Bool) -> Bool {
-        guard !isPro, let position = firstIndex(where: { $0.id == vehicle.id }) else { return false }
-        return position >= FreePlan.vehicleLimit
+    /// Open ones count: a reminder done makes room for the next.
+    func canOpenReminder(isPro: Bool) -> Bool {
+        isPro || reduce(0) { $0 + $1.openReminders.count } < 3
+    }
+
+    /// Read-only: any but the oldest, without Pro.
+    func isLocked(_ vehicle: Vehicle?, isPro: Bool) -> Bool {
+        guard !isPro, let vehicle, let position = firstIndex(where: { $0.id == vehicle.id }) else { return false }
+        return position > 0
     }
 }

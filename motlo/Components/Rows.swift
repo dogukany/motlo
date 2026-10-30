@@ -18,7 +18,6 @@ struct Rows<Element: Identifiable, Row: View>: View {
     }
 }
 
-/// The line between two rows, from where their text starts.
 struct Hairline: View {
     let leading: CGFloat
 
@@ -43,6 +42,39 @@ struct RowIcon: View {
     }
 }
 
+/// What every list row shares: the kind's symbol, a title with a muted line
+/// under it, and whatever stands on the right.
+struct ItemRow<Trailing: View>: View {
+    let systemImage: String
+    let title: Text
+    var detail: Text?
+    @ViewBuilder var trailing: Trailing
+
+    var body: some View {
+        HStack(spacing: 12) {
+            RowIcon(systemName: systemImage)
+            VStack(alignment: .leading, spacing: 2) {
+                title.font(.subheadline.weight(.semibold))
+                if let detail {
+                    detail.font(.footnote).foregroundStyle(Color.inkMuted)
+                }
+            }
+            Spacer(minLength: Trailing.self == EmptyView.self ? 0 : 8)
+            trailing
+        }
+        .lineLimit(1)
+        // A colour, not `.primary`, which resolves to the tint inside a button.
+        .foregroundStyle(Color.ink)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+extension ItemRow where Trailing == EmptyView {
+    init(systemImage: String, title: Text, detail: Text?) {
+        self.init(systemImage: systemImage, title: title, detail: detail) { EmptyView() }
+    }
+}
+
 struct RecordRow: View {
     let record: VehicleRecord
     /// When the list mixes several cars.
@@ -53,15 +85,8 @@ struct RecordRow: View {
     @Environment(\.currency) private var currency
 
     var body: some View {
-        HStack(spacing: 12) {
-            RowIcon(systemName: record.kind.systemImage)
-            VStack(alignment: .leading, spacing: 2) {
-                title.font(.subheadline.weight(.semibold))
-                if !detail.isEmpty {
-                    Text(detail).font(.footnote).foregroundStyle(Color.inkMuted)
-                }
-            }
-            Spacer(minLength: 8)
+        ItemRow(systemImage: record.kind.systemImage, title: Text(verbatim: record.displayTitle),
+                detail: detail.isEmpty ? nil : Text(detail)) {
             if let trailing {
                 trailing
                     .figure()
@@ -69,13 +94,7 @@ struct RecordRow: View {
                     .layoutPriority(1)
             }
         }
-        .lineLimit(1)
-        // A colour, not `.primary`, which resolves to the tint inside a button.
-        .foregroundStyle(Color.ink)
-        .accessibilityElement(children: .combine)
     }
-
-    private var title: Text { Text(verbatim: record.displayTitle) }
 
     private var unit: DistanceUnit? { record.vehicle?.distanceUnit }
 
@@ -104,8 +123,6 @@ struct RecordRow: View {
 /// A bare reading has nothing more to open.
 struct RecordLink: View {
     let record: VehicleRecord
-    /// Off beside a day column, which also takes the leading margin.
-    var showsDate = true
 
     @State private var deleting: VehicleRecord?
 
@@ -128,9 +145,8 @@ struct RecordLink: View {
     }
 
     private var label: some View {
-        RecordRow(record: record, showsDate: showsDate)
-            .padding(.leading, showsDate ? 16 : 0)
-            .padding(.trailing, 16)
+        RecordRow(record: record)
+            .padding(.horizontal, 16)
             .padding(.vertical, 11)
             .contentShape(.rect)
     }
@@ -140,30 +156,16 @@ struct DocumentRow: View {
     let document: Document
 
     var body: some View {
-        HStack(spacing: 12) {
-            RowIcon(systemName: document.kind.systemImage)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: document.displayTitle)
-                    .font(.subheadline.weight(.semibold))
-                if let number = document.number?.nonEmpty {
-                    Text(verbatim: number)
-                        .font(.footnote)
-                        .foregroundStyle(Color.inkMuted)
-                }
-            }
-            .lineLimit(1)
-            Spacer(minLength: 8)
+        ItemRow(systemImage: document.kind.systemImage, title: Text(verbatim: document.displayTitle),
+                detail: document.number?.nonEmpty.map { Text(verbatim: $0) }) {
             if let end = document.validUntil {
                 Text(verbatim: end.short)
                     .font(.footnote)
-                    .foregroundStyle(Due.status(daysLeft: Due.daysLeft(until: end, now: .now)).style)
+                    .foregroundStyle(Due.status(until: end).style)
                     .figure()
-                    .lineLimit(1)
             }
         }
-        .foregroundStyle(Color.ink)
         .contentShape(.rect)
-        .accessibilityElement(children: .combine)
     }
 }
 
@@ -171,29 +173,15 @@ struct UpcomingRow: View {
     let item: UpcomingItem
 
     var body: some View {
-        HStack(spacing: 12) {
-            RowIcon(systemName: item.systemImage)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: item.title).font(.subheadline.weight(.semibold))
-                subtitle.font(.footnote)
-            }
-            Spacer(minLength: 0)
-        }
-        .lineLimit(1)
-        .foregroundStyle(Color.ink)
-        .accessibilityElement(children: .combine)
+        ItemRow(systemImage: item.systemImage, title: Text(verbatim: item.title), detail: subtitle)
     }
 
     /// "18 days · 10 Nov".
     private var subtitle: Text {
-        let due = item.date == .distantFuture ? "" : item.date.short
-        guard let remaining = item.remaining else {
-            return Text(verbatim: due).foregroundStyle(Color.inkMuted)
-        }
-        let left = Text(verbatim: remaining.text)
-            .fontWeight(remaining.status.isPressing ? .semibold : nil)
-            .foregroundStyle(remaining.status.style)
-        return due.isEmpty ? left : left + Text(verbatim: " · \(due)").foregroundStyle(Color.inkMuted)
+        Text(verbatim: Due.remainingText(until: item.date))
+            .fontWeight(item.status.isPressing ? .medium : nil)
+            .foregroundStyle(item.status.style)
+            + Text(verbatim: " · \(item.date.short)").foregroundStyle(Color.inkMuted)
     }
 }
 
@@ -202,15 +190,8 @@ struct DoneReminderRow: View {
     let reminder: Reminder
 
     var body: some View {
-        HStack(spacing: 12) {
-            RowIcon(systemName: reminder.kind.systemImage)
-            Text(verbatim: reminder.title).font(.subheadline.weight(.semibold))
-            Spacer(minLength: 8)
-            Text(verbatim: reminder.completedAt?.short ?? "")
-                .foregroundStyle(Color.inkMuted)
+        ItemRow(systemImage: reminder.kind.systemImage, title: Text(verbatim: reminder.title)) {
+            Text(verbatim: reminder.completedAt?.short ?? "").foregroundStyle(Color.inkMuted)
         }
-        .lineLimit(1)
-        .foregroundStyle(Color.ink)
-        .accessibilityElement(children: .combine)
     }
 }

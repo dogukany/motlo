@@ -11,27 +11,14 @@ struct RecordDetail: View {
     var body: some View {
         List {
             Section {
-                VStack(alignment: .leading, spacing: 6) {
-                    Label {
-                        Text(record.kind.title)
-                    } icon: {
-                        Image(systemName: record.kind.systemImage)
-                    }
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-
-                    // The cost large when it is known; otherwise what happened.
+                // The cost large when it is known; otherwise what happened.
+                DetailSummary(systemImage: record.kind.systemImage, kind: Text(record.kind.title)) {
                     if let amount = record.amount {
-                        Text(verbatim: Money.format(amount, currency: currency))
-                            .font(.largeTitle.weight(.semibold))
-                            .figure()
+                        Text(verbatim: Money.format(amount, currency: currency)).heroFigure()
                     } else {
-                        Text(verbatim: record.displayTitle)
-                            .font(.title2.weight(.semibold))
+                        Text(verbatim: record.displayTitle).detailTitle()
                     }
                 }
-                .padding(.vertical, 6)
-                .accessibilityElement(children: .combine)
             }
 
             Section {
@@ -42,9 +29,9 @@ struct RecordDetail: View {
             }
 
             if let notes = record.notes, record.amount != nil {
-                Section("Note") {
+                Section {
                     Text(notes)
-                }
+                } header: { SectionTitle("Note") }
             }
 
             AttachmentsSection(attachments: record.attachments, owner: .record(record))
@@ -53,8 +40,7 @@ struct RecordDetail: View {
                 Button("Delete Record", role: .destructive) { deleting = record }
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(Color.canvas)
+        .screenList()
         .navigationTitle(Text(record.kind.title))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

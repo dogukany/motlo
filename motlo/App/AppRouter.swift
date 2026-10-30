@@ -21,7 +21,7 @@ final class AppRouter {
         tab = UserDefaults.standard.string(forKey: PreferenceKey.selectedTab).flatMap(Tab.init) ?? .garage
     }
 
-    enum Sheet: Identifiable {
+    enum Sheet: Identifiable, Hashable {
         case pro
         case vehicle(Vehicle?)
         case odometer(Vehicle)
@@ -33,20 +33,7 @@ final class AppRouter {
         case editingDocument(Document)
         case renewing(Document)
 
-        var id: String {
-            switch self {
-            case .pro: "pro"
-            case let .vehicle(vehicle): "vehicle-\(vehicle?.id.uuidString ?? "new")"
-            case let .odometer(vehicle): "odometer-\(vehicle.id)"
-            case let .expense(vehicle): "expense-\(vehicle.id)"
-            case let .editingRecord(record): "record-\(record.id)"
-            case let .reminder(vehicle, kind): "reminder-\(vehicle.id)-\(kind.rawValue)"
-            case let .editingReminder(reminder): "reminder-\(reminder.id)"
-            case let .document(vehicle, kind): "document-\(vehicle.id)-\(kind.rawValue)"
-            case let .editingDocument(document): "document-\(document.id)"
-            case let .renewing(document): "renewing-\(document.id)"
-            }
-        }
+        var id: Self { self }
     }
 }
 
@@ -106,17 +93,10 @@ struct EditorSheetView: View {
     private var needsPro: Bool {
         switch sheet {
         case .pro: true
-        case .vehicle(nil): !FreePlan.canAddVehicle(toExisting: vehicles.count, isPro: pro.isPro)
-        case .reminder: !FreePlan.canAddReminder(toOpen: vehicles.openReminderCount, isPro: pro.isPro) || vehicleIsLocked
-        // A done one-off set to repeat is open again, as "Not Done Yet" makes it.
-        case let .editingReminder(reminder) where !reminder.isOpen:
-            !FreePlan.canAddReminder(toOpen: vehicles.openReminderCount, isPro: pro.isPro) || vehicleIsLocked
-        default: vehicleIsLocked
+        case .vehicle(nil): !vehicles.canAddVehicle(isPro: pro.isPro)
+        case .reminder: !vehicles.canOpenReminder(isPro: pro.isPro) || vehicles.isLocked(vehicle, isPro: pro.isPro)
+        default: vehicles.isLocked(vehicle, isPro: pro.isPro)
         }
-    }
-
-    private var vehicleIsLocked: Bool {
-        vehicle.map { vehicles.isLocked($0, isPro: pro.isPro) } ?? false
     }
 
     private var vehicle: Vehicle? {
@@ -149,11 +129,11 @@ struct EditorSheetView: View {
         case let .editingReminder(reminder):
             if let vehicle = reminder.vehicle { ReminderEditor(vehicle: vehicle, reminder: reminder) }
         case let .document(vehicle, kind):
-            DocumentEditor(vehicle: vehicle, kind: kind)
+            DocumentEditor(vehicle: vehicle, mode: .add(kind))
         case let .editingDocument(document):
-            if let vehicle = document.vehicle { DocumentEditor(vehicle: vehicle, document: document, mode: .edit) }
+            if let vehicle = document.vehicle { DocumentEditor(vehicle: vehicle, mode: .edit(document)) }
         case let .renewing(document):
-            if let vehicle = document.vehicle { DocumentEditor(vehicle: vehicle, document: document, mode: .renew) }
+            if let vehicle = document.vehicle { DocumentEditor(vehicle: vehicle, mode: .renew(document)) }
         }
     }
 }

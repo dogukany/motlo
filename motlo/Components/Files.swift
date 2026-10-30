@@ -23,7 +23,7 @@ struct AttachmentsSection: View {
     }
 
     private var section: some View {
-        Section("Files") {
+        Section {
             ForEach(sorted) { attachment in
                 Button { preview = attachment.temporaryURL() } label: {
                     HStack(spacing: 12) {
@@ -38,15 +38,13 @@ struct AttachmentsSection: View {
                 }
             }
             if !isLocked { FileAddMenu(onAdd: add) }
-        }
+        } header: { SectionTitle("Files") }
         .quickLookPreview($preview)
         .confirmsDelete($deleting)
         .persistenceAlert($failure)
     }
 
-    private var isLocked: Bool {
-        owner.vehicle.map { vehicles.isLocked($0, isPro: pro.isPro) } ?? false
-    }
+    private var isLocked: Bool { vehicles.isLocked(owner.vehicle, isPro: pro.isPro) }
 
     private var sorted: [Attachment] {
         (attachments ?? []).sorted { $0.createdAt < $1.createdAt }

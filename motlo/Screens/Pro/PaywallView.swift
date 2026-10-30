@@ -11,8 +11,6 @@ struct PaywallView: View {
     @State private var plan = ProStore.Plan.yearly
     @State private var appeared = false
 
-    private static let site = URL(string: "https://motlo.app")!
-
     var body: some View {
         NavigationStack {
             // One screen, never scrolled: where it doesn't fit (a small
@@ -181,9 +179,9 @@ struct PaywallView: View {
 
     private var legalLinks: some View {
         HStack(spacing: 6) {
-            Link("Terms of Use", destination: Self.site.appending(path: "terms"))
+            Link("Terms of Use", destination: .website.appending(path: "terms"))
             Text(verbatim: "·")
-            Link("Privacy Policy", destination: Self.site.appending(path: "privacy"))
+            Link("Privacy Policy", destination: .website.appending(path: "privacy"))
         }
     }
 

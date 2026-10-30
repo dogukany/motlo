@@ -1,17 +1,20 @@
 import SwiftData
 import SwiftUI
 
+/// Adding or editing a reminder, in the expense and document sheets'
+/// language (`NumberEntry`): the due day on the tinted card, then labelled
+/// rows in white groups. Its kind was picked from the add menu and is the
+/// title, so the form never asks it again.
 struct ReminderEditor: View {
     let vehicle: Vehicle
     let reminder: Reminder?
 
     @Environment(\.modelContext) private var context
+    @Environment(ProStore.self) private var pro
+    @Query(sort: \Vehicle.createdAt) private var vehicles: [Vehicle]
     @FocusState private var focus: Field?
-    let kind: ReminderKind
-    @State private var name: String
-    @State private var date: Date
-    @State private var repeatMonths: String
-    @State private var notes: String
+    @State private var draft: ReminderDraft
+    @State private var choosesDay = false
     @State private var failure: PersistenceFailure?
 
     private enum Field {
@@ -21,117 +24,98 @@ struct ReminderEditor: View {
     init(vehicle: Vehicle, reminder: Reminder? = nil, kind: ReminderKind = .maintenance) {
         self.vehicle = vehicle
         self.reminder = reminder
-        self.kind = reminder?.kind ?? kind
-        _name = State(initialValue: reminder?.name ?? "")
-        _date = State(initialValue: reminder?.dueDate ?? .now)
-        _repeatMonths = State(initialValue: reminder?.repeatMonths.map(String.init) ?? "")
-        _notes = State(initialValue: reminder?.notes ?? "")
+        _draft = State(initialValue: ReminderDraft(reminder: reminder, kind: kind))
     }
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section {
-                    FieldRow(title: "Name") {
-                        TextField("Name", text: $name, prompt: Text(kind.title))
+            ScrollView {
+                VStack(spacing: 12) {
+                    DateCard(title: Text("Due Date"), date: draft.date)
+                    EntryRow(systemImage: "textformat", title: Text("Name")) {
+                        TextField("Name", text: $draft.name, prompt: Text(draft.kind.title))
+                            .multilineTextAlignment(.trailing)
+                            .foregroundStyle(Color.ink)
                             .focused($focus, equals: .name)
                     }
-                }
-                Section {
-                    DatePicker("Due Date", selection: $date, displayedComponents: .date)
-                    FieldRow(title: "Repeats Every", suffix: String(localized: "months")) {
-                        NumberField(title: "Repeats Every", text: $repeatMonths, maxDigits: 3, prompt: Text("Optional"))
-                            .focused($focus, equals: .months)
+                    .entryGroup()
+                    whenGroup
+                    EntryRow(systemImage: "text.alignleft", title: Text("Note")) {
+                        TextField("Note", text: $draft.notes, prompt: Text("Optional"))
+                            .multilineTextAlignment(.trailing)
+                            .foregroundStyle(Color.ink)
+                            .focused($focus, equals: .notes)
                     }
-                } footer: {
-                    if monthsFit {
-                        Text("Completing it moves it on to its next due date.")
-                    } else {
-                        Text("Every 1 to 120 months.").foregroundStyle(Color.overdue)
-                    }
+                    .entryGroup()
                 }
-                Section {
-                    TextField("Note", text: $notes, axis: .vertical)
-                        .lineLimit(1...4)
-                        .focused($focus, equals: .notes)
-                }
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
+                .padding(.bottom, 24)
             }
-            .scrollContentBackground(.hidden)
-            .background(Color.canvas)
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
-            .entryToolbar(canSave: monthsFit, hasChanges: hasChanges, save: save)
-            .toolbar { keyboardBar }
-            .persistenceAlert($failure)
+            .entryToolbar(canSave: canSave, hasChanges: draft.hasChanges, save: save)
+            .keyboardDone(isShown: focus == .months) { focus = nil }
+            // The calendar, not the keyboard, opens under the date.
+            .onChange(of: choosesDay) {
+                if choosesDay { focus = nil }
+            }
+            .onChange(of: focus) {
+                if focus != nil { choosesDay = false }
+            }
+        }
+        .entrySheet()
+        .persistenceAlert($failure)
+    }
+
+    private var whenGroup: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            VStack(spacing: 0) {
+                DateRow(title: "Due Date", date: $draft.date, choosesDay: $choosesDay, range: .distantPast ... .distantFuture)
+                Hairline(leading: 56)
+                EntryRow(systemImage: "repeat", title: Text("Repeats Every")) {
+                    HStack(spacing: 4) {
+                        NumberField(title: "Repeats Every", text: $draft.repeatMonths, maxDigits: 3, prompt: Text("Optional"))
+                            .multilineTextAlignment(.trailing)
+                            .focused($focus, equals: .months)
+                        Text("months").foregroundStyle(Color.inkMuted)
+                    }
+                }
+            }
+            .entryGroup()
+            // Inside the footer's style: the innermost colour wins.
+            if !draft.monthsFit {
+                Text("Every 1 to 120 months.").foregroundStyle(Color.overdue).entryFooter()
+            } else if opensPastLimit {
+                Text("Repeating opens it again, and the free plan keeps three reminders open at a time.")
+                    .foregroundStyle(Color.overdue)
+                    .entryFooter()
+            } else {
+                Text("Completing it moves it on to its next due date.").entryFooter()
+            }
         }
     }
 
     private var title: Text {
         if reminder != nil { return Text("Edit Reminder") }
-        return kind == .other ? Text("New Reminder") : Text("\(Text(kind.title)) Reminder")
+        return draft.kind == .other ? Text("New Reminder") : Text("\(Text(draft.kind.title)) Reminder")
     }
 
-    /// Ten years at most: past that a date can't hold the next one.
-    private var monthsFit: Bool {
-        NumberText.positiveInt(repeatMonths).map { $0 <= 120 } ?? true
-    }
+    private var opensPastLimit: Bool { draft.opensPastLimit(canOpenReminder: vehicles.canOpenReminder(isPro: pro.isPro)) }
 
-    private var hasChanges: Bool {
-        name != (reminder?.name ?? "") || repeatMonths != (reminder?.repeatMonths.map(String.init) ?? "")
-            || notes != (reminder?.notes ?? "")
-            || !Calendar.current.isDate(date, inSameDayAs: reminder?.dueDate ?? .now)
-    }
-
-    @ToolbarContentBuilder
-    private var keyboardBar: some ToolbarContent {
-        // The number pad has no return key.
-        ToolbarItemGroup(placement: .keyboard) {
-            if focus == .months {
-                Spacer()
-                Button("Done") { focus = nil }
-            }
-        }
-    }
-
-    // MARK: - Save
+    private var canSave: Bool { draft.canSave(canOpenReminder: vehicles.canOpenReminder(isPro: pro.isPro)) }
 
     /// Asks the rule once more before writing, whatever the button showed.
     private func save() -> Bool {
-        guard monthsFit else { return false }
-        let target = reminder ?? Reminder(kind: kind, vehicle: vehicle)
-        if reminder == nil { context.insert(target) }
-        target.name = name.nonEmpty
-        target.dueDate = date
-        target.repeatMonths = NumberText.positiveInt(repeatMonths)
-        target.notes = notes.nonEmpty
+        guard canSave else { return false }
+        draft.write(for: vehicle, in: context)
         do {
             try context.saveOrRollback()
             return true
         } catch {
             failure = PersistenceFailure(error)
             return false
-        }
-    }
-}
-
-/// A labelled field in a form: the label on the left, what you type on the
-/// right, and its unit or currency after it. Not `LabeledContent`, which is for
-/// values you only read — its content does not take taps.
-private struct FieldRow<Field: View>: View {
-    let title: LocalizedStringKey
-    var suffix: String?
-    @ViewBuilder let field: Field
-
-    var body: some View {
-        HStack(spacing: 8) {
-            Text(title).layoutPriority(1)
-            field
-                .multilineTextAlignment(.trailing)
-                .frame(maxWidth: .infinity, alignment: .trailing)
-            if let suffix {
-                Text(suffix).foregroundStyle(.secondary)
-            }
         }
     }
 }

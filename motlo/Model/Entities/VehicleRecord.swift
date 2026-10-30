@@ -56,6 +56,75 @@ nonisolated extension Array where Element == VehicleRecord {
     var total: Int {
         reduce(0) { sum, record in Amount.add(sum, record.amount ?? 0) }
     }
+
+    /// Nil when none has a cost, so readings and unpriced work never read as free ("₺0").
+    var costTotal: Int? {
+        contains { $0.amount != nil } ? total : nil
+    }
+}
+
+// MARK: - Draft
+
+/// An expense or a bare reading as its form holds it: text as typed, nothing
+/// written until `write`. What it opened with tells what changed.
+struct RecordDraft {
+    var kind: RecordKind {
+        // A reading has no amount.
+        didSet { if kind == .odometer { amount = "" } }
+    }
+    var amount: String
+    var odometer: String
+    var date: Date
+    var notes: String
+
+    private let record: VehicleRecord?
+    private let currency: String
+    /// Written back only if it was changed, so a currency with fewer digits
+    /// never rounds a stored amount.
+    private let openedAmount: String
+
+    init(record: VehicleRecord?, currency: String) {
+        self.record = record
+        self.currency = currency
+        kind = record?.kind ?? .fuel
+        amount = record?.amount.map { Money.text($0, currency: currency) } ?? ""
+        openedAmount = amount
+        odometer = record?.odometer.map(String.init) ?? ""
+        date = record?.date ?? .now
+        notes = record?.notes ?? ""
+    }
+
+    var reading: Int? { NumberText.positiveInt(odometer) }
+
+    var hasChanges: Bool {
+        amount != openedAmount || odometer != (record?.odometer.map(String.init) ?? "")
+            || kind != (record?.kind ?? .fuel) || notes != (record?.notes ?? "")
+            || !Calendar.current.isDate(date, inSameDayAs: record?.date ?? .now)
+    }
+
+    /// A bare reading needs its reading, and any reading must fit the car's
+    /// others. The amount may stay blank (then what it cost isn't known), but
+    /// something must have been typed or picked: a kind, a day, a note, a file.
+    func canSave(for vehicle: Vehicle, addsFiles: Bool) -> Bool {
+        // Untouched, a new expense would be an empty row in History.
+        if record == nil, !hasChanges, !addsFiles { return false }
+        if let reading, !vehicle.readingFits(reading, on: date, excluding: record) { return false }
+        return kind != .odometer || reading != nil
+    }
+
+    /// The record written to: the one opened, or a new one on `vehicle`.
+    func write(for vehicle: Vehicle, in context: ModelContext) -> VehicleRecord {
+        let target = record ?? VehicleRecord(vehicle: vehicle, kind: kind)
+        if record == nil { context.insert(target) }
+        // Only when picked: a kind a newer motlo added reads as Other here and
+        // would be overwritten with it.
+        if record?.kind != kind { target.kind = kind }
+        target.date = date
+        target.odometer = reading
+        if amount != openedAmount { target.amount = Money.stored(amount, currency: currency) }
+        target.notes = notes.nonEmpty
+        return target
+    }
 }
 
 // MARK: - Amounts
