@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		F3EF7D0130587BEE00A9656F /* MotloKit in Frameworks */ = {isa = PBXBuildFile; productRef = F3EF7D0230587BEE00A9656F /* MotloKit */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		F3EF7CE130587BED00A9656F /* motlo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = motlo.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -23,6 +27,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F3EF7D0130587BEE00A9656F /* MotloKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -64,6 +69,9 @@
 				F3EF7CE330587BED00A9656F /* motlo */,
 			);
 			name = motlo;
+			packageProductDependencies = (
+				F3EF7D0230587BEE00A9656F /* MotloKit */,
+			);
 			productName = motlo;
 			productReference = F3EF7CE130587BED00A9656F /* motlo.app */;
 			productType = "com.apple.product-type.application";
@@ -93,6 +101,9 @@
 			);
 			mainGroup = F3EF7CD830587BED00A9656F;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				F3EF7D0330587BEE00A9656F /* XCLocalSwiftPackageReference "Packages/MotloKit" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = F3EF7CE230587BED00A9656F /* Products */;
 			projectDirPath = "";
@@ -342,6 +353,21 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		F3EF7D0330587BEE00A9656F /* XCLocalSwiftPackageReference "Packages/MotloKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/MotloKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		F3EF7D0230587BEE00A9656F /* MotloKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F3EF7D0330587BEE00A9656F /* XCLocalSwiftPackageReference "Packages/MotloKit" */;
+			productName = MotloKit;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = F3EF7CD930587BED00A9656F /* Project object */;
 }

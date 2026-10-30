@@ -1,8 +1,12 @@
+import MotloKit
 import SwiftUI
 import UniformTypeIdentifiers
 
 // What things are called and shown with. The concepts are generic and
 // translated in the String Catalog: "Tax" → "Vergi", "Policy" → "Poliçe".
+
+/// SwiftUI has a `Document` too; the app's own name wins over both imports.
+typealias Document = MotloKit.Document
 
 extension RecordKind {
     var title: LocalizedStringResource {

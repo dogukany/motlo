@@ -1,4 +1,5 @@
 import Foundation
+import MotloKit
 
 nonisolated enum VehicleCatalogue {
     /// Alphabetical, in the spelling the manufacturer uses.

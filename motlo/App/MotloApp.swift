@@ -1,3 +1,4 @@
+import MotloKit
 import SwiftData
 import SwiftUI
 import UserNotifications
@@ -20,13 +21,21 @@ struct MotloApp: App {
         // Asks iCloud for the owner's sync choice, which a new phone doesn't have yet;
         // what is already on this one is read at once (`MotloStore.syncIsOn`).
         NSUbiquitousKeyValueStore.default.synchronize()
-        let store = Result { try MotloStore.open() }
+        let store = Result { try Self.openStore() }
         _store = State(initialValue: store)
         _cloudImport = State(initialValue: CloudImport(sync: try? store.get().sync))
         let router = AppRouter()
         _router = State(initialValue: router)
         notificationDelegate = Notifications.Delegate(router: router)
         UNUserNotificationCenter.current().delegate = notificationDelegate
+    }
+
+    /// The debug demo data opens in memory instead, leaving the real store alone.
+    private static func openStore() throws -> MotloStore.Opened {
+        #if DEBUG
+        if DemoData.isOn { return MotloStore.Opened(container: try DemoData.container(MotloStore.schema), sync: .off) }
+        #endif
+        return try MotloStore.open()
     }
 
     var body: some Scene {
@@ -43,7 +52,7 @@ struct MotloApp: App {
                         .modelContainer(opened.container)
                 case let .failure(error):
                     StoreUnavailableView(error: error) {
-                        store = Result { try MotloStore.open() }
+                        store = Result { try Self.openStore() }
                         cloudImport = CloudImport(sync: try? store.get().sync)
                     }
                 }

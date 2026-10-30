@@ -1,3 +1,4 @@
+import MotloKit
 import SwiftUI
 
 struct DocumentDetail: View {

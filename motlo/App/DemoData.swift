@@ -1,5 +1,6 @@
 #if DEBUG
 import Foundation
+import MotloKit
 import SwiftData
 
 /// `--demo`: two cars with over a year of records, papers and reminders, in a

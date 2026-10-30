@@ -1,4 +1,5 @@
 import Charts
+import MotloKit
 import SwiftUI
 
 struct ReportView: View {

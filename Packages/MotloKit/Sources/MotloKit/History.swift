@@ -4,30 +4,32 @@ import Foundation
 // records in, and its summary. Worked out from the records, never stored.
 
 /// What the list shows: all of it until something is chosen.
-struct RecordFilter: Equatable {
-    var period = RecordPeriod.all
+public struct RecordFilter: Equatable {
+    public var period = RecordPeriod.all
     /// Empty: every kind.
-    var kinds: Set<RecordKind> = []
-    var withReceipt = false
+    public var kinds: Set<RecordKind> = []
+    public var withReceipt = false
 
-    var isActive: Bool { self != RecordFilter() }
+    public init() {}
+
+    public var isActive: Bool { self != RecordFilter() }
 
     /// Readings alone: what adds up is the distance, not a cost.
-    var isReadingsOnly: Bool { kinds == [.odometer] }
+    public var isReadingsOnly: Bool { kinds == [.odometer] }
 
-    func includes(_ record: VehicleRecord) -> Bool {
+    public func includes(_ record: VehicleRecord) -> Bool {
         period.contains(record.date)
             && (kinds.isEmpty || kinds.contains(record.kind))
             && (!withReceipt || !(record.attachments ?? []).isEmpty)
     }
 }
 
-nonisolated enum RecordPeriod: CaseIterable, Sendable {
+public enum RecordPeriod: CaseIterable, Sendable {
     case all, thisMonth, lastThreeMonths, thisYear, lastYear
 
     /// Calendar periods, the current one included: "last 3 months" is this
     /// month and the two before it. Nil for all time.
-    func interval(now: Date = .now, calendar: Calendar = .current) -> DateInterval? {
+    public func interval(now: Date = .now, calendar: Calendar = .current) -> DateInterval? {
         switch self {
         case .all:
             return nil
@@ -45,22 +47,22 @@ nonisolated enum RecordPeriod: CaseIterable, Sendable {
         }
     }
 
-    func contains(_ date: Date) -> Bool {
+    public func contains(_ date: Date) -> Bool {
         interval().map { $0.contains(date) } ?? true
     }
 }
 
 /// Records of one month or one day, newest first.
-struct RecordGroup {
-    let start: Date
-    let records: [VehicleRecord]
+public struct RecordGroup {
+    public let start: Date
+    public let records: [VehicleRecord]
 
-    var days: [RecordGroup] { records.grouped(by: .day) }
+    public var days: [RecordGroup] { records.grouped(by: .day) }
 }
 
 extension Array where Element == VehicleRecord {
     /// Records already newest first, gathered in that order.
-    func grouped(by period: Calendar.Component) -> [RecordGroup] {
+    public func grouped(by period: Calendar.Component) -> [RecordGroup] {
         let calendar = Calendar.current
         var groups: [(start: Date, records: [VehicleRecord])] = []
         for record in self {
@@ -77,20 +79,20 @@ extension Array where Element == VehicleRecord {
 
 /// What the shown records cost (for readings alone, how far the car went) and
 /// how many there are. With no period chosen, this year's, beside last year's.
-struct HistorySummary {
-    enum Figure {
+public struct HistorySummary {
+    public enum Figure {
         case cost(Int)
         /// In the car's unit.
         case distance(Int)
     }
 
     /// Nil when there is nothing to add up, so the summary never reads "₺0".
-    let figure: Figure?
-    let count: Int
+    public let figure: Figure?
+    public let count: Int
     /// What last year cost, beside this year's while no period is chosen.
-    let lastYear: (start: Date, cost: Int)?
+    public let lastYear: (start: Date, cost: Int)?
 
-    init(shown: [VehicleRecord], filter: RecordFilter, vehicle: Vehicle, now: Date = .now) {
+    public init(shown: [VehicleRecord], filter: RecordFilter, vehicle: Vehicle, now: Date = .now) {
         let byYear = filter.period == .all
         let thisYear = RecordPeriod.thisYear.interval(now: now)
         let lastYear = RecordPeriod.lastYear.interval(now: now)

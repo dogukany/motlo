@@ -1,32 +1,32 @@
 import Foundation
 
 /// What a car cost over a year, or all its life. Worked out from its records, never stored.
-struct VehicleReport {
+public struct VehicleReport {
     /// Nil for every year.
-    let year: Int?
-    let total: Int
+    public let year: Int?
+    public let total: Int
     /// Month by month for a year, year by year for all of it, oldest first.
-    let periods: [(start: Date, amount: Int)]
+    public let periods: [(start: Date, amount: Int)]
     /// Dearest first; kinds with no cost left out.
-    let byKind: [KindTotal]
+    public let byKind: [KindTotal]
     /// In the car's unit, when two readings say so.
-    let distance: Int?
+    public let distance: Int?
 
-    struct KindTotal: Identifiable {
-        let kind: RecordKind
-        let amount: Int
+    public struct KindTotal: Identifiable {
+        public let kind: RecordKind
+        public let amount: Int
         /// Of the report's total, 0 to 1.
-        let share: Double
+        public let share: Double
 
-        var id: RecordKind { kind }
+        public var id: RecordKind { kind }
     }
 
-    var costPerDistance: Int? {
+    public var costPerDistance: Int? {
         guard let distance, distance > 0, total > 0 else { return nil }
         return total / distance
     }
 
-    init(vehicle: Vehicle, year: Int?) {
+    public init(vehicle: Vehicle, year: Int?) {
         let calendar = Calendar.current
         let all = vehicle.records ?? []
         let interval = year.flatMap { calendar.date(from: DateComponents(year: $0)) }
@@ -54,7 +54,7 @@ struct VehicleReport {
     }
 
     /// The years to pick from: every year with a record, and this one; newest first.
-    static func years(of vehicle: Vehicle) -> [Int] {
+    public static func years(of vehicle: Vehicle) -> [Int] {
         recordYears(of: vehicle).union([Calendar.current.component(.year, from: .now)]).sorted(by: >)
     }
 

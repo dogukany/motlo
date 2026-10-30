@@ -5,13 +5,13 @@ import Foundation
 /// twelve hours west would read the day before; so it is stored as noon UTC of
 /// its year, month and day, and read back as noon of that day here. The models
 /// convert in their own accessors; nothing else does.
-nonisolated enum StoredDay {
-    static func store(_ date: Date, in timeZone: TimeZone = .current) -> Date {
+public enum StoredDay {
+    public static func store(_ date: Date, in timeZone: TimeZone = .current) -> Date {
         let day = gregorian(timeZone).dateComponents([.year, .month, .day], from: date)
         return noon(of: day, in: utc) ?? date
     }
 
-    static func read(_ stored: Date, in timeZone: TimeZone = .current) -> Date {
+    public static func read(_ stored: Date, in timeZone: TimeZone = .current) -> Date {
         let day = utcCalendar.dateComponents([.year, .month, .day], from: stored)
         return noon(of: day, in: timeZone) ?? stored
     }
@@ -33,10 +33,10 @@ nonisolated enum StoredDay {
     }
 }
 
-nonisolated extension Calendar {
+extension Calendar {
     /// A month's last day stays the last day: 31 December is followed by 30
     /// June, and that by 31 December, not 30.
-    func date(byAddingMonths months: Int, keepingMonthEnd date: Date) -> Date {
+    public func date(byAddingMonths months: Int, keepingMonthEnd date: Date) -> Date {
         guard let moved = self.date(byAdding: .month, value: months, to: date) else { return date }
         guard let days = range(of: .day, in: .month, for: date),
               component(.day, from: date) == days.upperBound - 1,
@@ -49,31 +49,31 @@ nonisolated extension Calendar {
 }
 
 /// How close a date is. Pure, so the Garage, Coming Up and the details never disagree.
-nonisolated enum Due {
+public enum Due {
     /// Matches the first notification.
-    static let soonWithin = 30
+    public static let soonWithin = 30
 
-    enum Status: Sendable {
+    public enum Status: Sendable {
         case overdue, soon, upcoming
 
         /// Late or close: set in a heavier weight, as it has no colour of its own.
-        var isPressing: Bool { self != .upcoming }
+        public var isPressing: Bool { self != .upcoming }
     }
 
     /// Negative once it has passed.
-    static func daysLeft(until end: Date, now: Date) -> Int {
+    public static func daysLeft(until end: Date, now: Date) -> Int {
         let calendar = Calendar.current
         return calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: end)).day ?? 0
     }
 
-    static func status(until end: Date, now: Date = .now) -> Status {
+    public static func status(until end: Date, now: Date = .now) -> Status {
         let days = daysLeft(until: end, now: now)
         if days < 0 { return .overdue }
         return days <= soonWithin ? .soon : .upcoming
     }
 
     /// At least one.
-    static func monthsLeft(until end: Date, now: Date) -> Int {
+    public static func monthsLeft(until end: Date, now: Date) -> Int {
         let calendar = Calendar.current
         return max(1, calendar.dateComponents([.month], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: end)).month ?? 1)
     }

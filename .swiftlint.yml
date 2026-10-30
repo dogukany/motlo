@@ -1,7 +1,7 @@
 # motlo — SwiftLint. Run `swiftlint` from the repository root.
 included:
   - motlo
-  - Shared
+  - Packages
 opt_in_rules:
   - closure_spacing
   - empty_count

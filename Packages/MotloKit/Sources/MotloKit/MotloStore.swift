@@ -18,10 +18,10 @@ import SwiftData
 /// nothing is unique, enums are raw strings. Rules the store can't hold
 /// (readings in order, one registration) are kept by the forms, which can't
 /// write a value that breaks them.
-enum MotloStore {
-    static let cloudKitContainer = "iCloud.com.motlo.app"
+public enum MotloStore {
+    public static let cloudKitContainer = "iCloud.com.motlo.app"
 
-    enum Sync: Equatable {
+    public enum Sync: Equatable {
         case iCloud
         /// Turned off in Settings, or the debug demo data.
         case off
@@ -29,32 +29,35 @@ enum MotloStore {
         case unavailable(reason: String)
     }
 
-    struct Opened {
-        let container: ModelContainer
-        let sync: Sync
+    public struct Opened {
+        public let container: ModelContainer
+        public let sync: Sync
+
+        public init(container: ModelContainer, sync: Sync) {
+            self.container = container
+            self.sync = sync
+        }
     }
+
+    public static var schema: Schema { Schema(versionedSchema: MotloSchemaV1.self) }
 
     /// Settings' switch, off until it is turned on. Once chosen on this
     /// iPhone it stays this iPhone's; where it never was (a new phone, motlo
     /// installed again) it follows the owner's last choice on any of theirs,
     /// kept in iCloud's key-value store, which syncs apart from the records.
-    static var syncIsOn: Bool {
+    public static var syncIsOn: Bool {
         if let chosen = UserDefaults.standard.object(forKey: PreferenceKey.iCloudSync) as? Bool { return chosen }
         return NSUbiquitousKeyValueStore.default.bool(forKey: PreferenceKey.iCloudSync)
     }
 
-    static func setSync(_ isOn: Bool) {
+    public static func setSync(_ isOn: Bool) {
         UserDefaults.standard.set(isOn, forKey: PreferenceKey.iCloudSync)
         NSUbiquitousKeyValueStore.default.set(isOn, forKey: PreferenceKey.iCloudSync)
     }
 
     /// If sync can't be set up, the same file opens without it, so nothing is
     /// split. Off is said explicitly: the CloudKit entitlement turns it on by default.
-    static func open() throws -> Opened {
-        let schema = Schema(versionedSchema: MotloSchemaV1.self)
-        #if DEBUG
-        if DemoData.isOn { return Opened(container: try DemoData.container(schema), sync: .off) }
-        #endif
+    public static func open() throws -> Opened {
         guard syncIsOn else {
             return Opened(container: try container(schema, cloudKit: .none), sync: .off)
         }
@@ -66,19 +69,29 @@ enum MotloStore {
         }
     }
 
+    /// Written out rather than left to SwiftData, which otherwise puts the
+    /// store in the first App Group the entitlements name: adding one for a
+    /// widget would open an empty store there. It is SwiftData's own default
+    /// spot, so nothing already written moves.
+    public static let url = URL.applicationSupportDirectory.appending(path: "default.store")
+
     private static func container(_ schema: Schema,
                                   cloudKit: ModelConfiguration.CloudKitDatabase) throws -> ModelContainer {
-        let configuration = ModelConfiguration(schema: schema, cloudKitDatabase: cloudKit)
+        try FileManager.default.createDirectory(at: .applicationSupportDirectory, withIntermediateDirectories: true)
+        let configuration = ModelConfiguration(schema: schema, url: url, cloudKitDatabase: cloudKit)
         return try ModelContainer(for: schema, configurations: [configuration])
     }
 }
 
 /// Edited in place until the first App Store release; frozen then, and every
-/// later change is a new `VersionedSchema` with a migration stage.
-nonisolated enum MotloSchemaV1: VersionedSchema {
-    static let versionIdentifier = Schema.Version(1, 0, 0)
+/// later change is a new `VersionedSchema` with a migration stage. The models
+/// are declared inside it (each entity's file) and used through typealiases:
+/// SwiftData knows a version by its models' shape, not by `versionIdentifier`,
+/// so a V2 must be able to hold its own copies beside these.
+public enum MotloSchemaV1: VersionedSchema {
+    public static let versionIdentifier = Schema.Version(1, 0, 0)
 
-    static var models: [any PersistentModel.Type] {
+    public static var models: [any PersistentModel.Type] {
         [Vehicle.self, VehicleRecord.self, Document.self, Reminder.self, Attachment.self, Contact.self]
     }
 }
@@ -86,7 +99,7 @@ nonisolated enum MotloSchemaV1: VersionedSchema {
 extension ModelContext {
     /// What a form saves is already valid, so this fails only when the store
     /// can't write; then every unsaved change is put back.
-    func saveOrRollback() throws {
+    public func saveOrRollback() throws {
         do {
             try save()
         } catch {
@@ -95,8 +108,11 @@ extension ModelContext {
         }
     }
 
-    func deleteAndSave(_ model: some PersistentModel) throws {
+    /// No rollback: rolling back the delete of a model with relationships
+    /// crashes SwiftData (FB22325366, still open in iOS 26.4). If the save
+    /// fails, the delete stays pending and goes with the next save.
+    public func deleteAndSave(_ model: some PersistentModel) throws {
         delete(model)
-        try saveOrRollback()
+        try save()
     }
 }
