@@ -66,12 +66,13 @@ struct FileAddMenu<MenuLabel: View>: View {
         if files.count < count { failed = true }
     }
 
-    private static func load(_ items: [PhotosPickerItem]) async -> [NewFile] {
+    /// Off the main thread: shrinking a large photo takes a moment.
+    @concurrent private static func load(_ items: [PhotosPickerItem]) async -> [NewFile] {
         var files: [NewFile] = []
         for item in items {
             guard let data = try? await item.loadTransferable(type: Data.self) else { continue }
             let type = item.supportedContentTypes.first ?? .jpeg
-            if let file = NewFile(name: String(localized: "Photo"), typeIdentifier: type.identifier, data: data) {
+            if let file = NewFile(photo: data, name: String(localized: "Photo"), typeIdentifier: type.identifier) {
                 files.append(file)
             }
         }
@@ -87,7 +88,11 @@ struct FileAddMenu<MenuLabel: View>: View {
         }
         guard let data = try? Data(contentsOf: url) else { return nil }
         let type = UTType(filenameExtension: url.pathExtension) ?? .data
-        return NewFile(name: url.deletingPathExtension().lastPathComponent, typeIdentifier: type.identifier, data: data)
+        let name = url.deletingPathExtension().lastPathComponent
+        // A PDF is kept as it is: compressing it again would lose its text.
+        return type.conforms(to: .image)
+            ? NewFile(photo: data, name: name, typeIdentifier: type.identifier)
+            : NewFile(name: name, typeIdentifier: type.identifier, data: data)
     }
 }
 
@@ -122,7 +127,14 @@ private struct DocumentScanner: UIViewControllerRepresentable {
                                           didFinishWith scan: VNDocumentCameraScan) {
             let pdf = PDFDocument()
             for index in 0..<scan.pageCount {
-                if let page = PDFPage(image: scan.imageOfPage(at: index)) { pdf.insert(page, at: pdf.pageCount) }
+                // Shrunk like a photo: a full-size page is about 5 MB in the PDF.
+                let image = scan.imageOfPage(at: index)
+                let fit = min(1, CGFloat(NewFile.maxPixels) / max(image.size.width, image.size.height))
+                let small = image.preparingThumbnail(of: CGSize(width: image.size.width * fit,
+                                                                height: image.size.height * fit)) ?? image
+                if let page = PDFPage(image: small, options: [.compressionQuality: NewFile.jpegQuality]) {
+                    pdf.insert(page, at: pdf.pageCount)
+                }
             }
             onFinish(pdf.dataRepresentation())
         }

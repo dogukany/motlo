@@ -1,4 +1,5 @@
 import Foundation
+import ImageIO
 import MotloKit
 import PDFKit
 import QuickLook
@@ -186,10 +187,13 @@ struct FileThumbnail: View {
     }
 }
 
-/// A file picked, not yet kept.
-struct NewFile: Identifiable {
+/// A file picked, not yet kept. Nonisolated: photos are shrunk off the main thread.
+nonisolated struct NewFile: Identifiable {
     /// A multi-page scan or a large photo fits.
     static let maxByteCount = 20_000_000
+    /// The long side, in pixels, a receipt or a scanned page still reads at.
+    static let maxPixels = 2048
+    static let jpegQuality = 0.7
 
     let id = UUID()
     let name: String
@@ -201,5 +205,28 @@ struct NewFile: Identifiable {
         self.name = name
         self.typeIdentifier = typeIdentifier
         self.data = data
+    }
+
+    /// A phone's own photo is several megabytes, and every one goes to the
+    /// owner's iCloud. Kept as it came when shrinking saves nothing.
+    init?(photo data: Data, name: String, typeIdentifier: String) {
+        if let small = Self.shrunk(data), small.count < data.count {
+            self.init(name: name, typeIdentifier: UTType.jpeg.identifier, data: small)
+        } else {
+            self.init(name: name, typeIdentifier: typeIdentifier, data: data)
+        }
+    }
+
+    private static func shrunk(_ data: Data) -> Data? {
+        let options = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            // Turned the way it was taken: the pixels alone are sideways.
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxPixels,
+        ] as CFDictionary
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options)
+        else { return nil }
+        return UIImage(cgImage: image).jpegData(compressionQuality: jpegQuality)
     }
 }
