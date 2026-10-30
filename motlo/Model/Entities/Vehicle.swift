@@ -65,8 +65,10 @@ extension Vehicle {
 
 extension Vehicle {
     /// Newest first; same-day records newest entered first.
+    /// On the stored day, which sorts as the day does (noon UTC), without
+    /// converting each one on every render.
     var sortedRecords: [VehicleRecord] {
-        (records ?? []).sorted { ($0.date, $0.createdAt) > ($1.date, $1.createdAt) }
+        (records ?? []).sorted { ($0.day, $0.createdAt) > ($1.day, $1.createdAt) }
     }
 
     func spent(inMonthOf date: Date) -> Int {
@@ -138,18 +140,6 @@ extension Vehicle {
         (documents ?? []).sorted { lhs, rhs in
             guard lhs.kind == rhs.kind else { return lhs.kind.order < rhs.kind.order }
             return (lhs.validUntil ?? .distantFuture, lhs.createdAt) < (rhs.validUntil ?? .distantFuture, rhs.createdAt)
-        }
-    }
-
-    /// For the Garage's documents line: soonest end first, those without an end last.
-    var documentsByEnd: [Document] {
-        (documents ?? []).sorted { lhs, rhs in
-            switch (lhs.validUntil, rhs.validUntil) {
-            case let (left?, right?): left < right
-            case (.some, nil): true
-            case (nil, .some): false
-            case (nil, nil): lhs.kind.order < rhs.kind.order
-            }
         }
     }
 

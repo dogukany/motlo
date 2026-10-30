@@ -21,6 +21,13 @@ struct DocumentDetail: View {
         List {
             Section { summary }
             details
+            if !document.sortedContacts.isEmpty {
+                Section("Contacts") {
+                    ForEach(document.sortedContacts) { contact in
+                        ContactRow(contact: contact)
+                    }
+                }
+            }
             if let notes = document.notes {
                 Section("Note") { Text(notes) }
             }
@@ -99,6 +106,40 @@ struct DocumentDetail: View {
                     LabeledContent(endTitle, value: end.formatted(date: .long, time: .omitted))
                 }
             }
+        }
+    }
+}
+
+/// A name and its number; tapping it calls.
+private struct ContactRow: View {
+    let contact: Contact
+
+    var body: some View {
+        let label = HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: contact.name ?? contact.phone)
+                    .foregroundStyle(Color.ink)
+                if contact.name != nil {
+                    Text(verbatim: contact.phone)
+                        .font(.subheadline)
+                        .foregroundStyle(Color.inkMuted)
+                }
+            }
+            Spacer(minLength: 12)
+            Image(systemName: "phone.fill")
+                .foregroundStyle(Color.brand)
+        }
+        if let url = contact.callURL {
+            Link(destination: url) { label }
+                .accessibilityHint(Text("Calls this number"))
+                .contextMenu {
+                    Button("Copy Number", systemImage: "doc.on.doc") {
+                        UIPasteboard.general.string = contact.phone
+                        Haptics.success()
+                    }
+                }
+        } else {
+            label
         }
     }
 }

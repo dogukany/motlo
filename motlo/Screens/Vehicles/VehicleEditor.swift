@@ -3,11 +3,11 @@ import SwiftUI
 
 struct VehicleEditor: View {
     let vehicle: Vehicle?
-    /// A new vehicle comes forward; editing one never changes which is shown.
-    let onAdd: (Vehicle) -> Void
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    /// A new vehicle comes forward; editing one never changes which is shown.
+    @AppStorage(PreferenceKey.selectedVehicleID) private var selectedVehicleID = ""
     @State private var plate: String
     @State private var make: String
     @State private var model: String
@@ -30,9 +30,8 @@ struct VehicleEditor: View {
     /// Model years motlo accepts: from the first cars anyone still drives to next year's.
     private static let years = 1900...(Calendar.current.component(.year, from: .now) + 1)
 
-    init(vehicle: Vehicle?, onAdd: @escaping (Vehicle) -> Void = { _ in }) {
+    init(vehicle: Vehicle?) {
         self.vehicle = vehicle
-        self.onAdd = onAdd
         _plate = State(initialValue: vehicle?.plate ?? "")
         _make = State(initialValue: vehicle?.make ?? "")
         _model = State(initialValue: vehicle?.model ?? "")
@@ -53,7 +52,8 @@ struct VehicleEditor: View {
                         yearField
                         if vehicle == nil { odometerField }
                     }
-                    if !yearFits {
+                    // Said once the year is whole or left, not at its first digit.
+                    if !yearFits, yearText.count >= 4 || focus != .year {
                         Text("The year goes from \(String(Self.years.lowerBound)) to \(String(Self.years.upperBound)).")
                             .font(.footnote)
                             .foregroundStyle(Color.overdue)
@@ -78,7 +78,8 @@ struct VehicleEditor: View {
             .onSubmit(next)
             .navigationTitle(vehicle == nil ? "New Vehicle" : "Edit Vehicle")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { toolbar }
+            .entryToolbar(canSave: make.nonEmpty != nil && yearFits, hasChanges: hasChanges, save: save)
+            .toolbar { keyboardBar }
             .confirmsDelete($deleting) { dismiss() }
             .persistenceAlert($failure)
             // Tidied once the plate is left, when nothing is being typed into it.
@@ -95,14 +96,14 @@ struct VehicleEditor: View {
         .presentationBackground(Color.canvas)
     }
 
+    private var hasChanges: Bool {
+        plate != (vehicle?.plate ?? "") || make != (vehicle?.make ?? "") || model != (vehicle?.model ?? "")
+            || yearText != (vehicle?.modelYear.map(String.init) ?? "") || !odometerText.isEmpty
+            || nickname != (vehicle?.nickname ?? "")
+    }
+
     @ToolbarContentBuilder
-    private var toolbar: some ToolbarContent {
-        ToolbarItem(placement: .cancellationAction) {
-            Button("Cancel", role: .cancel) { dismiss() }
-        }
-        ToolbarItem(placement: .confirmationAction) {
-            Button("Save", action: save).disabled(make.nonEmpty == nil || !yearFits)
-        }
+    private var keyboardBar: some ToolbarContent {
         // The number pad has no return key.
         ToolbarItemGroup(placement: .keyboard) {
             if focus == .year || focus == .odometer {
@@ -146,9 +147,6 @@ struct VehicleEditor: View {
             TextField("Plate", text: $plate, prompt: Text("ABC 123"))
                 .textInputAutocapitalization(.characters)
                 .autocorrectionDisabled()
-                // Latin letters whatever language the keyboard is in: a
-                // Turkish layout otherwise hands back İ for I.
-                .keyboardType(.asciiCapable)
                 .focused($focus, equals: .plate)
                 .submitLabel(.next)
         }
@@ -166,8 +164,12 @@ struct VehicleEditor: View {
             let options = VehicleCatalogue.suggestions(for: make, in: VehicleCatalogue.makes)
             if focus == .make, !options.isEmpty {
                 SuggestionChips(options: options) { picked in
-                    // A Golf is not a Ford: another make drops a model it doesn't have.
-                    if !VehicleCatalogue.models(for: picked).contains(model) { model = "" }
+                    // A Golf is not a Ford: another make drops a model of the old
+                    // one's list; a model typed by hand stays.
+                    let isListed = { (make: String) in
+                        VehicleCatalogue.models(for: make).contains { $0.caseInsensitiveCompare(model) == .orderedSame }
+                    }
+                    if isListed(make), !isListed(picked) { model = "" }
                     make = picked
                     focus = .model
                 }
@@ -196,7 +198,7 @@ struct VehicleEditor: View {
 
     private var yearField: some View {
         InputField(title: "Year", isFocused: focus == .year) {
-            NumberField(title: "Year", text: $yearText, prompt: Text(verbatim: "2020"))
+            NumberField(title: "Year", text: $yearText, maxDigits: 4, prompt: Text(verbatim: "2020"))
                 .focused($focus, equals: .year)
         }
     }
@@ -204,7 +206,8 @@ struct VehicleEditor: View {
     private var odometerField: some View {
         InputField(title: "Odometer", isFocused: focus == .odometer) {
             HStack(spacing: 8) {
-                NumberField(title: "Odometer", text: $odometerText, prompt: Text(verbatim: "0"))
+                NumberField(title: "Odometer", text: $odometerText, maxDigits: OdometerEditor.maxDigits,
+                            prompt: Text(verbatim: "0"))
                     .focused($focus, equals: .odometer)
                 unitMenu
             }
@@ -287,8 +290,8 @@ struct VehicleEditor: View {
         focus = nextField
     }
 
-    /// The plate as it is stored: upper case, Latin letters (the İ a Turkish
-    /// keyboard can still paste in becomes I), single spaces. Rewriting the field
+    /// The plate as it is stored: upper case, single spaces, any script (a
+    /// Turkish keyboard's İ becomes I, as plates write it). Rewriting the field
     /// itself on every keystroke would move the cursor and drop fast typing.
     private var cleanPlate: String {
         plate.replacingOccurrences(of: "İ", with: "I").uppercased()
@@ -297,7 +300,9 @@ struct VehicleEditor: View {
 
     // MARK: - Save
 
-    private func save() {
+    /// Asks the rule once more before writing, whatever the button showed.
+    private func save() -> Bool {
+        guard make.nonEmpty != nil, yearFits else { return false }
         let target = vehicle ?? Vehicle(distanceUnit: unit)
         if vehicle == nil { context.insert(target) }
         target.make = make.trimmed
@@ -312,10 +317,11 @@ struct VehicleEditor: View {
         }
         do {
             try context.saveOrRollback()
-            if vehicle == nil { onAdd(target) }
-            dismiss()
+            if vehicle == nil { selectedVehicleID = target.id.uuidString }
+            return true
         } catch {
             failure = PersistenceFailure(error)
+            return false
         }
     }
 }

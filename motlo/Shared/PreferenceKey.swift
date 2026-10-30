@@ -8,7 +8,8 @@ nonisolated enum PreferenceKey {
     /// The last-known Pro state, so a Pro owner's second car isn't shown
     /// locked before the App Store answers.
     static let isPro = "isPro"
-    /// Settings' iCloud switch, for this iPhone only; read at launch (`MotloStore`).
+    /// Settings' iCloud switch, read at launch (`MotloStore.syncIsOn`); also
+    /// kept under the same key in iCloud's key-value store for a new phone.
     static let iCloudSync = "iCloudSync"
     static let cloudImportDone = "cloudImportDone"
     static let onboardingDone = "onboardingDone"

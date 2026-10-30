@@ -58,46 +58,10 @@ struct AttachmentsSection: View {
         }
         do {
             try context.saveOrRollback()
+            Haptics.success()
         } catch {
             failure = PersistenceFailure(error)
         }
-    }
-}
-
-/// A form's files section: those already kept, those added since, and the
-/// way to add more. Swiped away until the form is saved.
-struct PendingFilesSection: View {
-    let attachments: [Attachment]?
-    @Binding var pending: PendingFiles
-
-    var body: some View {
-        Section("Files") {
-            ForEach(pending.kept(attachments)) { attachment in
-                row(name: attachment.name, systemImage: attachment.systemImage)
-                    .swipeActions { remove { pending.removed.insert(attachment.id) } }
-            }
-            ForEach(pending.added) { file in
-                row(name: file.name, systemImage: Attachment.systemImage(typeIdentifier: file.typeIdentifier))
-                    .swipeActions { remove { pending.added.removeAll { $0.id == file.id } } }
-            }
-            FileAddMenu(onAdd: add)
-        }
-    }
-
-    private func add(_ files: [NewFile]) {
-        pending.added += files
-    }
-
-    private func row(name: String, systemImage: String) -> some View {
-        Label {
-            Text(verbatim: name).lineLimit(1)
-        } icon: {
-            Image(systemName: systemImage).foregroundStyle(.secondary)
-        }
-    }
-
-    private func remove(_ action: @escaping () -> Void) -> some View {
-        Button("Remove", systemImage: "trash", role: .destructive, action: action)
     }
 }
 
@@ -106,6 +70,8 @@ struct PendingFilesSection: View {
 struct PendingFiles {
     var added: [NewFile] = []
     var removed: Set<UUID> = []
+
+    var isEmpty: Bool { added.isEmpty && removed.isEmpty }
 
     func kept(_ attachments: [Attachment]?) -> [Attachment] {
         (attachments ?? []).filter { !removed.contains($0.id) }.sorted { $0.createdAt < $1.createdAt }
@@ -140,6 +106,7 @@ struct EntryFileRows: View {
             }
         }
         .buttonStyle(.plain)
+        .sensoryFeedback(.impact(weight: .light), trigger: pending.added.count + pending.removed.count)
         ForEach(pending.kept(attachments)) { attachment in
             row(name: attachment.name, data: attachment.data, type: attachment.typeIdentifier) {
                 pending.removed.insert(attachment.id)

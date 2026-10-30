@@ -3,7 +3,6 @@ import SwiftUI
 struct RootView: View {
     /// Owned by the app, which hands it to notifications too.
     @Bindable var router: AppRouter
-    @AppStorage(PreferenceKey.selectedVehicleID) private var selectedVehicleID = ""
     @State private var search = ""
     @Environment(CloudImport.self) private var cloudImport
 
@@ -34,7 +33,7 @@ struct RootView: View {
         // From here, over the tabs: a form opened from the Garage's blue bar
         // would otherwise take on the bar's dark appearance.
         .sheet(item: $router.sheet) { sheet in
-            EditorSheetView(sheet: sheet) { selectedVehicleID = $0.id.uuidString }
+            EditorSheetView(sheet: sheet)
         }
         .environment(router)
     }

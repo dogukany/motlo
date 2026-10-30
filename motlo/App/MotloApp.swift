@@ -17,6 +17,9 @@ struct MotloApp: App {
     init() {
         let pro = ProStore()
         _pro = State(initialValue: pro)
+        // Asks iCloud for the owner's sync choice, which a new phone doesn't have yet;
+        // what is already on this one is read at once (`MotloStore.syncIsOn`).
+        NSUbiquitousKeyValueStore.default.synchronize()
         let store = Result { try MotloStore.open() }
         _store = State(initialValue: store)
         _cloudImport = State(initialValue: CloudImport(sync: (try? store.get())?.sync ?? .off))

@@ -68,7 +68,7 @@ struct BrandBackdrop: View {
 struct FeatureRow: View {
     let systemImage: String
     let title: LocalizedStringKey
-    let detail: LocalizedStringKey
+    var detail: LocalizedStringKey?
     /// The symbol bounces whenever this changes: as the line comes in.
     var bounce = false
 
@@ -83,11 +83,14 @@ struct FeatureRow: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.headline).foregroundStyle(Color.ink)
-                Text(detail)
-                    .font(.subheadline)
-                    .foregroundStyle(Color.inkMuted)
-                    .fixedSize(horizontal: false, vertical: true)
+                if let detail {
+                    Text(detail)
+                        .font(.subheadline)
+                        .foregroundStyle(Color.inkMuted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
+            .frame(minHeight: 40, alignment: detail == nil ? .center : .top)
         }
         .accessibilityElement(children: .combine)
     }

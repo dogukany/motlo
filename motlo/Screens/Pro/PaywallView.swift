@@ -15,22 +15,21 @@ struct PaywallView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    header
-                    features
-                    plans
+            // One screen, never scrolled: where it doesn't fit (a small
+            // iPhone, large text) the features drop their second line.
+            VStack(spacing: 0) {
+                ViewThatFits(in: .vertical) {
+                    content(showsDetails: true)
+                    content(showsDetails: false)
                 }
-                .padding(.horizontal, 24)
-                .padding(.top, 8)
-                .padding(.bottom, 16)
+                .frame(maxHeight: .infinity, alignment: .top)
+                // Always whole: the features give way, never the prices.
+                purchaseArea.fixedSize(horizontal: false, vertical: true)
             }
-            .scrollBounceBehavior(.basedOnSize)
             .background(alignment: .top) {
                 BrandBackdrop().frame(height: 380).ignoresSafeArea()
             }
             .background(Color.surface)
-            .safeAreaInset(edge: .bottom) { purchaseArea }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Close", systemImage: "xmark", role: .cancel) { dismiss() }
@@ -46,11 +45,21 @@ struct PaywallView: View {
             withAnimation(reduceMotion ? nil : .spring(duration: 0.7, bounce: 0.35)) { appeared = true }
         }
         .onChange(of: pro.isPro) { _, isPro in
+            if isPro { Haptics.success() }
             if isPro && closesOnUnlock { dismiss() }
         }
     }
 
     // MARK: - Content
+
+    private func content(showsDetails: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 24) {
+            header
+            features(showsDetails: showsDetails)
+        }
+        .padding(.horizontal, 24)
+        .padding(.top, 8)
+    }
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -75,19 +84,72 @@ struct PaywallView: View {
         }
     }
 
-    private var features: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            FeatureRow(systemImage: "car.2.fill", title: "Every car", detail: "As many vehicles as you have.")
+    private func features(showsDetails: Bool) -> some View {
+        VStack(alignment: .leading, spacing: showsDetails ? 14 : 10) {
+            FeatureRow(systemImage: "car.2.fill", title: "Every car",
+                       detail: showsDetails ? "As many vehicles as you have." : nil)
             FeatureRow(systemImage: "bell.fill", title: "Every reminder",
-                       detail: "More than three at a time, for every car.")
-            FeatureRow(systemImage: "chart.bar.fill", title: "Reports", detail: "Yearly cost, cost per distance driven, by category.")
+                       detail: showsDetails ? "More than three at a time, for every car." : nil)
+            FeatureRow(systemImage: "chart.bar.fill", title: "Reports",
+                       detail: showsDetails ? "Yearly cost, cost per distance driven, by category." : nil)
             FeatureRow(systemImage: "square.and.arrow.up.fill", title: "Export",
-                       detail: "A service history PDF and a spreadsheet.")
+                       detail: showsDetails ? "A service history PDF and a spreadsheet." : nil)
         }
     }
 
     private var offered: [ProStore.Plan] {
         ProStore.Plan.allCases.filter { pro.products[$0] != nil }
+    }
+
+    // MARK: - Purchase
+
+    /// Nothing in it moves when another plan is picked: the button and the
+    /// terms are as large as their longest wording (tentti's paywall).
+    private var purchaseArea: some View {
+        VStack(spacing: 10) {
+            plans
+            Button {
+                Task { await pro.purchase(plan) }
+            } label: {
+                ZStack {
+                    ForEach(ProStore.Plan.allCases, id: \.self) { callToAction(for: $0).hidden() }
+                    callToAction(for: plan).opacity(pro.isWorking ? 0 : 1)
+                    if pro.isWorking { ProgressView().tint(.white) }
+                }
+            }
+            .buttonStyle(.primary)
+            .disabled(pro.isWorking || pro.products[plan] == nil)
+            .padding(.top, 4)
+
+            ZStack {
+                ForEach(ProStore.Plan.allCases, id: \.self) { Text(verbatim: terms(for: $0) ?? " ").hidden() }
+                Text(verbatim: terms(for: plan) ?? " ")
+            }
+            .font(.caption)
+            .foregroundStyle(Color.inkMuted)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+
+            if let outcome = pro.outcome {
+                Text(outcome.message)
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(Color.ink)
+                    .multilineTextAlignment(.center)
+            }
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 6) { restoreButton; Text(verbatim: "·"); legalLinks }
+                VStack(spacing: 4) { restoreButton; legalLinks }
+            }
+            .lineLimit(1)
+            .font(.caption.weight(.medium))
+            .foregroundStyle(Color.inkMuted)
+            .tint(Color.inkMuted)
+            .disabled(pro.isWorking)
+        }
+        .padding(.horizontal, 24)
+        .padding(.top, 12)
+        .padding(.bottom, 4)
+        .background(Color.surface)
     }
 
     @ViewBuilder
@@ -101,67 +163,36 @@ struct PaywallView: View {
         } else if offered.isEmpty {
             ProgressView().frame(maxWidth: .infinity, minHeight: 120)
         } else {
-            VStack(spacing: 12) {
+            VStack(spacing: 8) {
                 ForEach(offered, id: \.self) { option in
                     if let product = pro.products[option] {
                         PlanRow(plan: option, product: product, trialDays: pro.trialDays[option],
-                                isSelected: plan == option) {
-                            withAnimation(reduceMotion ? nil : .snappy) { plan = option }
-                        }
+                                isSelected: plan == option) { plan = option }
                     }
                 }
             }
+            .sensoryFeedback(.selection, trigger: plan)
         }
     }
 
-    // MARK: - Purchase
-
-    private var purchaseArea: some View {
-        VStack(spacing: 10) {
-            Button {
-                Task { await pro.purchase(plan) }
-            } label: {
-                Group {
-                    if pro.isWorking {
-                        ProgressView().tint(.white)
-                    } else if pro.trialDays[plan] != nil {
-                        Text("Start Free Trial")
-                    } else {
-                        Text("Continue")
-                    }
-                }
-            }
-            .buttonStyle(.primary)
-            .disabled(pro.isWorking || pro.products[plan] == nil)
-
-            if let terms {
-                Text(terms)
-                    .font(.caption)
-                    .foregroundStyle(Color.inkMuted)
-                    .multilineTextAlignment(.center)
-            }
-            if let outcome = pro.outcome {
-                Text(outcome.message)
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(Color.ink)
-                    .multilineTextAlignment(.center)
-            }
-            HStack(spacing: 16) {
-                Button("Restore Purchases") { Task { await pro.restore() } }
-                Link("Terms of Use", destination: Self.site.appending(path: "terms"))
-                Link("Privacy Policy", destination: Self.site.appending(path: "privacy"))
-            }
-            .font(.caption)
-            .tint(Color.inkMuted)
-            .disabled(pro.isWorking)
-        }
-        .padding(.horizontal, 24)
-        .padding(.top, 12)
-        .padding(.bottom, 4)
-        .background(Color.surface)
+    private var restoreButton: some View {
+        Button("Restore Purchases") { Task { await pro.restore() } }
     }
 
-    private var terms: String? {
+    private var legalLinks: some View {
+        HStack(spacing: 6) {
+            Link("Terms of Use", destination: Self.site.appending(path: "terms"))
+            Text(verbatim: "·")
+            Link("Privacy Policy", destination: Self.site.appending(path: "privacy"))
+        }
+    }
+
+    private func callToAction(for plan: ProStore.Plan) -> Text {
+        if plan == .yearly, pro.trialDays[plan] != nil { return Text("Start Free Trial") }
+        return Text("Continue")
+    }
+
+    private func terms(for plan: ProStore.Plan) -> String? {
         guard let price = pro.products[plan]?.displayPrice else { return nil }
         return switch (plan, pro.trialDays[plan]) {
         case let (.yearly, days?): String(localized: "\(days) days free, then \(price) a year. Cancel anytime in Settings.")
@@ -178,15 +209,26 @@ private struct PlanRow: View {
     let isSelected: Bool
     let select: () -> Void
 
+    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: 18, style: .continuous) }
+
     var body: some View {
         Button(action: select) {
             HStack(spacing: 14) {
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                     .font(.title2)
                     .foregroundStyle(isSelected ? Color.brand : Color.ink.opacity(0.25))
-                    .contentTransition(.symbolEffect(.replace))
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(plan.title).font(.headline).foregroundStyle(Color.ink)
+                    HStack(spacing: 6) {
+                        Text(plan.title).font(.headline).foregroundStyle(Color.ink)
+                        if let badge {
+                            Text(badge)
+                                .font(.caption2.weight(.bold))
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 7)
+                                .padding(.vertical, 3)
+                                .background(Color.brand, in: .capsule)
+                        }
+                    }
                     Text(detail).font(.footnote).foregroundStyle(Color.inkMuted)
                 }
                 Spacer(minLength: 8)
@@ -196,26 +238,10 @@ private struct PlanRow: View {
                     .figure()
             }
             .lineLimit(1)
-            .minimumScaleFactor(0.8)
             .padding(.horizontal, 16)
-            .padding(.vertical, 18)
-            .background(isSelected ? Color.brand.opacity(0.07) : Color.canvas,
-                        in: .rect(cornerRadius: 18, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .strokeBorder(isSelected ? Color.brand : .clear, lineWidth: 2)
-            }
-            .overlay(alignment: .topTrailing) {
-                if let badge {
-                    Text(badge)
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 4)
-                        .background(Color.brand, in: .capsule)
-                        .offset(x: -14, y: -11)
-                }
-            }
+            .padding(.vertical, 14)
+            .background(isSelected ? Color.brand.opacity(0.07) : Color.canvas, in: shape)
+            .overlay { shape.strokeBorder(isSelected ? Color.brand : .clear, lineWidth: 2) }
             .contentShape(.rect)
         }
         .buttonStyle(.plain)

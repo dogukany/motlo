@@ -17,6 +17,7 @@ struct CurrencyPicker: View {
         List(filtered, id: \.self) { candidate in
             Button {
                 code = candidate
+                Haptics.success()
                 dismiss()
             } label: {
                 HStack {

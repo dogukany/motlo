@@ -44,6 +44,8 @@ enum AttachmentOwner {
 }
 
 extension Attachment {
+    var contentType: UTType { UTType(typeIdentifier) ?? .data }
+
     /// Written out under its own name, for Quick Look and sharing.
     func temporaryURL() -> URL? {
         guard let data else { return nil }

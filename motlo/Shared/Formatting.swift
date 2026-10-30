@@ -85,21 +85,41 @@ nonisolated enum NumberText {
 
     static var separator: String { Locale.current.decimalSeparator ?? "." }
 
-    static func clean(_ text: String, fractionDigits: Int) -> String {
-        var whole = "", fraction = ""
-        var separated = false
-        for character in text {
-            if let digit = character.wholeNumberValue, character.isNumber {
-                if separated {
-                    if fraction.count < fractionDigits { fraction += String(digit) }
-                } else if whole.count < maxWholeDigits {
-                    whole += String(digit)
-                }
-            } else if fractionDigits > 0, !separated, [".", ",", "٫"].contains(character) || String(character) == separator {
-                separated = true
+    /// Digits only, the fraction cut to the currency's digits. A pasted
+    /// grouped number keeps its value: of two kinds of mark ("1.250,00",
+    /// "1,250.00") the last is the fraction's; marks before groups of three
+    /// ("1.250.000", or "1.250" where the fraction takes a comma) only group.
+    static func clean(_ text: String, fractionDigits: Int, maxWholeDigits: Int = maxWholeDigits) -> String {
+        let marks = text.indices.filter { [".", ",", "٫"].contains(text[$0]) || String(text[$0]) == separator }
+        var fractionStart: String.Index?
+        if fractionDigits > 0, let last = marks.last {
+            let kinds = Set(marks.map { text[$0] })
+            if kinds.count > 1 {
+                fractionStart = last
+            } else if !Self.groupsOfThree(text, after: marks)
+                        || marks.count == 1 && String(text[last]) == separator {
+                // "1.250" on a phone that writes "1.250,5" is a thousand and more.
+                fractionStart = marks.first
             }
         }
-        return separated ? whole + separator + fraction : whole
+        var whole = "", fraction = ""
+        for index in text.indices {
+            guard let digit = text[index].wholeNumberValue, text[index].isNumber else { continue }
+            if let fractionStart, index > fractionStart {
+                if fraction.count < fractionDigits { fraction += String(digit) }
+            } else if whole.count < maxWholeDigits {
+                whole += String(digit)
+            }
+        }
+        return fractionStart == nil ? whole : whole + separator + fraction
+    }
+
+    /// "1.250.000": three digits after every mark.
+    private static func groupsOfThree(_ text: String, after marks: [String.Index]) -> Bool {
+        marks.indices.allSatisfy { position in
+            let end = position + 1 < marks.count ? marks[position + 1] : text.endIndex
+            return text[text.index(after: marks[position])..<end].filter(\.isNumber).count == 3
+        }
     }
 
     static func decimal(_ text: String) -> Decimal? {

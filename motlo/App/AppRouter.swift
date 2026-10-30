@@ -85,7 +85,6 @@ extension View {
 /// read-only, shows motlo Pro instead.
 struct EditorSheetView: View {
     let sheet: AppRouter.Sheet
-    let onVehicleAdd: (Vehicle) -> Void
 
     @Environment(\.currency) private var currency
     @Environment(ProStore.self) private var pro
@@ -109,6 +108,9 @@ struct EditorSheetView: View {
         case .pro: true
         case .vehicle(nil): !FreePlan.canAddVehicle(toExisting: vehicles.count, isPro: pro.isPro)
         case .reminder: !FreePlan.canAddReminder(toOpen: vehicles.openReminderCount, isPro: pro.isPro) || vehicleIsLocked
+        // A done one-off set to repeat is open again, as "Not Done Yet" makes it.
+        case let .editingReminder(reminder) where !reminder.isOpen:
+            !FreePlan.canAddReminder(toOpen: vehicles.openReminderCount, isPro: pro.isPro) || vehicleIsLocked
         default: vehicleIsLocked
         }
     }
@@ -135,7 +137,7 @@ struct EditorSheetView: View {
         case .pro:
             EmptyView()
         case let .vehicle(vehicle):
-            VehicleEditor(vehicle: vehicle, onAdd: onVehicleAdd)
+            VehicleEditor(vehicle: vehicle)
         case let .odometer(vehicle):
             OdometerEditor(vehicle: vehicle)
         case let .expense(vehicle):

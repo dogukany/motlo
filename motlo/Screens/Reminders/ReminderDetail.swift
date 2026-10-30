@@ -120,6 +120,7 @@ struct ReminderDetail: View {
         reminder.reopen()
         do {
             try context.saveOrRollback()
+            Haptics.success()
         } catch {
             failure = PersistenceFailure(error)
         }

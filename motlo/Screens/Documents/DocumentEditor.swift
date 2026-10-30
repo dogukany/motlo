@@ -2,13 +2,9 @@ import SwiftData
 import SwiftUI
 
 /// Adding, editing or renewing a document, in the expense sheet's language
-/// (`NumberEntry`, 2026-10-27): iOS's own bar, on the grey canvas a card with
-/// the end in large type and what is left of it, then labelled rows in white
-/// groups (name and numbers; the dates, each opening its calendar in place,
-/// and Remind Me; what was paid; note and files). Its kind was picked from
-/// the add menu and is the title, so the form never asks it again; renewing
-/// starts from the document itself. (2026-10-30: the list of the car's
-/// documents to renew on top of a new one was cut for the MVP.)
+/// (`NumberEntry`): a card with the end and what is left of it, then labelled
+/// rows in white groups. Its kind was picked from the add menu and is the
+/// title, so the form never asks it again.
 struct DocumentEditor: View {
     enum Mode {
         case add, edit, renew
@@ -20,7 +16,6 @@ struct DocumentEditor: View {
     let kind: DocumentKind
 
     @Environment(\.modelContext) private var context
-    @Environment(\.dismiss) private var dismiss
     @Environment(\.currency) private var currency
     @FocusState private var focus: Field?
     @State private var title: String
@@ -36,9 +31,16 @@ struct DocumentEditor: View {
     @State private var reminds: Bool
     @State private var notes: String
     @State private var files = PendingFiles()
+    @State private var contacts: [ContactDraft]
     /// The date whose calendar is open, one at a time.
     @State private var opened: DateField?
     @State private var failure: PersistenceFailure?
+    /// The dates and switches as the form opened, to tell whether anything changed.
+    private let initial: Initial
+
+    private struct Initial {
+        let start: Date, end: Date, expires: Bool, reminds: Bool
+    }
 
     private enum Field {
         case title, issuer, number, amount, odometer, notes
@@ -66,7 +68,13 @@ struct DocumentEditor: View {
         _end = State(initialValue: setEnd ?? Self.yearAfter(start))
         _endIsSet = State(initialValue: setEnd != nil)
         _reminds = State(initialValue: document?.remindsBeforeExpiry ?? kind.hasPeriod)
+        initial = Initial(start: start, end: setEnd ?? Self.yearAfter(start),
+                          expires: renewing || document?.validUntil != nil,
+                          reminds: document?.remindsBeforeExpiry ?? kind.hasPeriod)
         _notes = State(initialValue: document?.notes ?? "")
+        _contacts = State(initialValue: (document?.sortedContacts ?? []).map {
+            ContactDraft(contact: $0, name: $0.name ?? "", phone: $0.phone)
+        })
     }
 
     var body: some View {
@@ -85,6 +93,7 @@ struct DocumentEditor: View {
                         numberRow
                     }
                     .entryGroup()
+                    if isInsurance { ContactFields(contacts: $contacts) }
                     datesGroup
                     // Once written, the expense is edited on its own screen.
                     if kind.hasPeriod, mode != .edit { paymentGroup }
@@ -103,8 +112,7 @@ struct DocumentEditor: View {
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle(navigationTitle)
             .navigationBarTitleDisplayMode(.inline)
-            // Only motlo's own kinds have a name without one.
-            .entryToolbar(canSave: !(kind == .other && title.nonEmpty == nil) && readingFits, save: save)
+            .entryToolbar(canSave: canSave, hasChanges: hasChanges, save: save)
             .toolbar {
                 // The number pads have no return key.
                 ToolbarItemGroup(placement: .keyboard) {
@@ -114,8 +122,9 @@ struct DocumentEditor: View {
                     }
                 }
             }
+            // An end before the new start would be saved as a period of one day.
             .onChange(of: start) {
-                if !endIsSet { end = Self.yearAfter(start) }
+                if !endIsSet || end < start { end = Self.yearAfter(start) }
             }
         }
         .entrySheet()
@@ -180,6 +189,21 @@ struct DocumentEditor: View {
 
     private var hasEnd: Bool { kind.hasPeriod || expires }
 
+    /// Only motlo's own kinds have a name without one.
+    private var canSave: Bool {
+        !(kind == .other && title.nonEmpty == nil) && readingFits && !contacts.lackNumber
+    }
+
+    private var hasChanges: Bool {
+        let saved = document?.sortedContacts ?? []
+        return mode == .renew || title != (document?.title ?? "") || issuer != (document?.issuer ?? "")
+            || number != (document?.number ?? "") || notes != (document?.notes ?? "")
+            || !amount.isEmpty || !odometer.isEmpty || !files.isEmpty
+            || start != initial.start || end != initial.end || expires != initial.expires
+            || reminds != initial.reminds
+            || contacts.map(\.name) != saved.map { $0.name ?? "" } || contacts.map(\.phone) != saved.map(\.phone)
+    }
+
     private func isOpen(_ field: DateField) -> Binding<Bool> {
         Binding { opened == field } set: { opened = $0 ? field : nil }
     }
@@ -204,7 +228,8 @@ struct DocumentEditor: View {
                     Hairline(leading: 56)
                     EntryRow(systemImage: "gauge.with.dots.needle.33percent", title: Text("Odometer")) {
                         HStack(spacing: 4) {
-                            NumberField(title: "Odometer", text: $odometer, prompt: Text("Optional"))
+                            NumberField(title: "Odometer", text: $odometer, maxDigits: OdometerEditor.maxDigits,
+                                        prompt: Text("Optional"))
                                 .multilineTextAlignment(.trailing)
                                 .focused($focus, equals: .odometer)
                             Text(verbatim: vehicle.distanceUnit.symbol).foregroundStyle(Color.inkMuted)
@@ -267,7 +292,9 @@ struct DocumentEditor: View {
         Calendar.current.date(byAdding: .year, value: 1, to: date) ?? date
     }
 
-    private func save() {
+    /// Asks the rule once more before writing, whatever the button showed.
+    private func save() -> Bool {
+        guard canSave else { return false }
         let target = document ?? Document(kind: kind, vehicle: vehicle)
         if document == nil { context.insert(target) }
         target.title = title.nonEmpty
@@ -283,6 +310,7 @@ struct DocumentEditor: View {
         target.remindsBeforeExpiry = reminds
         target.notes = notes.nonEmpty
         files.apply(to: target.attachments, in: context, owner: .document(target))
+        if isInsurance { contacts.save(to: target, in: context) }
         let paid = Money.stored(amount, currency: currency)
         let reading = isInsurance ? nil : NumberText.positiveInt(odometer)
         if kind.hasPeriod, mode != .edit, paid > 0 || reading != nil {
@@ -294,9 +322,10 @@ struct DocumentEditor: View {
         }
         do {
             try context.saveOrRollback()
-            dismiss()
+            return true
         } catch {
             failure = PersistenceFailure(error)
+            return false
         }
     }
 }
@@ -329,5 +358,133 @@ private struct EndCard: View {
         .accessibilityElement(children: .combine)
         .animation(.snappy(duration: 0.2), value: end)
         .entryCard(isActive: true)
+    }
+}
+
+// MARK: - Contacts
+
+/// A contact as it is typed; `contact` is the saved one it edits.
+private struct ContactDraft: Identifiable {
+    let id = UUID()
+    var contact: Contact?
+    var name = ""
+    var phone = ""
+
+    /// A number has digits; dashes or spaces alone can't be dialled.
+    var isCallable: Bool { phone.contains(where: \.isNumber) }
+}
+
+extension [ContactDraft] {
+    /// A name typed without a number can't be called; Save waits for one.
+    fileprivate var lackNumber: Bool {
+        contains { ($0.name.nonEmpty != nil || $0.phone.nonEmpty != nil) && !$0.isCallable }
+    }
+
+    /// Edits the saved contacts in place, adds the new ones, deletes the removed.
+    fileprivate func save(to document: Document, in context: ModelContext) {
+        let kept = filter(\.isCallable)
+        for old in document.contacts ?? [] where !kept.contains(where: { $0.contact === old }) {
+            context.delete(old)
+        }
+        for (position, draft) in kept.enumerated() {
+            if let contact = draft.contact {
+                contact.name = draft.name.nonEmpty
+                contact.phone = draft.phone.trimmed
+                contact.position = position
+            } else {
+                context.insert(Contact(name: draft.name.nonEmpty, phone: draft.phone.trimmed, position: position,
+                                       document: document))
+            }
+        }
+    }
+}
+
+/// Whom to call about a policy: each with a name and a number, added and
+/// removed in place.
+private struct ContactFields: View {
+    @Binding var contacts: [ContactDraft]
+    @FocusState private var focus: Field?
+
+    private enum Field: Hashable {
+        case name(UUID), phone(UUID)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            VStack(spacing: 0) {
+                ForEach($contacts) { $draft in
+                    row($draft)
+                    Hairline(leading: 56)
+                }
+                Button {
+                    let draft = ContactDraft()
+                    withAnimation { contacts.append(draft) }
+                    focus = .name(draft.id)
+                } label: {
+                    HStack(spacing: 14) {
+                        Image(systemName: "plus.circle.fill")
+                            .font(.system(size: 18))
+                            .frame(width: 26)
+                        Text("Add Contact")
+                        Spacer()
+                    }
+                    .foregroundStyle(Color.brand)
+                    .padding(.vertical, 14)
+                    .padding(.horizontal, 16)
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+            }
+            .entryGroup()
+            if contacts.lackNumber {
+                Text("Each contact needs a phone number.")
+                    .foregroundStyle(Color.overdue)
+                    .entryFooter()
+            } else {
+                Text("The agent, the claims or roadside line: tap a number on the policy to call it.").entryFooter()
+            }
+        }
+        .sensoryFeedback(.impact(weight: .light), trigger: contacts.count)
+        .toolbar {
+            // The phone pad has no return key.
+            ToolbarItemGroup(placement: .keyboard) {
+                if case .phone = focus {
+                    Spacer()
+                    Button("Done") { focus = nil }
+                }
+            }
+        }
+    }
+
+    private func row(_ draft: Binding<ContactDraft>) -> some View {
+        let id = draft.wrappedValue.id
+        return HStack(spacing: 14) {
+            Image(systemName: "phone")
+                .font(.system(size: 16, weight: .medium))
+                .foregroundStyle(Color.inkMuted)
+                .frame(width: 26)
+            VStack(alignment: .leading, spacing: 10) {
+                TextField("Name", text: draft.name, prompt: Text("Such as Agent, Roadside assistance"))
+                    .focused($focus, equals: .name(id))
+                    .submitLabel(.next)
+                    .onSubmit { focus = .phone(id) }
+                TextField("Phone", text: draft.phone, prompt: Text("Phone number"))
+                    .keyboardType(.phonePad)
+                    .textContentType(.telephoneNumber)
+                    .focused($focus, equals: .phone(id))
+            }
+            .foregroundStyle(Color.ink)
+            Button {
+                withAnimation { contacts.removeAll { $0.id == id } }
+            } label: {
+                Image(systemName: "minus.circle.fill")
+                    .font(.title3)
+                    .foregroundStyle(Color.overdue)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("Remove Contact"))
+        }
+        .padding(.vertical, 12)
+        .padding(.horizontal, 16)
     }
 }

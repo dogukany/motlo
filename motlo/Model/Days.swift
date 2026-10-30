@@ -12,11 +12,12 @@ nonisolated enum StoredDay {
     }
 
     static func read(_ stored: Date, in timeZone: TimeZone = .current) -> Date {
-        let day = gregorian(utc).dateComponents([.year, .month, .day], from: stored)
+        let day = utcCalendar.dateComponents([.year, .month, .day], from: stored)
         return noon(of: day, in: timeZone) ?? stored
     }
 
     private static let utc = TimeZone(identifier: "UTC") ?? .gmt
+    private static let utcCalendar = gregorian(utc)
 
     /// Whatever calendar the phone shows, the stored day must not depend on it.
     private static func gregorian(_ timeZone: TimeZone) -> Calendar {

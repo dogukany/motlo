@@ -70,7 +70,9 @@ enum DemoData {
         document(.insurance, "Trafik sigortası", issuer: "Anadolu Sigorta", number: "TR-4471-2290",
                  startedDaysAgo: 345, endsInDays: 20, for: car, in: context)
         document(.insurance, "Kasko", issuer: "Allianz", number: "KS-88120-7",
-                 startedDaysAgo: 150, endsInDays: 215, for: car, in: context)
+                 startedDaysAgo: 150, endsInDays: 215,
+                 contacts: [("Acente · Ayşe Kaya", "0532 418 27 90"), ("Yol yardım", "0850 399 99 99")],
+                 for: car, in: context)
         document(.inspection, nil, issuer: "TÜVTÜRK", startedDaysAgo: 300, endsInDays: 430, for: car, in: context)
         document(.registration, nil, number: "AB 123456", for: car, in: context)
 
@@ -120,6 +122,7 @@ enum DemoData {
 
     private static func document(_ kind: DocumentKind, _ title: String?, issuer: String? = nil, number: String? = nil,
                                  startedDaysAgo: Int? = nil, endsInDays: Int? = nil,
+                                 contacts: [(String, String)] = [],
                                  for car: Vehicle, in context: ModelContext) {
         let document = Document(kind: kind, vehicle: car)
         document.title = title
@@ -128,6 +131,9 @@ enum DemoData {
         document.validFrom = startedDaysAgo.map { day(-$0) }
         document.validUntil = endsInDays.map(day)
         context.insert(document)
+        for (position, contact) in contacts.enumerated() {
+            context.insert(Contact(name: contact.0, phone: contact.1, position: position, document: document))
+        }
     }
 
     private static func reminder(_ kind: ReminderKind, _ name: String, dueInDays: Int, everyMonths: Int? = nil,

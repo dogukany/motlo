@@ -66,6 +66,7 @@ private struct DeleteConfirmation<Model: PersistentModel>: ViewModifier {
     private func delete(_ model: Model) {
         do {
             try context.deleteAndSave(model)
+            Haptics.delete()
             onDelete()
         } catch {
             failure = PersistenceFailure(error, action: .delete)

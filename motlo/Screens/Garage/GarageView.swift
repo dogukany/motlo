@@ -23,6 +23,7 @@ struct GarageView: View {
             }
             .pushDestinations()
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: selectedVehicleID)
+            .sensoryFeedback(.selection, trigger: selectedVehicleID)
         }
     }
 }
@@ -94,10 +95,10 @@ struct VehicleHome: View {
     // MARK: - Coming up
 
     /// Everything due or close, then the reminders after it up to
-    /// `comingUpCount` rows. A document further off is in the Documents list, from the bar.
+    /// `comingUpCount` rows. A document further off is in the Documents tab.
     @ViewBuilder
     private func comingUpSection(_ all: [UpcomingItem]) -> some View {
-        let urgent = all.filter { $0.status <= .soon }
+        let urgent = all.filter(\.status.isPressing)
         let later = all.filter { item in
             if case .reminder = item { item.status == .upcoming } else { false }
         }
@@ -107,12 +108,8 @@ struct VehicleHome: View {
                 NavigationLink("All", value: Route.reminders(vehicle))
             }
         } content: {
-            if shown.isEmpty && !all.isEmpty {
-                EmptyRow(title: "Nothing due in the next 30 days",
-                         detail: "Add a reminder for a service or a tax: motlo reminds you before it's due.",
-                         action: "Add Reminder") { router.sheet = .reminder(vehicle, .maintenance) }
-            } else if shown.isEmpty {
-                EmptyRow(title: "Nothing to remind you of yet",
+            if shown.isEmpty {
+                EmptyRow(title: all.isEmpty ? "Nothing to remind you of yet" : "Nothing due in the next 30 days",
                          detail: "Add a reminder for a service or a tax: motlo reminds you before it's due.",
                          action: "Add Reminder") { router.sheet = .reminder(vehicle, .maintenance) }
             } else {
@@ -190,20 +187,16 @@ extension VehicleHome {
         }
     }
 
-    /// The add menu; the car's documents have their own tab.
     private var actions: some View {
         AddMenu(vehicle: vehicle) {
-            circle("plus").accessibilityLabel(Text("Add"))
+            Image(systemName: "plus")
+                .font(.body.weight(.semibold))
+                .foregroundStyle(.white)
+                .frame(width: 34, height: 34)
+                .background(.white.opacity(0.18), in: .circle)
+                .contentShape(.circle)
+                .accessibilityLabel(Text("Add"))
         }
-    }
-
-    private func circle(_ systemName: String) -> some View {
-        Image(systemName: systemName)
-            .font(.body.weight(.semibold))
-            .foregroundStyle(.white)
-            .frame(width: 34, height: 34)
-            .background(.white.opacity(0.18), in: .circle)
-            .contentShape(.circle)
     }
 
     @ViewBuilder

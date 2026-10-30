@@ -26,7 +26,7 @@ struct RecordDetail: View {
                             .font(.largeTitle.weight(.semibold))
                             .figure()
                     } else {
-                        Text(verbatim: record.notes ?? String(localized: record.kind.title))
+                        Text(verbatim: record.displayTitle)
                             .font(.title2.weight(.semibold))
                     }
                 }

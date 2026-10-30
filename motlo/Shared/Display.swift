@@ -43,7 +43,6 @@ extension RecordKind {
 extension DocumentKind {
     var title: LocalizedStringResource {
         switch self {
-        // Also under a ring in the Garage header, where about ten characters fit.
         case .registration: LocalizedStringResource("Registration", comment: "Document kind; keep it short")
         case .insurance: LocalizedStringResource("Policy", comment: "Document kind; keep it short")
         case .inspection: LocalizedStringResource("Inspection", comment: "Document kind; keep it short")
@@ -64,6 +63,18 @@ extension DocumentKind {
 extension Document {
     @MainActor var displayTitle: String {
         title?.nonEmpty ?? String(localized: kind.title)
+    }
+}
+
+extension VehicleRecord {
+    /// The note says more than the kind the tile already shows.
+    @MainActor var displayTitle: String {
+        notes ?? String(localized: kind.title)
+    }
+
+    /// As the Search tab and History match a record: its kind and its note.
+    @MainActor func matches(_ query: String) -> Bool {
+        [String(localized: kind.title), notes].contains { $0?.localizedCaseInsensitiveContains(query) == true }
     }
 }
 
@@ -151,8 +162,6 @@ extension Due.Status {
 }
 
 extension Attachment {
-    var contentType: UTType { UTType(typeIdentifier) ?? .data }
-
     var systemImage: String { Self.systemImage(typeIdentifier: typeIdentifier) }
 
     static func systemImage(typeIdentifier: String) -> String {

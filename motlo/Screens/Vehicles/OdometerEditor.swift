@@ -8,14 +8,12 @@ struct OdometerEditor: View {
     let vehicle: Vehicle
 
     @Environment(\.modelContext) private var context
-    @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var reading = ""
     @State private var date = Date.now
     @State private var choosesDay = false
     /// Counts the times the number turned wrong, to shake it each time.
     @State private var shakes = 0
-    @State private var saved = false
     @State private var failure: PersistenceFailure?
 
     /// 9,999,999: more than any car is driven, and still fits the width.
@@ -41,13 +39,12 @@ struct OdometerEditor: View {
             }
             .navigationTitle("Odometer")
             .navigationBarTitleDisplayMode(.inline)
-            .entryToolbar(canSave: fits, save: save)
+            .entryToolbar(canSave: fits, hasChanges: !reading.isEmpty, save: save)
         }
         .entrySheet(height: 580)
         .persistenceAlert($failure)
         .sensoryFeedback(.selection, trigger: reading)
         .sensoryFeedback(.error, trigger: shakes)
-        .sensoryFeedback(.success, trigger: saved)
         .onChange(of: isWrong) { _, wrong in
             if wrong { shakes += 1 }
         }
@@ -87,16 +84,18 @@ struct OdometerEditor: View {
         ReadingLine.isWrong(value, vehicle: vehicle, on: date)
     }
 
-    private func save() {
+    /// Asks the rule once more before writing, whatever the button showed.
+    private func save() -> Bool {
+        guard fits else { return false }
         let entry = VehicleRecord(vehicle: vehicle, kind: .odometer, date: date)
         entry.odometer = value
         context.insert(entry)
         do {
             try context.saveOrRollback()
-            saved = true
-            dismiss()
+            return true
         } catch {
             failure = PersistenceFailure(error)
+            return false
         }
     }
 }

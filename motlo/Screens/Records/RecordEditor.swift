@@ -1,21 +1,16 @@
 import SwiftData
 import SwiftUI
 
-/// An expense in the odometer's sheet and keys (`NumberEntry`), full height:
-/// iOS's own bar (Cancel, the title, Save), the amount alone in its card with
-/// the last time this kind cost something, the details as labelled rows
-/// (category, date, reading, note, receipt; category and date came down
-/// from over the number on 2026-10-27), and the keys at the bottom. The
-/// reading row turns the keys to the reading and back; blue says which one
-/// they type. (2026-10-27: a walti-like version with white keys read as a
-/// copy; three bare icons didn't say what they held.)
+/// An expense in the odometer's sheet and keys (`NumberEntry`): the amount
+/// alone in its card, the details as labelled rows, the keys at the bottom.
+/// The reading row turns the keys to the reading and back; blue says which
+/// one they type.
 struct RecordEditor: View {
     let vehicle: Vehicle
     let record: VehicleRecord?
     let currency: String
 
     @Environment(\.modelContext) private var context
-    @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @FocusState private var writesNote: Bool
     @State private var kind: RecordKind
@@ -28,8 +23,10 @@ struct RecordEditor: View {
     @State private var typing: Field
     @State private var choosesDay = false
     @State private var shakes = 0
-    @State private var saved = false
     @State private var failure: PersistenceFailure?
+    /// The amount as the form opened with it: written back only if it was
+    /// changed, so a currency with fewer digits never rounds a stored one.
+    private let openedAmount: String
 
     private enum Field {
         case amount, odometer
@@ -40,7 +37,9 @@ struct RecordEditor: View {
         self.record = record
         self.currency = currency
         _kind = State(initialValue: record?.kind ?? .fuel)
-        _amount = State(initialValue: record?.amount.map { Money.text($0, currency: currency) } ?? "")
+        let amount = record?.amount.map { Money.text($0, currency: currency) } ?? ""
+        _amount = State(initialValue: amount)
+        openedAmount = amount
         _odometer = State(initialValue: record?.odometer.map(String.init) ?? "")
         _date = State(initialValue: record?.date ?? .now)
         _notes = State(initialValue: record?.notes ?? "")
@@ -67,13 +66,24 @@ struct RecordEditor: View {
             }
             .navigationTitle(record == nil ? Text("New Expense") : Text("Edit Record"))
             .navigationBarTitleDisplayMode(.inline)
-            .entryToolbar(canSave: canSave, save: save)
+            .entryToolbar(canSave: canSave, hasChanges: hasChanges, save: save)
+            // A reading has no amount: the keys go back to the reading.
+            .onChange(of: kind) {
+                if kind == .odometer {
+                    amount = ""
+                    typing = .odometer
+                }
+            }
+            // The calendar, not the keyboard, opens under the date.
+            .onChange(of: choosesDay) {
+                if choosesDay { writesNote = false }
+            }
         }
         .entrySheet()
         .persistenceAlert($failure)
         .sensoryFeedback(.selection, trigger: amount + odometer)
+        .sensoryFeedback(.selection, trigger: kind)
         .sensoryFeedback(.error, trigger: shakes)
-        .sensoryFeedback(.success, trigger: saved)
         .onChange(of: readingIsWrong) { _, wrong in
             if wrong { shakes += 1 }
         }
@@ -260,8 +270,19 @@ struct RecordEditor: View {
 
     private var odometerValue: Int? { NumberText.positiveInt(odometer) }
 
+    /// While typed, wrong once it has as many digits as the reading it must
+    /// pass; once left, wrong whenever it doesn't fit, so Save is never off unsaid.
     private var readingIsWrong: Bool {
-        ReadingLine.isWrong(odometerValue ?? 0, vehicle: vehicle, on: date, excluding: record)
+        guard typing != .odometer || kind == .odometer, let reading = odometerValue else {
+            return ReadingLine.isWrong(odometerValue ?? 0, vehicle: vehicle, on: date, excluding: record)
+        }
+        return !vehicle.readingFits(reading, on: date, excluding: record)
+    }
+
+    private var hasChanges: Bool {
+        amount != openedAmount || odometer != (record?.odometer.map(String.init) ?? "")
+            || kind != (record?.kind ?? .fuel) || notes != (record?.notes ?? "") || !files.isEmpty
+            || !Calendar.current.isDate(date, inSameDayAs: record?.date ?? .now)
     }
 
     /// A bare reading needs its reading, and any reading must fit the car's
@@ -271,22 +292,28 @@ struct RecordEditor: View {
         return kind != .odometer || odometerValue != nil
     }
 
-    private func save() {
+    /// Asks the rule once more before writing, whatever the button showed.
+    private func save() -> Bool {
+        guard canSave else { return false }
         let target = record ?? VehicleRecord(vehicle: vehicle, kind: kind)
         if record == nil { context.insert(target) }
-        let stored = Money.stored(amount, currency: currency)
-        target.kind = kind
+        // Only when picked: a kind a newer motlo added reads as Other here and
+        // would be overwritten with it.
+        if record?.kind != kind { target.kind = kind }
         target.date = date
         target.odometer = odometerValue
-        target.amount = stored > 0 ? stored : nil
+        if amount != openedAmount {
+            let stored = Money.stored(amount, currency: currency)
+            target.amount = stored > 0 ? stored : nil
+        }
         target.notes = notes.nonEmpty
         files.apply(to: target.attachments, in: context, owner: .record(target))
         do {
             try context.saveOrRollback()
-            saved = true
-            dismiss()
+            return true
         } catch {
             failure = PersistenceFailure(error)
+            return false
         }
     }
 }

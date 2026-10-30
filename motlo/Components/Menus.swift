@@ -85,3 +85,18 @@ struct VehicleSwitcher: View {
         }
     }
 }
+
+/// The car button at the top left of the History and Documents tabs, with more than one car.
+struct VehicleSwitcherMenu: View {
+    let vehicles: [Vehicle]
+    let current: Vehicle
+    @Binding var selectedVehicleID: String
+
+    var body: some View {
+        Menu {
+            VehicleSwitcher(vehicles: vehicles, current: current, selectedVehicleID: $selectedVehicleID)
+        } label: {
+            Label(current.displayName, systemImage: "car")
+        }
+    }
+}

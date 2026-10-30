@@ -17,12 +17,7 @@ struct DocumentsView: View {
                     .toolbar {
                         if vehicles.count > 1 {
                             ToolbarItem(placement: .topBarLeading) {
-                                Menu {
-                                    VehicleSwitcher(vehicles: vehicles, current: vehicle,
-                                                    selectedVehicleID: $selectedVehicleID)
-                                } label: {
-                                    Label(vehicle.displayName, systemImage: "car")
-                                }
+                                VehicleSwitcherMenu(vehicles: vehicles, current: vehicle, selectedVehicleID: $selectedVehicleID)
                             }
                         }
                     }
@@ -33,6 +28,8 @@ struct DocumentsView: View {
                 }
             }
         }
+        // Another car picked from the menu at the top left.
+        .sensoryFeedback(.selection, trigger: selectedVehicleID)
     }
 }
 
@@ -130,7 +127,7 @@ private struct FileRow: View {
     private var owner: String? {
         if let document = attachment.document { return document.displayTitle }
         if let record = attachment.record {
-            return record.notes ?? String(localized: record.kind.title)
+            return record.displayTitle
         }
         return nil
     }

@@ -17,12 +17,7 @@ struct RecordsView: View {
                         }
                         if vehicles.count > 1 {
                             ToolbarItem(placement: .topBarLeading) {
-                                Menu {
-                                    VehicleSwitcher(vehicles: vehicles, current: vehicle,
-                                                    selectedVehicleID: $selectedVehicleID)
-                                } label: {
-                                    Label(vehicle.displayName, systemImage: "car")
-                                }
+                                VehicleSwitcherMenu(vehicles: vehicles, current: vehicle, selectedVehicleID: $selectedVehicleID)
                             }
                         }
                     }
@@ -33,6 +28,8 @@ struct RecordsView: View {
                 }
             }
         }
+        // Another car picked from the menu at the top left.
+        .sensoryFeedback(.selection, trigger: selectedVehicleID)
     }
 }
 
@@ -44,6 +41,7 @@ private struct RecordHistory: View {
     @Environment(AppRouter.self) private var router
     @State private var filter = RecordFilter()
     @State private var search = ""
+    @State private var deleting: VehicleRecord?
 
     var body: some View {
         let records = vehicle.sortedRecords
@@ -73,11 +71,14 @@ private struct RecordHistory: View {
         .pushDestinations()
     }
 
+    /// iOS's own list, drawn as the app's cards (a slice of the month's card
+    /// behind each row), so a record is deleted with a swipe as in Mail;
+    /// the swipe asks first, as every delete does.
     private func history(_ records: [VehicleRecord]) -> some View {
         let query = search.trimmed
-        let shown = records.filter { filter.includes($0) && (query.isEmpty || matches($0, query)) }
-        return ScrollView {
-            VStack(spacing: 16) {
+        let shown = records.filter { filter.includes($0) && (query.isEmpty || $0.matches(query)) }
+        return List {
+            Group {
                 if filter.isActive { tokens }
                 if shown.isEmpty {
                     CardSection(title: "Records") {
@@ -90,32 +91,61 @@ private struct RecordHistory: View {
                 } else {
                     summary(shown)
                 }
-                LazyVStack(spacing: 16) {
-                    ForEach(shown.byMonth(), id: \.start) { month in
-                        CardSection(title: monthTitle(month.start)) {
-                            if let total = month.total {
-                                Text(verbatim: Money.format(total, currency: currency))
-                                    .foregroundStyle(Color.ink)
-                                    .figure()
-                            }
-                        } content: {
-                            ForEach(Array(month.days.enumerated()), id: \.element.start) { index, day in
-                                if index > 0 { Hairline(leading: 16) }
-                                DayGroup(day: day)
-                            }
-                        }
-                    }
-                }
             }
-            .padding(.top, 4)
-            .padding(.bottom, 16)
+            .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 12, trailing: 0))
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
+            ForEach(shown.grouped(by: .month), id: \.start) { month in
+                Section { monthRows(month) }
+            }
         }
+        .listStyle(.plain)
+        .listSectionSpacing(16)
+        .scrollContentBackground(.hidden)
+        .contentMargins(.bottom, 16, for: .scrollContent)
+        .environment(\.defaultMinListRowHeight, 0)
+        .confirmsDelete($deleting)
+        .sensoryFeedback(.selection, trigger: filter)
         .animation(reduceMotion ? nil : .default, value: shown.map(\.id))
     }
 
-    /// As the Search tab matches a record: its kind and its note.
-    private func matches(_ record: VehicleRecord, _ query: String) -> Bool {
-        [String(localized: record.kind.title), record.notes].contains { $0?.localizedCaseInsensitiveContains(query) == true }
+    /// The month's label row, then its records by day: the day once, on the
+    /// first of its records.
+    @ViewBuilder
+    private func monthRows(_ month: RecordGroup) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            monthTitle(month.start)
+                .foregroundStyle(Color.inkMuted)
+            Spacer(minLength: 8)
+            if let total = month.total {
+                Text(verbatim: Money.format(total, currency: currency))
+                    .foregroundStyle(Color.ink)
+                    .figure()
+            }
+        }
+        .font(.footnote.weight(.semibold))
+        .padding(.top, 14)
+        .padding(.bottom, 4)
+        .listRowInsets(EdgeInsets(top: 0, leading: 32, bottom: 0, trailing: 32))
+        .listRowBackground(MonthCard(isFirst: true, isLast: false))
+        .listRowSeparator(.hidden)
+        let last = month.records.last?.id
+        ForEach(month.days, id: \.start) { day in
+            ForEach(day.records) { record in
+                RecordListRow(record: record, day: record.id == day.records.first?.id ? day.start : nil,
+                              endsDay: record.id == day.records.last?.id)
+                    .listRowInsets(EdgeInsets(top: 0, leading: 32, bottom: 0, trailing: 32))
+                    .listRowBackground(MonthCard(isFirst: false, isLast: record.id == last))
+                    .listRowSeparator(record.id == last ? .hidden : .visible, edges: .bottom)
+                    .listRowSeparator(.hidden, edges: .top)
+                    .listRowSeparatorTint(Color.hairline)
+                    .alignmentGuide(.listRowSeparatorTrailing) { $0[.trailing] }
+                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                        Button("Delete", systemImage: "trash") { deleting = record }
+                            .tint(.red)
+                    }
+            }
+        }
     }
 
     private func set(_ change: (inout RecordFilter) -> Void) {
@@ -301,7 +331,8 @@ private enum RecordPeriod: CaseIterable {
 
     /// Calendar periods, the current one included: "last 3 months" is this
     /// month and the two before it.
-    func contains(_ date: Date, now: Date = .now, calendar: Calendar = .current) -> Bool {
+    func contains(_ date: Date) -> Bool {
+        let now = Date.now, calendar = Calendar.current
         switch self {
         case .all:
             return true
@@ -320,35 +351,63 @@ private enum RecordPeriod: CaseIterable {
     }
 }
 
-/// One day of a month, as on a bank statement: the day once on the left, its
-/// records beside it.
-private struct DayGroup: View {
-    let day: RecordGroup
+/// A record as on a bank statement: the day once on the left, on the first
+/// of that day's records. The separator under the day's last runs from the
+/// day column, between its records from the record.
+private struct RecordListRow: View {
+    let record: VehicleRecord
+    let day: Date?
+    let endsDay: Bool
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            VStack(spacing: 0) {
-                Text(day.start, format: .dateTime.day())
-                    .font(.title3.weight(.semibold))
-                    .foregroundStyle(Color.ink)
-                Text(day.start, format: .dateTime.weekday(.abbreviated))
-                    .font(.caption2)
-                    .foregroundStyle(Color.inkMuted)
-            }
-            .monospacedDigit()
-            .frame(width: 32)
-            .padding(.top, 9)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(day.start, format: .dateTime.day().month(.wide).weekday(.wide)))
-
-            VStack(spacing: 0) {
-                ForEach(Array(day.records.enumerated()), id: \.element.id) { index, record in
-                    if index > 0 { Hairline(leading: 48) }
-                    RecordLink(record: record, showsDate: false)
+            Group {
+                if let day {
+                    VStack(spacing: 0) {
+                        Text(day, format: .dateTime.day())
+                            .font(.title3.weight(.semibold))
+                            .foregroundStyle(Color.ink)
+                        Text(day, format: .dateTime.weekday(.abbreviated))
+                            .font(.caption2)
+                            .foregroundStyle(Color.inkMuted)
+                    }
+                    .monospacedDigit()
+                    .padding(.top, 9)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Text(day, format: .dateTime.day().month(.wide).weekday(.wide)))
+                } else {
+                    Color.clear.frame(height: 1)
                 }
             }
+            .frame(width: 32)
+            .alignmentGuide(.listRowSeparatorLeading) { endsDay ? $0[.leading] : $0[.trailing] + 12 }
+
+            RecordRow(record: record, showsDate: false)
+                .padding(.vertical, 11)
         }
-        .padding(.leading, 16)
+        .contentShape(.rect)
+        // A link without iOS's chevron: rows here carry no arrow.
+        .background {
+            if record.kind != .odometer {
+                NavigationLink(value: record) { EmptyView() }.opacity(0)
+            }
+        }
+    }
+}
+
+/// The slice of a month's card behind one row: rounded at the top for the
+/// month's label, at the bottom for its last record.
+private struct MonthCard: View {
+    let isFirst: Bool
+    let isLast: Bool
+
+    var body: some View {
+        UnevenRoundedRectangle(topLeadingRadius: isFirst ? 16 : 0, bottomLeadingRadius: isLast ? 16 : 0,
+                               bottomTrailingRadius: isLast ? 16 : 0, topTrailingRadius: isFirst ? 16 : 0,
+                               style: .continuous)
+            .fill(Color.surface)
+            .padding(.horizontal, 16)
+            .padding(.bottom, isLast ? 4 : 0)
     }
 }
 
@@ -366,10 +425,9 @@ private struct RecordGroup {
 }
 
 private extension Array where Element == VehicleRecord {
-    func byMonth() -> [RecordGroup] { grouped(by: .month) }
-
     /// Records already newest first, gathered in that order.
-    func grouped(by period: Calendar.Component, calendar: Calendar = .current) -> [RecordGroup] {
+    func grouped(by period: Calendar.Component) -> [RecordGroup] {
+        let calendar = Calendar.current
         var groups: [(start: Date, records: [VehicleRecord])] = []
         for record in self {
             let start = calendar.dateInterval(of: period, for: record.date)?.start ?? record.date

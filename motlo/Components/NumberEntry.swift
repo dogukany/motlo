@@ -1,14 +1,10 @@
 import SwiftUI
 
 // The pieces of the sheets that take a number with their own keypad, the
-// odometer's and the expense's alike (2026-10-27): iOS's own bar (Cancel,
-// title, a blue Save) so every device lays it out; on the grey canvas the
-// number alone and large in a white card, the details as labelled rows in a
-// white group under it (the date among them), the content scrolling when the
-// screen is short (iPhone Duo open), and white keys held at the bottom. Blue
-// says where the keys type (the card's or the row's edge, the caret), a
-// distance gained, and Save. A custom close button, Save at the bottom and
-// the day over the number were tried and dropped.
+// odometer's and the expense's alike: iOS's own bar, so every device lays it
+// out; the number in a tinted card, the details as labelled rows, the content
+// scrolling when the screen is short (iPhone Duo open), the keys held at the
+// bottom. Blue says where the keys type.
 
 /// A detail as a row: a muted symbol, its name, what it holds on the right,
 /// and a line under it when there is one to say. Blue while the keys type it.
@@ -84,7 +80,7 @@ struct DateRow: View {
 }
 
 /// The calendar under the date; picking a day closes it.
-struct EntryCalendar: View {
+private struct EntryCalendar: View {
     @Binding var date: Date
     @Binding var choosesDay: Bool
     var range: ClosedRange<Date> = .distantPast ... .now
@@ -96,6 +92,7 @@ struct EntryCalendar: View {
             .datePickerStyle(.graphical)
             .labelsHidden()
             .tint(Color.brand)
+            .sensoryFeedback(.selection, trigger: date)
             .onChange(of: date) {
                 withAnimation(reduceMotion ? nil : .snappy(duration: 0.25)) { choosesDay = false }
             }
@@ -142,14 +139,13 @@ struct EntryNumber: View {
 
 /// Where the next digit goes, blinking as a field's would.
 struct EntryCaret: View {
-    var height: CGFloat = 46
-    var color = Color.brand
+    let height: CGFloat
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         RoundedRectangle(cornerRadius: 1)
-            .fill(color)
+            .fill(Color.brand)
             .frame(width: height > 30 ? 2.5 : 2, height: height)
             .phaseAnimator([1.0, 0.0]) { caret, phase in
                 caret.opacity(reduceMotion ? 1 : phase)
@@ -160,12 +156,8 @@ struct EntryCaret: View {
 }
 
 /// The sheet's own keypad rather than the system's, so the sheet stays one
-/// piece: grey keys a step darker than the canvas, the same corners as the
-/// rows above, the separator (when the number takes one) and delete bare
-/// beside them. The same on both sheets (2026-10-27: bare digits read as
-/// floating, white keys as too much white; round and walti's keys were
-/// tried. Kept apart from walti on purpose: system font, bare utility keys,
-/// not its rounded digits).
+/// piece: grey keys a step darker than the canvas, the separator (when the
+/// number takes one) and delete bare beside them.
 struct Keypad: View {
     /// Nil for whole numbers.
     var separator: String?
@@ -332,8 +324,11 @@ extension View {
     }
 
     /// Cancel and Save where iOS puts them; Save stays off until the value fits.
-    func entryToolbar(canSave: Bool, save: @escaping () -> Void) -> some View {
-        modifier(EntryToolbar(canSave: canSave, save: save))
+    /// With something typed, the sheet doesn't swipe away and Cancel asks
+    /// before throwing it out. `save` says whether it wrote: only then does
+    /// the sheet close, and Save takes no second tap while it does.
+    func entryToolbar(canSave: Bool, hasChanges: Bool, save: @escaping () -> Bool) -> some View {
+        modifier(EntryToolbar(canSave: canSave, hasChanges: hasChanges, save: save))
     }
 
     /// Shakes sideways each time `trigger` goes up: a number that can't be.
@@ -353,22 +348,42 @@ extension View {
 
 private struct EntryToolbar: ViewModifier {
     let canSave: Bool
-    let save: () -> Void
+    let hasChanges: Bool
+    let save: () -> Bool
 
     @Environment(\.dismiss) private var dismiss
+    @State private var asksToDiscard = false
+    /// Saved and closing: a second tap would write it twice.
+    @State private var saved = false
 
     func body(content: Content) -> some View {
-        content.toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-                Button("Cancel", role: .cancel) { dismiss() }
-            }
-            ToolbarItem(placement: .confirmationAction) {
-                Button("Save", action: save)
+        content
+            .interactiveDismissDisabled(hasChanges && !saved)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel", role: .cancel) {
+                        if hasChanges { asksToDiscard = true } else { dismiss() }
+                    }
+                    .sensoryFeedback(.warning, trigger: asksToDiscard) { _, asks in asks }
+                    // From the bar's own button, iOS's place for it: Notes and Reminders ask the same.
+                    .confirmationDialog("Discard your changes?", isPresented: $asksToDiscard,
+                                        titleVisibility: .hidden) {
+                        Button("Discard Changes", role: .destructive) { dismiss() }
+                        Button("Keep Editing", role: .cancel) {}
+                    }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") {
+                        guard !saved, save() else { return }
+                        saved = true
+                        Haptics.success()
+                        dismiss()
+                    }
                     .buttonStyle(.borderedProminent)
                     .tint(Color.brand)
-                    .disabled(!canSave)
+                    .disabled(!canSave || saved)
+                }
             }
-        }
     }
 }
 

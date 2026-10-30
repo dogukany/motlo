@@ -284,6 +284,16 @@
         }
       }
     },
+    "Add Contact" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kişi ekle"
+          }
+        }
+      }
+    },
     "Add Document" : {
       "localizations" : {
         "tr" : {
@@ -424,6 +434,16 @@
         }
       }
     },
+    "Calls this number" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu numarayı arar"
+          }
+        }
+      }
+    },
     "Can't be above %@" : {
       "localizations" : {
         "tr" : {
@@ -534,12 +554,32 @@
         }
       }
     },
+    "Contacts" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aranacak kişiler"
+          }
+        }
+      }
+    },
     "Continue" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Devam"
+          }
+        }
+      }
+    },
+    "Copy Number" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Numarayı kopyala"
           }
         }
       }
@@ -580,6 +620,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Para birimi"
+          }
+        }
+      }
+    },
+    "Data" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veri"
           }
         }
       }
@@ -724,6 +774,26 @@
         }
       }
     },
+    "Discard Changes" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Değişiklikleri at"
+          }
+        }
+      }
+    },
+    "Discard your changes?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Değişiklikler atılsın mı?"
+          }
+        }
+      }
+    },
     "Distance Unit" : {
       "localizations" : {
         "tr" : {
@@ -790,6 +860,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yarın son gün · %@"
+          }
+        }
+      }
+    },
+    "Each contact needs a phone number." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her kişinin bir telefon numarası olmalı."
           }
         }
       }
@@ -892,12 +972,22 @@
         }
       }
     },
-    "Every amount is in this currency. Changing it changes only the symbol shown." : {
+    "Every 1 to 120 months." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bütün tutarlar bu para biriminde. Değiştirirsen yalnızca gösterilen simge değişir."
+            "value" : "1 ile 120 ay arasında olmalı."
+          }
+        }
+      }
+    },
+    "Every amount is in this currency; changing it changes only the symbol. Language and notifications are chosen for motlo in the iPhone's Settings." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bütün tutarlar bu para biriminde; değiştirmek yalnızca simgeyi değiştirir. Dil ve bildirimler iPhone'un Ayarlar'ında motlo için seçilir."
           }
         }
       }
@@ -1183,6 +1273,16 @@
         }
       }
     },
+    "Keep Editing" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Düzenlemeye devam et"
+          }
+        }
+      }
+    },
     "Kept on this iPhone only. What's already in iCloud stays there until you delete it in the iPhone's Settings." : {
       "localizations" : {
         "tr" : {
@@ -1389,16 +1489,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Poliçen ya da muayenen bitmeden motlo hatırlatır."
-          }
-        }
-      }
-    },
-    "motlo uses the language and the notifications you choose for it in the iPhone's Settings." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "motlo, iPhone Ayarları'nda kendisi için seçtiğin dili ve bildirimleri kullanır."
           }
         }
       }
@@ -1772,6 +1862,26 @@
         }
       }
     },
+    "Phone" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Telefon"
+          }
+        }
+      }
+    },
+    "Phone number" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Telefon numarası"
+          }
+        }
+      }
+    },
     "Photo" : {
       "localizations" : {
         "tr" : {
@@ -1859,6 +1969,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Poliçe numarası"
+          }
+        }
+      }
+    },
+    "Preferences" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tercihler"
           }
         }
       }
@@ -2014,6 +2134,16 @@
         }
       }
     },
+    "Remove Contact" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kişiyi kaldır"
+          }
+        }
+      }
+    },
     "Removes this filter" : {
       "localizations" : {
         "tr" : {
@@ -2110,6 +2240,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Raporlar"
+          }
+        }
+      }
+    },
+    "Restore" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geri yükle"
           }
         }
       }
@@ -2294,6 +2434,16 @@
         }
       }
     },
+    "Such as Agent, Roadside assistance" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Örneğin Acente, Yol yardım"
+          }
+        }
+      }
+    },
     "Such as Emissions report" : {
       "localizations" : {
         "tr" : {
@@ -2334,22 +2484,22 @@
         }
       }
     },
-    "Sync starts the next time you open motlo." : {
+    "Sync starts once motlo is closed and opened again." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eşitleme motlo'yu bir sonraki açışında başlar."
+            "value" : "Eşitleme, motlo kapatılıp yeniden açılınca başlar."
           }
         }
       }
     },
-    "Sync stops the next time you open motlo. Until then, changes still sync." : {
+    "Sync stops once motlo is closed and opened again. Until then, changes still sync." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eşitleme motlo'yu bir sonraki açışında durur. O zamana kadar değişiklikler eşitlenmeye devam eder."
+            "value" : "Eşitleme, motlo kapatılıp yeniden açılınca durur. O zamana kadar değişiklikler eşitlenmeye devam eder."
           }
         }
       }
@@ -2380,6 +2530,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kullanım Koşulları"
+          }
+        }
+      }
+    },
+    "The agent, the claims or roadside line: tap a number on the policy to call it." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acente, hasar ya da yol yardım hattı: poliçede numaraya dokununca aranır."
           }
         }
       }
@@ -2616,16 +2776,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Araçlar"
-          }
-        }
-      }
-    },
-    "Version" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sürüm"
           }
         }
       }

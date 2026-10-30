@@ -14,7 +14,8 @@ enum Notifications {
         let date: Date
     }
 
-    static func plan(for vehicles: [Vehicle], now: Date = .now) -> [Planned] {
+    static func plan(for vehicles: [Vehicle]) -> [Planned] {
+        let now = Date.now
         let names = Dictionary(vehicles.map { ($0.id, $0.displayName) }, uniquingKeysWith: { first, _ in first })
         var titles: [UUID: String] = [:]
         var items: [Due.Item] = []
@@ -69,13 +70,20 @@ enum Notifications {
 }
 
 extension Notifications {
-    /// Rebuilt whenever the store changes, so a renewed, done or deleted one never fires.
+    /// Rebuilt whenever the store changes, so a renewed, done or deleted one
+    /// never fires; and on coming back to the front, since what iCloud brings
+    /// in while motlo is in the background redraws nothing.
     struct Scheduler: ViewModifier {
         @Query private var vehicles: [Vehicle]
+        @Environment(\.scenePhase) private var scenePhase
 
         func body(content: Content) -> some View {
             let plan = Notifications.plan(for: vehicles)
-            content.task(id: plan) { await Notifications.schedule(plan) }
+            content
+                .task(id: plan) { await Notifications.schedule(plan) }
+                .onChange(of: scenePhase) {
+                    if scenePhase == .active { Task { await Notifications.schedule(plan) } }
+                }
         }
     }
 }

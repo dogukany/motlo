@@ -25,6 +25,8 @@ final class Document {
     var vehicle: Vehicle?
     @Relationship(deleteRule: .cascade, inverse: \Attachment.document)
     var attachments: [Attachment]? = []
+    @Relationship(deleteRule: .cascade, inverse: \Contact.document)
+    var contacts: [Contact]? = []
 
     init(kind: DocumentKind, vehicle: Vehicle) {
         self.id = UUID()
@@ -61,11 +63,15 @@ extension Document {
 
     var canRenew: Bool { validUntil != nil }
 
+    var sortedContacts: [Contact] {
+        (contacts ?? []).sorted { $0.position < $1.position }
+    }
+
     /// In the Garage and as notifications.
     var comesUp: Bool { validUntil != nil && remindsBeforeExpiry }
 
-    /// What is left of its period, 1 to 0, as the Garage's rings and the
-    /// documents list's bars show it; 0 once it has passed, nil with no end.
+    /// What is left of its period, 1 to 0, as the documents list's bars show
+    /// it; 0 once it has passed, nil with no end.
     /// A period with no start is taken as a year.
     func leftOfPeriod(now: Date = .now) -> Double? {
         guard let end = validUntil else { return nil }
@@ -73,5 +79,39 @@ extension Document {
         let total = end.timeIntervalSince(start)
         guard total > 0 else { return 0 }
         return min(1, max(0, end.timeIntervalSince(now) / total))
+    }
+}
+
+// MARK: - Contacts
+
+/// Someone to call about a policy: the agent, the insurer's claims or
+/// roadside line. A row of its own rather than a list inside the document,
+/// so two iPhones adding one each keep both.
+@Model
+final class Contact {
+    var id: UUID = UUID()
+    /// Who it is ("Agent", "Roadside assistance").
+    var name: String?
+    var phone: String = ""
+    /// CloudKit keeps no order for a relationship; the owner's order is kept here.
+    var position: Int = 0
+
+    @Relationship(deleteRule: .nullify)
+    var document: Document?
+
+    init(name: String?, phone: String, position: Int, document: Document) {
+        self.id = UUID()
+        self.name = name
+        self.phone = phone
+        self.position = position
+        self.document = document
+    }
+}
+
+extension Contact {
+    /// A number to dial: digits and a leading plus, whatever spaces or dashes it was written with.
+    var callURL: URL? {
+        let dialable = phone.filter { $0.isNumber || $0 == "+" }
+        return dialable.isEmpty ? nil : URL(string: "tel:\(dialable)")
     }
 }

@@ -75,11 +75,7 @@ struct RecordRow: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// The note says more than the kind the tile already shows.
-    private var title: Text {
-        if let notes = record.notes { return Text(verbatim: notes) }
-        return Text(record.kind.title)
-    }
+    private var title: Text { Text(verbatim: record.displayTitle) }
 
     private var unit: DistanceUnit? { record.vehicle?.distanceUnit }
 
@@ -122,6 +118,9 @@ struct RecordLink: View {
                     .buttonStyle(.plain)
             }
         }
+        // Lifted with the card's white and corners, not as a bare cut-out.
+        .background(Color.surface)
+        .contentShape(.contextMenuPreview, .rect(cornerRadius: 16))
         .contextMenu {
             Button("Delete", systemImage: "trash", role: .destructive) { deleting = record }
         }
@@ -170,8 +169,6 @@ struct DocumentRow: View {
 
 struct UpcomingRow: View {
     let item: UpcomingItem
-    /// Off where only what is due should stand out.
-    var colorsStatus = true
 
     var body: some View {
         HStack(spacing: 12) {
@@ -194,8 +191,8 @@ struct UpcomingRow: View {
             return Text(verbatim: due).foregroundStyle(Color.inkMuted)
         }
         let left = Text(verbatim: remaining.text)
-            .fontWeight(colorsStatus && remaining.status.isPressing ? .semibold : nil)
-            .foregroundStyle(colorsStatus ? remaining.status.style : AnyShapeStyle(Color.inkMuted))
+            .fontWeight(remaining.status.isPressing ? .semibold : nil)
+            .foregroundStyle(remaining.status.style)
         return due.isEmpty ? left : left + Text(verbatim: " · \(due)").foregroundStyle(Color.inkMuted)
     }
 }

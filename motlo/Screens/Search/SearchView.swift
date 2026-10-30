@@ -78,10 +78,7 @@ struct SearchView: View {
     }
 
     private func matches(_ record: VehicleRecord, _ query: String) -> Bool {
-        let fields = [
-            String(localized: record.kind.title), record.notes, record.vehicle?.displayName,
-        ]
-        return contains(fields, query)
+        record.matches(query) || contains([record.vehicle?.displayName], query)
     }
 
     private func matches(_ document: Document, _ query: String) -> Bool {

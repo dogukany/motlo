@@ -85,12 +85,12 @@ struct AttentionRow: View {
 
     @Environment(AppRouter.self) private var router
 
-    private var isUrgent: Bool { item.status <= .soon }
+    private var isUrgent: Bool { item.status.isPressing }
 
     var body: some View {
         HStack(spacing: 12) {
             NavigationLink(value: item) {
-                UpcomingRow(item: item, colorsStatus: isUrgent)
+                UpcomingRow(item: item)
                     .padding(.leading, 16)
                     .padding(.vertical, 11)
                     .contentShape(.rect)
@@ -121,35 +121,5 @@ struct AttentionRow: View {
             .padding(.vertical, 6)
             .background(Color.canvas, in: .capsule)
             .contentShape(.capsule)
-    }
-}
-
-/// An empty card: what goes here and the one action that adds it.
-struct EmptyRow: View {
-    let title: LocalizedStringKey
-    let detail: LocalizedStringKey
-    var action: LocalizedStringKey?
-    var perform: () -> Void = {}
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(title)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Color.ink)
-            Text(detail)
-                .font(.footnote)
-                .foregroundStyle(Color.inkMuted)
-                .fixedSize(horizontal: false, vertical: true)
-            if let action {
-                Button(action, action: perform)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Color.brand)
-                    .padding(.top, 4)
-            }
-        }
-        .padding(.horizontal, 16)
-        .padding(.top, 6)
-        .padding(.bottom, 12)
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

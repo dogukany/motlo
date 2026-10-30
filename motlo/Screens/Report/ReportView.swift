@@ -20,6 +20,7 @@ struct ReportView: View {
             .padding(.bottom, 24)
         }
         .background(Color.canvas)
+        .sensoryFeedback(.selection, trigger: year)
         .navigationTitle("Report")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) { exportMenu }

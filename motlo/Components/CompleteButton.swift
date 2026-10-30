@@ -15,7 +15,8 @@ struct CompleteButton<Label: View>: View {
 
     var body: some View {
         Button(action: complete) { label }
-            .sensoryFeedback(.success, trigger: reminder.completedAt)
+            // Done, not taken back ("Not Done Yet" has its own).
+            .sensoryFeedback(.success, trigger: reminder.completedAt) { _, done in done != nil }
             .persistenceAlert($failure)
     }
 

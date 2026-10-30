@@ -2,7 +2,7 @@ import Foundation
 import SwiftData
 
 /// One store in the app's own container, synced through the owner's private
-/// iCloud database unless sync is turned off in Settings.
+/// iCloud database once sync is turned on in Settings.
 ///
 /// The switch is read once, when the store opens at launch, as Apple's
 /// engineers advise (cloudKitDatabase `.none` at load, history kept so sync
@@ -34,9 +34,18 @@ enum MotloStore {
         let sync: Sync
     }
 
-    /// Settings' switch: on unless turned off on this iPhone.
+    /// Settings' switch, off until it is turned on. Once chosen on this
+    /// iPhone it stays this iPhone's; where it never was (a new phone, motlo
+    /// installed again) it follows the owner's last choice on any of theirs,
+    /// kept in iCloud's key-value store, which syncs apart from the records.
     static var syncIsOn: Bool {
-        UserDefaults.standard.object(forKey: PreferenceKey.iCloudSync) as? Bool ?? true
+        if let chosen = UserDefaults.standard.object(forKey: PreferenceKey.iCloudSync) as? Bool { return chosen }
+        return NSUbiquitousKeyValueStore.default.bool(forKey: PreferenceKey.iCloudSync)
+    }
+
+    static func setSync(_ isOn: Bool) {
+        UserDefaults.standard.set(isOn, forKey: PreferenceKey.iCloudSync)
+        NSUbiquitousKeyValueStore.default.set(isOn, forKey: PreferenceKey.iCloudSync)
     }
 
     /// If sync can't be set up, the same file opens without it, so nothing is
@@ -70,7 +79,7 @@ nonisolated enum MotloSchemaV1: VersionedSchema {
     static let versionIdentifier = Schema.Version(1, 0, 0)
 
     static var models: [any PersistentModel.Type] {
-        [Vehicle.self, VehicleRecord.self, Document.self, Reminder.self, Attachment.self]
+        [Vehicle.self, VehicleRecord.self, Document.self, Reminder.self, Attachment.self, Contact.self]
     }
 }
 
