@@ -31,7 +31,7 @@ struct FileAddMenu<MenuLabel: View>: View {
             guard !photoItems.isEmpty else { return }
             let items = photoItems
             photoItems = []
-            Task { hand(await Self.load(items), of: items.count) }
+            Task { hand(await loadPhotos(items), of: items.count) }
         }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.pdf, .image],
                       allowsMultipleSelection: true) { result in
@@ -66,19 +66,6 @@ struct FileAddMenu<MenuLabel: View>: View {
         if files.count < count { failed = true }
     }
 
-    /// Off the main thread: shrinking a large photo takes a moment.
-    @concurrent private static func load(_ items: [PhotosPickerItem]) async -> [NewFile] {
-        var files: [NewFile] = []
-        for item in items {
-            guard let data = try? await item.loadTransferable(type: Data.self) else { continue }
-            let type = item.supportedContentTypes.first ?? .jpeg
-            if let file = NewFile(photo: data, name: String(localized: "Photo"), typeIdentifier: type.identifier) {
-                files.append(file)
-            }
-        }
-        return files
-    }
-
     private static func read(_ url: URL) -> NewFile? {
         let accessing = url.startAccessingSecurityScopedResource()
         defer { if accessing { url.stopAccessingSecurityScopedResource() } }
@@ -94,6 +81,20 @@ struct FileAddMenu<MenuLabel: View>: View {
             ? NewFile(photo: data, name: name, typeIdentifier: type.identifier)
             : NewFile(name: name, typeIdentifier: type.identifier, data: data)
     }
+}
+
+/// Off the main thread: shrinking a large photo takes a moment. Outside the
+/// menu, whose generic label would tie it to the main actor.
+@concurrent private func loadPhotos(_ items: [PhotosPickerItem]) async -> [NewFile] {
+    var files: [NewFile] = []
+    for item in items {
+        guard let data = try? await item.loadTransferable(type: Data.self) else { continue }
+        let type = item.supportedContentTypes.first ?? .jpeg
+        if let file = NewFile(photo: data, name: String(localized: "Photo"), typeIdentifier: type.identifier) {
+            files.append(file)
+        }
+    }
+    return files
 }
 
 extension FileAddMenu where MenuLabel == Label<Text, Image> {
