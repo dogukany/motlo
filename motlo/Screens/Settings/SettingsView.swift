@@ -101,6 +101,7 @@ struct SettingsView: View {
                 .tint(Color.ink)
             }
             .screenList()
+            .scrollIndicators(.hidden)
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .confirmsDelete($deleting)

@@ -299,7 +299,7 @@ extension Vehicle {
     }
 }
 
-// MARK: - Free plan
+// MARK: - The vehicles
 
 /// The vehicles as `@Query(sort: \Vehicle.createdAt)` returns them: oldest first.
 ///

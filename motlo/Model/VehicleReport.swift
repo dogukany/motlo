@@ -48,7 +48,6 @@ struct VehicleReport {
             .compactMap { kind, records in
                 records.costTotal.map { KindTotal(kind: kind, amount: $0, share: Double($0) / Double(max(total, 1))) }
             }
-            .filter { $0.amount > 0 }
             .sorted { $0.amount > $1.amount }
 
         distance = vehicle.distance(in: interval ?? DateInterval(start: .distantPast, end: .distantFuture))

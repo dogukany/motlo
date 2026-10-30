@@ -98,11 +98,7 @@ struct HistorySummary {
         count = counted.count
 
         if filter.isReadingsOnly {
-            let span: DateInterval? = switch filter.period {
-            case .all, .thisYear: thisYear
-            case .lastYear: lastYear
-            default: nil
-            }
+            let span = filter.period.interval(now: now) ?? thisYear
             figure = span.flatMap(vehicle.distance(in:)).map(Figure.distance)
             self.lastYear = nil
         } else {

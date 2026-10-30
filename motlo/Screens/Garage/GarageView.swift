@@ -276,3 +276,23 @@ private struct HeaderSnap: ScrollTargetBehavior {
         target.rect.origin.y = offset < height / 2 ? 0 : height
     }
 }
+
+private struct VehicleSwitcher: View {
+    let vehicles: [Vehicle]
+    let current: Vehicle
+    @Binding var selectedVehicleID: String
+
+    var body: some View {
+        // Buttons rather than a Picker: a menu shows a Button's second Text as a subtitle.
+        ForEach(vehicles) { vehicle in
+            Button { selectedVehicleID = vehicle.id.uuidString } label: {
+                if vehicle.id == current.id {
+                    Label(vehicle.displayName, systemImage: "checkmark")
+                } else {
+                    Text(vehicle.displayName)
+                }
+                if let plate = vehicle.plate { Text(verbatim: plate) }
+            }
+        }
+    }
+}

@@ -67,28 +67,9 @@ struct NewReminderButtons: View {
     }
 }
 
-struct VehicleSwitcher: View {
-    let vehicles: [Vehicle]
-    let current: Vehicle
-    @Binding var selectedVehicleID: String
-
-    var body: some View {
-        // Buttons rather than a Picker: a menu shows a Button's second Text as a subtitle.
-        ForEach(vehicles) { vehicle in
-            Button { selectedVehicleID = vehicle.id.uuidString } label: {
-                if vehicle.id == current.id {
-                    Label(vehicle.displayName, systemImage: "checkmark")
-                } else {
-                    Text(vehicle.displayName)
-                }
-                if let plate = vehicle.plate { Text(verbatim: plate) }
-            }
-        }
-    }
-}
-
-/// The History and Documents tabs: the selected car's screen, with a car
-/// button at the top left when there is more than one.
+/// The History and Documents tabs: the car picked in the Garage, under the
+/// tab's own title alone (2026-10-30: a car button or the car's name there
+/// only repeated the Garage).
 struct VehicleTab<Content: View>: View {
     let emptyDetail: LocalizedStringKey
     @ViewBuilder let content: (Vehicle) -> Content
@@ -100,26 +81,12 @@ struct VehicleTab<Content: View>: View {
     var body: some View {
         NavigationStack {
             if let vehicle = vehicles.selected(selectedVehicleID) {
-                content(vehicle)
-                    .id(vehicle.id)
-                    .toolbar {
-                        if vehicles.count > 1 {
-                            ToolbarItem(placement: .topBarLeading) {
-                                Menu {
-                                    VehicleSwitcher(vehicles: vehicles, current: vehicle, selectedVehicleID: $selectedVehicleID)
-                                } label: {
-                                    Label(vehicle.displayName, systemImage: "car")
-                                }
-                            }
-                        }
-                    }
+                content(vehicle).id(vehicle.id)
             } else {
                 EmptyState(title: "No vehicle yet", systemImage: "car", detail: emptyDetail) {
                     Button("Add Vehicle") { router.sheet = .vehicle(nil) }.emptyStateAction()
                 }
             }
         }
-        // Another car picked from the menu at the top left.
-        .sensoryFeedback(.selection, trigger: selectedVehicleID)
     }
 }
