@@ -41,13 +41,14 @@ public enum MotloStore {
 
     public static var schema: Schema { Schema(versionedSchema: MotloSchemaV1.self) }
 
-    /// Settings' switch, off until it is turned on. Once chosen on this
-    /// iPhone it stays this iPhone's; where it never was (a new phone, motlo
-    /// installed again) it follows the owner's last choice on any of theirs,
-    /// kept in iCloud's key-value store, which syncs apart from the records.
+    /// Settings' switch, on until it is turned off: people who use iCloud
+    /// expect an app to keep their data there. Once chosen on this iPhone it
+    /// stays this iPhone's; where it never was (a new phone, motlo installed
+    /// again) it follows the owner's last choice on any of theirs, kept in
+    /// iCloud's key-value store, which syncs apart from the records.
     public static var syncIsOn: Bool {
         if let chosen = UserDefaults.standard.object(forKey: PreferenceKey.iCloudSync) as? Bool { return chosen }
-        return NSUbiquitousKeyValueStore.default.bool(forKey: PreferenceKey.iCloudSync)
+        return NSUbiquitousKeyValueStore.default.object(forKey: PreferenceKey.iCloudSync) as? Bool ?? true
     }
 
     public static func setSync(_ isOn: Bool) {
