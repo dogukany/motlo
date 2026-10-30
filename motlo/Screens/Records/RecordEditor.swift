@@ -16,7 +16,7 @@ struct RecordEditor: View {
     @State private var draft: RecordDraft
     @State private var files = PendingFiles()
     /// What the keypad types.
-    @State private var typing: Field
+    @State private var typing = Field.amount
     @State private var choosesDay = false
     @State private var failure: PersistenceFailure?
 
@@ -29,14 +29,13 @@ struct RecordEditor: View {
         self.record = record
         self.currency = currency
         _draft = State(initialValue: RecordDraft(record: record, currency: currency))
-        _typing = State(initialValue: record?.kind == .odometer ? .odometer : .amount)
     }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 12) {
-                    readout.entryCard(isActive: showsKeypad && (typing == .amount || draft.kind == .odometer))
+                    readout.entryCard(isActive: showsKeypad && typing == .amount)
                     details
                 }
                 .padding(.horizontal, 16)
@@ -53,10 +52,6 @@ struct RecordEditor: View {
             .navigationTitle(record == nil ? Text("New Expense") : Text("Edit Record"))
             .navigationBarTitleDisplayMode(.inline)
             .entryToolbar(canSave: canSave, hasChanges: draft.hasChanges || !files.isEmpty, save: save)
-            // A reading has no amount: the keys go back to the reading.
-            .onChange(of: draft.kind) {
-                if draft.kind == .odometer { typing = .odometer }
-            }
             // The calendar, not the keyboard, opens under the date.
             .onChange(of: choosesDay) {
                 if choosesDay { writesNote = false }
@@ -76,8 +71,9 @@ struct RecordEditor: View {
 
     private var categoryMenu: some View {
         Menu {
+            // A bare reading isn't among them: readings come from the Odometer sheet.
             Picker(selection: $draft.kind) {
-                ForEach(kindChoices, id: \.self) { option in
+                ForEach(RecordKind.costKinds, id: \.self) { option in
                     Label { Text(option.title) } icon: { Image(systemName: option.systemImage) }
                         .tag(option)
                 }
@@ -99,38 +95,23 @@ struct RecordEditor: View {
         .accessibilityValue(Text(draft.kind.title))
     }
 
-    /// A bare reading only when it already is one: new readings come from the
-    /// Odometer sheet.
-    private var kindChoices: [RecordKind] {
-        record?.kind == .odometer ? RecordKind.allCases : RecordKind.costKinds
-    }
-
     // MARK: - The number
 
-    /// The amount; for a bare reading, the reading itself.
-    @ViewBuilder
     private var readout: some View {
-        VStack(spacing: 12) {
-            if draft.kind == .odometer {
-                ReadingNumber(vehicle: vehicle, reading: draft.reading, isWrong: readingIsWrong)
-                ReadingLine(vehicle: vehicle, reading: draft.reading, date: draft.date, excluding: record,
-                            isWrong: readingIsWrong, onCard: true)
-            } else {
-                let amount = draft.amount.isEmpty ? nil : NumberText.grouped(draft.amount)
-                EntryNumber(text: amount ?? "0", prefix: Money.symbol(currency), isPlaceholder: amount == nil)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(Text("Amount"))
-                    .accessibilityValue(Text(verbatim: amount.map { Money.symbol(currency) + $0 } ?? ""))
-                Text(verbatim: lastTime ?? " ")
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(Color.numberMuted)
-                    .lineLimit(1)
-            }
+        let amount = draft.amount.isEmpty ? nil : NumberText.grouped(draft.amount)
+        return VStack(spacing: 12) {
+            EntryNumber(text: amount ?? "0", prefix: Money.symbol(currency), isPlaceholder: amount == nil)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text("Amount"))
+                .accessibilityValue(Text(verbatim: amount.map { Money.symbol(currency) + $0 } ?? ""))
+            Text(verbatim: lastTime ?? " ")
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(Color.numberMuted)
+                .lineLimit(1)
         }
         .contentShape(.rect)
         // Back to the amount from the reading.
         .onTapGesture {
-            guard draft.kind != .odometer else { return }
             writesNote = false
             withAnimation(reduceMotion ? nil : .snappy(duration: 0.2)) { typing = .amount }
         }
@@ -151,10 +132,8 @@ struct RecordEditor: View {
             Hairline(leading: 56)
             DateRow(date: $draft.date, choosesDay: $choosesDay)
             Hairline(leading: 56)
-            if draft.kind != .odometer {
-                readingRow
-                Hairline(leading: 56)
-            }
+            readingRow
+            Hairline(leading: 56)
             EntryRow(systemImage: "text.alignleft", title: Text("Note")) {
                 TextField("Note", text: $draft.notes, prompt: Text("Station, workshop, anything"))
                     .multilineTextAlignment(.trailing)

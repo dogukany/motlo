@@ -21,7 +21,8 @@ struct CurrencyPicker: View {
                 dismiss()
             } label: {
                 HStack {
-                    Text(Money.name(candidate)).foregroundStyle(.primary)
+                    // A colour, not `.primary`, which resolves to the tint inside a button.
+                    Text(Money.name(candidate)).foregroundStyle(Color.ink)
                     Spacer()
                     if candidate == code {
                         Image(systemName: "checkmark").foregroundStyle(.tint)

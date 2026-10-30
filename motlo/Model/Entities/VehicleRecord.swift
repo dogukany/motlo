@@ -65,13 +65,11 @@ nonisolated extension Array where Element == VehicleRecord {
 
 // MARK: - Draft
 
-/// An expense or a bare reading as its form holds it: text as typed, nothing
-/// written until `write`. What it opened with tells what changed.
+/// An expense as its form holds it: text as typed, nothing written until
+/// `write`. What it opened with tells what changed. A bare reading is never
+/// opened here: it is written by the Odometer sheet and has nothing to edit.
 struct RecordDraft {
-    var kind: RecordKind {
-        // A reading has no amount.
-        didSet { if kind == .odometer { amount = "" } }
-    }
+    var kind: RecordKind
     var amount: String
     var odometer: String
     var date: Date
@@ -102,14 +100,13 @@ struct RecordDraft {
             || !Calendar.current.isDate(date, inSameDayAs: record?.date ?? .now)
     }
 
-    /// A bare reading needs its reading, and any reading must fit the car's
-    /// others. The amount may stay blank (then what it cost isn't known), but
-    /// something must have been typed or picked: a kind, a day, a note, a file.
+    /// A reading must fit the car's others. The amount may stay blank (then
+    /// what it cost isn't known), but something must have been typed or
+    /// picked: a kind, a day, a note, a file.
     func canSave(for vehicle: Vehicle, addsFiles: Bool) -> Bool {
         // Untouched, a new expense would be an empty row in History.
         if record == nil, !hasChanges, !addsFiles { return false }
-        if let reading, !vehicle.readingFits(reading, on: date, excluding: record) { return false }
-        return kind != .odometer || reading != nil
+        return reading.map { vehicle.readingFits($0, on: date, excluding: record) } ?? true
     }
 
     /// The record written to: the one opened, or a new one on `vehicle`.

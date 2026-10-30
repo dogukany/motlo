@@ -44,8 +44,8 @@ private struct RecordHistory: View {
                 ToolbarItem(placement: .topBarTrailing) { filterMenu(records) }
             }
         }
-        // This car's records only, under the title as in Mail; the Search tab
-        // looks through every car, its documents and reminders.
+        // The records only, under the title as in Mail; the Search tab also
+        // looks through the car's documents and reminders.
         .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("Search records"))
         .pushDestinations()
     }

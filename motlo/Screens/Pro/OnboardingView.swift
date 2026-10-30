@@ -47,7 +47,7 @@ struct OnboardingView: View {
             Button("Get Started", action: start)
                 .buttonStyle(.primary)
                 .padding(.bottom, 8)
-            .rise(step >= 5)
+                .rise(step >= 5)
         }
         .padding(.horizontal, 24)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)

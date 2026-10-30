@@ -62,14 +62,14 @@ extension Reminder {
     }
 
     /// Its interval after the day it was due; for one done late, as many
-    /// intervals on as it takes not to be in the past.
+    /// intervals on as it takes to be after today: done today, it isn't due today.
     private func nextDueDate(now: Date) -> Date? {
         guard let months = repeatMonths, months > 0 else { return nil }
         let calendar = Calendar.current
-        let today = calendar.startOfDay(for: now)
+        let tomorrow = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now)) ?? now
         var steps = 1
         var next = calendar.date(byAddingMonths: months, keepingMonthEnd: dueDate)
-        while next < today {
+        while next < tomorrow {
             steps += 1
             next = calendar.date(byAddingMonths: months * steps, keepingMonthEnd: dueDate)
         }
