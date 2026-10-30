@@ -43,17 +43,17 @@ struct RowIcon: View {
     }
 }
 
-/// What every list row shares: the kind's symbol, a title with a muted line
-/// under it, and whatever stands on the right.
-struct ItemRow<Trailing: View>: View {
-    let systemImage: String
+/// What every list row shares: the kind's symbol (a file's own picture), a
+/// title with a muted line under it, and whatever stands on the right.
+struct ItemRow<Icon: View, Trailing: View>: View {
+    @ViewBuilder let icon: Icon
     let title: Text
     var detail: Text?
     @ViewBuilder var trailing: Trailing
 
     var body: some View {
         HStack(spacing: 12) {
-            RowIcon(systemName: systemImage)
+            icon
             VStack(alignment: .leading, spacing: 2) {
                 title.font(.subheadline.weight(.semibold))
                 if let detail {
@@ -70,7 +70,13 @@ struct ItemRow<Trailing: View>: View {
     }
 }
 
-extension ItemRow where Trailing == EmptyView {
+extension ItemRow where Icon == RowIcon {
+    init(systemImage: String, title: Text, detail: Text? = nil, @ViewBuilder trailing: () -> Trailing) {
+        self.init(icon: { RowIcon(systemName: systemImage) }, title: title, detail: detail, trailing: trailing)
+    }
+}
+
+extension ItemRow where Icon == RowIcon, Trailing == EmptyView {
     init(systemImage: String, title: Text, detail: Text?) {
         self.init(systemImage: systemImage, title: title, detail: detail) { EmptyView() }
     }

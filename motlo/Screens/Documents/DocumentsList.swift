@@ -84,9 +84,10 @@ private struct FileRow: View {
     let attachment: Attachment
 
     var body: some View {
-        ItemRow(systemImage: attachment.systemImage,
+        ItemRow(icon: { FileThumbnail(data: attachment.data, typeIdentifier: attachment.typeIdentifier) },
                 title: Text(verbatim: attachment.name.nonEmpty ?? String(localized: "Untitled")),
-                detail: Text(verbatim: [owner, attachment.createdAt.short].compactMap { $0 }.joined(separator: " · ")))
+                detail: Text(verbatim: [owner, attachment.createdAt.short].compactMap { $0 }.joined(separator: " · ")),
+                trailing: { EmptyView() })
             .padding(.vertical, 2)
             .contentShape(.rect)
     }
