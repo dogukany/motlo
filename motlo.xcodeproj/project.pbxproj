@@ -13,8 +13,6 @@
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		F3EF7CE330587BED00A9656F /* motlo */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-			);
 			path = motlo;
 			sourceTree = "<group>";
 		};

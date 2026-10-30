@@ -1,80 +1,98 @@
 import SwiftUI
 
-// The pieces of the sheets that take one number with their own keypad
-// (2026-10-27, after a run of tinted, boxed and titled versions): a plain
-// sheet, no title; a small line of context over the number ("Today ⌄"), the
-// number alone and large, one line under it, bare digits, Save. Blue only
-// for the caret, a distance gained and Save.
+// The pieces of the sheets that take a number with their own keypad, the
+// odometer's and the expense's alike (2026-10-27): iOS's own bar (Cancel,
+// title, a blue Save) so every device lays it out; on the grey canvas the
+// number alone and large in a white card, the details as labelled rows in a
+// white group under it (the date among them), the content scrolling when the
+// screen is short (iPhone Duo open), and white keys held at the bottom. Blue
+// says where the keys type (the card's or the row's edge, the caret), a
+// distance gained, and Save. A custom close button, Save at the bottom and
+// the day over the number were tried and dropped.
 
-/// The line of context over the number, centred, and a small close button
-/// at the corner; pulling the sheet down closes it too.
-struct EntryBar<Context: View>: View {
-    @ViewBuilder let context: Context
-
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        ZStack {
-            HStack(spacing: 6) { context }
-                .font(.subheadline.weight(.semibold))
-            Button("Close", systemImage: "xmark") { dismiss() }
-                .labelStyle(.iconOnly)
-                .font(.caption.weight(.bold))
-                .foregroundStyle(Color.inkMuted)
-                .frame(width: 28, height: 28)
-                .background(Color.tile, in: .circle)
-                .buttonStyle(.plain)
-                .frame(maxWidth: .infinity, alignment: .trailing)
-        }
-    }
-}
-
-/// "Today ⌄": the day as a word, opening a calendar in place of the keypad.
-struct DayButton: View {
-    @Binding var date: Date
-    @Binding var choosesDay: Bool
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+/// A detail as a row: a muted symbol, its name, what it holds on the right,
+/// and a line under it when there is one to say. Blue while the keys type it.
+struct EntryRow<Value: View, Below: View>: View {
+    let systemImage: String
+    let title: Text
+    var isActive = false
+    @ViewBuilder let value: Value
+    @ViewBuilder var below: Below
 
     var body: some View {
-        Button {
-            withAnimation(reduceMotion ? nil : .snappy(duration: 0.25)) { choosesDay.toggle() }
-        } label: {
-            ContextLabel(text: date.dayTitle, isOpen: choosesDay)
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 14) {
+                Image(systemName: systemImage)
+                    .font(.system(size: 16, weight: .medium))
+                    .foregroundStyle(isActive ? Color.brand : Color.inkMuted)
+                    .frame(width: 26)
+                title.foregroundStyle(isActive ? Color.brand : Color.ink)
+                Spacer(minLength: 12)
+                value
+            }
+            below.padding(.leading, 40)
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text("Date"))
-        .accessibilityValue(Text(verbatim: date.dayTitle))
-    }
-}
-
-/// A word of context and the small chevron that says it can change.
-struct ContextLabel: View {
-    let text: String
-    var isOpen = false
-
-    var body: some View {
-        HStack(spacing: 3) {
-            Text(verbatim: text).foregroundStyle(Color.ink)
-            Image(systemName: "chevron.down")
-                .font(.caption2.weight(.bold))
-                .foregroundStyle(Color.inkMuted)
-                .rotationEffect(.degrees(isOpen ? 180 : 0))
-        }
+        .font(.body)
+        .lineLimit(1)
+        .padding(.vertical, 14)
+        .padding(.horizontal, 16)
         .contentShape(.rect)
     }
 }
 
-/// The calendar in the number's and the keypad's place; picking a day puts
-/// them back.
-struct EntryCalendar: View {
+extension EntryRow where Below == EmptyView {
+    init(systemImage: String, title: Text, isActive: Bool = false, @ViewBuilder value: () -> Value) {
+        self.init(systemImage: systemImage, title: title, isActive: isActive, value: value, below: { EmptyView() })
+    }
+}
+
+/// A day as a row ("Today", "Yesterday", "25 October", "16 November 2027");
+/// the calendar opens under it.
+struct DateRow: View {
+    var title: LocalizedStringKey = "Date"
     @Binding var date: Date
     @Binding var choosesDay: Bool
+    /// Past days only for what happened; documents' periods run ahead.
+    var range: ClosedRange<Date> = .distantPast ... .now
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        DatePicker("Date", selection: $date, in: ...Date.now, displayedComponents: .date)
+        VStack(spacing: 0) {
+            Button {
+                withAnimation(reduceMotion ? nil : .snappy(duration: 0.25)) { choosesDay.toggle() }
+            } label: {
+                EntryRow(systemImage: "calendar", title: Text(title), isActive: choosesDay) {
+                    HStack(spacing: 4) {
+                        Text(verbatim: date.dayTitle).foregroundStyle(choosesDay ? Color.brand : Color.ink)
+                        Image(systemName: "chevron.down")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(Color.inkMuted)
+                            .rotationEffect(.degrees(choosesDay ? 180 : 0))
+                    }
+                }
+            }
+            .buttonStyle(.plain)
+            .accessibilityValue(Text(verbatim: date.dayTitle))
+            if choosesDay {
+                EntryCalendar(date: $date, choosesDay: $choosesDay, range: range)
+                    .padding(.horizontal, 12)
+                    .padding(.bottom, 8)
+            }
+        }
+    }
+}
+
+/// The calendar under the date; picking a day closes it.
+struct EntryCalendar: View {
+    @Binding var date: Date
+    @Binding var choosesDay: Bool
+    var range: ClosedRange<Date> = .distantPast ... .now
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        DatePicker("Date", selection: $date, in: range, displayedComponents: .date)
             .datePickerStyle(.graphical)
             .labelsHidden()
             .tint(Color.brand)
@@ -84,8 +102,8 @@ struct EntryCalendar: View {
     }
 }
 
-/// The number alone and large, grouped as it reads; faint while it only
-/// shows what to type over, red when it can't be.
+/// The number alone and large on its card, grouped as it reads; faint
+/// while it only shows what to type over, red when it can't be.
 struct EntryNumber: View {
     let text: String
     var prefix: String?
@@ -98,22 +116,22 @@ struct EntryNumber: View {
             if let prefix {
                 Text(verbatim: prefix)
                     .font(.system(size: 26, weight: .medium))
-                    .foregroundStyle(Color.inkMuted)
+                    .foregroundStyle(Color.numberMuted)
             }
             HStack(spacing: 3) {
                 Text(verbatim: text)
-                    .font(.system(size: 60, weight: .semibold))
+                    .font(.system(size: 56, weight: .semibold))
                     .tracking(-1.5)
                     .monospacedDigit()
-                    .foregroundStyle(isPlaceholder ? Color.inkMuted.opacity(0.35) : isWrong ? Color.overdue : Color.ink)
+                    .foregroundStyle(isWrong ? Color.numberWrong : Color.numberInk.opacity(isPlaceholder ? 0.55 : 1))
                     .contentTransition(.numericText())
                     .minimumScaleFactor(0.5)
-                EntryCaret()
+                EntryCaret(height: 44)
             }
             if let suffix {
                 Text(verbatim: suffix)
                     .font(.system(size: 20, weight: .medium))
-                    .foregroundStyle(Color.inkMuted)
+                    .foregroundStyle(Color.numberMuted)
                     .padding(.leading, 2)
             }
         }
@@ -125,12 +143,13 @@ struct EntryNumber: View {
 /// Where the next digit goes, blinking as a field's would.
 struct EntryCaret: View {
     var height: CGFloat = 46
+    var color = Color.brand
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         RoundedRectangle(cornerRadius: 1)
-            .fill(Color.brand)
+            .fill(color)
             .frame(width: height > 30 ? 2.5 : 2, height: height)
             .phaseAnimator([1.0, 0.0]) { caret, phase in
                 caret.opacity(reduceMotion ? 1 : phase)
@@ -141,9 +160,12 @@ struct EntryCaret: View {
 }
 
 /// The sheet's own keypad rather than the system's, so the sheet stays one
-/// piece: round grey keys as on the phone's own keypad, darker while
-/// pressed, and the decimal separator when the number takes one
-/// (2026-10-27: bare digits read as too plain).
+/// piece: grey keys a step darker than the canvas, the same corners as the
+/// rows above, the separator (when the number takes one) and delete bare
+/// beside them. The same on both sheets (2026-10-27: bare digits read as
+/// floating, white keys as too much white; round and walti's keys were
+/// tried. Kept apart from walti on purpose: system font, bare utility keys,
+/// not its rounded digits).
 struct Keypad: View {
     /// Nil for whole numbers.
     var separator: String?
@@ -151,12 +173,12 @@ struct Keypad: View {
     let onKey: (Character) -> Void
     let onDelete: () -> Void
 
-    static let keySize: CGFloat = 66
-    private static let rowSpacing: CGFloat = 12
-    static let height: CGFloat = 4 * keySize + 3 * rowSpacing
+    fileprivate static let keyHeight: CGFloat = 54
+    private static let spacing: CGFloat = 8
+    static let height: CGFloat = 4 * keyHeight + 3 * spacing
 
     var body: some View {
-        Grid(horizontalSpacing: 0, verticalSpacing: Self.rowSpacing) {
+        Grid(horizontalSpacing: Self.spacing, verticalSpacing: Self.spacing) {
             ForEach([["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"]], id: \.self) { row in
                 GridRow {
                     ForEach(row, id: \.self) { key($0) }
@@ -164,19 +186,17 @@ struct Keypad: View {
             }
             GridRow {
                 if let separator {
-                    key(separator)
+                    key(separator, isBare: true)
                 } else {
-                    Color.clear.frame(height: Self.keySize)
+                    Color.clear.frame(height: Self.keyHeight)
                 }
                 key("0")
                 Button(action: onDelete) {
                     Image(systemName: "delete.backward")
-                        .font(.system(size: 22, weight: .medium))
+                        .font(.system(size: 20, weight: .medium))
                         .foregroundStyle(canDelete ? Color.ink : Color.inkMuted)
-                        .frame(maxWidth: .infinity, minHeight: Self.keySize)
-                        .contentShape(.rect)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(KeyStyle(isBare: true))
                 .disabled(!canDelete)
                 .accessibilityLabel(Text("Delete"))
             }
@@ -184,47 +204,27 @@ struct Keypad: View {
         .frame(height: Self.height)
     }
 
-    private func key(_ text: String) -> some View {
+    private func key(_ text: String, isBare: Bool = false) -> some View {
         Button { text.forEach(onKey) } label: {
             Text(verbatim: text)
-                .font(.system(size: 30, weight: .medium, design: .rounded))
+                .font(.system(size: 25, weight: .regular))
                 .foregroundStyle(Color.ink)
         }
-        .buttonStyle(KeyStyle())
-        .frame(maxWidth: .infinity)
+        .buttonStyle(KeyStyle(isBare: isBare))
     }
 }
 
 private struct KeyStyle: ButtonStyle {
+    let isBare: Bool
+
+    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: 12, style: .continuous) }
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .frame(width: Keypad.keySize, height: Keypad.keySize)
-            .background(configuration.isPressed ? Color.hairline : Color.tile, in: .circle)
-            .scaleEffect(configuration.isPressed ? 0.94 : 1)
-            .animation(.snappy(duration: 0.12), value: configuration.isPressed)
-            .contentShape(.circle)
-    }
-}
-
-/// The one solid blue block, grey until there is something to save.
-struct EntrySaveButton: View {
-    let isEnabled: Bool
-    let action: () -> Void
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        Button(action: action) {
-            Text("Save")
-                .font(.headline)
-                .foregroundStyle(isEnabled ? Color.white : Color.inkMuted)
-                .frame(maxWidth: .infinity, minHeight: 52)
-                .background(isEnabled ? Color.brand : Color.tile, in: .rect(cornerRadius: 16, style: .continuous))
-                .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .disabled(!isEnabled)
-        .animation(reduceMotion ? nil : .snappy(duration: 0.2), value: isEnabled)
+            .frame(maxWidth: .infinity, minHeight: Keypad.keyHeight, maxHeight: Keypad.keyHeight)
+            .background(isBare ? Color.clear : Color.key, in: shape)
+            .overlay { shape.fill(Color.ink.opacity(configuration.isPressed ? 0.08 : 0)) }
+            .contentShape(shape)
     }
 }
 
@@ -238,19 +238,21 @@ struct ReadingLine: View {
     let date: Date
     /// The record being edited, which doesn't count against itself.
     var excluding: VehicleRecord?
+    /// Drawn on the number's tinted card rather than a white row.
+    var onCard = false
 
     var body: some View {
         let unit = vehicle.distanceUnit
         Group {
             if Self.isWrong(reading, vehicle: vehicle, on: date, excluding: excluding) {
-                wrong.foregroundStyle(Color.overdue)
+                wrong.foregroundStyle(onCard ? Color.numberWrong : Color.overdue)
             } else if let current = vehicle.odometer, reading > current {
-                driven(unit.format(reading - current)).foregroundStyle(Color.brand)
+                driven(unit.format(reading - current)).foregroundStyle(onCard ? Color.numberAccent : Color.brand)
             } else if let current = vehicle.odometer {
                 let day = vehicle.odometerDate.map { Text(verbatim: " · \($0.short)") } ?? Text(verbatim: "")
-                (Text("Last reading \(unit.format(current))") + day).foregroundStyle(Color.inkMuted)
+                (Text("Last reading \(unit.format(current))") + day).foregroundStyle(quiet)
             } else {
-                Text("The first reading for this car.").foregroundStyle(Color.inkMuted)
+                Text("The first reading for this car.").foregroundStyle(quiet)
             }
         }
         .font(.subheadline.weight(.medium))
@@ -258,6 +260,8 @@ struct ReadingLine: View {
         .lineLimit(1)
         .minimumScaleFactor(0.8)
     }
+
+    private var quiet: Color { onCard ? .numberMuted : .inkMuted }
 
     /// Said only once as many digits are typed as the last reading has, or
     /// more: before that it is a number still being typed, not a mistake.
@@ -291,17 +295,80 @@ struct ReadingLine: View {
 }
 
 extension View {
+    /// The keypad held at the bottom, under content that scrolls.
+    func entryKeypad(isShown: Bool, @ViewBuilder keypad: () -> some View) -> some View {
+        safeAreaInset(edge: .bottom, spacing: 0) {
+            if isShown {
+                keypad()
+                    .padding(.horizontal, 16)
+                    .padding(.top, 12)
+                    .padding(.bottom, 4)
+                    .background(Color.canvas)
+            }
+        }
+    }
+
+    /// A small muted line under a group, as a form section's footer.
+    func entryFooter() -> some View {
+        font(.footnote)
+            .foregroundStyle(Color.inkMuted)
+            .padding(.horizontal, 16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// The number's card, a pale tint of the brand blue; dimmed while the
+    /// keys type something else.
+    func entryCard(isActive: Bool) -> some View {
+        padding(.vertical, 22)
+            .padding(.horizontal, 16)
+            .frame(maxWidth: .infinity)
+            .background(Color.numberTint, in: .rect(cornerRadius: 16, style: .continuous))
+            .opacity(isActive ? 1 : 0.5)
+    }
+
+    /// Rows in a white group, as a form's section.
+    func entryGroup() -> some View {
+        background(Color.surface, in: .rect(cornerRadius: 16, style: .continuous))
+    }
+
+    /// Cancel and Save where iOS puts them; Save stays off until the value fits.
+    func entryToolbar(canSave: Bool, save: @escaping () -> Void) -> some View {
+        modifier(EntryToolbar(canSave: canSave, save: save))
+    }
+
     /// Shakes sideways each time `trigger` goes up: a number that can't be.
     func shakes(_ trigger: Int) -> some View {
         modifier(Shake(trigger: trigger))
     }
 
-    /// The sheet these pieces sit in: plain, the size of what it holds, or
-    /// full height when there is more than the number (an expense).
+    /// The sheet these pieces sit in: on the grey canvas the other forms
+    /// stand on, the size of what it holds, or full height when there is
+    /// more than the number (an expense). (2026-10-27: white read as bare.)
     func entrySheet(height: CGFloat? = nil) -> some View {
         presentationDetents([height.map(PresentationDetent.height) ?? .large])
             .presentationDragIndicator(.visible)
-            .presentationBackground(Color.surface)
+            .presentationBackground(Color.canvas)
+    }
+}
+
+private struct EntryToolbar: ViewModifier {
+    let canSave: Bool
+    let save: () -> Void
+
+    @Environment(\.dismiss) private var dismiss
+
+    func body(content: Content) -> some View {
+        content.toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                Button("Cancel", role: .cancel) { dismiss() }
+            }
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Save", action: save)
+                    .buttonStyle(.borderedProminent)
+                    .tint(Color.brand)
+                    .disabled(!canSave)
+            }
+        }
     }
 }
 

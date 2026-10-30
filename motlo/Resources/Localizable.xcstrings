@@ -18,6 +18,16 @@
       },
       "shouldTranslate" : false
     },
+    "%@ Reminder" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ hatırlatıcısı"
+          }
+        }
+      }
+    },
     "%@ a year. Renews automatically until you cancel in Settings." : {
       "localizations" : {
         "tr" : {
@@ -34,16 +44,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tek seferlik %@. Abonelik yok."
-          }
-        }
-      }
-    },
-    "%@ Reminder" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ hatırlatıcısı"
           }
         }
       }
@@ -118,63 +118,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld gün kaldı · %2$@"
-          }
-        }
-      }
-    },
-    "%lld documents" : {
-      "comment" : "Under a ring; keep it short",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld document"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld documents"
-                }
-              }
-            }
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld belge"
-          }
-        }
-      }
-    },
-    "%lld files" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld dosya"
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld file"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld files"
-                }
-              }
-            }
           }
         }
       }
@@ -331,26 +274,6 @@
         }
       }
     },
-    "Add a policy, inspection or registration" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Poliçe, muayene ya da ruhsat ekle"
-          }
-        }
-      }
-    },
-    "Add a reminder for a service or a tax: motlo reminds you before it's due." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bakım ya da vergi için hatırlatıcı ekle: motlo zamanı gelmeden hatırlatır."
-          }
-        }
-      }
-    },
     "Add Document" : {
       "localizations" : {
         "tr" : {
@@ -407,6 +330,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Araç ekle"
+          }
+        }
+      }
+    },
+    "Add a reminder for a service or a tax: motlo reminds you before it's due." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bakım ya da vergi için hatırlatıcı ekle: motlo zamanı gelmeden hatırlatır."
           }
         }
       }
@@ -701,6 +634,16 @@
         }
       }
     },
+    "Delete Vehicle" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aracı sil"
+          }
+        }
+      }
+    },
     "Delete this document?" : {
       "localizations" : {
         "tr" : {
@@ -757,16 +700,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu araç silinsin mi?"
-          }
-        }
-      }
-    },
-    "Delete Vehicle" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aracı sil"
           }
         }
       }
@@ -871,6 +804,16 @@
         }
       }
     },
+    "Edit Record" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydı düzenle"
+          }
+        }
+      }
+    },
     "Edit Reminder" : {
       "localizations" : {
         "tr" : {
@@ -897,44 +840,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bitiş"
-          }
-        }
-      }
-    },
-    "Ends %@" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bitişi %@"
-          }
-        }
-      }
-    },
-    "every %lld months" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "every month"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "every %lld months"
-                }
-              }
-            }
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "her %lld ayda"
           }
         }
       }
@@ -1099,16 +1004,6 @@
         }
       }
     },
-    "Get motlo Pro" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "motlo Pro'ya geç"
-          }
-        }
-      }
-    },
     "Get Started" : {
       "localizations" : {
         "tr" : {
@@ -1119,32 +1014,12 @@
         }
       }
     },
-    "iCloud Sync" : {
+    "Get motlo Pro" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iCloud eşitleme"
-          }
-        }
-      }
-    },
-    "iCloud sync couldn't be set up on this iPhone. Your records are kept on this iPhone only." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu iPhone'da iCloud eşitleme kurulamadı. Kayıtların yalnızca bu iPhone'da tutuluyor."
-          }
-        }
-      }
-    },
-    "in one place." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "tek yerde."
+            "value" : "motlo Pro'ya geç"
           }
         }
       }
@@ -1340,16 +1215,6 @@
         }
       }
     },
-    "months" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ay"
-          }
-        }
-      }
-    },
     "More Details" : {
       "localizations" : {
         "tr" : {
@@ -1366,46 +1231,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aynı anda üçten fazla, her araç için."
-          }
-        }
-      }
-    },
-    "motlo can't open its data" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "motlo verilerini açamıyor"
-          }
-        }
-      }
-    },
-    "motlo reminds you before any of them ends." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "motlo, bitişi olanları zamanı gelmeden hatırlatır."
-          }
-        }
-      }
-    },
-    "motlo reminds you before your policy or inspection ends." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Poliçen ya da muayenen bitmeden motlo hatırlatır."
-          }
-        }
-      }
-    },
-    "motlo uses the language and the notifications you choose for it in the iPhone's Settings." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "motlo, iPhone Ayarları'nda kendisi için seçtiğin dili ve bildirimleri kullanır."
           }
         }
       }
@@ -1468,13 +1293,12 @@
         }
       }
     },
-    "New document" : {
-      "comment" : "Under a ring; keep it short",
+    "New Expense" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yeni belge"
+            "value" : "Yeni masraf"
           }
         }
       }
@@ -1529,6 +1353,16 @@
         }
       }
     },
+    "No Pro purchase was found for this Apple Account." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu Apple Hesabı'nda bir Pro satın alımı bulunamadı."
+          }
+        }
+      }
+    },
     "No account, no ads, no tracking." : {
       "localizations" : {
         "tr" : {
@@ -1550,22 +1384,11 @@
       }
     },
     "No end" : {
-      "comment" : "Under a ring; keep it short",
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Süresiz"
-          }
-        }
-      }
-    },
-    "No Pro purchase was found for this Apple Account." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu Apple Hesabı'nda bir Pro satın alımı bulunamadı."
           }
         }
       }
@@ -1660,6 +1483,16 @@
         }
       }
     },
+    "OK" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamam"
+          }
+        }
+      }
+    },
     "Odometer" : {
       "localizations" : {
         "tr" : {
@@ -1676,16 +1509,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kapalı"
-          }
-        }
-      }
-    },
-    "OK" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tamam"
           }
         }
       }
@@ -2003,6 +1826,16 @@
         }
       }
     },
+    "Remove %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ dosyasını kaldır"
+          }
+        }
+      }
+    },
     "Renew" : {
       "localizations" : {
         "tr" : {
@@ -2039,26 +1872,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Poliçeyi yenile"
-          }
-        }
-      }
-    },
-    "Renewing moves it on to its next period, instead of adding another beside it." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yenilemek onu bir sonraki dönemine taşır; yanına ikinci bir tane eklemene gerek kalmaz."
-          }
-        }
-      }
-    },
-    "Renewing moves it on to its next period. Add a new one only for another policy." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yenilemek onu bir sonraki dönemine taşır. Yeni poliçeyi yalnızca başka bir poliçe için ekle."
           }
         }
       }
@@ -2173,22 +1986,22 @@
         }
       }
     },
-    "Service History · %@" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bakım geçmişi · %@"
-          }
-        }
-      }
-    },
     "Service History (PDF)" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bakım geçmişi (PDF)"
+          }
+        }
+      }
+    },
+    "Service History · %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bakım geçmişi · %@"
           }
         }
       }
@@ -2659,16 +2472,6 @@
         }
       }
     },
-    "Your documents' end dates are in the header. Add a reminder for a service or a tax." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Belgelerinin bitiş tarihleri yukarıda. Bakım ya da vergi için hatırlatıcı ekle."
-          }
-        }
-      }
-    },
     "Your first car and all its records are free. Pro is for every car in the household." : {
       "localizations" : {
         "tr" : {
@@ -2725,6 +2528,104 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yalnızca senin"
+          }
+        }
+      }
+    },
+    "every %lld months" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "every month"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "every %lld months"
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "her %lld ayda"
+          }
+        }
+      }
+    },
+    "iCloud Sync" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud eşitleme"
+          }
+        }
+      }
+    },
+    "iCloud sync couldn't be set up on this iPhone. Your records are kept on this iPhone only." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu iPhone'da iCloud eşitleme kurulamadı. Kayıtların yalnızca bu iPhone'da tutuluyor."
+          }
+        }
+      }
+    },
+    "in one place." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tek yerde."
+          }
+        }
+      }
+    },
+    "months" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ay"
+          }
+        }
+      }
+    },
+    "motlo can't open its data" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "motlo verilerini açamıyor"
+          }
+        }
+      }
+    },
+    "motlo reminds you before your policy or inspection ends." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poliçen ya da muayenen bitmeden motlo hatırlatır."
+          }
+        }
+      }
+    },
+    "motlo uses the language and the notifications you choose for it in the iPhone's Settings." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "motlo, iPhone Ayarları'nda kendisi için seçtiğin dili ve bildirimleri kullanır."
           }
         }
       }

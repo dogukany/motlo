@@ -141,7 +141,7 @@ extension Vehicle {
         }
     }
 
-    /// For the Garage's rings: soonest end first, those without an end last.
+    /// For the Garage's documents line: soonest end first, those without an end last.
     var documentsByEnd: [Document] {
         (documents ?? []).sorted { lhs, rhs in
             switch (lhs.validUntil, rhs.validUntil) {
@@ -151,10 +151,6 @@ extension Vehicle {
             case (nil, nil): lhs.kind.order < rhs.kind.order
             }
         }
-    }
-
-    func renewable(_ kind: DocumentKind) -> [Document] {
-        documentsByEnd.filter { $0.kind == kind && $0.canRenew }
     }
 
     var hasRegistration: Bool {

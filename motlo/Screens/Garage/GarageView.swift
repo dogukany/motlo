@@ -39,6 +39,9 @@ struct VehicleHome: View {
     private static let plateHeight: CGFloat = 34
     /// What the Garage shows of what is coming up, when nothing more is due.
     private static let comingUpCount = 3
+    /// How far the blue reaches below the header, under the first card: the
+    /// cards' 16pt gap and some 40pt of the card itself.
+    private static let cardOverlap: CGFloat = 56
 
     @State private var scrollFrame: CGRect = .zero
     @State private var headerFrame: CGRect = .zero
@@ -52,7 +55,12 @@ struct VehicleHome: View {
                 // Scrolls up under the bar, which keeps the name and the add menu.
                 header
                 VStack(spacing: 16) {
+                    // Rides up onto the blue's lower edge, joining the header
+                    // to what is under it, as a bank's balance card does.
                     SpendingCard(vehicle: vehicle)
+                        // Flattened first, so the shadow falls from the card's edge alone.
+                        .compositingGroup()
+                        .shadow(color: Color.brand.opacity(0.12), radius: 12, y: 4)
                     comingUpSection(upcoming)
                     recentSection(records)
                 }
@@ -84,7 +92,7 @@ struct VehicleHome: View {
     // MARK: - Coming up
 
     /// Everything due or close, then the reminders after it up to
-    /// `comingUpCount` rows. A paper further off is already in the header's rings.
+    /// `comingUpCount` rows. A document further off is in the Documents list, from the bar.
     @ViewBuilder
     private func comingUpSection(_ all: [UpcomingItem]) -> some View {
         let urgent = all.filter { $0.status <= .soon }
@@ -99,7 +107,7 @@ struct VehicleHome: View {
         } content: {
             if shown.isEmpty && !all.isEmpty {
                 EmptyRow(title: "Nothing due in the next 30 days",
-                         detail: "Your documents' end dates are in the header. Add a reminder for a service or a tax.",
+                         detail: "Add a reminder for a service or a tax: motlo reminds you before it's due.",
                          action: "Add Reminder") { router.sheet = .reminder(vehicle, .maintenance) }
             } else if shown.isEmpty {
                 EmptyRow(title: "Nothing to remind you of yet",
@@ -135,13 +143,10 @@ struct VehicleHome: View {
 
 extension VehicleHome {
     private var header: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            HStack(alignment: .center, spacing: 12) {
-                plate
-                Spacer(minLength: 12)
-                odometer
-            }
-            PaperColumns(vehicle: vehicle)
+        HStack(alignment: .center, spacing: 12) {
+            plate
+            Spacer(minLength: 12)
+            odometer
         }
         // Fades as it goes under the bar.
         .opacity(1 - min(1, max(0, collapse) / max(1, headerFrame.height * 0.6)))
@@ -153,7 +158,13 @@ extension VehicleHome {
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { headerFrame = $0 }
         .background(alignment: .bottom) {
             // Pulled down, the blue stretches with it instead of showing the canvas.
-            Color.brand.frame(height: headerFrame.height + max(0, -collapse))
+            // Into the safe areas too, as Apple's guidance has backgrounds do:
+            // on iPhone Duo the status bar and the tab bar stand at the side and
+            // the bar is shorter, and the blue still reaches every edge. It goes
+            // on under the first card, which rides up onto it.
+            Color.brand.frame(height: headerFrame.height + Self.cardOverlap + max(0, -collapse))
+                .offset(y: Self.cardOverlap)
+                .ignoresSafeArea(edges: [.horizontal, .top])
         }
     }
 
@@ -169,24 +180,37 @@ extension VehicleHome {
             // back to the edge the plate and the cards share.
             ToolbarItem(placement: .topBarLeading) { switcher.padding(.leading, -10) }
                 .sharedBackgroundVisibility(.hidden)
-            ToolbarItem(placement: .topBarTrailing) { addButton.padding(.trailing, -10) }
+            ToolbarItem(placement: .topBarTrailing) { actions.padding(.trailing, -10) }
                 .sharedBackgroundVisibility(.hidden)
         } else {
             ToolbarItem(placement: .topBarLeading) { switcher }
-            ToolbarItem(placement: .topBarTrailing) { addButton }
+            ToolbarItem(placement: .topBarTrailing) { actions }
         }
     }
 
-    private var addButton: some View {
-        AddMenu(vehicle: vehicle) {
-            Image(systemName: "plus")
-                .font(.body.weight(.semibold))
-                .foregroundStyle(.white)
-                .frame(width: 34, height: 34)
-                .background(.white.opacity(0.18), in: .circle)
-                .contentShape(.circle)
-                .accessibilityLabel(Text("Add"))
+    /// The car's papers and the add menu, in the same light circles. The
+    /// papers are only a way there: when one ends, Coming Up says so.
+    /// (2026-10-30: as a line in the header, a card, a line under the
+    /// spending or a link by the plate, they crowded the header or repeated Coming Up.)
+    private var actions: some View {
+        HStack(spacing: 8) {
+            NavigationLink(value: Route.documents(vehicle)) {
+                circle("doc.text").accessibilityLabel(Text("Documents"))
+            }
+            .buttonStyle(.plain)
+            AddMenu(vehicle: vehicle) {
+                circle("plus").accessibilityLabel(Text("Add"))
+            }
         }
+    }
+
+    private func circle(_ systemName: String) -> some View {
+        Image(systemName: systemName)
+            .font(.body.weight(.semibold))
+            .foregroundStyle(.white)
+            .frame(width: 34, height: 34)
+            .background(.white.opacity(0.18), in: .circle)
+            .contentShape(.circle)
     }
 
     @ViewBuilder

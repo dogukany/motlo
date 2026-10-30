@@ -1,16 +1,15 @@
 import SwiftData
 import SwiftUI
 
-/// A new reading in a plain sheet over the Garage (`NumberEntry`): the day
-/// over it, the number alone, one line of how far the car has gone, bare
-/// digits and Save.
+/// A new reading in a short sheet over the Garage (`NumberEntry`): iOS's
+/// own bar (Cancel, "Odometer", Save), the number alone in its card with one
+/// line of how far the car has gone, the date as a row, and the keys.
 struct OdometerEditor: View {
     let vehicle: Vehicle
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @FocusState private var focused: Bool
     @State private var reading = ""
     @State private var date = Date.now
     @State private var choosesDay = false
@@ -21,32 +20,30 @@ struct OdometerEditor: View {
 
     /// 9,999,999: more than any car is driven, and still fits the width.
     static let maxDigits = 7
-    private static let readoutHeight: CGFloat = 170
 
     var body: some View {
-        VStack(spacing: 0) {
-            EntryBar {
-                DayButton(date: $date, choosesDay: $choosesDay)
-            }
-            // The calendar takes the number's place as well as the keypad's,
-            // so the sheet keeps its height either way.
-            if choosesDay {
-                EntryCalendar(date: $date, choosesDay: $choosesDay)
-                    .frame(height: Self.readoutHeight + Keypad.height)
-            } else {
-                VStack(spacing: 14) {
-                    number
-                    ReadingLine(vehicle: vehicle, reading: value, date: date)
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 12) {
+                    VStack(spacing: 12) {
+                        number
+                        ReadingLine(vehicle: vehicle, reading: value, date: date, onCard: true)
+                    }
+                    .entryCard(isActive: !choosesDay)
+                    DateRow(date: $date, choosesDay: $choosesDay).entryGroup()
                 }
-                .frame(height: Self.readoutHeight)
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .entryKeypad(isShown: !choosesDay) {
                 Keypad(canDelete: !reading.isEmpty, onKey: type, onDelete: delete)
             }
-            EntrySaveButton(isEnabled: fits, action: save).padding(.top, 12)
+            .navigationTitle("Odometer")
+            .navigationBarTitleDisplayMode(.inline)
+            .entryToolbar(canSave: fits, save: save)
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 18)
-        .padding(.bottom, 8)
-        .entrySheet(height: 610)
+        .entrySheet(height: 580)
         .persistenceAlert($failure)
         .sensoryFeedback(.selection, trigger: reading)
         .sensoryFeedback(.error, trigger: shakes)
@@ -54,19 +51,6 @@ struct OdometerEditor: View {
         .onChange(of: isWrong) { _, wrong in
             if wrong { shakes += 1 }
         }
-        // A hardware keyboard types too.
-        .focusable()
-        .focused($focused)
-        .focusEffectDisabled()
-        .onKeyPress(characters: .decimalDigits) { press in
-            press.characters.forEach(type)
-            return .handled
-        }
-        .onKeyPress(.delete) {
-            delete()
-            return .handled
-        }
-        .onAppear { focused = true }
     }
 
     /// Until something is typed, the last reading, faint, to type over.

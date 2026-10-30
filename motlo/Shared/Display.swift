@@ -131,7 +131,7 @@ extension Due {
 }
 
 extension Due.Status {
-    /// Only what is late or close has a colour; on white only (see `PaperColumns` on the blue).
+    /// Only what is late or close has a colour; on white only, never on the blue.
     var tint: Color? {
         switch self {
         case .overdue: .overdue

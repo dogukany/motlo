@@ -1,8 +1,14 @@
 import SwiftData
 import SwiftUI
 
-/// Adding, editing or renewing a document. Its kind was picked from the add
-/// menu and is the form's title, so the form never asks it again.
+/// Adding, editing or renewing a document, in the expense sheet's language
+/// (`NumberEntry`, 2026-10-27): iOS's own bar, on the grey canvas a card with
+/// the end in large type and what is left of it, then labelled rows in white
+/// groups (name and numbers; the dates, each opening its calendar in place,
+/// and Remind Me; what was paid; note and files). Its kind was picked from
+/// the add menu and is the title, so the form never asks it again; renewing
+/// starts from the document itself. (2026-10-30: the list of the car's
+/// documents to renew on top of a new one was cut for the MVP.)
 struct DocumentEditor: View {
     enum Mode {
         case add, edit, renew
@@ -16,7 +22,6 @@ struct DocumentEditor: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Environment(\.currency) private var currency
-    @Environment(AppRouter.self) private var router
     @FocusState private var focus: Field?
     @State private var title: String
     @State private var issuer: String
@@ -31,10 +36,16 @@ struct DocumentEditor: View {
     @State private var reminds: Bool
     @State private var notes: String
     @State private var files = PendingFiles()
+    /// The date whose calendar is open, one at a time.
+    @State private var opened: DateField?
     @State private var failure: PersistenceFailure?
 
     private enum Field {
         case title, issuer, number, amount, odometer, notes
+    }
+
+    private enum DateField {
+        case start, end
     }
 
     init(vehicle: Vehicle, document: Document? = nil, kind: DocumentKind = .other, mode: Mode = .add) {
@@ -60,66 +71,41 @@ struct DocumentEditor: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                if mode == .add, kind.hasPeriod { renewSection }
-                Section {
-                    FieldRow(title: "Name") {
-                        TextField("Name", text: $title, prompt: titlePrompt)
-                            .focused($focus, equals: .title)
-                    }
-                }
-                Section {
-                    if isInsurance {
-                        FieldRow(title: "Insurer") {
-                            TextField("Insurer", text: $issuer, prompt: Text("Optional"))
-                                .focused($focus, equals: .issuer)
+            ScrollView {
+                VStack(spacing: 12) {
+                    EndCard(kind: kind, end: hasEnd ? end : nil)
+                    VStack(spacing: 0) {
+                        textRow("Name", systemImage: "textformat", text: $title, prompt: titlePrompt, field: .title)
+                        if isInsurance {
+                            Hairline(leading: 56)
+                            textRow("Insurer", systemImage: "building.2", text: $issuer, prompt: Text("Optional"),
+                                    field: .issuer)
                         }
+                        Hairline(leading: 56)
+                        numberRow
                     }
-                    numberField
-                }
-                if kind.hasPeriod {
-                    Section {
-                        DatePicker(isInsurance ? "Starts" : "Inspection Date", selection: $start,
-                                   displayedComponents: .date)
-                        DatePicker(isInsurance ? "Ends" : "Valid Until", selection: endBinding, in: start...,
-                                   displayedComponents: .date)
-                    }
+                    .entryGroup()
+                    datesGroup
                     // Once written, the expense is edited on its own screen.
-                    if mode != .edit { paymentSection }
-                } else {
-                    Section {
-                        Toggle("Expires", isOn: $expires.animation())
-                        if expires {
-                            DatePicker("Valid Until", selection: $end, displayedComponents: .date)
-                        }
+                    if kind.hasPeriod, mode != .edit { paymentGroup }
+                    VStack(spacing: 0) {
+                        textRow("Note", systemImage: "text.alignleft", text: $notes, prompt: Text("Optional"),
+                                field: .notes)
+                        Hairline(leading: 56)
+                        EntryFileRows(attachments: document?.attachments, pending: $files)
                     }
+                    .entryGroup()
                 }
-                // Nothing to remind about without an end.
-                if kind.hasPeriod || expires {
-                    Section {
-                        Toggle("Remind Me", isOn: $reminds)
-                    } footer: {
-                        Text("30, 7 and 1 days before it ends, and on the day.")
-                    }
-                }
-                Section {
-                    TextField("Note", text: $notes, axis: .vertical)
-                        .lineLimit(1...4)
-                        .focused($focus, equals: .notes)
-                }
-                PendingFilesSection(attachments: document?.attachments, pending: $files)
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
+                .padding(.bottom, 24)
             }
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle(navigationTitle)
             .navigationBarTitleDisplayMode(.inline)
+            // Only motlo's own kinds have a name without one.
+            .entryToolbar(canSave: !(kind == .other && title.nonEmpty == nil) && readingFits, save: save)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel", role: .cancel) { dismiss() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    // Only motlo's own kinds have a name without one.
-                    Button("Save", action: save).disabled((kind == .other && title.nonEmpty == nil) || !readingFits)
-                }
                 // The number pads have no return key.
                 ToolbarItemGroup(placement: .keyboard) {
                     if focus == .amount || focus == .odometer {
@@ -128,67 +114,114 @@ struct DocumentEditor: View {
                     }
                 }
             }
-            .persistenceAlert($failure)
             .onChange(of: start) {
                 if !endIsSet { end = Self.yearAfter(start) }
             }
         }
+        .entrySheet()
+        .persistenceAlert($failure)
+    }
+
+    // MARK: - Rows
+
+    private func textRow(_ title: LocalizedStringKey, systemImage: String, text: Binding<String>, prompt: Text,
+                         field: Field) -> some View {
+        EntryRow(systemImage: systemImage, title: Text(title)) {
+            TextField(title, text: text, prompt: prompt)
+                .multilineTextAlignment(.trailing)
+                .foregroundStyle(Color.ink)
+                .focused($focus, equals: field)
+        }
+    }
+
+    private var numberRow: some View {
+        let title: LocalizedStringKey = isInsurance ? "Policy Number" : "Number"
+        return EntryRow(systemImage: "number", title: Text(title)) {
+            TextField(title, text: $number, prompt: Text("Optional"))
+                .multilineTextAlignment(.trailing)
+                .foregroundStyle(Color.ink)
+                .textInputAutocapitalization(.characters)
+                .autocorrectionDisabled()
+                .focused($focus, equals: .number)
+        }
+    }
+
+    private var datesGroup: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            VStack(spacing: 0) {
+                if kind.hasPeriod {
+                    DateRow(title: isInsurance ? "Starts" : "Inspection Date", date: $start,
+                            choosesDay: isOpen(.start), range: .distantPast ... .distantFuture)
+                    Hairline(leading: 56)
+                    DateRow(title: isInsurance ? "Ends" : "Valid Until", date: endBinding,
+                            choosesDay: isOpen(.end), range: start ... .distantFuture)
+                } else {
+                    EntryRow(systemImage: "hourglass", title: Text("Expires")) {
+                        Toggle("Expires", isOn: $expires.animation()).labelsHidden().tint(Color.brand)
+                    }
+                    if expires {
+                        Hairline(leading: 56)
+                        DateRow(title: "Valid Until", date: $end, choosesDay: isOpen(.end),
+                                range: .distantPast ... .distantFuture)
+                    }
+                }
+                // Nothing to remind about without an end.
+                if hasEnd {
+                    Hairline(leading: 56)
+                    EntryRow(systemImage: "bell", title: Text("Remind Me")) {
+                        Toggle("Remind Me", isOn: $reminds).labelsHidden().tint(Color.brand)
+                    }
+                }
+            }
+            .entryGroup()
+            if hasEnd { Text("30, 7 and 1 days before it ends, and on the day.").entryFooter() }
+        }
+    }
+
+    private var hasEnd: Bool { kind.hasPeriod || expires }
+
+    private func isOpen(_ field: DateField) -> Binding<Bool> {
+        Binding { opened == field } set: { opened = $0 ? field : nil }
     }
 
     private var isInsurance: Bool { kind == .insurance }
 
-    /// Renewing beats adding a second one beside it: the old one's end would
-    /// otherwise come up as passed.
-    @ViewBuilder
-    private var renewSection: some View {
-        let renewable = vehicle.renewable(kind)
-        if !renewable.isEmpty {
-            Section {
-                ForEach(renewable, id: \.id) { document in
-                    Button { router.sheet = .renewing(document) } label: {
-                        LabeledContent {
-                            Text("Renew").foregroundStyle(Color.brand)
-                        } label: {
-                            Text(verbatim: document.displayTitle).foregroundStyle(Color.ink)
-                            if let end = document.validUntil {
-                                Text("Ends \(end.short)").foregroundStyle(.secondary)
-                            }
+    /// What was paid for this period, written down as an ordinary expense:
+    /// not linked to the document, so each can change or go on its own.
+    private var paymentGroup: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            VStack(spacing: 0) {
+                EntryRow(systemImage: "creditcard", title: Text(isInsurance ? "Premium" : "Amount")) {
+                    HStack(spacing: 4) {
+                        NumberField(title: isInsurance ? "Premium" : "Amount", text: $amount,
+                                    fractionDigits: Amount.fractionDigits(currency: currency), prompt: Text("Optional"))
+                            .multilineTextAlignment(.trailing)
+                            .focused($focus, equals: .amount)
+                        Text(verbatim: Money.symbol(currency)).foregroundStyle(Color.inkMuted)
+                    }
+                }
+                if !isInsurance {
+                    Hairline(leading: 56)
+                    EntryRow(systemImage: "gauge.with.dots.needle.33percent", title: Text("Odometer")) {
+                        HStack(spacing: 4) {
+                            NumberField(title: "Odometer", text: $odometer, prompt: Text("Optional"))
+                                .multilineTextAlignment(.trailing)
+                                .focused($focus, equals: .odometer)
+                            Text(verbatim: vehicle.distanceUnit.symbol).foregroundStyle(Color.inkMuted)
                         }
                     }
                 }
-            } footer: {
-                if isInsurance {
-                    Text("Renewing moves it on to its next period. Add a new one only for another policy.")
-                } else {
-                    Text("Renewing moves it on to its next period, instead of adding another beside it.")
-                }
             }
-        }
-    }
-
-    /// What was paid for this period, written down as an ordinary expense:
-    /// not linked to the document, so each can change or go on its own.
-    private var paymentSection: some View {
-        Section {
-            FieldRow(title: isInsurance ? "Premium" : "Amount", suffix: Money.symbol(currency)) {
-                NumberField(title: isInsurance ? "Premium" : "Amount", text: $amount,
-                            fractionDigits: Amount.fractionDigits(currency: currency), prompt: Text("Optional"))
-                    .focused($focus, equals: .amount)
-            }
-            if !isInsurance {
-                FieldRow(title: "Odometer", suffix: vehicle.distanceUnit.symbol) {
-                    NumberField(title: "Odometer", text: $odometer, prompt: Text("Optional"))
-                        .focused($focus, equals: .odometer)
-                }
-            }
-        } footer: {
+            .entryGroup()
             if !readingFits {
+                // Inside the footer's style: the innermost colour wins.
                 Text("This reading doesn't fit the readings before and after this day.")
                     .foregroundStyle(Color.overdue)
+                    .entryFooter()
             } else if isInsurance {
-                Text("The premium goes into the records as an insurance expense.")
+                Text("The premium goes into the records as an insurance expense.").entryFooter()
             } else {
-                Text("The cost and reading go into the records as an inspection.")
+                Text("The cost and reading go into the records as an inspection.").entryFooter()
             }
         }
     }
@@ -206,16 +239,6 @@ struct DocumentEditor: View {
         case .other: Text("Such as Emissions report")
         case .insurance: Text("Such as Liability, Full coverage")
         default: Text("Optional")
-        }
-    }
-
-    private var numberField: some View {
-        let title: LocalizedStringKey = isInsurance ? "Policy Number" : "Number"
-        return FieldRow(title: title) {
-            TextField(title, text: $number, prompt: Text("Optional"))
-                .textInputAutocapitalization(.characters)
-                .autocorrectionDisabled()
-                .focused($focus, equals: .number)
         }
     }
 
@@ -275,5 +298,37 @@ struct DocumentEditor: View {
         } catch {
             failure = PersistenceFailure(error)
         }
+    }
+}
+
+/// What a document is for: until when it holds, and how long that is from
+/// today, on the entry sheets' tinted card as the amount and the reading are.
+/// What is left stays muted: orange falls under 4.5:1 on the tint, and a
+/// close end is coloured in Coming Up.
+private struct EndCard: View {
+    let kind: DocumentKind
+    /// Nil for one that doesn't expire.
+    let end: Date?
+
+    var body: some View {
+        VStack(spacing: 8) {
+            Text(kind == .insurance ? "Ends" : "Valid Until")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Color.numberMuted)
+            Text(verbatim: end?.formatted(.dateTime.day().month(.wide).year()) ?? String(localized: "No end"))
+                .font(.system(size: 34, weight: .bold))
+                .foregroundStyle(Color.numberInk)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .contentTransition(.numericText())
+            if let end {
+                Text(verbatim: Due.remainingText(daysLeft: Due.daysLeft(until: end, now: .now), until: end))
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(Color.numberMuted)
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .animation(.snappy(duration: 0.2), value: end)
+        .entryCard(isActive: true)
     }
 }

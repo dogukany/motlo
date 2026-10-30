@@ -72,7 +72,8 @@ extension Date {
         let calendar = Calendar.current
         if calendar.isDateInToday(self) { return String(localized: "Today") }
         if calendar.isDateInYesterday(self) { return String(localized: "Yesterday") }
-        return formatted(.dateTime.day().month(.wide))
+        if calendar.isDate(self, equalTo: .now, toGranularity: .year) { return formatted(.dateTime.day().month(.wide)) }
+        return formatted(.dateTime.day().month(.wide).year())
     }
 }
 

@@ -41,6 +41,7 @@ struct MotloApp: App {
                 case let .failure(error):
                     StoreUnavailableView(error: error) {
                         store = Result { try MotloStore.open() }
+                        cloudImport = CloudImport(sync: (try? store.get())?.sync ?? .off)
                     }
                 }
             }
